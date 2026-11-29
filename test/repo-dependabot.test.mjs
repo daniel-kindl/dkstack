@@ -7,8 +7,8 @@ import { checkTitle } from "../scripts/check-title.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// dkstack has no npm dependencies, so its own Dependabot file has only the
-// github-actions entry. This tests the repository, not the bootstrap skill (issue #36).
+// This test covers dkstack's github-actions and pip configuration.
+// The bootstrap skill has separate tests (issue #36).
 test("the repository Dependabot file updates the pinned actions and Python packages weekly", async () => {
   const file = await readFile(join(repoRoot, ".github", "dependabot.yml"), "utf8");
   assert.match(file, /^version: 2$/m);

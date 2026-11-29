@@ -97,6 +97,7 @@ jobs:
             --require-hashes --only-binary :all: -r .github/pip-audit-requirements.txt
           "$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --version
           PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r .github/skills-ref-requirements.txt
+          PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r .github/pip-audit-requirements.txt
 
       - name: Validate skill evaluation manifest
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}

@@ -212,7 +212,11 @@ test("ui-design positive cases assert the visual verification evidence", async (
     const text = q.assertions.join("\n");
     assert.doesNotMatch(text + q.expected_output, /validates rendered states, accessibility, and layout/, q.id);
     assert.doesNotMatch(q.expected_output, /^Uses existing design tokens/, q.id);
-    assert.match(text, /320 CSS px and at one wide width/, q.id);
+    if (q.id === "ui-design-p3") assert.match(q.query, /native desktop UI/, q.id);
+    const viewportEvidence = q.id === "ui-design-p3"
+      ? /narrowest supported window and one wide width/
+      : /320 CSS px and at one wide width/;
+    assert.match(text, viewportEvidence, q.id);
     assert.match(text, /each supported theme/, q.id);
     assert.match(text, /NOT RUN or NOT APPLICABLE with a reason/, q.id);
     assert.match(text, /measured contrast ratio/, q.id);
