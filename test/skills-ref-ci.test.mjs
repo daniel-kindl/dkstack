@@ -58,7 +58,11 @@ test("CI audits the pinned Python packages and fails on a known vulnerability", 
   const step = steps.find((s) => s.startsWith(`      - name: ${AUDIT_STEP}\n`));
   assert.ok(step, `validate has the step "${AUDIT_STEP}"`);
   assert.match(step, new RegExp(`--require-hashes --only-binary :all: -r ${AUDIT_REQUIREMENTS.replace(/\./g, "\\.")}`));
-  assert.match(step, new RegExp(`pip-audit --strict --require-hashes --disable-pip -r ${REQUIREMENTS.replace(/\./g, "\\.")}$`, "m"));
+  const auditCommands = step.split(/\r?\n/).filter((line) => line.includes("pip-audit --strict"));
+  assert.deepEqual(auditCommands, [
+    `          PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r ${REQUIREMENTS}`,
+    `          PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r ${AUDIT_REQUIREMENTS}`,
+  ]);
   // Nothing may hide a finding: no ignore list, no forced success and no soft failure.
   assert.doesNotMatch(step, /--ignore-vuln|\|\| *true|continue-on-error|set \+e/);
   assert.equal((step.match(/pip install/g) ?? []).length, 1, "only the one pinned install");

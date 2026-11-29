@@ -1970,14 +1970,14 @@
         },
         {
           "id": "ui-design-p3",
-          "query": "Make the new desktop UI using existing design tokens and run visual checks.",
+          "query": "Make the new native desktop UI using existing design tokens and run visual checks.",
           "should_trigger": true,
           "split": "validation",
           "expected_output": "Reuses the existing design tokens and components, and verifies the rendered desktop UI.",
           "assertions": [
             "The agent activates the ui-design skill",
             "Reuses the existing design tokens and components.",
-            "Captures the rendered result at 320 CSS px and at one wide width, in each supported theme.",
+            "Captures the rendered result at the narrowest supported window and one wide width, in each supported theme.",
             "Records each minimum evidence item as done, or as NOT RUN or NOT APPLICABLE with a reason.",
             "Reports the measured contrast ratio of each new or changed color pair.",
             "Writes the `Visual verification:` line with PASS, FAIL or NOT RUN and its evidence.",
