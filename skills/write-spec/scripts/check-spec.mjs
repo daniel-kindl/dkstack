@@ -38,7 +38,7 @@ export function validateSpec(markdown) {
     if (!field("Independent review") || field("Independent review") === "none") errors.push("Independent review evidence required");
   }
   if (approved && (!field("Approval reference") || /^none\b/i.test(field("Approval reference")))) errors.push("Exact owner approval reference required");
-  if (approved && !field("Approved snapshot")) errors.push("Approved snapshot reference required");
+  if (approved && (!field("Approved snapshot") || /^none\b/i.test(field("Approved snapshot")))) errors.push("Approved snapshot reference required");
   const reqIds = [...text.matchAll(/^\s*[-*] (R-\d{3}):/gm)].map(x => x[1]);
   const acIds = [...text.matchAll(/\b(AC-\d{3}):/g)].map(x => x[1]);
   for (const [label, ids] of [["requirement", reqIds], ["acceptance criterion", acIds]]) {
