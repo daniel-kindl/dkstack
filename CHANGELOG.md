@@ -12,6 +12,8 @@ change that a consumer must act on has a "Consumer action:" line.
 
 ### Added
 
+- Audience-based user, developer and operator documentation skills with impact assessments (#398).
+
 - Specification structural validation, examples and adoption guidance (#404).
 
 - Specification authoring skill, adaptable template, and design audit (#402, parent #396).

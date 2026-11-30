@@ -23,6 +23,11 @@ Use this skill only when people deploy or operate the project in self-hosted or 
 8. Record environment, version, commands, observed outcomes, skipped checks and unresolved risks.
 9. Update affected instructions with the same change. Require independent review and explicit owner approval. Do not self-approve.
 
+## Subagents
+
+Do not start subagents for this skill. Reason: one author owns each documentation change. Independent review remains separate.
+See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
+
 ## Completion
 
 An operator can deploy, verify operation, monitor, maintain and recover the supported system without undocumented steps. Do not claim completion where applicable procedures remain unverified.

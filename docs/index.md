@@ -72,6 +72,7 @@ See [how consumers follow versions](adr/0001-how-consumers-follow-versions.md) f
 | Tests and interfaces. | [Test-driven development](../tdd/index.md) · [UI and accessibility](../ui/index.md) |
 | Commits, reviews, and releases. | [Version control](../version-control/index.md) · [Workflow](../workflow/index.md) · [Versioning](../versioning/index.md) |
 | Clear text and learning. | [Writing](../writing/index.md) · [Learning](../learning/index.md) |
+| Project documentation for each audience. | [Documentation](../documentation/index.md) |
 | Task instructions and practical advice. | [Skills](../skills/index.md) · [Tips](../tips/index.md) |
 
 ## Specification writing

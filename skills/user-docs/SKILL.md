@@ -20,6 +20,11 @@ Use [project documentation rules](https://raw.githubusercontent.com/daniel-kindl
 9. Record command results, checked links, current version and any NOT RUN checks. Fix discrepancies before claiming completion.
 10. Submit documentation with its related change for independent review and explicit owner approval. Do not self-approve.
 
+## Subagents
+
+Do not start subagents for this skill. Reason: one author owns each documentation change. Independent review remains separate.
+See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
+
 ## Completion
 
 A new intended user can understand the project and reach a meaningful first result without undocumented help. Use descriptive links, headings and image alt text. Visuals cannot replace essential instructions.
