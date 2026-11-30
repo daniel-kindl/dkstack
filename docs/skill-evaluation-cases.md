@@ -56,3 +56,7 @@ Model, client, execution environment, and prompt must otherwise remain constant.
 A sample adapter is deliberately not included.
 An adapter needs access to a real agent runtime and its events.
 Never treat synthetic fixture tests as agent quality measurements.
+
+## Documentation skill evaluation
+
+Evaluate user-docs on a README first-success update and a changed user-facing CLI flag. Evaluate dev-docs on fresh-checkout contributor setup and changed CI checks. Evaluate operator-docs on a self-hosted upgrade and recovery instructions. Include negative cases for code-only internals, user-only guides and projects without an operator audience. Validate detection of two affected audiences in one change, and no-change reasons for all unaffected audiences. The matrix in `evals/skill-cases.json` contains training and held-out validation prompts. Live activation and procedure execution remain NOT RUN until a real agent adapter records evidence.

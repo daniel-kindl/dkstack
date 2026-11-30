@@ -65,3 +65,9 @@ A building block does one job. A larger skill, such as `code-review` or `bootstr
 - [learn](learn/SKILL.md) (both): Teach, practice, assess and review any topic with an adaptive curriculum. The rules are in [learning/](../learning/index.md).
 - [ui-design](ui-design/SKILL.md) (both): Make or change a rendered UI and check the rendered result.
 - [ui-review](ui-review/SKILL.md) (both): Review a rendered UI and report through code-review.
+
+- [user-docs](user-docs/SKILL.md) (both): Write and verify user README, onboarding and usage documentation.
+- [dev-docs](dev-docs/SKILL.md) (both): Write and verify contributor, development and architecture guidance.
+- [operator-docs](operator-docs/SKILL.md) (both): Write and verify operational guides when the project has operators.
+
+For every change, assess documentation impact by audience using [project documentation](../documentation/index.md).

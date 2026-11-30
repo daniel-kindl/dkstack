@@ -69,6 +69,10 @@ If you cannot start subagents, do the steps one at a time in the order of this s
 - Domain term to define, resolve or check: [domain-glossary](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/domain-glossary/SKILL.md)
 - Domain design, modeling or specification: [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md)
 - Durable decision: [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md)
+- User-facing documentation or changed user behavior: [user-docs](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/user-docs/SKILL.md)
+- Developer guidance or changed development workflow: [dev-docs](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/dev-docs/SKILL.md)
+- Deployment and operational guidance for an applicable operator audience: [operator-docs](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/operator-docs/SKILL.md)
+- Any repository change: assess user, developer and operator impact using [project documentation](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md) during planning and before final review.
 - Any text: [writing-check](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/writing-check/SKILL.md)
 - Learn, practice, assess or review a topic: [learn](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/learn/SKILL.md)
 - Retrospective of a session, a pull request or an issue, to improve the agents' environment: [improve-agents](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/improve-agents/SKILL.md). It is user-invoked: only the owner starts it.

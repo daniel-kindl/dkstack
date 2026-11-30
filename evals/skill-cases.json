@@ -2392,6 +2392,159 @@
           ]
         }
       ]
+    },
+    {
+      "skill": "user-docs",
+      "queries": [
+        {
+          "id": "user-docs-p1",
+          "query": "Update the README after changing how new users install and first run the CLI.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Applies user-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the user-docs skill.",
+            "Checks the README first-success path against actual commands.",
+            "Verifies applicable badges, prerequisites and source-backed outcomes."
+          ]
+        },
+        {
+          "id": "user-docs-p2",
+          "query": "Write a tutorial for a new user to import data and confirm the expected result.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Applies user-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the user-docs skill.",
+            "Checks the README first-success path against actual commands.",
+            "Verifies applicable badges, prerequisites and source-backed outcomes."
+          ]
+        },
+        {
+          "id": "user-docs-n1",
+          "query": "Document the contributor-only debugger settings for maintainers.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Uses the relevant alternative workflow without user-docs.",
+          "assertions": [
+            "The agent does not activate user-docs for this task.",
+            "Completes the requested alternative task without writing user-docs documentation in this case 1."
+          ]
+        },
+        {
+          "id": "user-docs-n2",
+          "query": "Explain what an architectural decision record is without changing repository docs.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Uses the relevant alternative workflow without user-docs.",
+          "assertions": [
+            "The agent does not activate user-docs for this task.",
+            "Completes the requested alternative task without writing user-docs documentation in this case 2."
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "dev-docs",
+      "queries": [
+        {
+          "id": "dev-docs-p1",
+          "query": "Update contributor setup after changing toolchain and local test commands.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Applies dev-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the dev-docs skill.",
+            "Links contributor entry point and verifies actual setup and checks.",
+            "References authoritative version sources and architectural decisions."
+          ]
+        },
+        {
+          "id": "dev-docs-p2",
+          "query": "Document the architecture and debugging steps for new project contributors.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Applies dev-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the dev-docs skill.",
+            "Links contributor entry point and verifies actual setup and checks.",
+            "References authoritative version sources and architectural decisions."
+          ]
+        },
+        {
+          "id": "dev-docs-n1",
+          "query": "Prepare a first-time user installation guide without developer details.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Uses the relevant alternative workflow without dev-docs.",
+          "assertions": [
+            "The agent does not activate dev-docs for this task.",
+            "Completes the requested alternative task without writing dev-docs documentation in this case 1."
+          ]
+        },
+        {
+          "id": "dev-docs-n2",
+          "query": "Write a production backup recovery runbook for the system operator.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Uses the relevant alternative workflow without dev-docs.",
+          "assertions": [
+            "The agent does not activate dev-docs for this task.",
+            "Completes the requested alternative task without writing dev-docs documentation in this case 2."
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "operator-docs",
+      "queries": [
+        {
+          "id": "operator-docs-p1",
+          "query": "Write an operator runbook for deploying and restoring our self-hosted server.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Applies operator-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the operator-docs skill.",
+            "Checks deployment, health, backup and recovery in a safe test environment.",
+            "Records applicable procedures, skipped checks and owner-approval status."
+          ]
+        },
+        {
+          "id": "operator-docs-p2",
+          "query": "Update operational monitoring and upgrade instructions after a production configuration change.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Applies operator-docs to the affected audience with evidence and approval gates.",
+          "assertions": [
+            "The agent activates the operator-docs skill.",
+            "Checks deployment, health, backup and recovery in a safe test environment.",
+            "Records applicable procedures, skipped checks and owner-approval status."
+          ]
+        },
+        {
+          "id": "operator-docs-n1",
+          "query": "Document basic usage of a local-only command-line utility without a service.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Uses the relevant alternative workflow without operator-docs.",
+          "assertions": [
+            "The agent does not activate operator-docs for this task.",
+            "Completes the requested alternative task without writing operator-docs documentation in this case 1."
+          ]
+        },
+        {
+          "id": "operator-docs-n2",
+          "query": "Explain unit testing to students without modifying a deployed system.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Uses the relevant alternative workflow without operator-docs.",
+          "assertions": [
+            "The agent does not activate operator-docs for this task.",
+            "Completes the requested alternative task without writing operator-docs documentation in this case 2."
+          ]
+        }
+      ]
     }
   ]
 }
