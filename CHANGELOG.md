@@ -12,6 +12,8 @@ change that a consumer must act on has a "Consumer action:" line.
 
 ### Added
 
+- Specification authoring skill, adaptable template, and design audit (#402, parent #396).
+
 - Agent Skills interoperability guide, offline skill bundles and a pinned core specification check (#383).
 - Activation evaluation cases for each skill. Standard optional frontmatter fields pass `check:skills` (#383).
 - Engineering evaluation scenarios with oracle grading. `npm run check` validates their manifest (#389).
@@ -23,6 +25,8 @@ change that a consumer must act on has a "Consumer action:" line.
 - Light and dark README headers, plus Shields.io badges for the latest release, license, and checks on main (#381).
 
 ### Changed
+
+- Specification review and approval gates guide clarification, domain modeling, route maps, and plans (#403).
 
 - `evals/engineering/README.md` links each scenario to the coding page that owns its rule (#399).
 - `coding/debugging.md` has an investigation method. Triage sends a bug to `investigate-bug` (#386).

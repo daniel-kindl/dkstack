@@ -9,16 +9,21 @@ Turn an approved goal into a plan. Another agent must be able to do the plan wit
 
 Put the plan where the task asks: in the issue, in the pull request or in the chat.
 
+Before planning from a specification, verify its exact approved version and preserved snapshot.
+Verify independent review and explicit owner approval of that revision.
+A draft or missing approval blocks the affected plan.
+Use [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) to obtain the approved baseline.
+When no specification applies, use the existing approved issue.
+
 ## Steps
 
-1. For a task governed by a specification, first find the **exact approved revision**, immutable snapshot or Git commit/path, independent review evidence, and explicit owner approval of that revision. If any record is absent or uncertain, or the only version is a draft, mark planning **BLOCKED** and use [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) and [clarify-intent](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/clarify-intent/SKILL.md) as applicable. Never plan affected work from an unapproved or proposed substantive revision. Record the approved version, snapshot reference and approval evidence in the plan's Dependencies and constraints. For tasks not requiring a specification, use the existing approved issue as the input.
-2. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, use `clarify-intent`. If a map for the goal exists in `docs/maps/`, use the map. Take the goal, the acceptance criteria, the dependencies and the decisions from it. Invent none of them. See [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md). If the issue has a Domain model block, take its invariants as acceptance criteria. See [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md).
-3. Read the work that exists. Do not plan work again that is done.
-4. Divide the work into the smallest increments that are complete and that a reviewer can review alone. Plan each increment as a logical conventional commit. Do not plan a fixed number of commits. For each increment, write its dependencies, its risks and how to verify it. Write full details only for the items that the known facts support. For the later items, write only the outcome. See [small steps](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/small-steps.md). For each increment, assess logging against [logging](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/coding/logging.md). Write the result in the `Observability:` entry. For an increment that changes a rendered UI, plan the checks in the [minimum evidence](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/ui/visual-verification.md#minimum-evidence). Write them in Verification.
-5. In each increment, put the tests before the behavior changes. See [tdd/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/tdd/index.md).
-6. Map each acceptance criterion to a test or a check in the plan. Make sure that no item adds scope that nobody asked for.
-7. After each commit, if its result shows a new fact, change the later items.
-8. Before you report, compare the plan with the issue, the commits and the check results.
+1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, use `clarify-intent`. If a map for the goal exists in `docs/maps/`, use the map. Take the goal, the acceptance criteria, the dependencies and the decisions from it. Invent none of them. See [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md). If the issue has a Domain model block, take its invariants as acceptance criteria. See [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md).
+2. Read the work that exists. Do not plan work again that is done.
+3. Divide the work into the smallest increments that are complete and that a reviewer can review alone. Plan each increment as a logical conventional commit. Do not plan a fixed number of commits. For each increment, write its dependencies, its risks and how to verify it. Write full details only for the items that the known facts support. For the later items, write only the outcome. See [small steps](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/small-steps.md). For each increment, assess logging against [logging](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/coding/logging.md). Write the result in the `Observability:` entry. For an increment that changes a rendered UI, plan the checks in the [minimum evidence](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/ui/visual-verification.md#minimum-evidence). Write them in Verification.
+4. In each increment, put the tests before the behavior changes. See [tdd/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/tdd/index.md).
+5. Map each acceptance criterion to a test or a check in the plan. Make sure that no item adds scope that nobody asked for.
+6. After each commit, if its result shows a new fact, change the later items.
+7. Before you report, compare the plan with the issue, the commits and the check results.
 
 ## Plan format
 
@@ -33,7 +38,6 @@ Issue: <reference or none>
 ## In scope
 ## Out of scope
 ## Dependencies and constraints
-Approved specification: <version, exact snapshot/commit and approval reference; or not applicable>
 ## Decisions and open questions
 ## Increments
 
@@ -94,7 +98,6 @@ The steps expect an issue, automated checks and a place for the plan. If a piece
 
 ## Boundaries
 
-- Changes to approved specification scope, architecture, constraints, requirements, or acceptance criteria require a new independently reviewed revision and explicit owner reapproval. Stop only the affected work while that happens.
 - Stay inside the issue scope. Do not add work that the issue does not allow.
 - Record a design risk in the plan only when
   [stewardship](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/stewardship.md)

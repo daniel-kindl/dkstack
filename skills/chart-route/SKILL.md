@@ -28,9 +28,12 @@ The first session does steps 1 and 2. Each later session does steps 3 to 6 for o
 
    Move the question to Decisions. The line has `Decided by:` with the owner's name and the date, and a `Record:` link to the ADR or the `CONTEXT.md` entry, or `Record: this line`. Add the new questions that the answer shows. Update `Next`.
 6. Run `check-maps`, `check-context` and `check-adrs`. Open one docs-only pull request for the session. It changes only files in `docs/maps/`, `docs/adr/` and `CONTEXT.md`. Then stop. The normal review and merge rules apply.
-7. When Open questions and Not yet clear are empty, set `Status: done`. If the outcome needs a specification, hand off to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) for independent review and explicit owner approval **before** detailed planning. Otherwise write the plan with [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md). After the required specification approval (if applicable), open one issue for each map task with [start-issue](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/start-issue/SKILL.md). Set their relations as [more than one task](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md#more-than-one-task) in `plan-work` says. Link the plan and the issues under Hand-off. The map stays in `docs/maps/`. Never delete it.
+7. When Open questions and Not yet clear are empty, set `Status: done`. Write the plan with [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md). Open one issue for each map task with [start-issue](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/start-issue/SKILL.md). Set their relations as [more than one task](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md#more-than-one-task) in `plan-work` says. Link the plan and the issues under Hand-off. The map stays in `docs/maps/`. Never delete it.
 
 The checks are `scripts/check-maps.mjs`, `scripts/check-context.mjs` and `scripts/check-adrs.mjs`. [Bootstrap](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/bootstrap/SKILL.md) copies them into the repository.
+
+If a settled route requires a specification, pass it to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md).
+Wait for independent review and explicit owner approval before detailed implementation planning.
 
 ## Subagents
 
