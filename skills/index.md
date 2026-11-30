@@ -56,6 +56,7 @@ A building block does one job. A larger skill, such as `code-review` or `bootstr
 - [write-pr](write-pr/SKILL.md) (both): Write or update a pull request body with evidence and merge risk.
 - [make-diagram](make-diagram/SKILL.md) (both): Make and check a diagram or a visual aid for a pull request, an issue, a spec, an ADR or a docs page.
 - [writing-check](writing-check/SKILL.md) (both): Apply ASD-STE100 to text.
+- [write-spec](write-spec/SKILL.md) (both): Research and author a reviewed, traceable software specification with explicit owner approval before planning.
 - [plan-work](plan-work/SKILL.md) (both): Plan a goal as small, reviewable increments with tests first.
 - [chart-route](chart-route/SKILL.md) (both): Settle a large, unclear effort in a map in `docs/maps/`, one question per session, then hand off to `plan-work`.
 - [improve-agents](improve-agents/SKILL.md) (user): Find changes to the agents' environment after a session, a pull request or an issue. Report them to the owner. Do not edit dkstack.
