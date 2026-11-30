@@ -20,7 +20,8 @@ When an audience is not affected, record a short reason. A change that does not 
 - Verify commands, links, examples and claims against the actual supported version. Keep evidence of applicable execution and expected outcomes.
 - Label checks that did not run as NOT RUN. Do not claim a path works without evidence.
 - Keep documentation in the same review as the change it explains.
-- Documentation changes require independent review, evidence and explicit owner approval, including small edits. Agents must not approve their own work. Follow [review and merge](../workflow/review-and-merge.md).
+- Documentation changes require independent review, evidence and explicit owner approval, including small edits. Agents must not approve their own work.
+- Approval must identify the exact reviewed revision. A later change requires a new review and owner approval. Follow [review and merge](../workflow/review-and-merge.md).
 
 ## Impact record
 

@@ -59,4 +59,15 @@ Never treat synthetic fixture tests as agent quality measurements.
 
 ## Documentation skill evaluation
 
-Evaluate user-docs on a README first-success update and a changed user-facing CLI flag. Evaluate dev-docs on fresh-checkout contributor setup and changed CI checks. Evaluate operator-docs on a self-hosted upgrade and recovery instructions. Include negative cases for code-only internals, user-only guides and projects without an operator audience. Validate detection of two affected audiences in one change, and no-change reasons for all unaffected audiences. The matrix in `evals/skill-cases.json` contains training and held-out validation prompts. Live activation and procedure execution remain NOT RUN until a real agent adapter records evidence.
+Check each skill on tasks for its own audience.
+Test user-docs on installation and a user tutorial.
+Test dev-docs on contributor setup and debugging.
+Test operator-docs on deployment, monitoring and recovery.
+
+Also test changes that affect two audiences.
+The test cases must select both relevant skills.
+Record a reason for each audience that is not affected.
+
+The positive and negative cases are in [skill-cases.json](../evals/skill-cases.json).
+The last positive and negative case of each skill uses the validation split.
+Actual agent evaluations are NOT RUN until a real adapter records execution evidence.
