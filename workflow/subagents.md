@@ -32,12 +32,44 @@ Do not start a subagent in these cases:
 - The step needs the owner. Example: a question to the owner, or an action that needs the owner's
   OK. Only the lead talks to the owner.
 - The step changes the repository: a file, a commit, a push, a comment, an approval or a merge.
-  The lead does these steps. A subagent can change files only in its own isolated copy, and only
-  when the skill says so.
+  The lead normally does these steps. Exception: a designated independent reviewer may post its
+  own review evidence and, if authorized, merge the exact reviewed head. It must not implement
+  changes it reviews. An implementation subagent may change files only in its own isolated copy
+  when a skill permits it.
 - The proof must be your own. Example: a claim that you report at level 2 or higher in
   [verify-claim](../skills/verify-claim/SKILL.md).
 
 If you cannot start subagents, do the steps one at a time in the order of the skill.
+
+## Independent review loop
+
+The implementer orchestrates independent review of every change or artifact that requires it,
+including PRs, diffs, documentation and specifications. The author cannot be the reviewer.
+
+1. Complete implementation, self-review and required verification. Fix known issues.
+2. Start a fresh reviewer subagent in a separate context. Supply the original issue or approved
+   specification, acceptance criteria, applicable rules, full artifact or diff, base and exact head
+   SHA (or stable artifact revision), check results and limitations. Do not suggest a verdict.
+3. The reviewer independently inspects and verifies the change with the applicable review skill.
+   It reports findings and a verdict bound to the exact revision. For PRs, post review evidence
+   to the PR when possible. The reviewer must not author fixes, edit reviewed implementation,
+   or review work it previously implemented.
+4. On CHANGES-REQUESTED, the author investigates every finding, fixes confirmed problems, records
+   evidence for disputes and reruns affected checks. Start a **new independent reviewer** for
+   the revised head or artifact. Include prior findings so the reviewer can verify their
+   disposition as well as discover new defects.
+5. Repeat until a fresh reviewer returns APPROVE-RECOMMENDED with required checks passing.
+   Never reuse a verdict for a changed head. Do not ask the owner to approve routine fixes or
+   each review round. The author cannot dismiss an unresolved finding unilaterally.
+6. On BLOCKED, unavailable subagents, missing required verification, an owner-only decision,
+   resource exhaustion, or repeated rounds without progress, stop and report the exact blocker.
+   Do not spin indefinitely, fabricate approval, or bypass a safety gate.
+
+When genuine separate subagents are unavailable, obtain review from a separate agent session or
+human. Sequential self-review by the author is **not** independent review. If the platform uses
+a shared GitHub identity, record the reviewer identity, revision and verdict in the PR comment;
+do not claim a native approval that did not occur. This rule never grants owner-only approval,
+release, or merge authority beyond [review and merge](review-and-merge.md).
 
 ## The brief
 
