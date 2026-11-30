@@ -153,6 +153,14 @@ Send the verdict and the comment link, or the place of the review, to the person
 
 For a re-review, post a new comment at the new head. State each earlier finding as fixed or open. Write it as `- <ID>, <short title>: **fixed**.` or `**open**.`, or as a table row with a Fixed or Open cell. Check the delta and the code it touches.
 
+## Independent reviewer
+
+When the implementer spawns you as an independent reviewer, work in a separate context and give your
+own verdict. Do not edit the implementation or fix your own review findings. Bind the verdict to the
+exact head SHA or stable artifact revision. On subsequent rounds verify earlier findings and inspect
+the updated diff for regressions. Approval of an older head never covers a newer one. The author
+starts a new reviewer for each revision under the [independent review loop](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md#independent-review-loop).
+
 ## Self-review
 
 The author uses the same steps on their own change before they open the pull request. The author fixes each finding. A self-review never replaces the review. The author never gives the verdict on, approves or merges their own pull request. Who may merge is in the [merge rule](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md#rules).
