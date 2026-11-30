@@ -12,6 +12,10 @@ Review on two axes:
 - Standards: does the change follow the documented rules?
 - Specification: does the change do what the issue asked for?
 
+## Documentation review gate
+
+Before a verdict, repeat the [documentation-impact assessment](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md). Check all three audiences, the affected documentation, evidence and explicit owner approval. If any applicable documentation is missing or unverified, report the finding. Do not treat the author's review as independent approval.
+
 ## Why two axes
 
 A change can pass one axis and fail the other. Code can follow every rule and do the wrong thing. Code can do the right thing and break the rules. Report the two axes separately, so that one axis does not hide the other. Do not merge or re-rank findings across the axes.

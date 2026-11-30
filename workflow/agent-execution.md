@@ -12,6 +12,8 @@ Inspect the repository before editing it. Scope the investigation to the task.
   Follow [agent-specific threats](../coding/threat-modeling.md#agent-specific-threats).
 - Keep existing uncommitted changes. Do not reset, overwrite, or stash another worker's changes.
 - Record assumptions that could change the implementation. Verify them before relying on them.
+- Assess documentation impact for users, developers and operators using [project documentation](../documentation/index.md).
+  Record affected audiences and no-change reasons during planning, even when the change does not edit documentation.
 
 ## While working
 
@@ -25,6 +27,8 @@ Inspect the repository before editing it. Scope the investigation to the task.
 ## Before handing off
 
 - Compare the final diff with the requested scope.
+- Repeat the [documentation-impact assessment](../documentation/index.md) before final review.
+  Update and verify affected documentation in the same change.
 - Run the relevant tests and [quality gates](../coding/quality-gates.md#rules).
 - State the actual branch, commit and remaining risks.
 - Report anything left unfinished without claiming completion.

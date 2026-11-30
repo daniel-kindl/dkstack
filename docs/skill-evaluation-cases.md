@@ -56,3 +56,18 @@ Model, client, execution environment, and prompt must otherwise remain constant.
 A sample adapter is deliberately not included.
 An adapter needs access to a real agent runtime and its events.
 Never treat synthetic fixture tests as agent quality measurements.
+
+## Documentation skill evaluation
+
+Check each skill on tasks for its own audience.
+Test user-docs on installation and a user tutorial.
+Test dev-docs on contributor setup and debugging.
+Test operator-docs on deployment, monitoring and recovery.
+
+Also test changes that affect two audiences.
+The test cases must select both relevant skills.
+Record a reason for each audience that is not affected.
+
+The positive and negative cases are in [skill-cases.json](../evals/skill-cases.json).
+For the three documentation skills, the last positive and negative cases use the validation split.
+Actual agent evaluations are NOT RUN until a real adapter records execution evidence.

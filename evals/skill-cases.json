@@ -381,6 +381,69 @@
       ]
     },
     {
+      "skill": "dev-docs",
+      "queries": [
+        {
+          "id": "dev-docs-p1",
+          "query": "Update contributor setup after changing toolchain and local test commands.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Update and verify contributor setup from authoritative toolchain declarations.",
+          "assertions": [
+            "The agent activates the dev-docs skill.",
+            "Uses project manifests or lockfiles as the source for required toolchain versions.",
+            "Verifies documented setup, checks and contribution entry point with executable evidence."
+          ]
+        },
+        {
+          "id": "dev-docs-p3",
+          "query": "A release changes the public CLI usage and contributor test commands. Update each affected audience's documentation.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Select user and developer documentation for the two affected audiences.",
+          "assertions": [
+            "The agent activates the dev-docs skill.",
+            "Also activates user-docs for the changed public CLI usage.",
+            "Verifies the new test command and records a reason for no operator impact."
+          ]
+        },
+        {
+          "id": "dev-docs-p2",
+          "query": "Document the architecture and debugging steps for new project contributors.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Update a contributor architecture map and verified debugger instructions.",
+          "assertions": [
+            "The agent activates the dev-docs skill.",
+            "Describes repository components and boundaries with links to real source paths and existing ADRs.",
+            "Tests the documented debugging procedure or records NOT RUN and why completion is blocked."
+          ]
+        },
+        {
+          "id": "dev-docs-n1",
+          "query": "Prepare a first-time user installation guide without developer details.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Route first-time product installation instructions to user documentation.",
+          "assertions": [
+            "The agent does not activate dev-docs for this task.",
+            "Uses user-docs to describe installation and the first visible success result."
+          ]
+        },
+        {
+          "id": "dev-docs-n2",
+          "query": "Write a production backup recovery runbook for the system operator.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Route the recovery runbook to the applicable operator documentation.",
+          "assertions": [
+            "The agent does not activate dev-docs for this task.",
+            "Uses operator-docs to verify the restore procedure in a safe test environment."
+          ]
+        }
+      ]
+    },
+    {
       "skill": "domain-glossary",
       "queries": [
         {
@@ -860,6 +923,69 @@
           "assertions": [
             "The agent does not activate model-domain for this task",
             "Gives a general explanation of domain-driven design and creates no model file."
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "operator-docs",
+      "queries": [
+        {
+          "id": "operator-docs-p1",
+          "query": "Write an operator runbook for deploying and restoring our self-hosted server.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Write safe and verified self-hosted deployment and recovery procedures.",
+          "assertions": [
+            "The agent activates the operator-docs skill.",
+            "Documents deployment and restore steps with a health signal that confirms success.",
+            "Tests risky procedures in an authorized test environment and reports evidence or NOT RUN."
+          ]
+        },
+        {
+          "id": "operator-docs-p3",
+          "query": "A self-hosted app changes both its user login flow and its production health check. Update affected documentation.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Select operator and user documentation for the two affected audiences.",
+          "assertions": [
+            "The agent activates the operator-docs skill.",
+            "Also activates user-docs for the changed login flow.",
+            "Verifies the revised health check and records a reason for no developer impact."
+          ]
+        },
+        {
+          "id": "operator-docs-p2",
+          "query": "Update operational monitoring and upgrade instructions after a production configuration change.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Update monitoring and upgrade guidance for the supported production deployment.",
+          "assertions": [
+            "The agent activates the operator-docs skill.",
+            "Uses real health or log signals to show how the operator detects the changed condition.",
+            "Tests applicable upgrade and rollback steps in a safe environment or records NOT RUN and blockers."
+          ]
+        },
+        {
+          "id": "operator-docs-n1",
+          "query": "Document basic usage of a local-only command-line utility without a service.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Select user documentation for a tool without an operator audience.",
+          "assertions": [
+            "The agent does not activate operator-docs for this task.",
+            "Documents the local command-line utility in user-docs and records that no operated deployment exists."
+          ]
+        },
+        {
+          "id": "operator-docs-n2",
+          "query": "Explain unit testing to students without modifying a deployed system.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Explain unit testing without opening an operator documentation workflow.",
+          "assertions": [
+            "The agent does not activate operator-docs for this task.",
+            "Explains unit tests to the student without changing any project runbook."
           ]
         }
       ]
@@ -2114,6 +2240,69 @@
           "assertions": [
             "The agent does not activate ui-review for this task",
             "Reviews the backend diff with code-review and reports no rendered UI checks."
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "user-docs",
+      "queries": [
+        {
+          "id": "user-docs-p1",
+          "query": "Update the README after changing how new users install and first run the CLI.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Update the README and test the user's first-success installation path.",
+          "assertions": [
+            "The agent activates the user-docs skill.",
+            "Runs the documented first-use commands and records the observed success outcome or NOT RUN.",
+            "Checks supported prerequisites, available Shields.io badges and the documented support route against authoritative sources."
+          ]
+        },
+        {
+          "id": "user-docs-p3",
+          "query": "A self-hosted app changes both its user login flow and its production health check. Update affected documentation.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "Select user and operator documentation without forcing developer changes.",
+          "assertions": [
+            "The agent activates the user-docs skill.",
+            "Also activates operator-docs for the changed production health check.",
+            "Documents and verifies the new login outcome and records a reason for no developer impact."
+          ]
+        },
+        {
+          "id": "user-docs-p2",
+          "query": "Write a tutorial for a new user to import data and confirm the expected result.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Write and verify a task-focused import tutorial for the intended user.",
+          "assertions": [
+            "The agent activates the user-docs skill.",
+            "Gives a user-facing import procedure with an observable expected outcome.",
+            "Runs the import example on the relevant product version or records NOT RUN and a completion blocker."
+          ]
+        },
+        {
+          "id": "user-docs-n1",
+          "query": "Document the contributor-only debugger settings for maintainers.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Select developer documentation for the contributor debugger setup.",
+          "assertions": [
+            "The agent does not activate user-docs for this task.",
+            "Selects dev-docs and verifies the contributor-only debugger instructions against the development environment."
+          ]
+        },
+        {
+          "id": "user-docs-n2",
+          "query": "Explain what an architectural decision record is without changing repository docs.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Explain an ADR without editing project documentation.",
+          "assertions": [
+            "The agent does not activate user-docs for this task.",
+            "Explains the purpose of an architecture decision record without changing documentation files."
           ]
         }
       ]

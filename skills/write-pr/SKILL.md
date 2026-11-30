@@ -72,6 +72,10 @@ When tests prove the behavior, list those tests in Evidence.
 [Review and merge](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md)
 requires that list.
 
+## Documentation impact
+
+Record users, developers and operators separately. List affected paths and verification evidence. Give a short reason for each unaffected audience. State whether operator documentation applies. Link explicit owner approval or write AWAITING OWNER APPROVAL. See [project documentation](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md).
+
 ## Risk and rollback
 
 Consider the merge risk for every pull request.

@@ -17,6 +17,15 @@ Closes #
 - Observability: <events added or changed>, or none, <reason>
 - Visual verification: <PASS, FAIL or NOT RUN>, <evidence>. Only for a rendered UI change.
 
+## Documentation impact
+
+<!-- Check all three audiences before final review. Note which documentation skills ran. -->
+
+- Users: affected and verified, or no impact because ...
+- Developers: affected and verified, or no impact because ...
+- Operators: applicable or not applicable. If applicable, affected and verified, or no impact because ...
+- Approval: AWAITING OWNER APPROVAL, or link the owner's explicit approval of the reviewed revision.
+
 ## Risk and rollback
 
 <!-- One short sentence when the risk is low. Name blast radius, migration, and rollback only when they matter. -->

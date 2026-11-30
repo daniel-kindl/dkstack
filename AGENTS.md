@@ -57,6 +57,7 @@ Every rule in [workflow/safety.md](workflow/safety.md) is a hard limit. For exam
 
 - [docs/index.md](docs/index.md): Setup, skill installation and version guidance.
 - [architecture/index.md](architecture/index.md): Architecture principles.
+- [documentation/index.md](documentation/index.md): Audience-based project documentation and verification.
 - [coding/index.md](coding/index.md): Coding standards and practices.
 - [tdd/index.md](tdd/index.md): Test-driven development.
 - [learning/index.md](learning/index.md): Adaptive learning principles and standards.
