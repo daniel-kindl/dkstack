@@ -155,7 +155,9 @@ A report from a subagent is a claim. It is level 1, Stated, in
 - If you cannot find a fact at its source, do not use it, and say so.
 - Keep the reports of independent checks separate. Do not merge or re-rank them unless the skill
   says so.
-- The lead writes the result, does each action and talks to the owner.
+- The lead writes the overall result and talks to the owner. A designated independent reviewer
+  writes its own review result and may post that review or merge only as permitted by the
+  [review and merge rules](review-and-merge.md).
 
 ## In a skill
 
