@@ -63,3 +63,25 @@ test("no rule tells the author to ask whether to fix a finding", async () => {
     assert.doesNotMatch(await flat(file), /(?<!not )ask (the owner )?(whether|if) (to|you should) fix/i, file);
   }
 });
+
+test("the author starts fresh independent review after every changed revision", async () => {
+  const subagents = await flat("workflow/subagents.md");
+  const review = await flat("workflow/review-and-merge.md");
+  const skill = await flat("skills/code-review/SKILL.md");
+  assert.match(subagents, /author starts independent review/);
+  assert.match(subagents, /Start a separate reviewer subagent/);
+  assert.match(subagents, /Start a fresh independent reviewer for the changed revision/);
+  assert.match(subagents, /Never reuse approval for another revision/);
+  assert.match(subagents, /repeated rounds without progress/);
+  assert.match(subagents, /self-review is not independent review/);
+  assert.match(subagents, /Owner-only approvals and release authority never pass to subagents/);
+  assert.match(review, /reviewer must not have implemented the change/);
+  assert.match(skill, /Do not edit the implementation or fix your own review findings/);
+});
+
+test("the independent review fallback cannot turn into self-approval", async () => {
+  const subagents = await flat("workflow/subagents.md");
+  assert.match(subagents, /request review from another agent session or a human/);
+  assert.match(subagents, /fallback never substitutes for the independent review/);
+  assert.match(subagents, /Do not claim a native approval that did not occur/);
+});

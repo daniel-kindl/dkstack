@@ -18,11 +18,17 @@ keeps the review and merge rules.
   run as NOT RUN. Reason: the reviewer must know what was tested.
 - The review gives one verdict: APPROVE-RECOMMENDED, CHANGES-REQUESTED or BLOCKED. Reason: one
   verdict tells the author the next step.
+- The author starts an independent reviewer after completing the change and self-review.
+  Supply the issue, diff, rules, head SHA and check evidence. The reviewer must not have
+  implemented the change. See [independent review loop](subagents.md#independent-review-loop).
 - After a verdict that is not APPROVE-RECOMMENDED, the author fixes each finding of every severity
   with [tdd-loop](../skills/tdd-loop/SKILL.md). Then the author gets a new independent review of
   the new head. Repeat until the verdict is APPROVE-RECOMMENDED. Do not ask the owner whether to
   fix a finding. Ask the owner only for a decision that only the owner can make. If you think
   that a finding is wrong, give the evidence on the pull request. The next review decides.
+  The author starts each subsequent reviewer without waiting for routine owner instructions. A new
+  commit invalidates a prior passing verdict for the old head. If review cannot proceed or successive
+  rounds make no progress, report the blocker instead of claiming approval.
   Reason: a finding that is not fixed reaches `main`, and a question about each fix stops the
   work.
 - The reviewer merges only the head that they reviewed. The reviewer merges only when the review
