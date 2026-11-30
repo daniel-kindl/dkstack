@@ -12,6 +12,8 @@ change that a consumer must act on has a "Consumer action:" line.
 
 ### Added
 
+- Specification structural validation, examples and adoption guidance (#404).
+
 - Specification authoring skill, adaptable template, and design audit (#402, parent #396).
 
 - Agent Skills interoperability guide, offline skill bundles and a pinned core specification check (#383).
