@@ -155,7 +155,7 @@ For a re-review, post a new comment at the new head. State each earlier finding 
 
 ## Independent reviewer
 
-When the implementer spawns you as an independent reviewer, work in a separate context and give your
+When the author starts you as an independent reviewer, work in a separate context and give your
 own verdict. Do not edit the implementation or fix your own review findings. Bind the verdict to the
 exact head SHA or stable artifact revision. On subsequent rounds verify earlier findings and inspect
 the updated diff for regressions. Approval of an older head never covers a newer one. The author
