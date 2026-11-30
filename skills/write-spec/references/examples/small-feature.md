@@ -1,7 +1,7 @@
 # Persist a note title
 
 - Related area/domain: notes / editing
-- Complexity: Low. one local persistence path
+- Complexity: Low (one local persistence path)
 - Specification version: 0.1
 - Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
 - Author: example author
@@ -30,7 +30,7 @@ Blockers: none
 - C-001: Retain the current note identifier and storage format.
 
 ## 6. High-level architecture and codebase context
-Use the existing editor and repository contract. no new storage service.
+Use the existing editor and repository contract. Do not add a new storage service.
 
 ## 7. High-level implementation sequence
 Validate title input, update the existing durable record, expose save failures to the caller.

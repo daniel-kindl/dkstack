@@ -1,8 +1,8 @@
 # <Specification title>
 
 - Related area/domain: <area>
-- Complexity: <Low | Medium | High | Very High. short reason>
-- Specification version: <0.1 draft. 1.0 first approved. etc.>
+- Complexity: <Low | Medium | High | Very High> (<short reason>)
+- Specification version: <0.1 draft, 1.0 first approved, etc.>
 - Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
 - Author: <author>
 - Revision date: <ISO date>
@@ -30,8 +30,10 @@ In scope: <bounded behaviors>.
 Out of scope: <explicit non-goals>.
 Owner decisions: <D-001, decision, source>.
 Assumptions: <A-001, evidence or path to resolution>.
-Open questions: none (else this remains DRAFT).
-Blockers: none (else this remains DRAFT).
+Open questions: none
+Blockers: none
+
+<!-- Keep as DRAFT if any question or blocker remains. -->
 
 ## 5. Requirements and constraints
 
@@ -41,11 +43,11 @@ Blockers: none (else this remains DRAFT).
 
 ## 6. High-level architecture and codebase context
 
-<Current components and boundaries. proposed impact. critical contracts and decisions. Reference existing architecture rather than rewriting it.>
+<Current components and boundaries. Proposed impact. Critical contracts and decisions. Reference existing architecture rather than rewriting it.>
 
 ## 7. High-level implementation sequence
 
-<Short ordered outcome-level sequence. leave concrete tasks, tests, commits and ownership to plan-work.>
+<Short ordered outcome-level sequence. Leave concrete tasks, tests, commits and ownership to plan-work.>
 
 ## 8. Evidence-based definition of done
 

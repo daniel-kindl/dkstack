@@ -1,7 +1,7 @@
 # Offline inventory organizer
 
 - Related area/domain: inventory
-- Complexity: High. a new application with local storage and import contracts
+- Complexity: High (new application with local storage and import contracts)
 - Specification version: 0.1
 - Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
 - Author: example author

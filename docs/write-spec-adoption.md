@@ -4,7 +4,7 @@ Follow the [skill](../skills/write-spec/SKILL.md) and its single [template](../s
 
 ## Start
 
-Use `write-spec` for a new product, technical integration or bounded feature that needs a written specification. The agent chooses project-level or tactical scope. Clarification precedes authoring. independent review precedes owner approval. planning follows **explicit approval**.
+Use `write-spec` for a new product, technical integration or bounded feature that needs a written specification. The agent chooses project-level or tactical scope. Clarification precedes authoring. Independent review precedes owner approval. Planning follows **explicit approval**.
 
 Store the current approved text in the issue body when GitHub Issues is available. Preserve each approved full version in a distinct issue comment and link approval to that exact snapshot. In local repositories use an identified canonical file and a versioned Git commit. Isolate substantive drafts from approved baselines.
 
@@ -33,4 +33,4 @@ The [Agent Skills interoperability guide](agent-skills-compatibility.md) defines
 - [New product](../skills/write-spec/references/examples/new-product.md)
 - [External integration and failures](../skills/write-spec/references/examples/integration.md)
 
-Examples are draft demonstrations. none is owner-approved for implementation.
+Examples are draft demonstrations. None is owner-approved for implementation.
