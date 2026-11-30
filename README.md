@@ -46,20 +46,22 @@ Give your agent a task in your project.
 The [triage skill](skills/triage/SKILL.md) selects the rules and skills for that task.
 Rules set the standards. Skills give the agent steps to follow.
 
-| Your task | Skill |
+| Your task | Start here |
 | --- | --- |
-| Plan a feature before writing code. | [plan-work](skills/plan-work/SKILL.md) |
+| Define requirements before planning. | [write-spec](skills/write-spec/SKILL.md) |
+| Plan a change in reviewable steps. | [plan-work](skills/plan-work/SKILL.md) |
 | Implement a change with tests. | [tdd-loop](skills/tdd-loop/SKILL.md) |
-| Review a pull request. | [code-review](skills/code-review/SKILL.md) |
-| Check an interface for accessibility. | [ui-review](skills/ui-review/SKILL.md) |
+| Design or review a user interface. | [ui-design](skills/ui-design/SKILL.md) · [ui-review](skills/ui-review/SKILL.md) |
+| Review a pull request and its wider effects. | [code-review](skills/code-review/SKILL.md) |
+| Update a README or project guide. | [user-docs](skills/user-docs/SKILL.md) · [dev-docs](skills/dev-docs/SKILL.md) |
 | Set up repository checks and versioning. | [bootstrap](skills/bootstrap/SKILL.md) |
 
 [Browse all skills](skills/index.md) for architecture, writing, learning, and other tasks.
-See [how project rules work with dkstack](AGENTS.md#precedence).
+See [how project rules work with dkstack](AGENTS.md#precedence). A specification needs [independent review and owner approval](docs/write-spec-adoption.md) before planning.
 
 ## Release status
 
-Use `v1` for compatible releases.
+Use `v1` for compatible releases. `main` contains unreleased changes.
 Read the [latest release notes](https://github.com/daniel-kindl/dkstack/releases/latest) or [choose a fixed version](docs/index.md#follow-versions).
 
 <a id="install-the-skills"></a>
@@ -76,6 +78,9 @@ Read the [latest release notes](https://github.com/daniel-kindl/dkstack/releases
 | Install optional skills. | [Skill installation](docs/index.md#install-the-skills) |
 | Build offline skill bundles and check interoperability. | [Agent Skills guide](docs/agent-skills-compatibility.md) |
 | Find guidance for code, tests, UI, and other work. | [Rule directory](docs/index.md#what-is-in-each-section) |
+| Choose a workflow for a task. | [Task guide](docs/index.md#choose-a-workflow) |
+| Write and validate a software specification. | [Specification guide](docs/write-spec-adoption.md) |
+| Keep project documentation current. | [Documentation rules](documentation/index.md) |
 | Propose a change or run repository checks. | [Contribution guide](CONTRIBUTING.md) |
 | Use the logos, icons, or banners. | [Brand assets](assets/brand/README.md) |
 
