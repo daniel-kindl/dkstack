@@ -94,8 +94,7 @@ Local implementation choices inside approved boundaries do not need a new specif
 
 ## Subagents
 
-Do not start subagents for this skill.
-Reason: one author owns the specification, while another agent must review it independently.
+Do not start subagents for this skill. Reason: one author owns the specification. A separate agent must independently review it.
 See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
 
 ## Output
