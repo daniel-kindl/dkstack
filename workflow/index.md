@@ -22,8 +22,10 @@ These rules prevent real damage in a shared repository. Read them before you cha
    [issues.md](issues.md).
 2. The author does the work on one branch and opens one pull request. The task and the skills that
    [triage](../skills/triage/SKILL.md) selects tell the author what to do.
-3. An agent that is not the author reviews the pull request. If the verdict is not
-   APPROVE-RECOMMENDED, the author fixes each finding and gets a new review. See the
+3. The author starts an independent reviewer subagent, or arranges an external reviewer if the
+   client cannot spawn one. On findings, the author fixes the change and starts a fresh review
+   for the new head. Repeat without routine owner handoffs until approved or genuinely blocked.
+   See the [independent review loop](subagents.md#independent-review-loop) and
    [fix loop](review-and-merge.md#rules).
 4. The reviewer merges as the [merge rule](review-and-merge.md#rules) says. The author never
    merges. The [owner](safety.md#owner) may also merge.
