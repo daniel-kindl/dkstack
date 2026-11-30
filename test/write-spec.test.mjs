@@ -12,18 +12,18 @@ test("all three formats remain structurally valid but unapproved", async () => {
     const result = validateSpec(spec);
     assert.deepEqual(result.errors, [], file + ": " + result.errors.join("; "));
     assert.equal(result.ready, false);
-    assert.equal(result.status, "DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION");
+    assert.equal(result.status, "DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION");
   }
 });
 
 test("approval needs an independent review and exact snapshot", async () => {
   const spec = await readFile(new URL("small-feature.md", root), "utf8");
-  const premature = validateSpec(spec.replace("DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION", "APPROVED"));
+  const premature = validateSpec(spec.replace("DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION", "APPROVED"));
   assert.match(premature.errors.join(" "), /Independent review/);
   assert.match(premature.errors.join(" "), /owner approval/);
   assert.match(premature.errors.join(" "), /Approved snapshot/);
   const approved = spec
-    .replace("DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION", "APPROVED")
+    .replace("DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION", "APPROVED")
     .replace("Approval reference: none", "Approval reference: owner comment URL at exact snapshot")
     .replace("Independent review: none", "Independent review: separate agent review URL")
     .replace("- Independent review: separate agent review URL", "- Independent review: separate agent review URL\n- Approved snapshot: issue comment URL with full immutable-by-policy version");
@@ -44,7 +44,7 @@ test("missing sections, metadata, versions, and invalid complexity fail", async 
 
 test("ready revisions reject open questions and blockers", async () => {
   const spec = await readFile(new URL("small-feature.md", root), "utf8");
-  const ready = spec.replace("DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION", "REVIEWED — AWAITING OWNER APPROVAL")
+  const ready = spec.replace("DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION", "REVIEWED - AWAITING OWNER APPROVAL")
     .replace("Independent review: none", "Independent review: independent review link")
     .replace("Open questions: none", "Open questions: Q-001 requires owner decision")
     .replace("Blockers: none", "Blockers: evidence missing");
@@ -56,7 +56,7 @@ test("ready revisions reject open questions and blockers", async () => {
 test("rejects duplicated and untraced IDs and unsafe states", async () => {
   const spec = await readFile(new URL("small-feature.md", root), "utf8");
   const broken = spec
-    .replace("DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION", "FINAL")
+    .replace("DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION", "FINAL")
     .replace("R-002:", "R-001:")
     .replace("AC-002:", "AC-001:")
     .replace("Trace: R-001 -> AC-001 -> follow-up work.", "no trace")
