@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile } from "./helpers.mjs";
 import { validateSpec } from "../skills/write-spec/scripts/check-spec.mjs";
 
 const root = new URL("../skills/write-spec/references/examples/", import.meta.url);
@@ -36,7 +35,7 @@ test("missing sections, metadata, versions, and invalid complexity fail", async 
   const broken = spec
     .replace("- Author: example author\n", "")
     .replace("Specification version: 0.1", "Specification version: v1")
-    .replace("Complexity: Low;", "Complexity: Unclear;")
+    .replace(/^- Complexity: Low\b/m, "- Complexity: Unclear")
     .replace("## 3. Use cases", "## Uses");
   const errors = validateSpec(broken).errors.join(" ");
   for (const expected of ["Author", "major.minor", "complexity", "Use cases"]) assert.ok(errors.includes(expected), expected);
