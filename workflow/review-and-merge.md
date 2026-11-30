@@ -18,7 +18,9 @@ keeps the review and merge rules.
   run as NOT RUN. Reason: the reviewer must know what was tested.
 - The review gives one verdict: APPROVE-RECOMMENDED, CHANGES-REQUESTED or BLOCKED. Reason: one
   verdict tells the author the next step.
-- The author orchestrates independent review. After implementation and self-review, start a separate reviewer subagent with the issue/specification, complete diff, applicable standards, exact head SHA and test evidence. The reviewer must not have implemented the reviewed change and must provide its own revision-bound verdict. See [independent review loop](subagents.md#independent-review-loop).
+- The author starts an independent reviewer after completing the change and self-review.
+  Supply the issue, diff, rules, head SHA and check evidence. The reviewer must not have
+  implemented the change. See [independent review loop](subagents.md#independent-review-loop).
 - After a verdict that is not APPROVE-RECOMMENDED, the author fixes each finding of every severity
   with [tdd-loop](../skills/tdd-loop/SKILL.md). Then the author gets a new independent review of
   the new head. Repeat until the verdict is APPROVE-RECOMMENDED. Do not ask the owner whether to
