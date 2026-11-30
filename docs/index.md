@@ -74,6 +74,10 @@ See [how consumers follow versions](adr/0001-how-consumers-follow-versions.md) f
 | Clear text and learning. | [Writing](../writing/index.md) · [Learning](../learning/index.md) |
 | Task instructions and practical advice. | [Skills](../skills/index.md) · [Tips](../tips/index.md) |
 
+## Specification writing
+
+- [Write-spec design and overlap audit](write-spec-design.md).
+
 ## Evaluations
 
 - Skill activation and behavior: [skill evaluation cases](skill-evaluation-cases.md).

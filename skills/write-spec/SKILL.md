@@ -1,43 +1,105 @@
 ---
 name: write-spec
-description: "Use when asked to write, draft, revise, or formalize a software specification for a feature, product, system, or integration before implementation. Produces a research-backed, testable and owner-approved specification. Triggers: write a spec, specification, product spec, feature requirements."
+description: "Use when asked to write, draft, revise, or formalize a software specification for a feature, product, system, or integration before implementation. Produces a research-backed, testable specification that needs independent review and explicit owner approval. Triggers: write a spec, specification, product spec, feature requirements."
 ---
 
 # Write a specification
 
-Define **what** must be built and how the outcome will be proved. Do not start implementation or substitute a plan for a specification. Use the one adaptable [template](references/spec-template.md). The design baseline is [issue #396](https://github.com/daniel-kindl/dkstack/issues/396), decisions D1-D18.
+Define what must be built and how to prove its outcome.
+Use the [single adaptable template](references/spec-template.md).
+The approved design is [issue #396](https://github.com/daniel-kindl/dkstack/issues/396), decisions D1-D18.
+Do not start implementation or substitute a plan for a specification.
 
-## Input and scope
+## Inputs and scope
 
-1. Read the owner's goal, applicable issue, agreed decisions, repository guidance, `CONTEXT.md`, existing specifications, interfaces and constraints.
-2. Run [clarify-intent](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/clarify-intent/SKILL.md) to settle intent and domain language. Reuse an already confirmed clarification; do not repeat its grilling session. When an owner-owned decision remains, return to that skill.
-3. Choose scope automatically: **project-level** for a new system or initial implementation; **tactical** for a bounded change to an existing system. Use the same template, with depth proportional to risk. Classify complexity as Low (local, known), Medium (multiple components or contracts), High (cross-system or material uncertainty), or Very High (multiple domains, substantial migration or irreversible risk). Take the highest applicable level; explain the classification briefly.
-4. Find existing source-of-truth specifications and select one coherent outcome. Do not restate an entire product specification for a tactical change.
+1. Read the owner goal, issue, prior decisions, existing specifications, code and `CONTEXT.md`.
+2. Apply [clarify-intent](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/clarify-intent/SKILL.md) before authoring.
+3. Choose project-level scope for a new system. Choose tactical scope for an existing bounded change.
+4. Classify complexity and explain the choice.
+
+Reuse confirmed clarification. Return owner-owned uncertainties to clarification without inventing decisions.
+Do not rewrite the entire product specification for a tactical change.
+
+Use the most severe applicable complexity level:
+
+- Low: local changes with known contracts.
+- Medium: several components or changed contracts.
+- High: cross-system dependencies or material uncertainty.
+- Very High: several domains, major migration, or hard-to-reverse impact.
 
 ## Research and specification
 
-1. Investigate uncertain technical claims independently in source, tests, documentation and authoritative current external references. Record source URLs, paths/versions and which claims each source supports. Mark unverified claims as draft assumptions, not facts. Never invent owner choices.
-2. Use the project's ubiquitous language. Apply [domain-glossary](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/domain-glossary/SKILL.md); use [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md) when domain rules change. Name any needed `CONTEXT.md` update.
-3. For structure or public contracts, use [apply-architecture](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/apply-architecture/SKILL.md). Use [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md) only for decisions that pass its ADR test. Use [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md) if the route remains unclear across sessions.
-4. Complete all eight mandatory template sections and header metadata. Omit irrelevant *conditional* sections. Begin with problem, goal, use cases and boundaries; keep the implementation sequence brief. Distinguish requirements (R-001), constraints (C-001), documented owner decisions (D-001), assumptions (A-001), non-goals, and open questions (Q-001). IDs must remain stable through revisions.
-5. For each applicable functional and non-functional requirement, state observable behavior, boundaries and measures. Include domain invariants, contract inputs/outputs, failure modes, retries, cancellation, security, performance and edge cases as relevant. Pair each requirement ID with a measurable acceptance criterion (AC-001) and a proof method; name exceptions explicitly. Check contradictory and duplicate requirements. Do not silently add scope.
-6. Write an evidence-based definition of done that proves the *outcome*, not only a green API response or a passing build. Subsequent implementation links work and evidence to the exact approved revision and requirement IDs.
+1. Verify technical claims against code, tests, documentation and current authoritative references.
+2. Apply existing domain language, models and architectural decisions.
+3. Complete the eight template sections, with depth proportional to risk.
+4. Link each requirement to measurable acceptance criteria and an evidence method.
+5. Check correctness, consistency, failure modes, edge cases and traceability.
 
-## Draft, review and approval
+Record sources with paths, versions or URLs. Label unsupported claims as draft assumptions.
+Never invent requirements or owner decisions.
 
-1. Persist a draft on the existing GitHub issue when supported; otherwise use a local file in the project's chosen specs location. If no approved baseline exists, the issue can hold a marked draft. Where an approved issue baseline exists, isolate proposed substantive changes in `DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION` comments; use a separate branch for local-file revisions.
-2. Evaluate readiness: **zero open questions, zero blockers**, all material claims sourced or explicitly resolved, all requirements testable and traceable, all applicable sections complete, no conflicts. Keep unresolved items visible but mark the specification **DRAFT**, never ready. Defined and constrained implementation discretion is not an unresolved spec question.
-3. Obtain an **independent agent** [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md) review of the authored specification before presenting it for approval. The author cannot be the reviewer. Resolve every material finding and get renewed review. If no independent reviewer is available, mark **BLOCKED** and report it, not self-review.
-4. Present the reviewed, persisted exact revision to the owner for **explicit approval**. Clarification, author access, silence, or independent review are not approval. No decomposition, [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md) or implementation before verified approval. Do not claim approval on behalf of the owner.
+Apply [domain-glossary](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/domain-glossary/SKILL.md) to terminology.
+Use [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md) for changed domain rules.
+Record required `CONTEXT.md` updates when terminology changes.
+
+Use [apply-architecture](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/apply-architecture/SKILL.md) for structural changes.
+Use [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md) only for qualifying durable decisions.
+Use [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md) when a large effort needs multi-session uncertainty mapping.
+
+Keep requirements, constraints, assumptions, decisions, non-goals and questions distinct.
+Use stable identifiers such as R-001, C-001, A-001, D-001, Q-001 and AC-001.
+Describe applicable interfaces, invariants, security, performance, compatibility, failures and dependencies.
+Keep the high-level sequence short. Detailed work breakdown belongs to [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md).
+
+## Draft and review
+
+1. Persist the draft in the existing issue when supported. Otherwise use the project's local specification file.
+2. Resolve every open question and blocker before claiming readiness.
+3. Obtain independent [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md) review.
+4. Resolve findings, then present the exact revision for explicit owner approval.
+5. Start decomposition and planning only after verified approval.
+
+A final specification has zero open questions and zero blockers.
+Independent review checks feasibility, scope, evidence, traceability, risks and completeness.
+An author cannot review their own specification.
+If independent review cannot occur, report BLOCKED. Do not claim a self-review passed.
+Clarification, silence and an agent account are never owner approval.
+Use [writing-check](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/writing-check/SKILL.md) before presenting text.
 
 ## Version and change control
 
-- Version the document independently of product SemVer. Use `0.1`, `0.2`, etc. for drafts and `1.0` for the first approved revision; `1.1` for non-substantive edits; `2.0` for a substantive change after `1.x`. Never promote a proposed major revision until it is reviewed and owner-approved.
-- Record author, date, revision, rationale, changed IDs, review evidence, exact approval reference and downstream work. Preserve prior approved snapshots: append-only full snapshot comments linked from GitHub issue history, or immutable Git commit/path references for local files. When Git is unavailable, retain separately named read-only dated full snapshots with hashes and a manifest; if preservation cannot be proved, block approval.
-- Keep the current approved issue body authoritative while a substantive draft is pending. On approval, append the complete approved snapshot comment first, then update the issue body and revision history to point to it; if either write fails, mark the transition incomplete and do not authorize the new revision. Approval must name the exact version and snapshot, not merely the issue.
-- Implementation changes within approved boundaries may proceed autonomously. Changes to approved scope, requirements, architecture, constraints or acceptance criteria require a substantive draft, new independent review and explicit owner reapproval; pause only affected work. Downstream issues and plans must reference the exact approved baseline and approval record.
-- After approval, hand off to decomposition as needed and [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md). The skill does not generate executable work breakdown or conduct its own independent review. Apply [writing-check](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/writing-check/SKILL.md) to the artifact.
+Use major.minor document versions, separate from product SemVer.
+Use 0.1 and later minor drafts before first approval.
+Use 1.0 for the first independently reviewed and owner-approved version.
+Use later minor versions for non-substantive edits.
+A substantive approved-scope change needs a proposed major revision, new review and owner reapproval.
+
+Keep the current approved text authoritative while a substantive draft is pending.
+Mark proposed drafts `DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION`.
+This ASCII status has the same meaning as the owner-approved draft marker.
+
+For issue-backed specifications, preserve every approved full snapshot in a separate append-only comment.
+Link explicit owner approval to the exact version and snapshot.
+After approval, update the issue body and revision history to point to that snapshot.
+Do not authorize a new baseline if its snapshot or issue update failed.
+
+For local files, preserve approved revisions through pinned commit and file references.
+Without version control, use dated full snapshots with hashes and a manifest.
+Block approval when a prior approved revision cannot be preserved.
+
+Record author, date, revision, rationale, changed IDs, review, approval and linked downstream work.
+Implementation issues and plans must reference the exact approved revision and approval evidence.
+Suspend only affected work when a substantive revision awaits renewed approval.
+Local implementation choices inside approved boundaries do not need a new specification.
+
+## Subagents
+
+Do not start subagents for this skill.
+Reason: one author owns the specification, while another agent must review it independently.
+See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
 
 ## Output
 
-Return the durable specification link, version, status (DRAFT / BLOCKED / REVIEWED — AWAITING OWNER APPROVAL / APPROVED), complexity, evidence sources, approval or blocker references, and the next authorized action. Do not report unrun checks as PASS.
+Return the durable link, document version, complexity, evidence and review/approval references.
+Use DRAFT, BLOCKED, REVIEWED AWAITING OWNER APPROVAL or APPROVED to describe the actual state.
+State the next authorized action. Mark checks that did not run as NOT RUN.

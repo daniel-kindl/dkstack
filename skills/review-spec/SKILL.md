@@ -10,7 +10,14 @@ A building block of [code-review](https://raw.githubusercontent.com/daniel-kindl
 
 ## Specification authoring review
 
-When [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) requests review **before owner approval**, check the persisted draft itself, not an implementation diff. Compare the eight mandatory sections with confirmed owner intent and source evidence. Check scope, consistency, measurable acceptance criteria, unique requirement IDs, trace links, domain rules, contracts, adverse cases, technical feasibility and truthful source citations. Require zero open questions and blockers for readiness; confirm version and draft isolation. Report exact findings and a verdict **READY FOR OWNER APPROVAL** or **BLOCKED** with sources. The reviewer must be independent of the author. Never self-review, treat review as owner approval or change a draft to approved. If no independent agent is available, report NOT RUN and BLOCKED. The existing code-review usage below is unchanged.
+When [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) requests review, check the authored draft rather than an implementation diff.
+Verify completeness, scope, sources, measurable criteria, trace links, risks and consistency.
+Require zero open questions and zero blockers before readiness.
+Check the exact revision and draft isolation.
+Report READY FOR OWNER APPROVAL or BLOCKED with evidence.
+The reviewer must be independent of the author.
+Do not treat review as owner approval.
+If an independent reviewer is unavailable, report NOT RUN and BLOCKED.
 
 ## Sources
 
