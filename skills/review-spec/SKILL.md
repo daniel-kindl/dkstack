@@ -8,6 +8,17 @@ user-invocable: false
 
 A building block of [code-review](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/code-review/SKILL.md). Use it alone, or as step 4 of code-review. Rate each finding with the [severity table](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/code-review/SKILL.md#severity). Write each finding in the [finding format](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/code-review/SKILL.md#output).
 
+## Specification authoring review
+
+When [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) requests review, check the authored draft rather than an implementation diff.
+Verify completeness, scope, sources, measurable criteria, trace links, risks and consistency.
+Require zero open questions and zero blockers before readiness.
+Check the exact revision and draft isolation.
+Report READY FOR OWNER APPROVAL or BLOCKED with evidence.
+The reviewer must be independent of the author.
+Do not treat review as owner approval.
+If an independent reviewer is unavailable, report NOT RUN and BLOCKED.
+
 ## Sources
 
 Find the specification in this order:

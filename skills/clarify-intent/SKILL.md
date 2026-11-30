@@ -17,6 +17,9 @@ Force clarification of requirements and domain language.
 4. Capture domain terms. Prefer the language of the problem. Check each term against `CONTEXT.md`. See [architecture/domain-languages.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/domain-languages.md).
 5. Only after the intent is clear, proceed to design or implementation.
 
+When a new specification is needed, pass confirmed goals and owner decisions to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md).
+Shared understanding does not approve the written specification.
+
 ## Subagents
 
 If you can start subagents, use them to answer the open questions that the repository can answer. Do steps 1 and 2 yourself. Then read the code and the docs at the same time, the code in one subagent and the docs in another subagent. Give each subagent a brief that is complete without your context:

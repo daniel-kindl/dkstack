@@ -26,6 +26,8 @@ change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
+- Specification review and approval gates guide clarification, domain modeling, route maps, and plans (#403).
+
 - `evals/engineering/README.md` links each scenario to the coding page that owns its rule (#399).
 - `coding/debugging.md` has an investigation method. Triage sends a bug to `investigate-bug` (#386).
 - The README leads with setup, a success check, and task examples (#381).

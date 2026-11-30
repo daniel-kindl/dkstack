@@ -9,6 +9,12 @@ Turn an approved goal into a plan. Another agent must be able to do the plan wit
 
 Put the plan where the task asks: in the issue, in the pull request or in the chat.
 
+Before planning from a specification, verify its exact approved version and preserved snapshot.
+Verify independent review and explicit owner approval of that revision.
+A draft or missing approval blocks the affected plan.
+Use [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) to obtain the approved baseline.
+When no specification applies, use the existing approved issue.
+
 ## Steps
 
 1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, use `clarify-intent`. If a map for the goal exists in `docs/maps/`, use the map. Take the goal, the acceptance criteria, the dependencies and the decisions from it. Invent none of them. See [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md). If the issue has a Domain model block, take its invariants as acceptance criteria. See [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md).

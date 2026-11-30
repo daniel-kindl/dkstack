@@ -33,6 +33,9 @@ Events: <each event, who raises it and who receives it>
 
 Write `none` for a part that the task does not need.
 
+When authoring a specification, pass the settled domain model and its invariants to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md).
+Domain modeling does not approve the specification.
+
 ## Subagents
 
 If you can start subagents, use one code reader to map the model that exists, before step 3. The reader does not draw boundaries or write the block. Give it a brief that is complete without your context:

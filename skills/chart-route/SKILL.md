@@ -32,6 +32,9 @@ The first session does steps 1 and 2. Each later session does steps 3 to 6 for o
 
 The checks are `scripts/check-maps.mjs`, `scripts/check-context.mjs` and `scripts/check-adrs.mjs`. [Bootstrap](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/bootstrap/SKILL.md) copies them into the repository.
 
+If a settled route requires a specification, pass it to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md).
+Wait for independent review and explicit owner approval before detailed implementation planning.
+
 ## Subagents
 
 If you can start subagents, use one for step 4 when the question needs research in the code or the docs. Do steps 1 to 3 yourself. Then start one subagent with a brief that is complete without your context:
