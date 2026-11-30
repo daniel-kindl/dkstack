@@ -69,5 +69,5 @@ The test cases must select both relevant skills.
 Record a reason for each audience that is not affected.
 
 The positive and negative cases are in [skill-cases.json](../evals/skill-cases.json).
-The last positive and negative case of each skill uses the validation split.
+For the three documentation skills, the last positive and negative cases use the validation split.
 Actual agent evaluations are NOT RUN until a real adapter records execution evidence.
