@@ -10,6 +10,8 @@ change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-30
+
 ### Added
 
 - Audience-based user, developer and operator documentation skills with impact assessments (#398).
@@ -888,7 +890,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/daniel-kindl/dkstack/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/daniel-kindl/dkstack/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/daniel-kindl/dkstack/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/daniel-kindl/dkstack/compare/v1.4.0...v1.5.0
