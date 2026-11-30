@@ -1,9 +1,9 @@
 # Idempotent event delivery integration
 
 - Related area/domain: event transport
-- Complexity: High; an external protocol and retry boundaries
+- Complexity: High. an external protocol and retry boundaries
 - Specification version: 0.1
-- Status: DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION
+- Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
 - Author: example author
 - Revision date: 2026-11-30
 - Approval reference: none
@@ -16,7 +16,7 @@ Transient network failures can cause a caller to retry a delivery that a receive
 The integration processes each logical event once despite duplicate delivery attempts.
 
 ## 3. Use cases
-First delivery succeeds; response is lost and the sender retries; receiver is temporarily unavailable; invalid payload arrives.
+First delivery succeeds. response is lost and the sender retries. receiver is temporarily unavailable. invalid payload arrives.
 
 ## 4. Scope and boundaries
 In scope: request identity, duplicate handling, and explicit error behavior.
@@ -28,7 +28,7 @@ Blockers: none
 - R-001: Repeated delivery of a committed event identifier has no second business effect. AC-001: Send the same event twice and verify a single durable effect. Trace: R-001 -> AC-001 -> follow-up work.
 - R-002: A transient failure before commit permits safe retry. AC-002: Inject a failure before commit, retry, and verify one effect. Trace: R-002 -> AC-002 -> follow-up work.
 - R-003: Invalid payloads do not produce side effects. AC-003: Send an invalid message and confirm no durable record was created. Trace: R-003 -> AC-003 -> follow-up work.
-- C-001: Retain the agreed event identifier across retries; do not claim transport-level exactly-once delivery.
+- C-001: Retain the agreed event identifier across retries. do not claim transport-level exactly-once delivery.
 
 ## 6. High-level architecture and codebase context
 At the receiver boundary, atomically persist event identity and effect. Specify timeout and error contracts with the external system before approval.
