@@ -2278,6 +2278,57 @@
       ]
     },
     {
+      "skill": "write-spec",
+      "queries": [
+        {
+          "id": "write-spec-p1",
+          "query": "Write a full product specification for an offline-first records app before planning the implementation.",
+          "should_trigger": true,
+          "split": "train",
+          "expected_output": "One adaptable specification with outcome, contracts, traceable criteria and approval gates.",
+          "assertions": [
+            "The agent activates the write-spec skill",
+            "Identifies project-level scope and writes all eight required sections.",
+            "Uses unique requirement and acceptance identifiers and waits for independent review and owner approval."
+          ]
+        },
+        {
+          "id": "write-spec-p2",
+          "query": "Draft the specification for adding retry-safe webhook delivery to our existing service, including partial failures.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "Tactical specification with failure cases and measurable criteria.",
+          "assertions": [
+            "The agent activates the write-spec skill",
+            "Selects tactical scope and covers retries, failure cases and interface contracts.",
+            "Does not mark a draft with unresolved decisions ready for approval."
+          ]
+        },
+        {
+          "id": "write-spec-n1",
+          "query": "Implement the already approved pagination ticket with tests first and open a pull request.",
+          "should_trigger": false,
+          "split": "train",
+          "expected_output": "Plan and implement the existing approved issue without drafting a new spec.",
+          "assertions": [
+            "The agent does not activate write-spec",
+            "Uses existing approved acceptance criteria for implementation and verification."
+          ]
+        },
+        {
+          "id": "write-spec-n2",
+          "query": "Explain how a requirements specification differs from an implementation plan, without writing either.",
+          "should_trigger": false,
+          "split": "validation",
+          "expected_output": "Conceptual explanation only, no artifact.",
+          "assertions": [
+            "The agent does not activate write-spec",
+            "Explains the difference and does not create, revise or persist a specification."
+          ]
+        }
+      ]
+    },
+    {
       "skill": "writing-check",
       "queries": [
         {

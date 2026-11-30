@@ -60,6 +60,7 @@ test("the repository skills use the folder layout and valid frontmatter", async 
     "verify-claim",
     "write-adr",
     "write-pr",
+    "write-spec",
     "writing-check",
   ]);
 });
