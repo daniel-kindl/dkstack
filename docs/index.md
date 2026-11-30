@@ -77,6 +77,7 @@ See [how consumers follow versions](adr/0001-how-consumers-follow-versions.md) f
 ## Specification writing
 
 - [Write-spec design and overlap audit](write-spec-design.md).
+- [Write-spec adoption and validation](write-spec-adoption.md).
 
 ## Evaluations
 
