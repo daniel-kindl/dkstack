@@ -1,9 +1,9 @@
 # <Specification title>
 
 - Related area/domain: <area>
-- Complexity: <Low | Medium | High | Very High; short reason>
-- Specification version: <0.1 draft; 1.0 first approved; etc.>
-- Status: DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION
+- Complexity: <Low | Medium | High | Very High or short reason>
+- Specification version: <0.1 draft or 1.0 first approved or etc.>
+- Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
 - Author: <author>
 - Revision date: <ISO date>
 - Approval reference: none (until explicit owner approval of this exact revision)
@@ -39,11 +39,11 @@ Blockers: none (else this remains DRAFT).
 
 ## 6. High-level architecture and codebase context
 
-<Current components and boundaries; proposed impact; critical contracts and decisions. Reference existing architecture rather than rewriting it.>
+<Current components and boundaries or proposed impact or critical contracts and decisions. Reference existing architecture rather than rewriting it.>
 
 ## 7. High-level implementation sequence
 
-<Short ordered outcome-level sequence; leave concrete tasks, tests, commits and ownership to plan-work.>
+<Short ordered outcome-level sequence or leave concrete tasks, tests, commits and ownership to plan-work.>
 
 ## 8. Evidence-based definition of done
 
