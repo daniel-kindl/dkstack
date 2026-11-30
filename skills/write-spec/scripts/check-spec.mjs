@@ -26,8 +26,8 @@ export function validateSpec(markdown) {
   });
   const status = field("Status");
   const approved = status === "APPROVED";
-  const ready = approved || status === "REVIEWED — AWAITING OWNER APPROVAL";
-  if (!/^(APPROVED|BLOCKED|DRAFT — NOT AUTHORIZED FOR IMPLEMENTATION|REVIEWED — AWAITING OWNER APPROVAL)$/.test(status)) {
+  const ready = approved || status === "REVIEWED - AWAITING OWNER APPROVAL";
+  if (!/^(APPROVED|BLOCKED|DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION|REVIEWED - AWAITING OWNER APPROVAL)$/.test(status)) {
     errors.push("Unknown or unsafe status");
   }
   if (ready) {
