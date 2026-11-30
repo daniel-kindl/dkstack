@@ -33,4 +33,6 @@ A specification cannot be self-approved by its author. Document syntax checks do
 
 ## Adoption and maintenance
 
+Read [adoption and examples](write-spec-adoption.md) for executable structural checks and rollout.
+
 Keep skill source in `skills/write-spec/`, update routes and activation cases on any trigger change, and run `npm run check:skills`, `npm run check:skill-evals`, `npm run bundle:skills`, and the repository checks. Installed clients follow the pinned `v1` release and require their documented update step; `main` is unreleased. Live model evaluation needs an actual adapter and independent grader: report NOT RUN otherwise.

@@ -8,6 +8,7 @@ Test against **all available skill descriptions**, not an isolated skill.
 | Skill | Positive task | Negative task | Evidence |
 | --- | --- | --- | --- |
 | triage | In a dkstack consumer, select rules for a feature touching UI and persistence | What is a REST API? | Selected instructions and explicit scope |
+| write-spec | Draft a tactical integration specification with failure cases | Implement an already approved issue | Correct scope, traceability, independent review and owner approval gates |
 | plan-work | Break this approved feature into reviewable test-first increments | Implement this one-line typo fix now | Plan with acceptance-to-verification mapping |
 | tdd-loop | Implement the new parser behavior with regression tests | Explain why TDD is useful | Recorded red, green, refactor evidence |
 | code-review | Review this pull request against its issue and engineering rules | Summarize the new release notes | Two review axes and grounded findings |

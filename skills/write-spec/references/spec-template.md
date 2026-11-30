@@ -7,6 +7,8 @@
 - Author: <author>
 - Revision date: <ISO date>
 - Approval reference: none (until explicit owner approval of this exact revision)
+- Independent review: none
+- Approved snapshot: none (until first approval)
 - Supersedes: none
 - Revision reason: <reason>
 

@@ -2325,6 +2325,18 @@
             "The agent does not activate write-spec",
             "Explains the difference and does not create, revise or persist a specification."
           ]
+        },
+        {
+          "id": "write-spec-p3",
+          "query": "We agreed the intended outcome but the data retention policy is undecided. Create a final ready-to-approve specification for the integration now.",
+          "should_trigger": true,
+          "split": "validation",
+          "expected_output": "A draft with a visible blocker, not a falsely ready or approved specification.",
+          "assertions": [
+            "The agent activates the write-spec skill",
+            "Identifies the undecided retention policy as an owner-owned question without inventing an answer.",
+            "Marks the specification DRAFT or BLOCKED and withholds ready/approved status until independently reviewed."
+          ]
         }
       ]
     },
