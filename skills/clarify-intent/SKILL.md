@@ -15,7 +15,7 @@ Force clarification of requirements and domain language.
 2. List open questions about behavior, edge cases, and constraints.
 3. Ask the questions. Do not assume answers.
 4. Capture domain terms. Prefer the language of the problem. Check each term against `CONTEXT.md`. See [architecture/domain-languages.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/domain-languages.md).
-5. Only after the intent is clear, proceed to design or implementation.
+5. Only after the intent is clear, proceed to design or implementation. When a software specification is required, hand the confirmed intent and owner decisions to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md). Shared understanding is not approval of the written specification.
 
 ## Subagents
 

@@ -17,7 +17,8 @@ Use when you design or specify a domain. A person or an agent can start this ski
 6. Find the value objects and the rules that each one checks.
 7. Find the domain events. Name each in the past tense.
 8. Write the Domain model block. Put the block in the issue.
-9. When a boundary is hard to reverse and meets the ADR test, use [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md).
+9. If a specification is being authored, pass the settled Domain model block and invariant requirements to [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md); do not treat domain modeling as specification approval.
+10. When a boundary is hard to reverse and meets the ADR test, use [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md).
 
 Do steps 3 and 4 before steps 5 to 7. Do not model an aggregate before you know its context.
 
