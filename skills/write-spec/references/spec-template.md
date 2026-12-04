@@ -3,7 +3,7 @@
 - Related area/domain: <area>
 - Complexity: <Low | Medium | High | Very High> (<short reason>)
 - Specification version: <0.1 draft, 1.0 first approved, etc.>
-- Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
+- Status: DRAFT
 - Author: <author>
 - Revision date: <ISO date>
 - Approval reference: none (until explicit owner approval of this exact revision)

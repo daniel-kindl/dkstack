@@ -3,7 +3,7 @@
 - Related area/domain: event transport
 - Complexity: High (external protocol and retry boundaries)
 - Specification version: 0.1
-- Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION
+- Status: DRAFT
 - Author: example author
 - Revision date: 2026-11-30
 - Approval reference: none

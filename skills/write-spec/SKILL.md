@@ -72,7 +72,7 @@ Use later minor versions for non-substantive edits.
 A substantive approved-scope change needs a proposed major revision, new review and owner reapproval.
 
 Keep the current approved text authoritative while a substantive draft is pending.
-Mark proposed drafts `DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION`.
+Mark proposed drafts `DRAFT`.
 This ASCII status has the same meaning as the owner-approved draft marker.
 
 For issue-backed specifications, preserve every approved full snapshot in a separate append-only comment.
