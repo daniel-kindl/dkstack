@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
 ### Added
 
 - dk-setup and the migration in ADR 0002 find the copies of the v1 scripts and their CI steps. The owner keeps, replaces or removes each copy. Removing a copy removes a quality gate (#419).
@@ -932,7 +934,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/daniel-kindl/dkstack/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/daniel-kindl/dkstack/compare/v1.8.0...v2.0.0
 [1.8.0]: https://github.com/daniel-kindl/dkstack/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/daniel-kindl/dkstack/compare/v1.6.0...v1.7.0
