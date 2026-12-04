@@ -11,7 +11,7 @@
 // Options:
 //   --approvals <0-10>    required approvals on the default branch (default 0)
 //   --checks <a,b>        required checks (default: the checks that ran on
-//                         the last commit of the default branch)
+//                         the last merged pull request)
 //   --tag-pattern <glob>  release tags to protect (default v*)
 
 import { spawnSync } from "node:child_process";

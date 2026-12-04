@@ -261,7 +261,7 @@ test("parseOptions rejects bad values", () => {
   assert.deepEqual(parseOptions(["a", "--checks", "x,y", "b"]).rest, ["a", "b"]);
 });
 
-test("readState reads each page of labels and the check runs of the default branch", async () => {
+test("readState reads each page of labels and the alert and protection settings", async () => {
   const state = bareRepo({ labels: Array.from({ length: 150 }, (_, i) => ({ name: `l${i}` })) });
   const { gh, calls } = fakeGitHub(state);
   const read = await readState(gh, REPO);
