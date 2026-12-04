@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { readFile } from "./helpers.mjs";
 import { validateSpec } from "../skills/dk-spec/scripts/check-spec.mjs";
 
@@ -75,4 +80,13 @@ test("the old long draft status is no longer accepted", async () => {
   const spec = await readFile(new URL("small-feature.md", root), "utf8");
   const old = validateSpec(spec.replace("Status: DRAFT\n", "Status: DRAFT - NOT AUTHORIZED FOR IMPLEMENTATION\n"));
   assert.match(old.errors.join(" "), /Unknown or unsafe status/);
+});
+
+test("check-spec runs when its skill folder is a symlink", () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const link = join(mkdtempSync(join(tmpdir(), "dk-spec-")), "dk-spec");
+  symlinkSync(join(repoRoot, "skills", "dk-spec"), link, "dir");
+  const r = spawnSync(process.execPath, [join(link, "scripts", "check-spec.mjs")], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Usage:/);
 });

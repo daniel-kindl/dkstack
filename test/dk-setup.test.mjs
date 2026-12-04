@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -407,4 +409,12 @@ test("plan prints Already set. for an ok item", async () => {
   const out = output();
   assert.equal(await run(["plan", REPO], gh, out.write), 0);
   assert.match(out.text(), /^ok {3}merge:squash-only {2}Already set\.$/m);
+});
+
+test("the script runs when its skill folder is a symlink", () => {
+  const link = join(mkdtempSync(join(tmpdir(), "dk-setup-")), "dk-setup");
+  symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "dir");
+  const r = spawnSync(process.execPath, [join(link, "scripts", "github-settings.mjs")], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Usage:/);
 });
