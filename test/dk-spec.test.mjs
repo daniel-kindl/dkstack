@@ -85,7 +85,7 @@ test("the old long draft status is no longer accepted", async () => {
 test("check-spec runs when its skill folder is a symlink", () => {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
   const link = join(mkdtempSync(join(tmpdir(), "dk-spec-")), "dk-spec");
-  symlinkSync(join(repoRoot, "skills", "dk-spec"), link, "dir");
+  symlinkSync(join(repoRoot, "skills", "dk-spec"), link, "junction");
   const r = spawnSync(process.execPath, [join(link, "scripts", "check-spec.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Usage:/);

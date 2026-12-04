@@ -413,7 +413,7 @@ test("plan prints Already set. for an ok item", async () => {
 
 test("the script runs when its skill folder is a symlink", () => {
   const link = join(mkdtempSync(join(tmpdir(), "dk-setup-")), "dk-setup");
-  symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "dir");
+  symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "junction");
   const r = spawnSync(process.execPath, [join(link, "scripts", "github-settings.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Usage:/);
