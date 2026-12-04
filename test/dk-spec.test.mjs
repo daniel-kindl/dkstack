@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile } from "./helpers.mjs";
+import { validateSpec } from "../skills/dk-spec/scripts/check-spec.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-import { validateSpec } from "../skills/dk-spec/scripts/check-spec.mjs";
 
 const root = new URL("../skills/dk-spec/references/examples/", import.meta.url);
 

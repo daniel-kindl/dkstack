@@ -24,7 +24,7 @@ for (const script of scripts) {
     assert.equal(r.stdout, "ok\n");
   });
 
-  // L1 on #418: with an argument, process.argv[1] is that argument, not a
+  // M1 on #418: with an argument, process.argv[1] is that argument, not a
   // file. The main-module check must not throw on it.
   test(`${script} can be imported from node -e with an argument that is not a file`, () => {
     const r = spawnSync(process.execPath, ["-e", `import("./${script}").then(() => console.log("ok"))`, "not-a-file"],
