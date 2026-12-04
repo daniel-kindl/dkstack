@@ -266,7 +266,10 @@ const ALL_RULES = [
   { type: "deletion" },
   { type: "non_fast_forward" },
   { type: "required_linear_history" },
-  { type: "pull_request", parameters: { required_approving_review_count: 1 } },
+  {
+    type: "pull_request",
+    parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, allowed_merge_methods: ["squash"] },
+  },
   { type: "required_status_checks", parameters: { required_status_checks: [{ context: "lint" }, { context: "test" }] } },
 ];
 
@@ -295,7 +298,7 @@ test("the plan lists each dkstack rule that the existing rulesets do not have", 
 });
 
 test("an extend item adds only the missing rules to the existing ruleset and keeps its other rules", async () => {
-  const pr = { type: "pull_request", parameters: { required_approving_review_count: 0, dismiss_stale_reviews_on_push: false } };
+  const pr = { type: "pull_request", parameters: { required_approving_review_count: 0, require_code_owner_review: true } };
   const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain([...CHECKS_ONLY, pr])] }));
   const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
   const extend = items["ruleset:extend:7"];
@@ -308,8 +311,37 @@ test("an extend item adds only the missing rules to the existing ruleset and kee
   assert.equal(rules.required_status_checks.strict_required_status_checks_policy, true);
   assert.deepEqual(rules.required_status_checks.required_status_checks.map((c) => c.context), ["test", "lint"]);
   assert.equal(rules.pull_request.required_approving_review_count, 1);
-  assert.equal(rules.pull_request.dismiss_stale_reviews_on_push, false);
+  assert.equal(rules.pull_request.require_code_owner_review, true);
+  assert.equal(rules.pull_request.dismiss_stale_reviews_on_push, true);
   assert.equal(extend.request.body.bypass_actors, undefined);
+});
+
+test("the plan compares stale review dismissal and squash merge only, and the extend item sets them", async () => {
+  const loose = {
+    type: "pull_request",
+    parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: false, allowed_merge_methods: ["merge", "squash", "rebase"] },
+  };
+  const rules = [...ALL_RULES.filter((r) => r.type !== "pull_request"), loose];
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain(rules)] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.equal(items["ruleset:default-branch"].status, "note");
+  assert.match(items["ruleset:default-branch"].text, /Missing rules: dismiss stale approvals on push, squash merge only\./);
+  const pr = items["ruleset:extend:7"].request.body.rules.find((r) => r.type === "pull_request").parameters;
+  assert.equal(pr.dismiss_stale_reviews_on_push, true);
+  assert.deepEqual(pr.allowed_merge_methods, ["squash"]);
+  assert.equal(pr.required_approving_review_count, 1);
+});
+
+test("squash merge only holds when the pull request rules together allow only squash", async () => {
+  const pr = (methods) => ({ type: "pull_request", parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, ...(methods ? { allowed_merge_methods: methods } : {}) } });
+  const base = ALL_RULES.filter((r) => r.type !== "pull_request");
+  const two = [protectMain([...base, pr(["merge", "squash"])]), { id: 9, name: "more", target: "branch", rules: [pr(["squash", "rebase"])] }];
+  const { gh } = fakeGitHub(bareRepo({ rulesets: two }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.equal(items["ruleset:default-branch"].status, "ok");
+  const open = fakeGitHub(bareRepo({ rulesets: [protectMain([...base, pr(undefined)])] }));
+  const openItems = byId(planSettings({ ...(await readState(open.gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.match(openItems["ruleset:default-branch"].text, /Missing rules: squash merge only\./);
 });
 
 test("an extend item adds a pull request rule and a check rule when the ruleset has none", async () => {

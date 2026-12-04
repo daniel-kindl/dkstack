@@ -376,11 +376,7 @@ function missingRules(have, want) {
     if (rule.type in SIMPLE_RULES) {
       if (of(rule.type).length === 0) missing.push({ rule, text: SIMPLE_RULES[rule.type] });
     } else if (rule.type === "pull_request") {
-      const count = rule.parameters.required_approving_review_count;
-      const best = Math.max(-1, ...of("pull_request").map((r) => r.parameters?.required_approving_review_count ?? 0));
-      if (best < count) {
-        missing.push({ rule, text: `a pull request for each change with ${count} required approvals` });
-      }
+      missing.push(...missingPullRequest(of("pull_request"), rule));
     } else {
       const contexts = new Set(
         of("required_status_checks").flatMap((r) => (r.parameters?.required_status_checks ?? []).map((c) => c.context)),
@@ -393,11 +389,44 @@ function missingRules(have, want) {
   return missing;
 }
 
+const MERGE_METHODS = ["merge", "squash", "rebase"];
+
+// Each pull request setting of dkstack that the pull request rules do not
+// have. GitHub applies each rule, so the strictest value of each setting
+// counts, and only the merge methods that each rule allows are allowed.
+function missingPullRequest(have, rule) {
+  const want = rule.parameters;
+  if (have.length === 0) {
+    return [{ rule, text: `a pull request for each change with ${want.required_approving_review_count} required approvals` }];
+  }
+  const params = have.map((r) => r.parameters ?? {});
+  const missing = [];
+  const count = Math.max(...params.map((p) => p.required_approving_review_count ?? 0));
+  if (count < want.required_approving_review_count) {
+    missing.push({
+      rule,
+      param: "required_approving_review_count",
+      text: `${want.required_approving_review_count} required approvals`,
+    });
+  }
+  if (!params.some((p) => p.dismiss_stale_reviews_on_push === true)) {
+    missing.push({ rule, param: "dismiss_stale_reviews_on_push", text: "dismiss stale approvals on push" });
+  }
+  const allowed = params.reduce(
+    (methods, p) => methods.filter((m) => (p.allowed_merge_methods ?? MERGE_METHODS).includes(m)),
+    MERGE_METHODS,
+  );
+  if (allowed.some((m) => m !== "squash")) {
+    missing.push({ rule, param: "allowed_merge_methods", text: "squash merge only" });
+  }
+  return missing;
+}
+
 // The rules of a ruleset with the missing rules added. No rule is removed or
 // lowered.
 function extendRules(rules, missing) {
   const result = structuredClone(rules);
-  for (const { rule, check } of missing) {
+  for (const { rule, check, param } of missing) {
     let own = result.find((r) => r.type === rule.type);
     if (check) {
       if (!own) {
@@ -405,10 +434,10 @@ function extendRules(rules, missing) {
         result.push(own);
       }
       own.parameters.required_status_checks.push({ context: check.context });
-    } else if (own) {
-      own.parameters = { ...own.parameters, required_approving_review_count: rule.parameters.required_approving_review_count };
-    } else {
+    } else if (!own) {
       result.push(structuredClone(rule));
+    } else if (param) {
+      own.parameters = { ...own.parameters, [param]: structuredClone(rule.parameters[param]) };
     }
   }
   return result;
