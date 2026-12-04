@@ -1,0 +1,410 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import {
+  LABELS,
+  makeGh,
+  parseOptions,
+  planSettings,
+  readState,
+  run,
+} from "../skills/dk-setup/scripts/github-settings.mjs";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const script = join(repoRoot, "skills", "dk-setup", "scripts", "github-settings.mjs");
+const REPO = "me/app";
+
+// A repository with nothing set up yet.
+function bareRepo(over = {}) {
+  return {
+    repo: {
+      default_branch: "main",
+      allow_squash_merge: true,
+      allow_merge_commit: true,
+      allow_rebase_merge: true,
+      delete_branch_on_merge: false,
+      security_and_analysis: {
+        secret_scanning: { status: "disabled" },
+        secret_scanning_push_protection: { status: "disabled" },
+      },
+    },
+    labels: [{ name: "bug" }, { name: "enhancement" }, { name: "question" }],
+    rulesets: [],
+    vulnerabilityReporting: false,
+    dependabotAlerts: false,
+    checks: ["test", "lint"],
+    pulls: [{ merged_at: null, head: { sha: "open1" } }, { merged_at: "2026-01-01T00:00:00Z", head: { sha: "abc" } }],
+    classicProtection: false,
+    ...over,
+  };
+}
+
+// A repository where each dkstack setting is in place.
+function doneRepo() {
+  return bareRepo({
+    repo: {
+      default_branch: "main",
+      allow_squash_merge: true,
+      squash_merge_commit_title: "PR_TITLE",
+      allow_merge_commit: false,
+      allow_rebase_merge: false,
+      delete_branch_on_merge: true,
+      security_and_analysis: {
+        secret_scanning: { status: "enabled" },
+        secret_scanning_push_protection: { status: "enabled" },
+      },
+    },
+    labels: LABELS.map((l) => ({ name: l.name })),
+    rulesets: [
+      { name: "dkstack: default branch", target: "branch" },
+      { name: "dkstack: release tags", target: "tag" },
+    ],
+    vulnerabilityReporting: true,
+    dependabotAlerts: true,
+  });
+}
+
+// A fake GitHub API that keeps state, so apply can read its own changes back.
+function fakeGitHub(state) {
+  const calls = [];
+  const gh = async ({ method = "GET", path, body }) => {
+    calls.push({ method, path, body });
+    const base = `repos/${REPO}`;
+    if (method === "GET" && path === base) return { status: 200, data: state.repo };
+    if (method === "PATCH" && path === base) {
+      const { security_and_analysis: sa, ...rest } = body;
+      Object.assign(state.repo, rest);
+      if (sa) Object.assign(state.repo.security_and_analysis, sa);
+      return { status: 200, data: state.repo };
+    }
+    const page = /^repos\/me\/app\/labels\?per_page=100&page=(\d+)$/.exec(path);
+    if (method === "GET" && page) {
+      const n = Number(page[1]);
+      return { status: 200, data: state.labels.slice((n - 1) * 100, n * 100) };
+    }
+    if (method === "POST" && path === `${base}/labels`) {
+      state.labels.push({ name: body.name });
+      return { status: 201, data: body };
+    }
+    const rename = /^repos\/me\/app\/labels\/(.+)$/.exec(path);
+    if (method === "PATCH" && rename) {
+      const label = state.labels.find((l) => l.name === decodeURIComponent(rename[1]));
+      label.name = body.new_name;
+      return { status: 200, data: label };
+    }
+    if (method === "GET" && path === `${base}/rulesets?per_page=100`) return { status: 200, data: state.rulesets };
+    if (method === "POST" && path === `${base}/rulesets`) {
+      state.rulesets.push({ name: body.name });
+      return { status: 201, data: body };
+    }
+    if (path === `${base}/private-vulnerability-reporting`) {
+      if (method === "PUT") state.vulnerabilityReporting = true;
+      return { status: 200, data: { enabled: state.vulnerabilityReporting } };
+    }
+    if (path === `${base}/vulnerability-alerts`) {
+      if (method === "PUT") state.dependabotAlerts = true;
+      return state.dependabotAlerts || method === "PUT" ? { status: 204, data: null } : { status: 404, data: null };
+    }
+    if (method === "GET" && path === `${base}/pulls?state=closed&per_page=20`) return { status: 200, data: state.pulls };
+    if (method === "GET" && path === `${base}/commits/abc/check-runs?per_page=100`) {
+      return { status: 200, data: { check_runs: state.checks.map((name) => ({ name })) } };
+    }
+    if (method === "GET" && path === `${base}/branches/main/protection`) {
+      return state.classicProtection ? { status: 200, data: {} } : { status: 404, data: { message: "Branch not protected" } };
+    }
+    throw new Error(`unexpected call ${method} ${path}`);
+  };
+  return { gh, calls };
+}
+
+const byId = (items) => Object.fromEntries(items.map((i) => [i.id, i]));
+
+test("the labels are the v1 type and priority labels", () => {
+  assert.deepEqual(
+    LABELS.map((l) => l.name),
+    [
+      "type:bug",
+      "type:feature",
+      "type:chore",
+      "type:refactor",
+      "type:docs",
+      "type:research",
+      "priority:p0",
+      "priority:p1",
+      "priority:p2",
+      "priority:p3",
+    ],
+  );
+  for (const label of LABELS) {
+    assert.match(label.color, /^[0-9a-f]{6}$/);
+    assert.ok(label.description.length > 0 && label.description.length <= 100);
+  }
+});
+
+test("a bare repository gets an add item for each setting", () => {
+  const items = byId(planSettings(bareRepo(), parseOptions([])));
+  for (const id of [
+    "label:type:feature",
+    "label:priority:p0",
+    "merge:squash-only",
+    "merge:delete-branch",
+    "security:secret-scanning",
+    "security:push-protection",
+    "security:vulnerability-reporting",
+    "security:dependabot-alerts",
+    "ruleset:default-branch",
+    "ruleset:release-tags",
+  ]) {
+    assert.equal(items[id]?.status, "add", id);
+  }
+});
+
+test("a set-up repository gets only ok items", () => {
+  const items = planSettings(doneRepo(), parseOptions([]));
+  assert.deepEqual(items.filter((i) => i.status !== "ok"), []);
+});
+
+test("a similar label can be renamed in place of a new label", () => {
+  const items = byId(planSettings(bareRepo(), parseOptions([])));
+  assert.equal(items["rename:bug"].status, "add");
+  assert.match(items["rename:bug"].text, /Rename bug to type:bug/);
+  assert.equal(items["rename:enhancement"].status, "add");
+  assert.equal(items["rename:documentation"], undefined);
+  assert.equal(items["rename:question"], undefined);
+});
+
+test("label names compare without case", () => {
+  const state = bareRepo({ labels: [{ name: "Type:Bug" }] });
+  const items = byId(planSettings(state, parseOptions([])));
+  assert.equal(items["label:type:bug"].status, "ok");
+});
+
+test("the default branch ruleset requires the checks of the last merged pull request, squash merge and no force-push", () => {
+  const items = byId(planSettings(bareRepo(), parseOptions([])));
+  const body = items["ruleset:default-branch"].request.body;
+  assert.equal(body.target, "branch");
+  assert.equal(body.enforcement, "active");
+  assert.deepEqual(body.bypass_actors, []);
+  assert.deepEqual(body.conditions.ref_name.include, ["~DEFAULT_BRANCH"]);
+  const rules = Object.fromEntries(body.rules.map((r) => [r.type, r.parameters ?? {}]));
+  assert.ok("deletion" in rules && "non_fast_forward" in rules && "required_linear_history" in rules);
+  assert.deepEqual(rules.pull_request.allowed_merge_methods, ["squash"]);
+  assert.equal(rules.pull_request.required_approving_review_count, 0);
+  assert.deepEqual(
+    rules.required_status_checks.required_status_checks.map((c) => c.context),
+    ["lint", "test"],
+  );
+  assert.match(items["ruleset:default-branch"].text, /Required checks: lint, test\./);
+});
+
+test("with no check on the last merged pull request, the ruleset requires no check and says so", () => {
+  const items = byId(planSettings(bareRepo({ checks: [] }), parseOptions([])));
+  const body = items["ruleset:default-branch"].request.body;
+  assert.ok(!body.rules.some((r) => r.type === "required_status_checks"));
+  assert.match(items["ruleset:default-branch"].text, /No check ran on the last merged pull request, so no check is required\./);
+});
+
+test("readState reads the checks of the last merged pull request", async () => {
+  const { gh, calls } = fakeGitHub(bareRepo());
+  const read = await readState(gh, REPO);
+  assert.deepEqual(read.checks, ["lint", "test"]);
+  assert.ok(calls.some((c) => c.path.includes("commits/abc/check-runs")));
+  const none = fakeGitHub(bareRepo({ pulls: [] }));
+  assert.deepEqual((await readState(none.gh, REPO)).checks, []);
+});
+
+test("other branch rulesets or classic protection make the branch item a note", () => {
+  const withRuleset = bareRepo({ rulesets: [{ name: "protect-main", target: "branch" }, { name: "tags", target: "tag" }] });
+  const items = byId(planSettings(withRuleset, parseOptions([])));
+  assert.equal(items["ruleset:default-branch"].status, "note");
+  assert.match(items["ruleset:default-branch"].text, /Already protected by: protect-main\. The script does not change these rules/);
+  assert.equal(items["ruleset:release-tags"].status, "note");
+  assert.match(items["ruleset:release-tags"].text, /Already protected by: tags\./);
+  const classic = byId(planSettings(bareRepo({ classicProtection: true }), parseOptions([])));
+  assert.equal(classic["ruleset:default-branch"].status, "note");
+  assert.match(classic["ruleset:default-branch"].text, /Already protected by: classic branch protection\./);
+});
+
+test("--checks and --approvals change the default branch ruleset", () => {
+  const options = parseOptions(["--checks", "validate", "--approvals", "1"]);
+  const items = byId(planSettings(bareRepo(), options));
+  const rules = Object.fromEntries(items["ruleset:default-branch"].request.body.rules.map((r) => [r.type, r.parameters ?? {}]));
+  assert.equal(rules.pull_request.required_approving_review_count, 1);
+  assert.deepEqual(rules.required_status_checks.required_status_checks, [{ context: "validate" }]);
+});
+
+test("the release tag ruleset blocks update and deletion of the tag pattern", () => {
+  const items = byId(planSettings(bareRepo(), parseOptions(["--tag-pattern", "release-*"])));
+  const body = items["ruleset:release-tags"].request.body;
+  assert.equal(body.target, "tag");
+  assert.deepEqual(body.conditions.ref_name.include, ["refs/tags/release-*"]);
+  assert.deepEqual(body.rules.map((r) => r.type).sort(), ["deletion", "non_fast_forward", "update"]);
+});
+
+test("an unreadable security setting is a note, not an add", () => {
+  const state = bareRepo();
+  delete state.repo.security_and_analysis;
+  const items = byId(planSettings(state, parseOptions([])));
+  assert.equal(items["security:secret-scanning"].status, "note");
+  assert.match(items["security:secret-scanning"].text, /cannot read/);
+});
+
+test("parseOptions rejects bad values", () => {
+  assert.throws(() => parseOptions(["--approvals", "x"]), /--approvals/);
+  assert.throws(() => parseOptions(["--approvals", "11"]), /--approvals/);
+  assert.throws(() => parseOptions(["--checks"]), /--checks needs a value/);
+  assert.throws(() => parseOptions(["--nope"]), /unknown option --nope/);
+  assert.deepEqual(parseOptions(["a", "--checks", "x,y", "b"]).rest, ["a", "b"]);
+});
+
+test("readState reads each page of labels and the check runs of the default branch", async () => {
+  const state = bareRepo({ labels: Array.from({ length: 150 }, (_, i) => ({ name: `l${i}` })) });
+  const { gh, calls } = fakeGitHub(state);
+  const read = await readState(gh, REPO);
+  assert.equal(read.labels.length, 150);
+  assert.ok(calls.some((c) => c.path.endsWith("page=2")));
+  assert.equal(read.dependabotAlerts, false);
+  assert.equal(read.classicProtection, false);
+  assert.equal(read.vulnerabilityReporting, false);
+});
+
+test("readState fails on an API error that is not 404", async () => {
+  const gh = async () => ({ status: 403, data: { message: "Must have admin rights" } });
+  await assert.rejects(readState(gh, REPO), /403.*admin rights/);
+});
+
+function output() {
+  const lines = [];
+  return { lines, write: (s) => lines.push(s), text: () => lines.join("") };
+}
+
+test("plan changes nothing and lists the ids", async () => {
+  const { gh, calls } = fakeGitHub(bareRepo());
+  const out = output();
+  const code = await run(["plan", REPO], gh, out.write);
+  assert.equal(code, 0);
+  assert.ok(calls.every((c) => c.method === "GET"));
+  assert.match(out.text(), /^add {2}merge:squash-only {2}/m);
+  assert.match(out.text(), /Nothing is changed\./);
+});
+
+test("apply changes only the named items and reads them back", async () => {
+  const state = bareRepo();
+  const { gh, calls } = fakeGitHub(state);
+  const out = output();
+  const code = await run(["apply", REPO, "label:type:feature", "rename:bug", "ruleset:release-tags"], gh, out.write);
+  assert.equal(code, 0, out.text());
+  const writes = calls.filter((c) => c.method !== "GET");
+  assert.equal(writes.length, 3);
+  assert.ok(state.labels.some((l) => l.name === "type:bug"));
+  assert.ok(!state.labels.some((l) => l.name === "bug"));
+  assert.equal(state.repo.allow_merge_commit, true);
+  assert.match(out.text(), /^done rename:bug$/m);
+});
+
+test("apply of each add item leaves a repository with only ok items", async () => {
+  const state = bareRepo();
+  const { gh } = fakeGitHub(state);
+  const ids = planSettings(state, parseOptions([]))
+    .filter((i) => i.status === "add" && !i.id.startsWith("rename:"))
+    .map((i) => i.id);
+  const out = output();
+  assert.equal(await run(["apply", REPO, ...ids], gh, out.write), 0, out.text());
+  const left = planSettings(await readState(gh, REPO), parseOptions([])).filter((i) => i.status === "add");
+  assert.deepEqual(left.map((i) => i.id), []);
+});
+
+test("apply refuses an unknown id, a label with its rename, and changes nothing", async () => {
+  for (const ids of [["nope"], ["label:type:bug", "rename:bug"]]) {
+    const { gh, calls } = fakeGitHub(bareRepo());
+    const out = output();
+    assert.equal(await run(["apply", REPO, ...ids], gh, out.write), 2);
+    assert.ok(calls.every((c) => c.method === "GET"));
+  }
+});
+
+test("apply of an ok item says it is already set", async () => {
+  const { gh, calls } = fakeGitHub(doneRepo());
+  const out = output();
+  assert.equal(await run(["apply", REPO, "merge:squash-only"], gh, out.write), 0);
+  assert.ok(calls.every((c) => c.method === "GET"));
+  assert.match(out.text(), /^ok {3}merge:squash-only: already set$/m);
+});
+
+test("apply reports an item that the API refused and exits 1", async () => {
+  const { gh: base } = fakeGitHub(bareRepo());
+  const gh = async (req) =>
+    req.method === "PUT" ? { status: 422, data: { message: "not available" } } : base(req);
+  const out = output();
+  assert.equal(await run(["apply", REPO, "security:dependabot-alerts", "merge:squash-only"], gh, out.write), 1);
+  assert.match(out.text(), /^fail security:dependabot-alerts: 422 not available$/m);
+  assert.match(out.text(), /^done merge:squash-only$/m);
+});
+
+test("run rejects a bad command or repository with exit 2", async () => {
+  const out = output();
+  assert.equal(await run([], async () => {}, out.write), 2);
+  assert.equal(await run(["plan", "not a repo"], async () => {}, out.write), 2);
+  assert.equal(await run(["apply", REPO], async () => {}, out.write), 2);
+  assert.match(out.text(), /Usage:/);
+});
+
+test("makeGh calls gh api with the method, path and JSON body", async () => {
+  const seen = [];
+  const spawn = (cmd, args, opts) => {
+    seen.push({ cmd, args, input: opts.input });
+    return { status: 0, stdout: '{"ok":true}', stderr: "" };
+  };
+  const gh = makeGh(spawn);
+  assert.deepEqual(await gh({ method: "POST", path: "repos/me/app/labels", body: { name: "x" } }), {
+    status: 200,
+    data: { ok: true },
+  });
+  assert.equal(seen[0].cmd, "gh");
+  assert.deepEqual(seen[0].args, ["api", "-X", "POST", "repos/me/app/labels", "--input", "-"]);
+  assert.equal(seen[0].input, '{"name":"x"}');
+});
+
+test("makeGh returns the HTTP status of a failed call and null for an empty body", async () => {
+  const gh404 = makeGh(() => ({ status: 1, stdout: '{"message":"Not Found"}', stderr: "gh: Not Found (HTTP 404)" }));
+  assert.deepEqual(await gh404({ path: "x" }), { status: 404, data: { message: "Not Found" } });
+  const empty = makeGh(() => ({ status: 0, stdout: "", stderr: "" }));
+  assert.deepEqual(await empty({ path: "x" }), { status: 200, data: null });
+  const broken = makeGh(() => ({ status: 1, stdout: "", stderr: "gh: command not found", error: undefined }));
+  await assert.rejects(broken({ path: "x" }), /gh: command not found/);
+  const missing = makeGh(() => ({ error: new Error("spawn gh ENOENT") }));
+  await assert.rejects(missing({ path: "x" }), /Install the GitHub CLI/);
+});
+
+test("the CLI prints the usage and exits 2 with no arguments", () => {
+  const r = spawnSync(process.execPath, [script], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Usage:/);
+});
+
+test("a setting that the token cannot read is a note, and the plan goes on", async () => {
+  const { gh: base } = fakeGitHub(bareRepo());
+  const gh = async (req) =>
+    /vulnerability|check-runs|protection/.test(req.path) ? { status: 403, data: { message: "Forbidden" } } : base(req);
+  const out = output();
+  assert.equal(await run(["plan", REPO], gh, out.write), 0, out.text());
+  assert.match(out.text(), /^note security:dependabot-alerts {2}Turn on Dependabot alerts\. The script cannot read this setting/m);
+  assert.match(out.text(), /^note security:vulnerability-reporting {2}/m);
+  assert.match(out.text(), /The script cannot read the checks\. Name them with --checks\./);
+});
+
+test("run reports an API error in one line and exits 1", async () => {
+  const gh = async () => ({ status: 403, data: { message: "Must have admin rights" } });
+  const out = output();
+  assert.equal(await run(["plan", REPO], gh, out.write), 1);
+  assert.equal(out.text(), "GET repos/me/app: 403 Must have admin rights\n");
+});
+
+test("plan prints Already set. for an ok item", async () => {
+  const { gh } = fakeGitHub(doneRepo());
+  const out = output();
+  assert.equal(await run(["plan", REPO], gh, out.write), 0);
+  assert.match(out.text(), /^ok {3}merge:squash-only {2}Already set\.$/m);
+});

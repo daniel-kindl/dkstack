@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { checkLinks } from "../scripts/check-links.mjs";
+import { REPO_URL_PATTERN, checkLinks } from "../scripts/check-links.mjs";
 import { makeTree, removeTree } from "./helpers.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -219,50 +219,34 @@ test("a relative link in a skill folder must stay in that folder", async () => {
   ]);
 });
 
-test("an absolute repository link in a skill must be a raw URL with the ref v1", async () => {
+test("a skill must not link to a dkstack URL, because an installed skill folder stands alone", async () => {
   const raw = "https://raw.githubusercontent.com/daniel-kindl/dkstack";
   const gh = "https://github.com/daniel-kindl/dkstack";
   const result = await linksFor({
     "skills/a/SKILL.md": [
-      `[ok](${raw}/v1/coding/index.md) ${raw}/v1/AGENTS.md`,
-      `[main](${raw}/main/coding/index.md) ${raw}/v1.0.0/AGENTS.md`,
-      `[v2](${raw}/v2/AGENTS.md) [V1](${raw}/V1/AGENTS.md)`,
-      `[blob](${gh}/blob/v1/AGENTS.md) ${gh}/tree/v1/coding`,
+      `[v1](${raw}/v1/coding/index.md) ${raw}/main/AGENTS.md`,
+      `[blob](${gh}/blob/v1/AGENTS.md) [site](https://example.com/page)`,
     ].join("\n"),
     "README.md": `[main](${raw}/main/AGENTS.md)\n`,
     "AGENTS.md": "x\n",
     "coding/index.md": "x\n",
   });
-  const fix = `use ${raw}/v1/<path>`;
+  const fix = "skill link must stay in the skill folder. Name another skill in text";
   assert.deepEqual(result.errors, [
-    `skills/a/SKILL.md:2: skill link must ${fix}: ${raw}/main/coding/index.md`,
-    `skills/a/SKILL.md:2: skill link must ${fix}: ${raw}/v1.0.0/AGENTS.md`,
-    `skills/a/SKILL.md:3: skill link must ${fix}: ${raw}/v2/AGENTS.md`,
-    `skills/a/SKILL.md:3: skill link must ${fix}: ${raw}/V1/AGENTS.md`,
-    `skills/a/SKILL.md:4: skill link must ${fix}: ${gh}/blob/v1/AGENTS.md`,
-    `skills/a/SKILL.md:4: skill link must ${fix}: ${gh}/tree/v1/coding`,
+    `skills/a/SKILL.md:1: ${fix}: ${raw}/v1/coding/index.md`,
+    `skills/a/SKILL.md:1: ${fix}: ${raw}/main/AGENTS.md`,
+    `skills/a/SKILL.md:2: ${fix}: ${gh}/blob/v1/AGENTS.md`,
   ]);
 });
 
-test("an absolute v1 link in a skill to a path that is not in the repository is broken", async () => {
-  const raw = "https://raw.githubusercontent.com/daniel-kindl/dkstack";
-  const result = await linksFor({
-    "skills/a/SKILL.md": `[gone](${raw}/v1/coding/gone.md)\nRead ${raw}/v1/missing/index.md.\n`,
-  });
-  assert.deepEqual(result.errors, [
-    `skills/a/SKILL.md:1: broken link ${raw}/v1/coding/gone.md`,
-    `skills/a/SKILL.md:2: broken link ${raw}/v1/missing/index.md`,
-  ]);
-});
-
-test("every skill in the repository links to other dkstack files only with v1 raw URLs", async () => {
+test("every skill in the repository links only inside its own folder or to other sites", async () => {
   const result = await checkLinks(repoRoot);
   const inSkills = result.links.filter((l) => /^skills\/[^/]+\//.test(l.file));
   assert.ok(inSkills.length > 0, "the skills must have links");
   const relativeOut = inSkills.filter((l) => !/^https?:/.test(l.target) && !l.resolved.startsWith(l.file.split("/").slice(0, 2).join("/") + "/"));
   assert.deepEqual(relativeOut, []);
-  const wrongRef = inSkills.filter((l) => /^https?:/.test(l.target) && !l.target.startsWith("https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/"));
-  assert.deepEqual(wrongRef, []);
+  const toDkstack = inSkills.filter((l) => /daniel-kindl\/dkstack/i.test(l.target));
+  assert.deepEqual(toDkstack, []);
 });
 
 // FRG-5 and SEN-7 (#154): an anchor must match a heading in the target file.
@@ -469,18 +453,35 @@ test("--dkstack-root with a folder that is not a dkstack clone exits 2", async (
   }
 });
 
-test("a repository with skills/triage/SKILL.md is dkstack: its dkstack URLs are checked", async () => {
+test("a repository whose package.json name is dkstack is dkstack: its dkstack URLs are checked", async () => {
   const r = await runCli({
-    "skills/triage/SKILL.md": "# T\n",
-    "AGENTS.md": `# A\n\n[x](${DK}/missing.md) [y](${DK}/skills/triage/SKILL.md#nope)\n`,
+    "package.json": '{ "name": "dkstack" }\n',
+    "skills/a/SKILL.md": "# T\n",
+    "AGENTS.md": `# A\n\n[x](${DK}/missing.md) [y](${DK}/skills/a/SKILL.md#nope)\n`,
   });
   assert.equal(r.status, 1);
-  assert.equal(r.stderr, `AGENTS.md:3: broken link ${DK}/missing.md\nAGENTS.md:3: missing anchor ${DK}/skills/triage/SKILL.md#nope\n`);
+  assert.equal(r.stderr, `AGENTS.md:3: broken link ${DK}/missing.md\nAGENTS.md:3: missing anchor ${DK}/skills/a/SKILL.md#nope\n`);
+});
+
+test("a repository with another package name is not dkstack", async () => {
+  const r = await runCli({
+    "package.json": '{ "name": "other" }\n',
+    "AGENTS.md": `# A\n\n[x](${DK}/missing.md)\n`,
+  });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a repository with a package.json that is not JSON is not dkstack", async () => {
+  const r = await runCli({
+    "package.json": "{ nope\n",
+    "AGENTS.md": `# A\n\n[x](${DK}/missing.md)\n`,
+  });
+  assert.equal(r.status, 0, r.stderr);
 });
 
 test("the dkstack repository run counts dkstack URLs among the checked links", async () => {
   const r = spawnSync(process.execPath, [script, repoRoot], { encoding: "utf8" });
   const own = await checkLinks(repoRoot);
-  assert.ok(own.links.some((l) => /^https:\/\/raw\.githubusercontent\.com\/daniel-kindl\/dkstack\//.test(l.target)));
+  assert.ok(own.links.some((l) => REPO_URL_PATTERN.test(l.target)));
   assert.equal(r.stdout, `${own.checked} link(s) resolve.\n`);
 });

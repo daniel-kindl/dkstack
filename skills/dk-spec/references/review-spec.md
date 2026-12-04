@@ -1,0 +1,24 @@
+# Review a specification
+
+Use this review when the [dk-spec steps](../SKILL.md) ask for an independent review of a draft specification. The review checks the authored draft, not an implementation diff.
+
+## Who reviews
+
+- The reviewer must be independent of the author. An author cannot review their own specification.
+- If an independent reviewer is not available, report NOT RUN and BLOCKED.
+- A review is not owner approval.
+
+## Steps
+
+1. Check the exact revision and that the draft is kept apart from the approved text.
+2. Check completeness, scope, sources, measurable criteria, trace links, risks and consistency.
+3. Check that each requirement links to an acceptance criterion and an evidence method.
+4. Require zero open questions and zero blockers before readiness.
+
+## Findings
+
+Report each finding with the requirement ID, the problem, why it matters and a fix. Quote the specification line.
+
+## Verdict
+
+Report READY FOR OWNER APPROVAL or BLOCKED, with the evidence.

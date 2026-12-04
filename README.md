@@ -1,100 +1,107 @@
 # dkstack
 
-Rules and skills for AI coding agents, in one place.
+Skills for AI coding agents, from the question to the pull request.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/header-dark.svg">
-  <img src="assets/brand/header-light.svg" alt="dkstack: rules and skills for AI coding agents." width="1280">
+  <img src="assets/brand/header-light.svg" alt="dkstack: skills for AI coding agents." width="1280">
 </picture>
 
 [![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&logo=github&logoColor=c7f36b&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-**Use the same coding standards across your projects.**
-dkstack gives any team shared rules and task-specific skills for AI coding agents.
-Your project's `AGENTS.md` links your agent to the relevant guidance.
-It is guidance only, with no service to run.
+dkstack is a small set of [Agent Skills](https://agentskills.io/specification) for one workflow.
+You install the skills in your project. Each skill folder is complete and works with no network access.
 
-[Get started](#start) · [Browse skills](skills/index.md) · [Read the docs](docs/index.md) · [Get help](#get-help)
+[Install](#install) · [Workflow](#workflow) · [Update](#update) · [Get help](#get-help)
 
-## Start
+## Install
 
-In your project, give your coding agent this prompt:
+The [skills CLI](https://github.com/vercel-labs/skills) installs the skills. It needs Node.js.
+From your project directory, run:
 
-```
-Set up dkstack in this repository.
-Read and follow:
-https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/setup-dkstack/SKILL.md
+```bash
+npx skills add daniel-kindl/dkstack
 ```
 
-The [setup skill](skills/setup-dkstack/SKILL.md) links your project's `AGENTS.md` to dkstack and configures your agent to read it.
-It preserves project text unless you approve a conflicting rule change.
-It commits the setup on a branch and asks before installing skills.
-If your repository lacks commit, version, and quality rules, setup continues with [bootstrap](skills/bootstrap/SKILL.md).
+The CLI asks which skills and which agents to use. To install all skills without questions, run:
 
-**Check the setup:** start a new agent session.
-Ask, "Which skill will you read first for a task? Open it."
-It should open [triage](skills/triage/SKILL.md).
+```bash
+npx skills add daniel-kindl/dkstack --skill '*' -y
+```
 
-Prefer manual setup? Use the [manual guide](docs/index.md#manual-setup) and [sample-AGENTS.md](sample-AGENTS.md).
+To see the skills before you install them, run:
 
+```bash
+npx skills add daniel-kindl/dkstack --list
+```
 
-## How to use
+To pin a release, use its tag in a tree URL, for example:
 
-Give your agent a task in your project.
-The [triage skill](skills/triage/SKILL.md) selects the rules and skills for that task.
-Rules set the standards. Skills give the agent steps to follow.
+```bash
+npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
+```
 
-| Your task | Start here |
-| --- | --- |
-| Define requirements before planning. | [write-spec](skills/write-spec/SKILL.md) |
-| Plan a change in reviewable steps. | [plan-work](skills/plan-work/SKILL.md) |
-| Implement a change with tests. | [tdd-loop](skills/tdd-loop/SKILL.md) |
-| Design or review a user interface. | [ui-design](skills/ui-design/SKILL.md) · [ui-review](skills/ui-review/SKILL.md) |
-| Review a pull request and its wider effects. | [code-review](skills/code-review/SKILL.md) |
-| Update a README or project guide. | [user-docs](skills/user-docs/SKILL.md) · [dev-docs](skills/dev-docs/SKILL.md) |
-| Set up repository checks and versioning. | [bootstrap](skills/bootstrap/SKILL.md) |
+The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
 
-[Browse all skills](skills/index.md) for architecture, writing, learning, and other tasks.
-See [how project rules work with dkstack](AGENTS.md#precedence). A specification needs [independent review and owner approval](docs/write-spec-adoption.md) before planning.
+Then ask your agent to use the [dk-setup](skills/dk-setup/SKILL.md) skill once. It does these steps:
 
-## Release status
+- It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
+- It makes each agent client read `AGENTS.md`.
+- It applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
 
-Use `v1` for compatible releases. `main` contains unreleased changes.
-Read the [latest release notes](https://github.com/daniel-kindl/dkstack/releases/latest) or [choose a fixed version](docs/index.md#follow-versions).
+The skill shows a plan first. It changes a label or a setting only after you name it.
 
-<a id="install-the-skills"></a>
-<a id="follow-versions"></a>
-<a id="what-is-in-each-section"></a>
-<a id="checks"></a>
-<a id="visual-identity"></a>
+## Workflow
 
-## Documentation
+The table shows the full order. Each skill also works alone, so use only the steps that your task needs.
+For example, use `dk-build` with no plan, or `dk-review` with no specification.
 
-| You want to | Read |
-| --- | --- |
-| Set up manually or manage updates. | [Usage guide](docs/index.md) |
-| Install optional skills. | [Skill installation](docs/index.md#install-the-skills) |
-| Build offline skill bundles and check interoperability. | [Agent Skills guide](docs/agent-skills-compatibility.md) |
-| Find guidance for code, tests, UI, and other work. | [Rule directory](docs/index.md#what-is-in-each-section) |
-| Choose a workflow for a task. | [Task guide](docs/index.md#choose-a-workflow) |
-| Write and validate a software specification. | [Specification guide](docs/write-spec-adoption.md) |
-| Keep project documentation current. | [Documentation rules](documentation/index.md) |
-| Propose a change or run repository checks. | [Contribution guide](CONTRIBUTING.md) |
-| Use the logos, icons, or banners. | [Brand assets](assets/brand/README.md) |
+| Step | Skill | What it does |
+| --- | --- | --- |
+| 1 | [dk-grill](skills/dk-grill/SKILL.md) | Asks questions in rounds until the intent and the terms are clear. |
+| 2 | [dk-spec](skills/dk-spec/SKILL.md) | Writes a testable specification for review and owner approval. |
+| 3 | [dk-plan](skills/dk-plan/SKILL.md) | Splits the work into small increments that put tests first. |
+| 4 | [dk-build](skills/dk-build/SKILL.md) | Runs the red, green, refactor cycle. |
+| 5 | [dk-review](skills/dk-review/SKILL.md) | Reviews standards, specification and blast radius, and gives one verdict. |
+| 6 | [dk-docs](skills/dk-docs/SKILL.md) | Updates the docs for users, developers and operators. |
+| 7 | [dk-pr](skills/dk-pr/SKILL.md) | Writes the pull request body with the evidence and the risk. |
+
+Three skills support the other skills:
+
+- [dk-setup](skills/dk-setup/SKILL.md) sets up a project once. See [Install](#install).
+- [dk-plain](skills/dk-plain/SKILL.md) applies the ASD-STE100 writing rules to all text.
+- [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
+
+A skill names another skill in text. It does not link to a file outside its own folder.
+
+## Update
+
+Installed skills do not update by themselves. To get the latest skills, run:
+
+```bash
+npx skills update
+```
+
+Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before you update to a new major version.
+
+### Version 1
+
+Version 1 was a set of rules and skills that agents read online from the `v1` branch.
+The `v1` branch is frozen. Projects that point to it keep working, but `v1` gets no more changes.
+To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration).
 
 ## Get help
 
-[Open an issue](https://github.com/daniel-kindl/dkstack/issues) for a question, a problem, or a proposed change.
-Include your agent, dkstack version, and what you expected to happen.
+[Open an issue](https://github.com/daniel-kindl/dkstack/issues) for a question, a problem or a proposed change.
+Include your agent, the dkstack version and what you expected.
 Report security concerns through the [security policy](SECURITY.md).
 
 ## Changes
 
 To contribute, start with an issue and the [contribution guide](CONTRIBUTING.md).
 Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)) owns dkstack and approves each change.
-Propose shared rule changes here instead of editing dkstack from another project.
 
 ## License
 

@@ -157,6 +157,48 @@ async function isDirectory(path) {
   }
 }
 
+// Yield each file path under dir, relative to dir, with "/".
+async function* filesUnder(dir, prefix = "") {
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const rel = prefix + entry.name;
+    if (entry.isDirectory()) yield* filesUnder(join(dir, entry.name), rel + "/");
+    else if (entry.isFile()) yield rel;
+  }
+}
+
+// An installed skill folder stands alone, so two skills can hold a copy of the
+// same reference. Each copy must be the same as the first one (ADR 0002).
+// A copy of sample-AGENTS.md must be the same as the file at the root.
+async function checkSharedReferences(skillsDir, skills) {
+  const first = new Map();
+  const errors = [];
+  try {
+    const text = await readFile(join(skillsDir, "..", "sample-AGENTS.md"), "utf8");
+    first.set("sample-AGENTS.md", { path: "sample-AGENTS.md", text });
+  } catch {
+    // The root has no sample-AGENTS.md, so the first copy sets the text.
+  }
+  for (const name of skills) {
+    const dir = join(skillsDir, name, "references");
+    for await (const rel of filesUnder(dir)) {
+      const text = await readFile(join(dir, rel), "utf8");
+      const path = `skills/${name}/references/${rel}`;
+      const seen = first.get(rel);
+      if (!seen) first.set(rel, { path, text });
+      else if (seen.text !== text) {
+        errors.push(`${path}: a shared reference must be the same as ${seen.path}. Copy the changed file to each skill.`);
+      }
+    }
+  }
+  return errors;
+}
+
 // Return { skills, errors }. Paths in errors are relative to root and use "/".
 export async function checkSkills(root) {
   const skillsDir = join(root, "skills");
@@ -208,6 +250,7 @@ export async function checkSkills(root) {
       for (const message of fieldErrors) errors.push(`${rel}/SKILL.md: ${message}`);
     }
   }
+  errors.push(...(await checkSharedReferences(skillsDir, skills)));
   return { skills, errors };
 }
 

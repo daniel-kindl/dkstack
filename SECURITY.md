@@ -9,15 +9,13 @@ Use GitHub private vulnerability reporting:
 
 ## What to include
 
-- The affected file or skill, for example `skills/bootstrap/SKILL.md`.
+- The affected file or skill, for example `skills/dk-build/SKILL.md`.
 - The steps to reproduce the problem.
 - The impact: what an attacker or a wrong agent action can do.
 
-Do not put a secret in the report. See [coding/security.md](coding/security.md).
+Do not put a secret in the report.
 
 ## Versions
 
-Consumers follow the `v1` release branch. See
-[ADR 0001](docs/adr/0001-how-consumers-follow-versions.md). The latest release on `v1` is
-supported. A fix ships as a PATCH release on `v1`. After `v2` is released, `v1` gets no fixes.
-Move to `v2` to get them.
+The latest release is supported. A fix ships as a new release. Run `npx skills update` to get it.
+The `v1` branch is frozen and gets no fixes. See [ADR 0002](docs/adr/0002-installable-skills.md).

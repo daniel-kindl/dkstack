@@ -4,11 +4,36 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-The classes for dkstack are in
-[breaking changes in dkstack](versioning/index.md#breaking-changes-in-dkstack). An entry for a
-change that a consumer must act on has a "Consumer action:" line.
+An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
+
+### Changed
+
+- dkstack is now a set of ten installable skills: dk-setup, dk-grill, dk-spec, dk-plan,
+  dk-build, dk-review, dk-docs, dk-pr, dk-plain and dk-delegate. Each skill folder works
+  offline.
+- Each skill name starts with `dk-`, so it does not overwrite a skill of the same name from
+  another source. `write-spec` is now `dk-spec`, `plan-work` is now `dk-plan`, `code-review` is
+  now `dk-review`, `write-pr` is now `dk-pr`, `writing-check` is now `dk-plain` and
+  `subagents` is now `dk-delegate`. See [ADR 0002](docs/adr/0002-installable-skills.md).
+- `dk-setup` writes `AGENTS.md` with the project facts and applies the v1 type and priority
+  labels and the GitHub settings with the owner's OK. Its script only reads until the owner names
+  the items to apply.
+- `tdd-loop` is now `dk-build`. `clarify-intent` is now `dk-grill`. `user-docs`, `dev-docs` and
+  `operator-docs` are now one `dk-docs` skill. The review building blocks and `verify-claim` are now
+  references in `dk-review`.
+- Each skill works alone. `dk-plan` no longer needs an approved specification. A documentation edit no longer needs its own owner approval.
+- A release makes a `vX.Y.Z` tag and never moves `v1`. A breaking change needs the bump `major`.
+
+### Removed
+
+- The rule sections, the triage skill and 31 other skills. They stay on the frozen `v1` branch.
+- The evaluation manifests, the offline bundle builder and the checks for removed content.
+
+Consumer action: install the skills with `npx skills add daniel-kindl/dkstack`. Then use the
+`dk-setup` skill. It removes the raw URLs to `v1`. See
+[Migration](docs/adr/0002-installable-skills.md#migration).
 
 ## [1.8.0] - 2026-11-30
 

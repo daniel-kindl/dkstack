@@ -24,7 +24,6 @@ Closes #
 - Users: affected and verified, or no impact because ...
 - Developers: affected and verified, or no impact because ...
 - Operators: applicable or not applicable. If applicable, affected and verified, or no impact because ...
-- Approval: AWAITING OWNER APPROVAL, or link the owner's explicit approval of the reviewed revision.
 
 ## Risk and rollback
 
@@ -40,6 +39,6 @@ Closes #
 - [ ] The change has the scope of one issue. See [review and merge][rm].
 - [ ] No em dash or en dash. See [writing][wr].
 
-[cc]: https://github.com/daniel-kindl/dkstack/blob/main/version-control/index.md
-[rm]: https://github.com/daniel-kindl/dkstack/blob/main/workflow/review-and-merge.md
-[wr]: https://github.com/daniel-kindl/dkstack/blob/main/writing/index.md
+[cc]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/version-control.md
+[rm]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/review-and-merge.md
+[wr]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-plain/references/rules.md

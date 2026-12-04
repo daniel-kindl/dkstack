@@ -25,46 +25,16 @@ test("the repository skills use the folder layout and valid frontmatter", async 
   const result = await checkSkills(repoRoot);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.skills, [
-    "apply-architecture",
-    "assess-threats",
-    "bootstrap",
-    "chart-route",
-    "clarify-intent",
-    "code-review",
-    "dev-docs",
-    "domain-glossary",
-    "improve-agents",
-    "investigate-bug",
-    "learn",
-    "make-diagram",
-    "migrate-data",
-    "model-domain",
-    "operator-docs",
-    "plan-work",
-    "profile-performance",
-    "recover-work",
-    "release",
-    "review-blast-radius",
-    "review-spec",
-    "review-standards",
-    "setup-dkstack",
-    "setup-editorconfig",
-    "setup-labels",
-    "setup-quality-gates",
-    "setup-repo-protection",
-    "setup-supply-chain",
-    "setup-versioning",
-    "start-issue",
-    "tdd-loop",
-    "triage",
-    "ui-design",
-    "ui-review",
-    "user-docs",
-    "verify-claim",
-    "write-adr",
-    "write-pr",
-    "write-spec",
-    "writing-check",
+    "dk-build",
+    "dk-delegate",
+    "dk-docs",
+    "dk-grill",
+    "dk-plain",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-setup",
+    "dk-spec",
   ]);
 });
 
@@ -117,13 +87,13 @@ test("a name with characters other than lowercase letters, digits and hyphens is
 
 test("an unquoted description with a second colon is rejected (the code-review bug)", async () => {
   const result = await errorsFor({
-    "skills/code-review/SKILL.md": skill(
-      "code-review",
+    "skills/dk-review/SKILL.md": skill(
+      "dk-review",
       "Review a change on two axes: standards compliance and specification fidelity.",
     ),
   });
   assert.deepEqual(result.errors, [
-    "skills/code-review/SKILL.md: line 3: description must be a double-quoted string.",
+    "skills/dk-review/SKILL.md: line 3: description must be a double-quoted string.",
   ]);
 });
 
@@ -367,4 +337,43 @@ test("a string value that is not double-quoted is rejected, so the subset stays 
     description: "x",
     metadata: { author: "me" },
   });
+});
+
+test("a reference that two skills share must be the same in each skill", async () => {
+  const ok = await errorsFor({
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared\n",
+    "skills/b/references/own.md": "# Own\n",
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared, changed\n",
+    "skills/c/SKILL.md": skill("c", '"C."'),
+    "skills/c/references/shared.md": "# Shared\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("a skill copy of sample-AGENTS.md must be the same as the root file", async () => {
+  const ok = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md\n",
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md, old\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/a/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
+  ]);
 });

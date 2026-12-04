@@ -32,9 +32,11 @@ test("a commit title gives its type, scope, description and breaking flag", () =
   assert.equal(parseCommit(c("update things")), null);
 });
 
-test("the latest tag is the highest v1.x.y by number, not by text", () => {
-  assert.equal(latestTag(["v1.2.0", "v1.10.0", "v1.9.3", "v1", "v2.0.0", "v1.3.0-rc.1", "x"]), "v1.10.0");
-  assert.equal(latestTag(["v2.0.0", "other"]), null);
+test("the latest tag is the highest vX.Y.Z by number, not by text", () => {
+  assert.equal(latestTag(["v1.2.0", "v1.10.0", "v1.9.3", "v1", "v1.3.0-rc.1", "x"]), "v1.10.0");
+  assert.equal(latestTag(["v1.10.0", "v2.0.0", "v10.0.0", "v2.1.0"]), "v10.0.0");
+  assert.equal(latestTag(["v2.0.1", "v2.0.10", "v2.0.9"]), "v2.0.10");
+  assert.equal(latestTag(["v1", "other"]), null);
 });
 
 test("feat gives minor, anything else gives patch", () => {
@@ -48,12 +50,14 @@ test("the bump input can raise the version but not lower it", () => {
   assert.equal(nextVersion("1.3.4", [c("fix: a")], "patch"), "1.3.5");
   assert.equal(nextVersion("1.3.4", [c("fix: a")], "auto"), "1.3.5");
   assert.throws(() => nextVersion("1.3.4", [c("feat: a")], "patch"), /bump "patch" is lower than the commits need \("minor"\)/);
-  assert.throws(() => nextVersion("1.3.4", [c("fix: a")], "major"), /bump must be auto, patch or minor/);
+  assert.equal(nextVersion("1.3.4", [c("fix: a")], "major"), "2.0.0");
+  assert.throws(() => nextVersion("1.3.4", [c("fix: a")], "huge"), /bump must be auto, patch, minor or major/);
 });
 
-test("a breaking change fails, because a major release needs Daniel", () => {
-  assert.throws(() => nextVersion("1.3.0", [c("fix: a"), c("feat!: b")]), /breaking change in "feat!: b".*major release needs Daniel/);
-  assert.throws(() => nextVersion("1.3.0", [c("fix: a", "BREAKING CHANGE: x")], "minor"), /major release needs Daniel/);
+test("a breaking change needs the bump major, which only Daniel chooses", () => {
+  assert.throws(() => nextVersion("1.3.0", [c("fix: a"), c("feat!: b")]), /breaking change in "feat!: b".*bump major/);
+  assert.throws(() => nextVersion("1.3.0", [c("fix: a", "BREAKING CHANGE: x")], "minor"), /bump major/);
+  assert.equal(nextVersion("1.8.0", [c("feat!: b")], "major"), "2.0.0");
 });
 
 test("no commits since the last tag fails, and release commits do not count", () => {
@@ -195,7 +199,6 @@ async function repo() {
   git(root, "add", ".");
   git(root, "commit", "-q", "-m", "chore(release): prepare v1.3.0 (#134)");
   git(root, "tag", "-a", "v1.3.0", "-m", "v1.3.0");
-  git(root, "branch", "v1");
   return root;
 }
 
@@ -245,7 +248,7 @@ test("prepare fails and changes no file on a breaking change or no commits", asy
     await commit(root, "feat: x", "BREAKING CHANGE: y");
     r = run(root, "prepare", "--bump", "minor", "--date", "2026-11-12");
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /major release needs Daniel/);
+    assert.match(r.stderr, /bump major/);
     assert.equal(git(root, "status", "--porcelain"), "");
   } finally {
     await removeTree(root);
@@ -256,7 +259,7 @@ test("guard passes when the last release is complete", async () => {
   const root = await repo();
   try {
     await commit(root, "fix: one");
-    const r = run(root, "guard", "--v1", "v1");
+    const r = run(root, "guard");
     assert.equal(r.status, 0, r.stderr);
   } finally {
     await removeTree(root);
@@ -268,7 +271,7 @@ test("guard fails when the package version has no tag", async () => {
   try {
     await writeFile(join(root, "package.json"), '{\n  "version": "1.4.0"\n}\n');
     git(root, "commit", "-qam", "chore(release): prepare v1.4.0 (#140)");
-    const r = run(root, "guard", "--v1", "v1");
+    const r = run(root, "guard");
     assert.equal(r.status, 1);
     assert.match(r.stderr, /package\.json version 1\.4\.0 has no tag v1\.4\.0/);
   } finally {
@@ -276,17 +279,14 @@ test("guard fails when the package version has no tag", async () => {
   }
 });
 
-test("guard fails when v1 does not contain the latest tag", async () => {
+test("prepare makes the first release of a new major version with the bump major", async () => {
   const root = await repo();
   try {
-    git(root, "branch", "-f", "v1", "HEAD");
-    await commit(root, "fix: one");
-    git(root, "tag", "-d", "v1.3.0");
-    git(root, "tag", "-a", "v1.3.0", "-m", "v1.3.0");
-    git(root, "branch", "-f", "v1", "HEAD~1");
-    const r = run(root, "guard", "--v1", "v1");
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /v1 does not contain v1\.3\.0/);
+    await commit(root, "feat!: keep only the skills (#415)");
+    const r = run(root, "prepare", "--bump", "major", "--date", "2026-12-04");
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, "version=2.0.0\nprevious=1.3.0\n");
+    assert.equal(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version, "2.0.0");
   } finally {
     await removeTree(root);
   }
