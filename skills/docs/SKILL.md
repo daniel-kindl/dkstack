@@ -5,7 +5,9 @@ description: "Use when a change can affect users, developers or operators, or wh
 
 # Docs
 
-Assess documentation impact for every repository change during planning and again before final review.
+Assess the documentation impact of a change for each audience.
+
+This skill works alone. Use it at any time: before the work, after the work or in a review.
 
 ## Audiences
 
@@ -25,17 +27,14 @@ When an audience is not affected, record a short reason. A change that does not 
 - Verify commands, links, examples and claims against the actual supported version. Keep evidence of applicable execution and expected outcomes.
 - Label checks that did not run as NOT RUN. Do not claim a path works without evidence.
 - Keep documentation in the same review as the change it explains.
-- Documentation changes require independent review, evidence and explicit owner approval, including small edits. Agents must not approve their own work.
-- Approval must identify the exact reviewed revision. A later change requires a new review and owner approval. Follow the review and merge rules of the `code-review` skill.
 
 ## Impact record
 
-Record this in the plan or issue, then refresh it in the pull request before final review:
+Record this where the work is tracked, for example in the plan, the issue or the pull request:
 
 - Users: affected, workflow used, changed paths and verification. Otherwise reason for no impact.
 - Developers: affected, workflow used, changed paths and verification. Otherwise reason for no impact.
 - Operators: applicable or not applicable. If applicable, record impact and the same evidence or reason.
-- Approval: owner approval reference or AWAITING OWNER APPROVAL. Never infer approval from a request to draft.
 
 Do not force a documentation edit when no audience is affected.
 

@@ -9,19 +9,17 @@ Turn an approved goal into a plan. Another agent must be able to do the plan wit
 
 Put the plan where the task asks: in the issue, in the pull request or in the chat.
 
-Before planning from a specification, verify its exact approved version and preserved snapshot.
-Verify independent review and explicit owner approval of that revision.
-A draft or missing approval blocks the affected plan.
-Use the `write-spec` skill to obtain the approved baseline.
-When no specification applies, use the existing approved issue.
+This skill works alone. It does not need a specification.
+Use the best input that exists: a specification, an issue or the request in the chat.
+If the specification is a draft or is not approved, say so in the plan. Do not wait for approval unless the owner asks for it.
 
 ## Documentation impact
 
-Before planning increments, assess users, developers and operators separately with the `docs` skill. Record why an audience is unaffected. Recheck the assessment before final review.
+Before planning increments, assess users, developers and operators separately. Use the `docs` skill if it is installed. Record why an audience is unaffected. Recheck the assessment before final review.
 
 ## Steps
 
-1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, ask before you plan. Use the `grill-me` skill. Invent no goal, acceptance criterion, dependency or decision. If the issue lists domain invariants, take them as acceptance criteria.
+1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, ask before you plan. You can use the `grill-me` skill. Invent no goal, acceptance criterion, dependency or decision. If the issue lists domain invariants, take them as acceptance criteria.
 2. Read the work that exists. Do not plan work again that is done.
 3. Divide the work into the smallest increments that are complete and that a reviewer can review alone. Plan each increment as a logical conventional commit. Do not plan a fixed number of commits. For each increment, write its dependencies, its risks and how to verify it. Write full details only for the items that the known facts support. For the later items, write only the outcome. See [small steps](references/small-steps.md). For each increment, assess logging against the logging rules of the `implement` skill. Write the result in the `Observability:` entry. For an increment that changes a rendered UI, plan the visual verification checks of the `implement` skill. Write them in Verification.
 4. In each increment, put the tests before the behavior changes, as the `implement` skill says.

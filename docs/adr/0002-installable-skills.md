@@ -26,6 +26,7 @@ dkstack is a set of skills that a project installs with the skills CLI. There ar
 
 - The skills are `grill-me`, `write-spec`, `plan-work`, `implement`, `code-review`, `docs` and `write-pr`, in the order of the workflow. Two skills support them: `writing-check` and `subagents`.
 - `setup-dkstack` sets up a project once. It writes `AGENTS.md`, and it applies the labels and the GitHub settings with the owner's OK. The owner asked for this skill to do the labels and the repository settings.
+- Each skill works alone. The workflow is an order, not a gate. A skill uses the output of an earlier step when it exists, and continues without it. The owner asked for this, so that a project is not locked into one workflow.
 - Each skill folder is complete. A file in a skill links only to its own folder or to a site outside dkstack. A skill names another skill in text.
 - When two skills need the same reference, each skill has a copy. `check-skills` makes sure that the copies are the same.
 - The hard limits are in `sample-AGENTS.md`. A project copies them into its own `AGENTS.md`, so the agent always reads them.

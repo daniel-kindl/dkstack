@@ -7,6 +7,8 @@ description: "Use when you review a pull request or a diff, including your own b
 
 Use when you review a change. Do the steps in this order. Write each finding when you find it.
 
+This skill works alone. It does not need a specification, a plan or a pull request. When a piece is missing, use its fallback in [When a piece is missing](#when-a-piece-is-missing).
+
 Review on two axes:
 
 - Standards: does the change follow the documented rules?
@@ -14,7 +16,7 @@ Review on two axes:
 
 ## Documentation review gate
 
-Before a verdict, repeat the documentation-impact assessment of the `docs` skill. Check all three audiences, the affected documentation, evidence and explicit owner approval. If any applicable documentation is missing or unverified, report the finding. Do not treat the author's review as independent approval.
+Before a verdict, check the documentation impact for users, developers and operators. If applicable documentation is missing or not verified, report a finding. Use the `docs` skill if it is installed.
 
 ## Why two axes
 

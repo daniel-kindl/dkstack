@@ -4,7 +4,7 @@ This project uses the dkstack skills. Install them with `npx skills add daniel-k
 
 ## Workflow
 
-Use the skills in this order. Start at the first step that the task needs.
+This is the full order. Each skill also works alone. Use only the steps that the task needs.
 
 1. `grill-me`: clarify the intent and the terms.
 2. `write-spec`: write the specification.

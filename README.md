@@ -55,7 +55,8 @@ The skill shows a plan first. It changes a label or a setting only after you nam
 
 ## Workflow
 
-The skills follow one path. Start at the first step that your task needs.
+The table shows the full order. Each skill also works alone, so use only the steps that your task needs.
+For example, use `implement` with no plan, or `code-review` with no specification.
 
 | Step | Skill | What it does |
 | --- | --- | --- |

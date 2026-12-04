@@ -7,6 +7,8 @@ description: "Use when you add or change behavior in code, or fix a bug. Runs th
 
 Use when you implement behavior. Follow the [TDD guidelines](references/tdd.md) for test design, test isolation, regression tests, verification and exceptions.
 
+This skill works alone. It does not need a specification or a plan. If one exists, follow it. If not, take the behaviors from the task.
+
 ## Steps
 
 1. Select one observable behavior or regression from the task. For a bug, first write a test that fails because of the bug. See [regression testing](references/regression-testing.md).

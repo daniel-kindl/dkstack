@@ -5,7 +5,7 @@ description: "Use when the task has unclear requirements, unknown domain terms o
 
 # Grill me
 
-Use before you write a specification or implement a non-trivial change. This is the first step of the workflow: grill-me, write-spec, plan-work, implement, code-review, docs, write-pr.
+Use before you write a specification or implement a non-trivial change. This skill works alone. It needs no other skill and no earlier step.
 
 Force clarification of requirements and domain language.
 
@@ -17,7 +17,7 @@ Force clarification of requirements and domain language.
 4. Capture domain terms. Prefer the language of the problem. Check each term against the project glossary, for example `CONTEXT.md`, if it exists.
 5. Only after the intent is clear, proceed to the specification, the design or the implementation.
 
-When a new specification is needed, pass confirmed goals and owner decisions to the `write-spec` skill.
+If the owner wants a specification, give the confirmed goals and decisions to the `write-spec` skill.
 Shared understanding does not approve the written specification.
 
 ## Subagents

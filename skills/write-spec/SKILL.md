@@ -8,11 +8,12 @@ description: "Use when asked to write, draft, revise, or formalize a software sp
 Define what must be built and how to prove its outcome.
 Use the single adaptable template.
 Do not start implementation or substitute a plan for a specification.
+This skill works alone. It needs no other skill and no earlier step.
 
 ## Inputs and scope
 
 1. Read the owner goal, issue, prior decisions, existing specifications, code and `CONTEXT.md`.
-2. Clarify the intent with the `grill-me` skill before authoring.
+2. Clarify the intent before authoring. Ask the open questions yourself, or use the `grill-me` skill.
 3. Choose project-level scope for a new system. Choose tactical scope for an existing bounded change.
 4. Classify complexity and explain the choice.
 
@@ -53,7 +54,7 @@ Keep the high-level sequence short. Detailed work breakdown belongs to the `plan
 2. Resolve every open question and blocker before claiming readiness.
 3. Obtain an independent [specification review](references/review-spec.md).
 4. Resolve findings, then present the exact revision for explicit owner approval.
-5. Start decomposition and planning only after verified approval.
+5. Report the state of the specification. The owner decides when the work starts.
 
 A final specification has zero open questions and zero blockers.
 Independent review checks feasibility, scope, evidence, traceability, risks and completeness.

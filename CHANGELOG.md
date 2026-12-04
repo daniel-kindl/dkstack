@@ -19,6 +19,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `tdd-loop` is now `implement`. `clarify-intent` is now `grill-me`. `user-docs`, `dev-docs` and
   `operator-docs` are now one `docs` skill. The review building blocks and `verify-claim` are now
   references in `code-review`.
+- Each skill works alone. `plan-work` no longer needs an approved specification. A documentation edit no longer needs its own owner approval.
 - A release makes a `vX.Y.Z` tag and never moves `v1`. A breaking change needs the bump `major`.
 
 ### Removed

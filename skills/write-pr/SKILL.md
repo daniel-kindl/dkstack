@@ -13,6 +13,8 @@ skill and in [review and merge](references/review-and-merge.md).
 
 Use the `writing-check` skill on the body.
 
+This skill works alone. It does not need a plan or a review. Write the evidence that exists. Mark each check that did not run as NOT RUN.
+
 ## Subagents
 
 Do not start subagents for this skill. Reason: the body states your own evidence. For a new reader of the body, use the `writing-check` skill.
@@ -67,7 +69,7 @@ requires that list.
 
 ## Documentation impact
 
-Record users, developers and operators separately. List affected paths and verification evidence. Give a short reason for each unaffected audience. State whether operator documentation applies. Link explicit owner approval or write AWAITING OWNER APPROVAL. See the `docs` skill.
+Record users, developers and operators separately. List affected paths and verification evidence. Give a short reason for each unaffected audience. State whether operator documentation applies. See the `docs` skill.
 
 ## Risk and rollback
 
