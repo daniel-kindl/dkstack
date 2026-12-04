@@ -22,6 +22,8 @@ A second run on a set-up project changes nothing.
    - `CLAUDE.md`.
    - Other agent files, for example `GEMINI.md`, `.cursor/rules/` or `.github/copilot-instructions.md`.
    - Raw URLs to the dkstack `v1` branch in any of these files.
+   - Copies of the dkstack `v1` scripts, for example `check-title.mjs`, `check-links.mjs` or `check-writing.mjs`.
+   - CI steps that run these copies, or that clone or download the dkstack `v1` branch.
 2. Write `AGENTS.md`:
    - If the file does not exist, copy [sample-AGENTS.md](references/sample-AGENTS.md) as `AGENTS.md`.
    - If the file exists, add the Workflow and Hard limits sections of the sample at the top. Move the project text under Project facts.
@@ -33,14 +35,28 @@ A second run on a set-up project changes nothing.
    - The default branch and the merge method.
 4. Do not invent a fact. If you cannot find a fact, keep a placeholder and ask the owner.
 5. If a project rule conflicts with a hard limit, tell the owner. Remove the rule only with the owner's OK.
-6. If the project points to the `v1` branch, move it to the skills:
+6. Move a `v1` project to the skills. Do this step when step 1 found a `v1` URL, script copy or CI step:
    - Remove each raw `v1` URL.
    - Keep each project exception that still applies. Ask the owner about each exception that names a removed rule.
+   - For each script copy and its CI steps, ask the owner to select one option. See [v1 script copies](#v1-script-copies).
+   - A CI step can clone the `v1` branch to resolve dkstack links. Remove it when no dkstack link is left. Keep the link check.
 7. Make each agent client read `AGENTS.md`. Ask the owner which clients the project uses:
    - Claude Code: put the line `@AGENTS.md` at the top of `CLAUDE.md`. Create the file if it does not exist.
    - Another client that does not read `AGENTS.md`: add one line that tells the agent to read and follow `AGENTS.md`.
    - A client that reads `AGENTS.md`, for example Codex: no change.
 8. If the project has no `SECURITY.md`, write one. Say how to report a vulnerability, for example with private vulnerability reporting.
+
+### v1 script copies
+
+A `v1` project can have copies of the dkstack scripts, and CI steps that run them. The skills do not ship a replacement for these checks.
+
+For each copy, the owner selects one option:
+
+- Keep it as a project script. The project owns the copy, and dkstack does not update it.
+- Replace it with a check of the project or of another tool, for example a link checker.
+- Remove it and its CI steps.
+
+Removing a copy removes a quality gate. Tell the owner which check stops. Remove a copy only with the owner's OK that names it.
 
 ## Part 2 and part 3: labels and GitHub settings
 
@@ -101,3 +117,4 @@ Commit the file changes on a branch with the title `docs: set up dkstack`. Open 
 - Do not change a label, a setting or a rule without an OK that names it.
 - Do not change or delete a ruleset or a branch protection that exists.
 - Do not lower a required check or a protection that exists.
+- Do not remove a `v1` script copy or its CI step without an OK that names it.

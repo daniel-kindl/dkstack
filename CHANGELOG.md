@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- dk-setup and the migration in ADR 0002 find the copies of the v1 scripts and their CI steps. The owner keeps, replaces or removes each copy. Removing a copy removes a quality gate (#419).
+
 ### Changed
 
 - The last check of dk-setup asks a new agent session for a fact that only the project `AGENTS.md` has. Before, it asked for the first workflow skill, and the global agent instructions of a user could give that answer (#423).
