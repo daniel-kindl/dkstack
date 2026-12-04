@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Structural checks only. Human and independent-agent review remain mandatory.
+import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const headings = [
   "Problem statement", "Goal and intended outcome", "Use cases", "Scope and boundaries",
@@ -73,6 +74,17 @@ async function main(args) {
   if (result.errors.length) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// A skill folder can be a symlink, so compare the real paths. An import
+// from "node -e" can have an argument that is not a file in process.argv[1].
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   await main(process.argv.slice(2));
 }

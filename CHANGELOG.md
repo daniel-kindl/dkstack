@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Fixed
+
+- The scripts of the dk-setup and dk-spec skills run when the skill folder is a symlink. Before, they printed nothing and exited 0 (#417).
+
 ## [2.0.0] - 2026-12-04
 
 ### Changed
