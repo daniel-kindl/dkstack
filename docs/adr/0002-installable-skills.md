@@ -70,3 +70,6 @@ For a project that follows `v1`:
 3. Replace the dkstack line in the project's `AGENTS.md` with the content of `sample-AGENTS.md`.
 4. Keep the project facts and the project exceptions in `AGENTS.md`.
 5. Remove the raw URLs to the `v1` branch from the project.
+6. Find the copies of the dkstack `v1` scripts and the CI steps that run them or clone the `v1` branch.
+7. For each copy, the owner keeps it as a project script, replaces it, or removes it.
+8. Remove a copy only with the owner's OK. A removed copy removes a quality gate, because the skills do not ship a replacement.
