@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Changed
+
+- The last check of dk-setup asks a new agent session for a fact that only the project `AGENTS.md` has. Before, it asked for the first workflow skill, and the global agent instructions of a user could give that answer (#423).
+
 ### Fixed
 
 - The usage comment of the dk-setup settings script says that the default required checks come from the last merged pull request (#422).
