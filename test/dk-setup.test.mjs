@@ -96,10 +96,34 @@ function fakeGitHub(state) {
       label.name = body.new_name;
       return { status: 200, data: label };
     }
-    if (method === "GET" && path === `${base}/rulesets?per_page=100`) return { status: 200, data: state.rulesets };
+    if (method === "GET" && path === `${base}/rulesets?per_page=100`) {
+      return { status: 200, data: state.rulesets.map(({ id, name, target, source_type }) => ({ id, name, target, source_type })) };
+    }
     if (method === "POST" && path === `${base}/rulesets`) {
-      state.rulesets.push({ name: body.name });
+      state.rulesets.push({ id: 900 + state.rulesets.length, ...structuredClone(body) });
       return { status: 201, data: body };
+    }
+    // Each branch ruleset of the fake applies to the default branch.
+    if (method === "GET" && path === `${base}/rules/branches/main?per_page=100`) {
+      if (state.branchRulesStatus) return { status: state.branchRulesStatus, data: { message: "Forbidden" } };
+      const rules = state.rulesets
+        .filter((rs) => rs.target === "branch")
+        .flatMap((rs) =>
+          (rs.rules ?? []).map((r) => ({
+            ...r,
+            ruleset_source_type: rs.source_type ?? "Repository",
+            ruleset_source: rs.source_type === "Organization" ? "org" : REPO,
+            ruleset_id: rs.id,
+          })),
+        );
+      return { status: 200, data: rules };
+    }
+    const one = /^repos\/me\/app\/rulesets\/(\d+)$/.exec(path);
+    if (one) {
+      const rs = state.rulesets.find((r) => r.id === Number(one[1]));
+      if (!rs || rs.source_type === "Organization") return { status: 404, data: { message: "Not Found" } };
+      if (method === "PUT") rs.rules = structuredClone(body.rules);
+      return { status: 200, data: rs };
     }
     if (path === `${base}/private-vulnerability-reporting`) {
       if (method === "PUT") state.vulnerabilityReporting = true;
@@ -221,12 +245,176 @@ test("other branch rulesets or classic protection make the branch item a note", 
   const withRuleset = bareRepo({ rulesets: [{ name: "protect-main", target: "branch" }, { name: "tags", target: "tag" }] });
   const items = byId(planSettings(withRuleset, parseOptions([])));
   assert.equal(items["ruleset:default-branch"].status, "note");
-  assert.match(items["ruleset:default-branch"].text, /Already protected by: protect-main\. The script does not change these rules/);
+  assert.match(items["ruleset:default-branch"].text, /Already protected by: protect-main\. The script cannot read the rules on the branch/);
   assert.equal(items["ruleset:release-tags"].status, "note");
   assert.match(items["ruleset:release-tags"].text, /Already protected by: tags\./);
   const classic = byId(planSettings(bareRepo({ classicProtection: true }), parseOptions([])));
   assert.equal(classic["ruleset:default-branch"].status, "note");
   assert.match(classic["ruleset:default-branch"].text, /Already protected by: classic branch protection\./);
+});
+
+// #421: an existing ruleset of the owner on the default branch.
+function protectMain(rules, over = {}) {
+  return { id: 7, name: "protect-main", target: "branch", bypass_actors: [], rules, ...over };
+}
+
+const CHECKS_ONLY = [
+  { type: "required_status_checks", parameters: { strict_required_status_checks_policy: true, required_status_checks: [{ context: "test" }] } },
+];
+
+const ALL_RULES = [
+  { type: "deletion" },
+  { type: "non_fast_forward" },
+  { type: "required_linear_history" },
+  {
+    type: "pull_request",
+    parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, allowed_merge_methods: ["squash"] },
+  },
+  { type: "required_status_checks", parameters: { required_status_checks: [{ context: "lint" }, { context: "test" }] } },
+];
+
+test("readState reads the rules on the default branch and each repository ruleset that sets them", async () => {
+  const org = { id: 3, name: "org-rules", target: "branch", source_type: "Organization", rules: [{ type: "deletion" }] };
+  const { gh, calls } = fakeGitHub(bareRepo({ rulesets: [protectMain(CHECKS_ONLY), org] }));
+  const read = await readState(gh, REPO);
+  assert.deepEqual([...new Set(read.branchRules.map((r) => r.ruleset_id))], [7, 3]);
+  assert.deepEqual(read.branchRulesets.map((rs) => rs.name), ["protect-main"]);
+  assert.ok(calls.some((c) => c.path === "repos/me/app/rulesets/7"));
+  assert.ok(!calls.some((c) => c.path === "repos/me/app/rulesets/3"));
+});
+
+test("the plan lists each dkstack rule that the existing rulesets do not have", async () => {
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain(CHECKS_ONLY)] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  const note = items["ruleset:default-branch"];
+  assert.equal(note.status, "note");
+  assert.match(note.text, /Already protected by: protect-main\./);
+  assert.match(note.text, /Each ruleset on a branch applies\. A second ruleset adds its rules to the same branch\. It does not make a second branch\./);
+  assert.match(
+    note.text,
+    /Missing rules: no deletion, no force-push, linear history, a pull request for each change with 1 required approvals, required check lint\./,
+  );
+  assert.doesNotMatch(note.text, /required check test/);
+});
+
+test("an extend item adds only the missing rules to the existing ruleset and keeps its other rules", async () => {
+  const pr = { type: "pull_request", parameters: { required_approving_review_count: 0, require_code_owner_review: true } };
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain([...CHECKS_ONLY, pr])] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  const extend = items["ruleset:extend:7"];
+  assert.equal(extend.status, "add");
+  assert.match(extend.text, /Add the missing rules to the ruleset "protect-main"\. Its other rules stay\. Use this or ruleset:default-branch, not both\./);
+  assert.equal(extend.request.method, "PUT");
+  assert.equal(extend.request.path, "repos/me/app/rulesets/7");
+  const rules = Object.fromEntries(extend.request.body.rules.map((r) => [r.type, r.parameters ?? {}]));
+  assert.deepEqual(Object.keys(rules).sort(), ["deletion", "non_fast_forward", "pull_request", "required_linear_history", "required_status_checks"]);
+  assert.equal(rules.required_status_checks.strict_required_status_checks_policy, true);
+  assert.deepEqual(rules.required_status_checks.required_status_checks.map((c) => c.context), ["test", "lint"]);
+  assert.equal(rules.pull_request.required_approving_review_count, 1);
+  assert.equal(rules.pull_request.require_code_owner_review, true);
+  assert.equal(rules.pull_request.dismiss_stale_reviews_on_push, true);
+  assert.equal(extend.request.body.bypass_actors, undefined);
+});
+
+test("the plan compares stale review dismissal and squash merge only, and the extend item sets them", async () => {
+  const loose = {
+    type: "pull_request",
+    parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: false, allowed_merge_methods: ["merge", "squash", "rebase"] },
+  };
+  const rules = [...ALL_RULES.filter((r) => r.type !== "pull_request"), loose];
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain(rules)] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.equal(items["ruleset:default-branch"].status, "note");
+  assert.match(items["ruleset:default-branch"].text, /Missing rules: dismiss stale approvals on push, squash merge only\./);
+  const pr = items["ruleset:extend:7"].request.body.rules.find((r) => r.type === "pull_request").parameters;
+  assert.equal(pr.dismiss_stale_reviews_on_push, true);
+  assert.deepEqual(pr.allowed_merge_methods, ["squash"]);
+  assert.equal(pr.required_approving_review_count, 1);
+});
+
+test("squash merge only holds when the pull request rules together allow only squash", async () => {
+  const pr = (methods) => ({ type: "pull_request", parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, ...(methods ? { allowed_merge_methods: methods } : {}) } });
+  const base = ALL_RULES.filter((r) => r.type !== "pull_request");
+  const two = [protectMain([...base, pr(["merge", "squash"])]), { id: 9, name: "more", target: "branch", rules: [pr(["squash", "rebase"])] }];
+  const { gh } = fakeGitHub(bareRepo({ rulesets: two }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.equal(items["ruleset:default-branch"].status, "ok");
+  const open = fakeGitHub(bareRepo({ rulesets: [protectMain([...base, pr(undefined)])] }));
+  const openItems = byId(planSettings({ ...(await readState(open.gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.match(openItems["ruleset:default-branch"].text, /Missing rules: squash merge only\./);
+});
+
+test("an extend item adds a pull request rule and a check rule when the ruleset has none", async () => {
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain([{ type: "deletion" }])] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions([])));
+  const rules = Object.fromEntries(items["ruleset:extend:7"].request.body.rules.map((r) => [r.type, r.parameters ?? {}]));
+  assert.deepEqual(rules.pull_request.allowed_merge_methods, ["squash"]);
+  assert.deepEqual(rules.required_status_checks.required_status_checks.map((c) => c.context), ["lint", "test"]);
+});
+
+test("existing rulesets with each dkstack rule make the branch item ok and give no extend item", async () => {
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain(ALL_RULES)] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions(["--approvals", "1"])));
+  assert.equal(items["ruleset:default-branch"].status, "ok");
+  assert.equal(items["ruleset:extend:7"], undefined);
+});
+
+test("the plan names a bypass list, and an organization ruleset gets no extend item", async () => {
+  const org = { id: 3, name: "org-rules", target: "branch", source_type: "Organization", rules: [{ type: "deletion" }] };
+  const bypass = protectMain(CHECKS_ONLY, { bypass_actors: [{ actor_type: "RepositoryRole", actor_id: 5 }] });
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [bypass, org] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions([])));
+  assert.match(items["ruleset:default-branch"].text, /Already protected by: protect-main, org-rules\./);
+  assert.match(items["ruleset:default-branch"].text, /The ruleset "protect-main" lets some actors bypass it\./);
+  const allBypass = fakeGitHub(bareRepo({ rulesets: [protectMain(ALL_RULES, { bypass_actors: [{ actor_id: 5 }] })] }));
+  const withAll = byId(planSettings({ ...(await readState(allBypass.gh, REPO)), repoName: REPO }, parseOptions([])));
+  assert.equal(withAll["ruleset:default-branch"].status, "note");
+  assert.match(withAll["ruleset:default-branch"].text, /lets some actors bypass it\. No dkstack rule is missing\./);
+  assert.equal(withAll["ruleset:extend:7"], undefined);
+  assert.ok(items["ruleset:extend:7"]);
+  assert.equal(items["ruleset:extend:3"], undefined);
+});
+
+test("unreadable branch rules or classic protection ask the owner to compare by hand", async () => {
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [protectMain(CHECKS_ONLY)], branchRulesStatus: 403 }));
+  const read = await readState(gh, REPO);
+  assert.equal(read.branchRules, null);
+  const items = byId(planSettings({ ...read, repoName: REPO }, parseOptions([])));
+  assert.equal(items["ruleset:default-branch"].status, "note");
+  assert.match(items["ruleset:default-branch"].text, /The script cannot read the rules on the branch\. Compare them by hand/);
+  assert.equal(items["ruleset:extend:7"], undefined);
+  const classic = fakeGitHub(bareRepo({ rulesets: [protectMain(ALL_RULES)], classicProtection: true }));
+  const withClassic = byId(planSettings({ ...(await readState(classic.gh, REPO)), repoName: REPO }, parseOptions([])));
+  assert.equal(withClassic["ruleset:default-branch"].status, "note");
+  assert.match(withClassic["ruleset:default-branch"].text, /The script cannot compare classic branch protection\. Compare it by hand/);
+});
+
+test("a branch ruleset that does not apply to the default branch is not named", async () => {
+  const { gh } = fakeGitHub(bareRepo({ rulesets: [{ id: 8, name: "release-branches", target: "branch", rules: [] }] }));
+  const items = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions([])));
+  assert.equal(items["ruleset:default-branch"].status, "add");
+});
+
+test("apply of an extend item adds the rules, and the branch item is then ok", async () => {
+  const state = bareRepo({ rulesets: [protectMain(CHECKS_ONLY)] });
+  const { gh, calls } = fakeGitHub(state);
+  const out = output();
+  assert.equal(await run(["apply", REPO, "ruleset:extend:7"], gh, out.write), 0, out.text());
+  assert.match(out.text(), /^done ruleset:extend:7$/m);
+  assert.deepEqual(calls.filter((c) => c.method !== "GET").map((c) => `${c.method} ${c.path}`), ["PUT repos/me/app/rulesets/7"]);
+  const after = byId(planSettings({ ...(await readState(gh, REPO)), repoName: REPO }, parseOptions([])));
+  assert.equal(after["ruleset:default-branch"].status, "ok");
+});
+
+test("apply refuses an extend item together with the branch ruleset, or two extend items", async () => {
+  const two = [protectMain(CHECKS_ONLY), protectMain(CHECKS_ONLY, { id: 9, name: "more" })];
+  for (const ids of [["ruleset:extend:7", "ruleset:default-branch"], ["ruleset:extend:7", "ruleset:extend:9"]]) {
+    const { gh, calls } = fakeGitHub(bareRepo({ rulesets: structuredClone(two) }));
+    const out = output();
+    assert.equal(await run(["apply", REPO, ...ids], gh, out.write), 2);
+    assert.match(out.text(), /change the same setting\. Name only one\./);
+    assert.ok(calls.every((c) => c.method === "GET"));
+  }
 });
 
 test("--checks and --approvals change the default branch ruleset", () => {
