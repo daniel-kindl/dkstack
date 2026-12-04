@@ -62,7 +62,10 @@ GitHub, the login of a bot account ends in `[bot]`. A bot pull request uses thes
 
 - It needs no issue link. Reason: a dependency update has no issue.
 - Its body needs no `dk-pr` sections and no `Observability:` line. Reason: the bot writes the body.
-- It needs every other rule on this page: an independent review, one verdict, green required
+- Its body needs no list of tests and no NOT RUN lines. The reviewer records the result of each
+  required check in the review. Reason: the bot does not run the tests, and the reviewer must
+  still know what was tested.
+- It needs the other rules on this page: an independent review, one verdict, green required
   checks, a conventional commit title and a squash merge. Reason: a dependency update can break
   the build or bring a vulnerability.
 - The reviewer can edit the title to make it a conventional commit of 50 characters or fewer,

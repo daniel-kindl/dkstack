@@ -4,7 +4,7 @@ This page covers log events. It does not cover metrics and traces.
 
 Assess logging for each change that adds or changes behavior. You must always do the assessment. Add an event only when it answers a diagnostic or operational question. Do not require a minimum number of events. Do not require each level. Pure functions and routine internal operations usually need no event.
 
-When you write a plan, record the result in its `Observability:` entry. Always record it in the pull request body. The `dk-plan` skill and the `dk-pr` skill use this entry.
+When you write a plan, record the result in its `Observability:` entry. Always record it in the pull request body. A pull request from a bot is the only exception. The `dk-plan` skill and the `dk-pr` skill use this entry.
 
 ## Assess event placement
 
