@@ -86,7 +86,14 @@ Use [github-settings.mjs](scripts/github-settings.mjs) in this skill folder. It 
    ```
 
 7. The script reads each setting again after the change. Tell the owner each `done` line and each `fail` line.
-8. Do not apply a `note` item for a ruleset unless the owner compares the rules and asks for it.
+8. Rulesets can already protect the default branch. Then the plan lists each dkstack rule that they do not have. Tell the owner:
+   - Each ruleset on a branch applies. A second ruleset adds its rules to the same branch. It does not make a second branch.
+   - The plan gives a `ruleset:extend:<id>` item for each ruleset of the repository on the branch. It adds only the missing rules to that ruleset. The other rules of the ruleset stay.
+9. Ask the owner to select one option. Apply it only with an OK that names the item:
+   - Add the missing rules to one existing ruleset with its `ruleset:extend:<id>` item.
+   - Create the dkstack ruleset with `ruleset:default-branch`.
+   - Change nothing.
+10. If the plan says that it cannot read or compare the rules, the owner compares them by hand. Apply a ruleset item only when the owner asks for it.
 
 The labels are the type labels `type:bug`, `type:feature`, `type:chore`, `type:refactor`, `type:docs` and `type:research`. The priority labels are `priority:p0` to `priority:p3`. `priority:p0` is the most urgent.
 
@@ -115,6 +122,6 @@ Commit the file changes on a branch with the title `docs: set up dkstack`. Open 
 
 - Do not delete or overwrite project text without the owner's OK.
 - Do not change a label, a setting or a rule without an OK that names it.
-- Do not change or delete a ruleset or a branch protection that exists.
+- Do not delete a ruleset or a branch protection that exists. Change a ruleset that exists only with its `ruleset:extend:<id>` item, which only adds rules.
 - Do not lower a required check or a protection that exists.
 - Do not remove a `v1` script copy or its CI step without an OK that names it.

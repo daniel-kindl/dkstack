@@ -5,6 +5,9 @@
 //   node github-settings.mjs apply <owner/repo> <id>... [options]
 //
 // plan only reads. It lists one item for each label and setting, with an id.
+// When rulesets of the project already protect the default branch, plan lists
+// the dkstack rules that they do not have, and gives a ruleset:extend:<id>
+// item that adds only those rules to one of them.
 // apply changes only the items that you name, then reads them back.
 // It needs the GitHub CLI (gh), logged in with admin rights on the repository.
 //
@@ -116,6 +119,7 @@ export async function readState(gh, repo) {
   const alerts = await gh({ path: `${base}/vulnerability-alerts` });
   const branch = encodeURIComponent(repoData.default_branch);
   const protection = await gh({ path: `${base}/branches/${branch}/protection` });
+  const { branchRules, branchRulesets } = await readBranchRules(gh, base, branch);
   return {
     repo: repoData,
     labels,
@@ -124,7 +128,26 @@ export async function readState(gh, repo) {
     dependabotAlerts: alerts.status < 300 ? true : alerts.status === 404 ? false : null,
     checks: await readChecks(gh, base),
     classicProtection: protection.status < 300 ? true : protection.status === 404 ? false : null,
+    branchRules,
+    branchRulesets,
   };
+}
+
+// The active rules on the default branch, from each ruleset that applies to
+// it, and the full ruleset of each repository ruleset among them. An
+// organization ruleset cannot be changed from the repository.
+async function readBranchRules(gh, base, branch) {
+  const rules = await gh({ path: `${base}/rules/branches/${branch}?per_page=100` });
+  if (rules.status >= 300) return { branchRules: null, branchRulesets: [] };
+  const ids = [
+    ...new Set(rules.data.filter((r) => r.ruleset_source_type === "Repository").map((r) => r.ruleset_id)),
+  ];
+  const branchRulesets = [];
+  for (const id of ids) {
+    const ruleset = await gh({ path: `${base}/rulesets/${id}` });
+    if (ruleset.status < 300) branchRulesets.push(ruleset.data);
+  }
+  return { branchRules: rules.data, branchRulesets };
 }
 
 // The checks that ran on the last merged pull request. A check that runs only
@@ -231,6 +254,7 @@ export function planSettings(state, options) {
         method: "POST",
         path: `${base}/labels`,
         body: label,
+        group: `label:${label.name}`,
       }),
     );
     if (exists) continue;
@@ -242,7 +266,7 @@ export function planSettings(state, options) {
           method: "PATCH",
           path: `${base}/labels/${encodeURIComponent(name)}`,
           body: { new_name: target, color: label.color, description: label.description },
-          replaces: `label:${target}`,
+          group: `label:${target}`,
         }),
       );
     }
@@ -284,23 +308,124 @@ export function planSettings(state, options) {
       path: `${base}/vulnerability-alerts`,
     }),
   );
-  const branch = branchRuleset(state, options);
-  const classic = state.classicProtection ? ["classic branch protection"] : [];
-  items.push(rulesetItem(state, "ruleset:default-branch", BRANCH_RULESET, "branch", classic, branch, base));
-  items.push(rulesetItem(state, "ruleset:release-tags", TAG_RULESET, "tag", [], tagRuleset(options), base));
+  items.push(...branchItems(state, branchRuleset(state, options), base));
+  items.push(rulesetItem(state, "ruleset:release-tags", TAG_RULESET, "tag", tagRuleset(options), base));
   return items;
 }
 
-// A repository with its own rules keeps them. The item is then a note, so
-// that the owner compares the rules and does not get a second set.
-function rulesetItem(state, id, name, target, extra, ruleset, base) {
-  const request = { method: "POST", path: `${base}/rulesets`, body: ruleset.body };
+const BRANCH_ID = "ruleset:default-branch";
+
+// A repository with its own rules keeps them. The script reads the rules on
+// the default branch and lists each dkstack rule that is missing. The owner
+// then creates the dkstack ruleset, or adds the missing rules to one ruleset.
+function branchItems(state, ruleset, base) {
+  const request = { method: "POST", path: `${base}/rulesets`, body: ruleset.body, group: BRANCH_ID };
+  if (state.rulesets.some((rs) => rs.name === BRANCH_RULESET)) return [item(BRANCH_ID, true, ruleset.text, request)];
+  const rules = state.branchRules ?? null;
+  if (rules === null) return [rulesetItem(state, BRANCH_ID, BRANCH_RULESET, "branch", ruleset, base, BRANCH_ID)];
+  const names = new Map(state.rulesets.map((rs) => [rs.id, rs.name]));
+  const others = [...new Set(rules.map((r) => names.get(r.ruleset_id) ?? `ruleset ${r.ruleset_id}`))];
+  if (state.classicProtection) others.push("classic branch protection");
+  if (others.length === 0) return [item(BRANCH_ID, false, ruleset.text, request)];
+  const missing = missingRules(rules, ruleset.body.rules);
+  const sentences = [
+    `${ruleset.text} Already protected by: ${others.join(", ")}.`,
+    "Each ruleset on a branch applies. A second ruleset adds its rules to the same branch. It does not make a second branch.",
+  ];
+  const bypass = (state.branchRulesets ?? []).filter((rs) => (rs.bypass_actors ?? []).length > 0);
+  for (const rs of bypass) sentences.push(`The ruleset "${rs.name}" lets some actors bypass it.`);
+  sentences.push(
+    missing.length > 0 ? `Missing rules: ${missing.map((m) => m.text).join(", ")}.` : "No dkstack rule is missing.",
+  );
+  if (state.classicProtection) {
+    sentences.push("The script cannot compare classic branch protection. Compare it by hand.");
+  } else if (missing.length === 0 && bypass.length === 0) {
+    return [item(BRANCH_ID, true, sentences.join(" "), request)];
+  }
+  const items = [{ id: BRANCH_ID, status: "note", text: sentences.join(" "), request }];
+  if (missing.length === 0) return items;
+  for (const rs of state.branchRulesets ?? []) {
+    items.push({
+      id: `ruleset:extend:${rs.id}`,
+      status: "add",
+      text:
+        `Add the missing rules to the ruleset "${rs.name}". Its other rules stay. ` +
+        `Use this or ${BRANCH_ID}, not both.`,
+      request: {
+        method: "PUT",
+        path: `${base}/rulesets/${rs.id}`,
+        body: { rules: extendRules(rs.rules ?? [], missing) },
+        group: BRANCH_ID,
+      },
+    });
+  }
+  return items;
+}
+
+const SIMPLE_RULES = {
+  deletion: "no deletion",
+  non_fast_forward: "no force-push",
+  required_linear_history: "linear history",
+};
+
+// Each dkstack rule that the rules on the branch do not have.
+function missingRules(have, want) {
+  const of = (type) => have.filter((r) => r.type === type);
+  const missing = [];
+  for (const rule of want) {
+    if (rule.type in SIMPLE_RULES) {
+      if (of(rule.type).length === 0) missing.push({ rule, text: SIMPLE_RULES[rule.type] });
+    } else if (rule.type === "pull_request") {
+      const count = rule.parameters.required_approving_review_count;
+      const best = Math.max(-1, ...of("pull_request").map((r) => r.parameters?.required_approving_review_count ?? 0));
+      if (best < count) {
+        missing.push({ rule, text: `a pull request for each change with ${count} required approvals` });
+      }
+    } else {
+      const contexts = new Set(
+        of("required_status_checks").flatMap((r) => (r.parameters?.required_status_checks ?? []).map((c) => c.context)),
+      );
+      for (const check of rule.parameters.required_status_checks) {
+        if (!contexts.has(check.context)) missing.push({ rule, check, text: `required check ${check.context}` });
+      }
+    }
+  }
+  return missing;
+}
+
+// The rules of a ruleset with the missing rules added. No rule is removed or
+// lowered.
+function extendRules(rules, missing) {
+  const result = structuredClone(rules);
+  for (const { rule, check } of missing) {
+    let own = result.find((r) => r.type === rule.type);
+    if (check) {
+      if (!own) {
+        own = { ...structuredClone(rule), parameters: { ...rule.parameters, required_status_checks: [] } };
+        result.push(own);
+      }
+      own.parameters.required_status_checks.push({ context: check.context });
+    } else if (own) {
+      own.parameters = { ...own.parameters, required_approving_review_count: rule.parameters.required_approving_review_count };
+    } else {
+      result.push(structuredClone(rule));
+    }
+  }
+  return result;
+}
+
+// A repository with its own rules keeps them. When the script cannot read the
+// rules, the item is a note, so that the owner compares the rules by hand.
+function rulesetItem(state, id, name, target, ruleset, base, group) {
+  const request = { method: "POST", path: `${base}/rulesets`, body: ruleset.body, group };
   if (state.rulesets.some((rs) => rs.name === name)) return item(id, true, ruleset.text, request);
+  const extra = target === "branch" && state.classicProtection ? ["classic branch protection"] : [];
   const others = [...state.rulesets.filter((rs) => rs.target === target).map((rs) => rs.name), ...extra];
   if (others.length === 0) return item(id, false, ruleset.text, request);
+  const unread = target === "branch" ? "The script cannot read the rules on the branch. " : "";
   const text =
     `${ruleset.text} Already protected by: ${others.join(", ")}. ` +
-    "The script does not change these rules. Compare them, and apply this item only if a rule is missing.";
+    `${unread}Compare them by hand, and apply this item only if a rule is missing.`;
   return { id, status: "note", text, request };
 }
 
@@ -347,12 +472,17 @@ async function runCommand(command, repo, ids, options, gh, out, err) {
   }
   const byId = new Map(items.map((i) => [i.id, i]));
   const problems = [];
-  for (const id of ids) {
+  const groups = new Map();
+  for (const id of new Set(ids)) {
     const found = byId.get(id);
-    if (!found) problems.push(`unknown id ${id}. Run plan to see the ids.`);
-    else if (found.request.replaces && ids.includes(found.request.replaces)) {
-      problems.push(`${id} and ${found.request.replaces} change the same label. Name only one.`);
+    if (!found) {
+      problems.push(`unknown id ${id}. Run plan to see the ids.`);
+      continue;
     }
+    const group = found.request.group;
+    if (!group) continue;
+    if (groups.has(group)) problems.push(`${groups.get(group)} and ${id} change the same setting. Name only one.`);
+    else groups.set(group, id);
   }
   if (problems.length > 0) {
     err(`${problems.join("\n")}\nNothing is changed.\n`);
@@ -366,7 +496,7 @@ async function runCommand(command, repo, ids, options, gh, out, err) {
       out(`${line("ok", `${id}: already set`, "")}`);
       continue;
     }
-    const { replaces, ...call } = request;
+    const { group, ...call } = request;
     const response = await gh(call);
     if (response.status >= 300) {
       out(line("fail", `${id}: ${response.status} ${response.data?.message ?? "no message"}`, ""));
