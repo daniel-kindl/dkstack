@@ -6,14 +6,13 @@ description: "Use when asked to write, draft, revise, or formalize a software sp
 # Write a specification
 
 Define what must be built and how to prove its outcome.
-Use the [single adaptable template](references/spec-template.md).
-The approved design is [issue #396](https://github.com/daniel-kindl/dkstack/issues/396), decisions D1-D18.
+Use the single adaptable template.
 Do not start implementation or substitute a plan for a specification.
 
 ## Inputs and scope
 
 1. Read the owner goal, issue, prior decisions, existing specifications, code and `CONTEXT.md`.
-2. Apply [clarify-intent](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/clarify-intent/SKILL.md) before authoring.
+2. Clarify the intent with the `grill-me` skill before authoring.
 3. Choose project-level scope for a new system. Choose tactical scope for an existing bounded change.
 4. Classify complexity and explain the choice.
 
@@ -38,24 +37,21 @@ Use the most severe applicable complexity level:
 Record sources with paths, versions or URLs. Label unsupported claims as draft assumptions.
 Never invent requirements or owner decisions.
 
-Apply [domain-glossary](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/domain-glossary/SKILL.md) to terminology.
-Use [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md) for changed domain rules.
-Record required `CONTEXT.md` updates when terminology changes.
+Use the domain terms of the project glossary, for example `CONTEXT.md`, if it exists.
+Record required glossary updates when terminology changes.
 
-Use [apply-architecture](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/apply-architecture/SKILL.md) for structural changes.
-Use [write-adr](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-adr/SKILL.md) only for qualifying durable decisions.
-Use [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md) when a large effort needs multi-session uncertainty mapping.
+Record a durable, hard-to-reverse decision as an ADR when the project keeps ADRs.
 
 Keep requirements, constraints, assumptions, decisions, non-goals and questions distinct.
 Use stable identifiers such as R-001, C-001, A-001, D-001, Q-001 and AC-001.
 Describe applicable interfaces, invariants, security, performance, compatibility, failures and dependencies.
-Keep the high-level sequence short. Detailed work breakdown belongs to [plan-work](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/plan-work/SKILL.md).
+Keep the high-level sequence short. Detailed work breakdown belongs to the `plan-work` skill.
 
 ## Draft and review
 
 1. Persist the draft in the existing issue when supported. Otherwise use the project's local specification file.
 2. Resolve every open question and blocker before claiming readiness.
-3. Obtain independent [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md) review.
+3. Obtain an independent [specification review](references/review-spec.md).
 4. Resolve findings, then present the exact revision for explicit owner approval.
 5. Start decomposition and planning only after verified approval.
 
@@ -64,7 +60,7 @@ Independent review checks feasibility, scope, evidence, traceability, risks and 
 An author cannot review their own specification.
 If independent review cannot occur, report BLOCKED. Do not claim a self-review passed.
 Clarification, silence and an agent account are never owner approval.
-Use [writing-check](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/writing-check/SKILL.md) before presenting text.
+Use the `writing-check` skill before presenting text.
 
 ## Version and change control
 
@@ -95,7 +91,6 @@ Local implementation choices inside approved boundaries do not need a new specif
 ## Subagents
 
 Do not start subagents for this skill. Reason: one author owns the specification. A separate agent must independently review it.
-See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
 
 ## Output
 

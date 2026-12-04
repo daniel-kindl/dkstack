@@ -25,43 +25,12 @@ test("the repository skills use the folder layout and valid frontmatter", async 
   const result = await checkSkills(repoRoot);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.skills, [
-    "apply-architecture",
-    "assess-threats",
-    "bootstrap",
-    "chart-route",
-    "clarify-intent",
     "code-review",
-    "dev-docs",
-    "domain-glossary",
-    "improve-agents",
-    "investigate-bug",
-    "learn",
-    "make-diagram",
-    "migrate-data",
-    "model-domain",
-    "operator-docs",
+    "docs",
+    "grill-me",
+    "implement",
     "plan-work",
-    "profile-performance",
-    "recover-work",
-    "release",
-    "review-blast-radius",
-    "review-spec",
-    "review-standards",
-    "setup-dkstack",
-    "setup-editorconfig",
-    "setup-labels",
-    "setup-quality-gates",
-    "setup-repo-protection",
-    "setup-supply-chain",
-    "setup-versioning",
-    "start-issue",
-    "tdd-loop",
-    "triage",
-    "ui-design",
-    "ui-review",
-    "user-docs",
-    "verify-claim",
-    "write-adr",
+    "subagents",
     "write-pr",
     "write-spec",
     "writing-check",
@@ -367,4 +336,26 @@ test("a string value that is not double-quoted is rejected, so the subset stays 
     description: "x",
     metadata: { author: "me" },
   });
+});
+
+test("a reference that two skills share must be the same in each skill", async () => {
+  const ok = await errorsFor({
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared\n",
+    "skills/b/references/own.md": "# Own\n",
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared, changed\n",
+    "skills/c/SKILL.md": skill("c", '"C."'),
+    "skills/c/references/shared.md": "# Shared\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
+  ]);
 });

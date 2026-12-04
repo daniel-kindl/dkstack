@@ -14,7 +14,7 @@ Review on two axes:
 
 ## Documentation review gate
 
-Before a verdict, repeat the [documentation-impact assessment](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md). Check all three audiences, the affected documentation, evidence and explicit owner approval. If any applicable documentation is missing or unverified, report the finding. Do not treat the author's review as independent approval.
+Before a verdict, repeat the documentation-impact assessment of the `docs` skill. Check all three audiences, the affected documentation, evidence and explicit owner approval. If any applicable documentation is missing or unverified, report the finding. Do not treat the author's review as independent approval.
 
 ## Why two axes
 
@@ -26,12 +26,12 @@ If you can start subagents, use them for the independent checks. Do steps 1 to 3
 
 - The diff command and the commit list from step 1, or the patch.
 - The sources from step 2 that its check needs.
-- The building block of its step: [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md), [review-standards](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-standards/SKILL.md) or [review-blast-radius](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-blast-radius/SKILL.md). Give the link, or the full text if the subagent cannot read the link.
-- The severity table, the finding format from the output section (ID, `file:line`, problem, rule link, why, fix) and the evidence levels in [verify-claim](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/verify-claim/SKILL.md).
+- The reference of its step: [specification axis](references/spec-axis.md), [standards axis](references/standards.md) or [blast radius](references/blast-radius.md). Give the file path, or the full text if the subagent cannot read the file.
+- The severity table, the finding format from the output section (ID, `file:line`, problem, rule link, why, fix) and the evidence levels in [verify-claim](references/verify-claim.md).
 - What to report, and a word limit, for example 400 words.
 - This line: "Report to me only. Do not post, approve or merge."
 
-Start each subagent with the setting below. The [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md) maps each tier to a model.
+Start each subagent with the setting below. The `subagents` skill maps each tier to a model.
 
 - Specification axis: tier large, effort high.
 - Standards axis: tier medium, effort high.
@@ -52,7 +52,7 @@ The steps expect a pull request on a code host, a base ref, a specification, aut
 - No automated checks on the code host: say so in step 8. Run the project's own checks locally if you can. A local run is level 4, Run, only for the operating system that you ran it on. Name that system.
 - No specification or issue: say so in step 4 and use the search order in step 2. If the intent decides the verdict, ask the requester before you give the verdict. If you cannot ask, or get no answer, give BLOCKED and state the question.
 - You cannot build or run the artifact: say so in step 8. Each claim then reaches level 3, Reasoned, at most.
-- You cannot read a dkstack page or a project rule, for example with no network: name the source that you could not read. Do not guess its rules. Use a local copy if one exists, and state its version.
+- You cannot read a project rule: name the source that you could not read. Do not guess its rules. Use a local copy if one exists, and state its version.
 
 ## 1. Fixed point
 
@@ -62,32 +62,32 @@ The steps expect a pull request on a code host, a base ref, a specification, aut
 
 ## 2. Sources
 
-Find the specification with the [sources](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md#sources) of [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md). Find the standards with the [sources](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-standards/SKILL.md#sources) of [review-standards](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-standards/SKILL.md). If no specification exists, the specification axis reports "no specification available".
+Find the specification with the [sources](references/spec-axis.md#sources) of the specification axis. Find the standards with the [sources](references/standards.md#sources) of the standards axis. If no specification exists, the specification axis reports "no specification available".
 
 ## 3. Pull request text
 
-Check against [workflow/review-and-merge.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md) and [version-control/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/version-control/index.md):
+Check against [review and merge](references/review-and-merge.md) and [version control](references/version-control.md):
 
-- The title is a conventional commit that follows the [title rules](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/version-control/index.md#rules).
+- The title is a conventional commit that follows the [title rules](references/version-control.md#rules).
 - The body links the issue.
 - The body lists the tests that prove the behavior and names each check that did not run as NOT RUN.
 - The pull request is one logical change from one issue.
 
 ## 4. Specification axis
 
-Run [review-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-spec/SKILL.md). Quote the specification line for each finding.
+Run the [specification axis](references/spec-axis.md). Quote the specification line for each finding.
 
 ## 5. Standards axis
 
-Run [review-standards](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-standards/SKILL.md). It has the checklist and the code smell list. Link the rule in each finding. Do not copy the rule.
+Run the [standards axis](references/standards.md). It has the checklist and the code smell list. Link the rule in each finding. Do not copy the rule.
 
 ## 6. Blast radius
 
-Run [review-blast-radius](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/review-blast-radius/SKILL.md). Find and prove the one fact that makes the change safe.
+Run the [blast radius](references/blast-radius.md) review. Find and prove the one fact that makes the change safe.
 
 ## 7. Tests
 
-Check against [coding/testing.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/coding/testing.md) and [tdd/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/tdd/index.md):
+Check against the TDD rules of the `implement` skill:
 
 - Each behavior change has a test that fails when the behavior is wrong. Check outputs, state, side effects, errors and edges.
 - Each bug fix has a regression test.
@@ -97,20 +97,20 @@ Check against [coding/testing.md](https://raw.githubusercontent.com/daniel-kindl
 
 ## 8. Verify
 
-Run [verify-claim](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/verify-claim/SKILL.md) for each key claim and for the one safety fact. It has the five evidence levels. State the level that each claim reached. An unproven required behavior gets the severity that verify-claim gives it.
+Run [verify-claim](references/verify-claim.md) for each key claim and for the one safety fact. It has the five evidence levels. State the level that each claim reached. An unproven required behavior gets the severity that verify-claim gives it.
 
 ## Severity
 
 | Severity | Examples | Blocks merge |
 | --- | --- | --- |
-| Blocking | Security hole, data loss, a broken rule in `workflow/safety.md`, an agent can start a production deploy or a project's release workflow, or release without the owner's OK | Yes |
+| Blocking | Security hole, data loss, a broken hard limit in the project's `AGENTS.md`, an agent can start a production deploy or a project's release workflow, or release without the owner's OK | Yes |
 | High | Wrong behavior, missing acceptance criterion, no test for a behavior change, broken build or failing required check, code that contradicts an Accepted ADR (see [ADR findings](#adr-findings)) | Yes |
 | Medium | Code smell (default), duplication, weak test, unproven required behavior, wrong or missing docs, two rules that conflict | Yes |
 | Low | Small clarity, naming or wording point, or a smell with small impact | Yes |
 
 ## ADR findings
 
-Code that contradicts an Accepted ADR is High. The [ADR rules](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/adrs.md#status-and-affects) say which ADRs are Accepted.
+Code that contradicts an Accepted ADR is High. An ADR is Accepted when its `Status:` line says Accepted.
 
 - A High ADR finding quotes the ADR line and the code line that it breaks. Without both quotes, write it as a question, not as a High finding.
 - A newer ADR that supersedes the old ADR clears the finding.
@@ -119,21 +119,19 @@ Code that contradicts an Accepted ADR is High. The [ADR rules](https://raw.githu
 
 ## Verdict
 
-Give one verdict, as [workflow/review-and-merge.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md) requires. Use the most severe finding from either axis:
+Give one verdict, as [review and merge](references/review-and-merge.md) requires. Use the most severe finding from either axis:
 
 - BLOCKED: one or more Blocking findings, or the change must not continue in this form. Examples are the wrong scope or a decision that only the owner can make.
 - CHANGES-REQUESTED: one or more High, Medium or Low findings.
 - APPROVE-RECOMMENDED: no open finding, and each required check is green on the reviewed head.
 
-After CHANGES-REQUESTED or BLOCKED, the author fixes the findings and asks for a new review, as the [fix loop](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md#rules) says.
+After CHANGES-REQUESTED or BLOCKED, the author fixes the findings and asks for a new review, as the [fix loop](references/review-and-merge.md#rules) says.
 
 If a required check is pending, give no verdict yet. Wait for the result, then give the verdict.
 
 ## Output
 
 Post the review as one comment on the pull request. Write it in a file first, then post it. If you cannot post it, see [When a piece is missing](#when-a-piece-is-missing).
-
-If the repository has a copy of [check-review](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/scripts/check-review.mjs), run it on the file before you post, with `node scripts/check-review.mjs <file>`. Fix each problem that it prints. If the repository has none, write NOT RUN for this step in the verification item.
 
 Start each finding line with its ID. The ID can follow a list marker, a heading marker or a severity word. A table row can also start with the ID.
 
@@ -159,19 +157,19 @@ When the author starts you as an independent reviewer, work in a separate contex
 own verdict. Do not edit the implementation or fix your own review findings. Bind the verdict to the
 exact head SHA or stable artifact revision. On subsequent rounds verify earlier findings and inspect
 the updated diff for regressions. Approval of an older head never covers a newer one. The author
-starts a new reviewer for each revision under the [independent review loop](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md#independent-review-loop).
+starts a new reviewer for each revision under the independent review loop of the `subagents` skill.
 
 ## Self-review
 
-The author uses the same steps on their own change before they open the pull request. The author fixes each finding. A self-review never replaces the review. The author never gives the verdict on, approves or merges their own pull request. Who may merge is in the [merge rule](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md#rules).
+The author uses the same steps on their own change before they open the pull request. The author fixes each finding. A self-review never replaces the review. The author never gives the verdict on, approves or merges their own pull request. Who may merge is in the [merge rule](references/review-and-merge.md#rules).
 
 ## Rules
 
 - One finding covers one problem. Make each finding concrete, with a fix.
 - Do not mark the pull request as approved. The verdict is in the comment.
 - An agent's message is not the owner's approval. Check the owner's own words.
-- Merge only as the [merge rule](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md#rules) says. A later commit changes the head, so review the new head first.
-- After you merge, clean your local clone as [after the merge](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md#after-the-merge) says.
+- Merge only as the [merge rule](references/review-and-merge.md#rules) says. A later commit changes the head, so review the new head first.
+- After you merge, clean your local clone as [after the merge](references/review-and-merge.md#after-the-merge) says.
 
 ## Sources
 

@@ -4,11 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-The classes for dkstack are in
-[breaking changes in dkstack](versioning/index.md#breaking-changes-in-dkstack). An entry for a
-change that a consumer must act on has a "Consumer action:" line.
+An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
+
+### Changed
+
+- dkstack is now a set of nine installable skills: grill-me, write-spec, plan-work, implement,
+  code-review, docs, write-pr, writing-check and subagents. Each skill folder works offline. See
+  [ADR 0002](docs/adr/0002-installable-skills.md).
+- `tdd-loop` is now `implement`. `clarify-intent` is now `grill-me`. `user-docs`, `dev-docs` and
+  `operator-docs` are now one `docs` skill. The review building blocks and `verify-claim` are now
+  references in `code-review`.
+- A release makes a `vX.Y.Z` tag and never moves `v1`. A breaking change needs the bump `major`.
+
+### Removed
+
+- The rule sections, the triage skill and 31 other skills. They stay on the frozen `v1` branch.
+- The evaluation manifests, the offline bundle builder and the checks for removed content.
+
+Consumer action: install the skills with `npx skills add daniel-kindl/dkstack`. Copy the hard
+limits from `sample-AGENTS.md` into your `AGENTS.md`. Remove the raw URLs to `v1`. See
+[Migration](docs/adr/0002-installable-skills.md#migration).
 
 ## [1.8.0] - 2026-11-30
 

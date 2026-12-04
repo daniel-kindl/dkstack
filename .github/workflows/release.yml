@@ -1,32 +1,31 @@
 name: Release
 
-# Daniel starts this workflow by hand on main. It does the full dkstack v1
+# Daniel starts this workflow by hand on main. It does the full dkstack
 # release in two jobs:
 # - plan (read-only): it checks the last release and the release
 #   environment, and works out the next version from the commits since the
-#   latest v1.x.y tag. A breaking change stops the run: a major release needs
-#   Daniel. It writes the version and the commits to the run summary.
+#   latest vX.Y.Z tag. A breaking change stops the run unless Daniel chose the
+#   bump major. It writes the version and the commits to the run summary.
 # - release (environment "release"): it waits until Daniel approves the
 #   environment for the version in the summary. Then:
 # 1. It prepares CHANGELOG.md and package.json for the planned version on
 #    the branch release/vX.Y.Z. It stops if the version is different.
 # 2. It opens a pull request to main and starts validate on that branch.
 # 3. It squash-merges the pull request when validate passes.
-# 4. It tags the merge commit, publishes the GitHub release and
-#    fast-forwards v1 to the merge commit.
-# Nothing reaches main, no tag is made and v1 does not move unless validate
-# passes. The workflow never force-pushes. GITHUB_TOKEN only reads. A token
-# from the release app does all the writes.
-# For recovery after a failed run, see versioning/index.md.
+# 4. It tags the merge commit and publishes the GitHub release.
+# Nothing reaches main and no tag is made unless validate passes. The branch
+# v1 is frozen (ADR 0002): the workflow never moves it. The workflow never
+# force-pushes. GITHUB_TOKEN only reads. A token from the release app does all
+# the writes. For recovery after a failed run, see CONTRIBUTING.md.
 
 on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Version bump: auto (from the commits), patch or minor"
+        description: "Version bump: auto (from the commits), patch, minor or major"
         type: choice
         default: auto
-        options: [auto, patch, minor]
+        options: [auto, patch, minor, major]
 
 permissions:
   contents: read
@@ -66,7 +65,7 @@ jobs:
           node-version: 24
 
       - name: Stop if the last release is not complete
-        run: node scripts/release.mjs guard --v1 origin/v1
+        run: node scripts/release.mjs guard
 
       - name: Work out the version and write it to the run summary
         id: plan
@@ -118,7 +117,7 @@ jobs:
           node-version: 24
 
       - name: Stop if the last release is not complete
-        run: node scripts/release.mjs guard --v1 origin/v1
+        run: node scripts/release.mjs guard
 
       - name: Prepare CHANGELOG.md and package.json for the planned version
         id: prepare
@@ -157,8 +156,9 @@ jobs:
       # with these three permissions only. The action masks it and revokes it
       # at the end of the job. Only the git and gh steps that write get it.
       # The token, not GITHUB_TOKEN, opens the pull request, so the normal
-      # pull_request run of validate starts. Workflows (write) lets the token
-      # move v1 when the release changes files in .github/workflows.
+      # pull_request run of validate starts. Workflows (write) moved v1 before
+      # v1 was frozen. The release does not need it now. A later change can
+      # remove it from the app and from this step.
       - name: Get a token from the release app
         id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -328,31 +328,14 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           VERSION: ${{ steps.prepare.outputs.version }}
+          MERGE_SHA: ${{ steps.merge.outputs.merge_sha }}
         run: |
           # The notes come from the validated tree, which is the tree of the tag.
           gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-
-      - name: Fast-forward v1 to the release
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          VERSION: ${{ steps.prepare.outputs.version }}
-          MERGE_SHA: ${{ steps.merge.outputs.merge_sha }}
-        run: |
-          git fetch -q origin refs/heads/v1:refs/remotes/origin/v1
-          if ! git merge-base --is-ancestor origin/v1 "$MERGE_SHA"; then
-            echo "::error::v1 is not an ancestor of $MERGE_SHA. A fast-forward is not possible. v1 did not move."
-            exit 1
-          fi
-          # A normal push. protect-v1 rejects a push that is not a fast-forward.
-          if ! git push origin "$MERGE_SHA:refs/heads/v1"; then
-            echo "::error::The push to v1 failed. v1 did not move. See \"Finish a release\" in versioning/index.md."
-            exit 1
-          fi
           {
             echo "Released v$VERSION at $MERGE_SHA."
             echo
             echo "- Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
-            echo "- v1 is at $MERGE_SHA."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Close the release pull request if it was not merged
@@ -380,7 +363,7 @@ jobs:
           {
             echo "Release v$VERSION was not merged. The run failed or was cancelled before the merge. See the error above."
             echo
-            echo "- main, the tags and v1 did not change."
+            echo "- main and the tags did not change."
             echo "- The job closed pull request #$PR and deleted the branch $BRANCH if it was unchanged."
             echo "- Fix the cause, then start Release again."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -393,5 +376,5 @@ jobs:
         run: |
           {
             echo "The release commit $MERGE_SHA is on main, but a later step failed or the run was cancelled."
-            echo "Finish v$VERSION by hand. See \"Finish a release\" in versioning/index.md."
+            echo "Finish v$VERSION by hand. See \"Finish a release\" in CONTRIBUTING.md."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 {
   "name": "dkstack",
   "version": "1.8.0",
-  "description": "Rules and skills for AI coding agents, in one place.",
+  "description": "Installable skills for AI coding agents, from the question to the pull request.",
   "private": true,
   "repository": {
     "type": "git",
@@ -12,27 +12,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "audit:issues": "node scripts/audit-issues.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:dashes": "node scripts/check-dashes.mjs",
     "check:title": "node scripts/check-title.mjs",
     "check:workflows": "node scripts/check-workflows.mjs",
-    "check:changelog": "node scripts/check-changelog.mjs",
-    "check:maps": "node scripts/check-maps.mjs",
-    "check:diagrams": "node scripts/check-diagrams.mjs",
-    "check:consumer": "node scripts/check-consumer.mjs test/fixtures/consumer",
-    "check:context": "node scripts/check-context.mjs",
-    "check:adrs": "node scripts/check-adrs.mjs",
-    "check:suppressions": "node scripts/check-suppressions.mjs",
-    "check:todos": "node scripts/check-todos.mjs",
     "check:writing": "node scripts/check-writing.mjs",
-    "audit:settings": "node scripts/audit-settings.mjs",
     "test": "node --test --experimental-test-coverage --test-coverage-include=scripts/** --test-coverage-lines=95 --test-coverage-branches=90 test/*.test.mjs",
-    "check": "npm run check:skills && npm run check:links && npm run check:dashes && npm run check:workflows && npm run check:changelog && npm run check:maps && npm run check:diagrams && npm run check:consumer && npm run check:context && npm run check:adrs && npm run check:suppressions && npm run check:todos && npm run check:writing && npm run check:skill-evals && npm run check:engineering-evals && npm test",
-    "check:skill-evals": "node scripts/skill-evals.mjs check",
-    "check:engineering-evals": "node scripts/engineering-evals.mjs check",
-    "bundle:skills": "node scripts/package-skills.mjs --out dist/agent-skills",
+    "check": "npm run check:skills && npm run check:links && npm run check:dashes && npm run check:workflows && npm run check:writing && npm test",
     "validate:skills-ref": "python3 -m unittest discover -s test -p test_ref_spec.py && python3 scripts/check-agent-skills-ref.py"
   }
 }

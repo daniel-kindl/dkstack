@@ -61,7 +61,7 @@ const writeLines = commands(write);
 test("release starts only by hand, on main, with the bump input", () => {
   assert.match(release, /^on:\n  workflow_dispatch:\n    inputs:\n      bump:\n/m);
   assert.doesNotMatch(release, /^  (push|pull_request|pull_request_target|schedule|workflow_run):/m);
-  assert.match(release, /options: \[auto, patch, minor\]/);
+  assert.match(release, /options: \[auto, patch, minor, major\]/);
   assert.ok(commands(plan).some((l) => /"\$GITHUB_REF" != "refs\/heads\/main"/.test(l)), "plan stops unless on main");
 });
 
@@ -78,7 +78,7 @@ test("the plan job runs the guard, works out the version and checks the release 
   const lines = commands(plan);
   const at = (p) => { const i = lines.findIndex((l) => p.test(l)); assert.notEqual(i, -1, `missing ${p}`); return i; };
   const order = [
-    at(/node scripts\/release\.mjs guard --v1 origin\/v1/),
+    at(/^node scripts\/release\.mjs guard$/),
     at(/node scripts\/release\.mjs plan --bump "\$BUMP"/),
     at(/gh api "repos\/\$GITHUB_REPOSITORY\/environments\/release" > /),
     at(/gh api "repos\/\$GITHUB_REPOSITORY\/environments\/release\/deployment-branch-policies" > /),
@@ -124,14 +124,14 @@ test("release never forces a push or a ref", () => {
   }
 });
 
-test("release validates, merges, tags, publishes and moves v1 in this order", () => {
+test("release validates, merges, tags and publishes in this order, and never moves v1", () => {
   const at = (pattern) => {
     const i = writeLines.findIndex((l) => pattern.test(l));
     assert.notEqual(i, -1, `missing ${pattern}`);
     return i;
   };
   const order = [
-    at(/node scripts\/release\.mjs guard --v1 origin\/v1/),
+    at(/^node scripts\/release\.mjs guard$/),
     at(/node scripts\/release\.mjs prepare --bump "\$BUMP"/),
     at(/^npm run check$/),
     at(/^gh auth setup-git$/),
@@ -143,9 +143,9 @@ test("release validates, merges, tags, publishes and moves v1 in this order", ()
     at(/git tag -a "v\$VERSION" "\$MERGE_SHA"/),
     at(/git push origin "refs\/tags\/v\$VERSION"/),
     at(/gh release create "v\$VERSION" --verify-tag/),
-    at(/git push origin "\$MERGE_SHA:refs\/heads\/v1"/),
   ];
   assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.doesNotMatch(release, /refs\/heads\/v1\b/);
 });
 
 test("release checks that main did not move before it merges and before it tags", () => {
@@ -157,7 +157,6 @@ test("release checks that main did not move before it merges and before it tags"
   const tree = writeLines.findIndex((l) => /"\$\(git rev-parse "\$MERGE_SHA\^\{tree\}"\)" != "\$\(git rev-parse "\$HEAD_SHA\^\{tree\}"\)"/.test(l));
   assert.ok(parent > merge && parent < tag, "check the merge parent before the tag");
   assert.ok(tree > merge && tree < tag, "check the merged tree before the tag");
-  assert.ok(writeLines.some((l) => /git merge-base --is-ancestor origin\/v1 "\$MERGE_SHA"/.test(l)), "check fast-forward");
 });
 
 // Daniel decided on 2026-11-11 at 19:06 (Prague) that releases use a GitHub
@@ -199,7 +198,6 @@ test("only the git and gh steps that write get the app token, and no step prints
     "Merge the release pull request",
     "Tag the merge commit",
     "Publish the GitHub release",
-    "Fast-forward v1 to the release",
     "Close the release pull request if it was not merged",
   ]);
   assert.equal(release.split(APP_TOKEN).length - 1, withApp.length, "the token is only in GH_TOKEN of these steps");
@@ -316,9 +314,9 @@ test("release runs one at a time and does not cancel a run in progress", () => {
 });
 
 // SCR-21 in #154: the message to Daniel has no semicolon, and the guide quotes it.
-test("the approval message has no semicolon and versioning quotes it", async () => {
+test("the approval message has no semicolon and CONTRIBUTING.md quotes it", async () => {
   assert.doesNotMatch(APPROVE_TEXT, /;/);
   assert.ok(release.includes(`MESSAGE="${APPROVE_TEXT} $RUN_URL"`));
-  const guide = await readFile(join(repoRoot, "versioning/index.md"), "utf8");
+  const guide = await readFile(join(repoRoot, "CONTRIBUTING.md"), "utf8");
   assert.ok(guide.replace(/\s+/g, " ").includes(`"${APPROVE_TEXT}"`));
 });

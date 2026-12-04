@@ -8,18 +8,14 @@ description: "Use when you write or materially update a pull request body. The b
 Use when you write a pull request body, or when a material change makes the body wrong.
 
 This skill governs the text of the pull request. It does not decide who may open the pull
-request. It does not give a verdict. It does not merge. Those rules stay in
-[code review](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/code-review/SKILL.md)
-and
-[review and merge](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md).
+request. It does not give a verdict. It does not merge. Those rules stay in the `code-review`
+skill and in [review and merge](references/review-and-merge.md).
 
-Read [writing](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/writing/index.md). Use
-[writing-check](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/writing-check/SKILL.md)
-on the body.
+Use the `writing-check` skill on the body.
 
 ## Subagents
 
-Do not start subagents for this skill. Reason: the body states your own evidence. For a new reader of the body, use writing-check. See the [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md).
+Do not start subagents for this skill. Reason: the body states your own evidence. For a new reader of the body, use the `writing-check` skill.
 
 ## When to refresh
 
@@ -31,9 +27,9 @@ Use the sections below. Keep each section as short as the change allows. Remove 
 would be empty.
 
 The title is a conventional commit of 50 characters or fewer. See
-[version control](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/version-control/index.md).
+[version control](references/version-control.md).
 Use one issue for one pull request. Link the issue. See
-[review and merge](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md).
+[review and merge](references/review-and-merge.md).
 
 ## Summary
 
@@ -42,12 +38,11 @@ developers. Describe the behavior. Do not describe only the files.
 
 Add a small visual only when it makes the change easier to see. You can use a diff sketch,
 pseudocode, a call tree, a file tree, a diagram or a screenshot. Do not require a visual for a
-trivial change. A trivial change can omit the visual. To make a diagram, use
-[make-diagram](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/make-diagram/SKILL.md).
+trivial change. A trivial change can omit the visual.
 
 ## Evidence
 
-Separate three kinds of statement. Use [verify-claim](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/verify-claim/SKILL.md) to decide if a claim is verified.
+Separate three kinds of statement. Use [verify-claim](references/verify-claim.md) to decide if a claim is verified.
 
 - Verified: you ran the check, or you read a result for this change. Give the result.
 - Unverified: you did not run the check. Say so.
@@ -60,21 +55,19 @@ A documentation-only change can have no test. Say why no test is needed.
 
 Add one observability line to Evidence. Write `Observability: <events added or changed>` or
 `Observability: none, <reason>`. A documentation-only change writes `Observability: none, docs only`.
-For the logging rules, see
-[logging](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/coding/logging.md).
+For the logging rules, see the `implement` skill.
 
 For a rendered UI change, add one visual verification line to Evidence. Write
 `Visual verification: <PASS, FAIL or NOT RUN>, <evidence>`. Name the surfaces, the checks and the
-evidence paths. A change with no rendered UI has no visual verification line. For the results, see
-[visual verification](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/ui/visual-verification.md).
+evidence paths. A change with no rendered UI has no visual verification line. For the results, see the visual verification rules of the `implement` skill.
 
 When tests prove the behavior, list those tests in Evidence.
-[Review and merge](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/review-and-merge.md)
+[Review and merge](references/review-and-merge.md)
 requires that list.
 
 ## Documentation impact
 
-Record users, developers and operators separately. List affected paths and verification evidence. Give a short reason for each unaffected audience. State whether operator documentation applies. Link explicit owner approval or write AWAITING OWNER APPROVAL. See [project documentation](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md).
+Record users, developers and operators separately. List affected paths and verification evidence. Give a short reason for each unaffected audience. State whether operator documentation applies. Link explicit owner approval or write AWAITING OWNER APPROVAL. See the `docs` skill.
 
 ## Risk and rollback
 

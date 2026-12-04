@@ -7,12 +7,12 @@ description: "Use when you write or edit text that people or agents will read, s
 
 Use when you write or edit text that people or agents will read.
 
-Apply the rules from [writing/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/writing/index.md) to each kind of text in its [scope](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/writing/index.md#scope).
+Apply the [writing rules](references/rules.md) to each kind of text in its [scope](references/rules.md#scope).
 
 ## Steps
 
 1. Read the text.
-2. Check the text against each rule in [writing/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/writing/index.md#rules), and against the [AI prose patterns](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/writing/index.md#ai-prose-patterns).
+2. Check the text against each [writing rule](references/rules.md#rules), and against the [AI prose patterns](references/rules.md#ai-prose-patterns).
 3. Rewrite any sentence that violates a rule.
 4. Remove words that do not add meaning.
 
@@ -26,7 +26,7 @@ If you can start subagents, use one as a new reader. A new reader finds unclear 
 - What to report, and a word limit, for example 300 words.
 - This line: "Report to me only. Do not edit the text, post, approve or merge."
 
-Start each subagent with the setting below. The [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md) maps each tier to a model.
+Start each subagent with the setting below. The `subagents` skill maps each tier to a model.
 
 - New reader: tier medium, effort medium.
 

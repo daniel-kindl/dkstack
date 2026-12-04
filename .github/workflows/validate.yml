@@ -24,14 +24,12 @@ jobs:
     name: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      PR_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The diff checks need the pull request target or the history before the push.
+          # The commit title check of a push needs the history before the push.
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -46,14 +44,6 @@ jobs:
         run: node scripts/check-title.mjs --event
 
       # A push to main has no pull request title, so this check runs only on a pull request.
-      - name: Check that a breaking change has "!" in the title and a Consumer action line
-        if: ${{ !cancelled() && steps.node.outcome == 'success' && github.event_name == 'pull_request' }}
-        run: node scripts/check-breaking.mjs --event --base "$PR_BASE"
-
-      - name: Check that the PR body links an issue and has the evidence lines
-        if: ${{ !cancelled() && steps.node.outcome == 'success' && github.event_name == 'pull_request' }}
-        run: node scripts/check-pr-body.mjs --event
-
       - name: Check that the commit titles of the push are conventional commits
         if: ${{ !cancelled() && steps.node.outcome == 'success' && github.event_name == 'push' }}
         env:
@@ -99,18 +89,6 @@ jobs:
           PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r .github/skills-ref-requirements.txt
           PATH="$RUNNER_TEMP/pip-audit-venv/bin:$PATH" pip-audit --strict --require-hashes --disable-pip -r .github/pip-audit-requirements.txt
 
-      - name: Validate skill evaluation manifest
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:skill-evals
-
-      - name: Build offline skill bundles for every skill
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run bundle:skills
-
-      - name: Validate engineering evaluation scenarios
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:engineering-evals
-
       - name: Check that relative and repository links resolve
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: npm run check:links
@@ -137,53 +115,7 @@ jobs:
           tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -no-color -shellcheck=shellcheck
 
-      - name: Check that CHANGELOG.md has an entry for the package.json version
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:changelog
-
-      - name: Check that a new page or skill changes CHANGELOG.md under Unreleased
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: node scripts/check-changelog.mjs --diff --base "${PR_BASE:-origin/main}"
-
-      - name: Check the format of the maps in docs/maps
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:maps
-
       # An error fails the step. A diagram with more than 12 nodes gives a warning only.
-      - name: Check the format rules of the mermaid diagrams
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:diagrams
-
-      - name: Check the consumer check on a fixture repository
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:consumer
-
-      - name: Check that a map change touches only maps, ADRs and CONTEXT.md, and deletes no map
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: node scripts/check-maps.mjs --diff --base "${PR_BASE:-origin/main}"
-
-      - name: Check the format of CONTEXT.md
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:context
-
-      - name: Check that new ADRs have Status and Affects
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == push ]] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            BASE_SHA=HEAD~1
-          fi
-          npm run check:adrs -- --base "$BASE_SHA"
-
-      - name: Check that the change adds no blanket suppression and no suppression without a reason, and warn about weaker gates
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:suppressions -- --base "${PR_BASE:-origin/main}"
-
-      - name: Check that each TODO in scripts and test has an issue reference
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: npm run check:todos
-
       # This check fails when it finds a long step, a long sentence or a semicolon.
       - name: Check for long steps, long sentences and semicolons in Markdown
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}

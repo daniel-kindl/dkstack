@@ -1,6 +1,6 @@
 # ADR 0001: How consumers follow dkstack versions
 
-- Status: Accepted
+- Status: Superseded by 0002. See [ADR 0002](0002-installable-skills.md).
 - Date: 2026-10-26
 - Deciders: Daniel Kindl (owner)
 - Author: Atlas
@@ -162,7 +162,7 @@ reads the planned version. This OK names the exact version, as the amendment of 
 requires. The workflow pushes the tag and fast-forwards `v1`. It never force-pushes, and
 `v1` still moves forward only. This amendment replaces "Only Daniel does this, by hand" in
 Consequences. The rule "A breaking release starts `v2`" stays: the workflow stops on a breaking
-change. See [Release dkstack](../../versioning/index.md#release-dkstack).
+change. See Release dkstack (in the frozen `v1` branch).
 
 On 2026-11-11 at 19:06 (Prague), Daniel decided: "Set up a GitHub App for dkstack releases". The
 job that writes uses a token from this app, for dkstack only, with Contents, Pull requests and
@@ -175,18 +175,18 @@ that `protect-main` counts (runs 43070086329 and 43073954019).
 Daniel decided on 2026-11-20 at 09:34 (Prague), as D2 in #154: "D2: only the Release run I start;
 no agent tags, moves v1 or starts a release". This amendment replaces the amendment of 2026-10-28.
 No agent pushes to `v1` or creates a release tag, even with an OK. Only the `Release` run that
-Daniel starts does these steps. See [workflow/safety.md](../../workflow/safety.md).
+Daniel starts does these steps. See workflow/safety.md (in the frozen `v1` branch).
 
 ### Amendment 2026-11-21, tag pins
 
 This corrects the Context. The Context says: "A consumer that pins the entry URL also pins every
 linked file." That is true only for relative links. The skills and the triage routes link other
 dkstack files with absolute URLs on `v1`. A consumer that pins a tag reads each dkstack raw URL on
-that tag in place of `v1`. [AGENTS.md](../../AGENTS.md#version) says this. See ATL-1 in #154.
+that tag in place of `v1`. The `AGENTS.md` of the frozen `v1` branch says this. See ATL-1 in #154.
 
 On 2026-11-21 Daniel told the agents to decide the open items of #154. His words are "you
 decide, fix and merge". The agent chose option A of D6: an ADR gets dated amendments. See
-[Amendments](../../architecture/adrs.md#amendments).
+Amendments (in the frozen `v1` branch).
 
 ### Amendment 2026-11-21, 1.6.0 on v1
 
@@ -195,7 +195,7 @@ in a Claude Code chat session. His words are "I will release is as v1 1.6.0. Fix
 findings." See #288. The release has three breaking changes. It removes the agent roles page in
 `workflow/` (#191). It renames the anchor `coding/quality-gates.md#exceptions` to
 `#suppressions` (#285). It adds a hard limit: no agent releases (#205). Under
-[breaking changes in dkstack](../../versioning/index.md#breaking-changes-in-dkstack), each of
+breaking changes in dkstack (in the frozen `v1` branch), each of
 these is MAJOR. This is an exception for one release only. For `1.6.0` only, it replaces this
 text in the first amendment of 2026-11-11:
 

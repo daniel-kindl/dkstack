@@ -31,19 +31,8 @@ test("the title CLI prints fixed output for good and bad event titles", async ()
   await checkEvent("check-title.mjs", event({ title: marker + ": add a check" }), 1, /type is not allowed/);
 });
 
-test("the body CLI accepts a valid event and skips a bot without naming its login", async () => {
-  await checkEvent("check-pr-body.mjs", event({
-    body: "Closes #12\n\n## Evidence\n\nObservability: none, " + marker,
-    user: { login: marker },
-  }), 0, /body is valid/);
-  await checkEvent("check-pr-body.mjs", event({ body: null, user: { login: marker + "[bot]" } }),
-    0, /body check skipped/);
-  await checkEvent("check-pr-body.mjs", event({ body: null, user: { login: marker } }),
-    1, /must link an issue/);
-});
-
-test("each event CLI fails with a fixed diagnostic for malformed JSON or a missing PR", async () => {
-  for (const script of ["check-title.mjs", "check-breaking.mjs", "check-pr-body.mjs"]) {
+test("the event CLI fails with a fixed diagnostic for malformed JSON or a missing PR", async () => {
+  for (const script of ["check-title.mjs"]) {
     await checkEvent(script, '{"pull_request": ' + marker, 2, /Cannot read the pull request event/);
     await checkEvent(script, event(null), 2, /Cannot read the pull request event/);
   }

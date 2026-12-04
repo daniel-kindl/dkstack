@@ -39,11 +39,9 @@ export const REPO_URL_PATTERN =
   /^https?:\/\/(?:raw\.githubusercontent\.com\/daniel-kindl\/dkstack\/[^/?#]+|github\.com\/daniel-kindl\/dkstack\/(?:blob|tree)\/[^/?#]+)(\/[^?#]*)?/i;
 
 // The skills CLI copies only a skill folder. A file in a skill folder can link
-// to its own folder with a relative link, and to other dkstack files only with
-// a raw URL on the release ref (ADR 0001).
+// only to its own folder, or to a site outside dkstack (ADR 0002).
 const REF_WITH_SLASH = /\/dkstack\/(?:(?:blob|tree)\/)?(?:release|feat|fix|docs|chore|ci|test|refactor|prototype)\//;
 const SKILL_FILE_PATTERN = /^skills\/[^/]+\//;
-const SKILL_URL_PREFIX = "https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/";
 
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s/;
 const INDENTED = /^(?: {4}|\t)/;
@@ -199,8 +197,9 @@ export async function checkLinks(root, { dkstackRoot = root } = {}) {
       const resolved = relative(base, full).split(sep).join("/");
       links.push({ file: relFile, line, target, resolved });
       const skillDir = SKILL_FILE_PATTERN.exec(relFile)?.[0];
-      if (skillDir && repoUrl && !target.startsWith(SKILL_URL_PREFIX)) {
-        errors.push(`${relFile}:${line}: skill link must use ${SKILL_URL_PREFIX}<path>: ${target}`);
+      if (skillDir && repoUrl) {
+        errors.push(`${relFile}:${line}: skill link must stay in the skill folder. Name another skill in text: ${target}`);
+        continue;
       } else if (skillDir && !repoUrl && !`${resolved}/`.startsWith(skillDir)) {
         errors.push(`${relFile}:${line}: relative link leaves the skill folder ${target}`);
         continue;
@@ -242,8 +241,17 @@ export async function parseArgs(argv) {
     }
     return { root, dkstackRoot };
   }
-  const isDkstack = await exists(resolve(root, "skills", "triage", "SKILL.md"));
-  return { root, dkstackRoot: isDkstack ? root : null };
+  return { root, dkstackRoot: (await isDkstack(root)) ? root : null };
+}
+
+// The root is dkstack itself when its package.json has the name dkstack.
+async function isDkstack(root) {
+  try {
+    const pkg = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+    return pkg.name === "dkstack";
+  } catch {
+    return false;
+  }
 }
 
 async function main() {

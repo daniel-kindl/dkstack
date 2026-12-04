@@ -12,19 +12,19 @@ Put the plan where the task asks: in the issue, in the pull request or in the ch
 Before planning from a specification, verify its exact approved version and preserved snapshot.
 Verify independent review and explicit owner approval of that revision.
 A draft or missing approval blocks the affected plan.
-Use [write-spec](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/write-spec/SKILL.md) to obtain the approved baseline.
+Use the `write-spec` skill to obtain the approved baseline.
 When no specification applies, use the existing approved issue.
 
 ## Documentation impact
 
-Before planning increments, assess users, developers and operators separately using [project documentation](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/documentation/index.md). Invoke affected documentation skills. Record why an audience is unaffected. Recheck the assessment before final review.
+Before planning increments, assess users, developers and operators separately with the `docs` skill. Record why an audience is unaffected. Recheck the assessment before final review.
 
 ## Steps
 
-1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, use `clarify-intent`. If a map for the goal exists in `docs/maps/`, use the map. Take the goal, the acceptance criteria, the dependencies and the decisions from it. Invent none of them. See [chart-route](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/chart-route/SKILL.md). If the issue has a Domain model block, take its invariants as acceptance criteria. See [model-domain](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/model-domain/SKILL.md).
+1. Find the goal, the acceptance criteria, the non-goals, the constraints and the known facts. If a requirement that changes the plan is not clear, ask before you plan. Use the `grill-me` skill. Invent no goal, acceptance criterion, dependency or decision. If the issue lists domain invariants, take them as acceptance criteria.
 2. Read the work that exists. Do not plan work again that is done.
-3. Divide the work into the smallest increments that are complete and that a reviewer can review alone. Plan each increment as a logical conventional commit. Do not plan a fixed number of commits. For each increment, write its dependencies, its risks and how to verify it. Write full details only for the items that the known facts support. For the later items, write only the outcome. See [small steps](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/small-steps.md). For each increment, assess logging against [logging](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/coding/logging.md). Write the result in the `Observability:` entry. For an increment that changes a rendered UI, plan the checks in the [minimum evidence](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/ui/visual-verification.md#minimum-evidence). Write them in Verification.
-4. In each increment, put the tests before the behavior changes. See [tdd/index.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/tdd/index.md).
+3. Divide the work into the smallest increments that are complete and that a reviewer can review alone. Plan each increment as a logical conventional commit. Do not plan a fixed number of commits. For each increment, write its dependencies, its risks and how to verify it. Write full details only for the items that the known facts support. For the later items, write only the outcome. See [small steps](references/small-steps.md). For each increment, assess logging against the logging rules of the `implement` skill. Write the result in the `Observability:` entry. For an increment that changes a rendered UI, plan the visual verification checks of the `implement` skill. Write them in Verification.
+4. In each increment, put the tests before the behavior changes, as the `implement` skill says.
 5. Map each acceptance criterion to a test or a check in the plan. Make sure that no item adds scope that nobody asked for.
 6. After each commit, if its result shows a new fact, change the later items.
 7. Before you report, compare the plan with the issue, the commits and the check results.
@@ -59,16 +59,15 @@ Write `none` when the increment needs no event.
 
 Each increment must describe a change that has a purpose and a result that you can verify. When you learn more, change the increment boundaries.
 
-Add a diagram only when it makes the order of the increments or the structure clearer than the text. Use [make-diagram](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/make-diagram/SKILL.md).
+Add a diagram only when it makes the order of the increments or the structure clearer than the text.
 
 ## More than one task
 
 A plan can cover more than one task, for example a milestone. Each task gets its own issue. The plan issue is the issue in the `Issue` field.
 
-- Open each task issue as a sub-issue of the plan issue. Use [start-issue](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/skills/start-issue/SKILL.md).
+- Open each task issue as a sub-issue of the plan issue.
 - Write the task issue in the heading of each increment of that task, for example `### 2. Export the file (#161)`.
 - Set the order as "blocked by" relations. When an increment depends on an increment of a different task, its task issue is blocked by that other task issue.
-- Follow the [relations](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/issues.md#relations) rules.
 
 If the `Issue` field is `none`, there is no parent. Still set the "blocked by" relations between the task issues.
 
@@ -82,7 +81,7 @@ If you can start subagents, use them for the checks that do not depend on each o
 - What to report, and a word limit, for example 300 words.
 - This line: "Report to me only. Do not change the plan, commit, push, post, approve or merge."
 
-Start each subagent with the setting below. The [subagent guide](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/subagents.md) maps each tier to a model.
+Start each subagent with the setting below. The `subagents` skill maps each tier to a model.
 
 - Plan against the issue: tier medium, effort medium.
 - Plan against the commits: tier small, effort low.
@@ -104,11 +103,11 @@ The steps expect an issue, automated checks and a place for the plan. If a piece
 
 - Stay inside the issue scope. Do not add work that the issue does not allow.
 - Record a design risk in the plan only when
-  [stewardship](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/architecture/stewardship.md)
+  [stewardship](references/stewardship.md)
   says to analyze. Do not add that record for ordinary work.
 - Only plan, unless someone also asks you to do the work.
 - Use one issue, one branch and one pull request. The branch can have many commits. The squash merge rule does not change.
 - Do not tell the project which models, agents, languages, tools or repository hosts to use.
 - Do not use a plan in place of the issue, the tests, the source code or the permanent documentation.
 - Do not invent a commit identifier, a test result or a decision.
-- Obey the hard limits in [safety.md](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/workflow/safety.md).
+- Obey the hard limits in the project's `AGENTS.md`.

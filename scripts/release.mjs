@@ -1,23 +1,25 @@
 #!/usr/bin/env node
-// Prepare a dkstack v1 release. The Release workflow runs this script.
+// Prepare a dkstack release. The Release workflow runs this script.
 // Usage, in the root of a git checkout:
-//   node scripts/release.mjs plan --bump auto|patch|minor
-//     Find the latest v1.x.y tag and the commits since it. Work out the next
+//   node scripts/release.mjs plan --bump auto|patch|minor|major
+//     Find the latest vX.Y.Z tag and the commits since it. Work out the next
 //     version. Print "version=" and "previous=". Write the version and the
 //     commits to the run summary. Change no file.
-//   node scripts/release.mjs prepare --bump auto|patch|minor --date YYYY-MM-DD [--expect X.Y.Z]
+//   node scripts/release.mjs prepare --bump auto|patch|minor|major --date YYYY-MM-DD [--expect X.Y.Z]
 //     Work out the version as plan does. Stop if it is not the --expect
 //     version. Write it to package.json and move the [Unreleased] notes in
 //     CHANGELOG.md to a new version section. Print "version=" and "previous=".
 //   node scripts/release.mjs environment <environment.json> <policies.json> --reviewer <login>
 //     Check the API data of the release environment: <login> is a required
 //     reviewer, self-review is allowed and main is the only deployment branch.
-//   node scripts/release.mjs guard --v1 <ref>
+//   node scripts/release.mjs guard
 //     Fail if the last release is not complete: the package.json version has
-//     no tag, or <ref> does not contain the latest tag.
+//     no tag.
 //   node scripts/release.mjs notes <version>
 //     Print the CHANGELOG.md section of <version>, for the GitHub release.
-// A breaking change fails: a major release needs Daniel. Never make v2 here.
+// A breaking change fails unless the bump is major. Only Daniel starts a
+// release, so only Daniel chooses a major release. The branch v1 is frozen
+// (ADR 0002): this script and the workflow never move it.
 
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
@@ -25,9 +27,9 @@ import { pathToFileURL } from "node:url";
 
 const HEADER = /^([a-z]+)(?:\(([^)]*)\))?(!?):\s*(.*)$/;
 const BREAKING_FOOTER = /^BREAKING[ -]CHANGE:/m;
-const TAG = /^v1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const RELEASE_COMMIT = /^chore\(release\):/;
-const BUMPS = ["auto", "patch", "minor"];
+const BUMPS = ["auto", "patch", "minor", "major"];
 const HEADINGS = [["feat", "Added"], ["other", "Changed"], ["fix", "Fixed"]];
 const REPO = "https://github.com/daniel-kindl/dkstack";
 
@@ -41,14 +43,15 @@ export function parseCommit({ subject, body = "" }) {
   return { type, scope: scope ?? null, description, breaking: bang === "!" || BREAKING_FOOTER.test(body) };
 }
 
-// Return the highest v1.x.y tag by number, or null.
+// Return the highest vX.Y.Z tag by number, or null.
 export function latestTag(tags) {
   let best = null;
+  const higher = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
   for (const tag of tags) {
     const m = TAG.exec(tag);
     if (!m) continue;
-    const n = [Number(m[1]), Number(m[2])];
-    if (best === null || n[0] > best.n[0] || (n[0] === best.n[0] && n[1] > best.n[1])) best = { tag, n };
+    const n = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (best === null || higher(n, best.n) > 0) best = { tag, n };
   }
   return best && best.tag;
 }
@@ -57,15 +60,15 @@ const counted = (commits) => commits.filter((c) => !RELEASE_COMMIT.test(c.subjec
 
 // Return the next version after `current` for the commits since its tag.
 export function nextVersion(current, commits, bump = "auto") {
-  if (!BUMPS.includes(bump)) throw new Error(`the bump must be auto, patch or minor, not "${bump}"`);
+  if (!BUMPS.includes(bump)) throw new Error(`the bump must be auto, patch, minor or major, not "${bump}"`);
   const list = counted(commits);
   if (list.length === 0) throw new Error(`there are no commits since v${current}. There is nothing to release.`);
   let need = "patch";
   for (const commit of list) {
     const parsed = parseCommit(commit);
-    if (parsed?.breaking) {
-      throw new Error(`breaking change in "${commit.subject}". A major release needs Daniel. ` +
-        "This workflow does not release v2.");
+    if (parsed?.breaking && bump !== "major") {
+      throw new Error(`breaking change in "${commit.subject}". Only Daniel releases a new major version: ` +
+        "start Release with the bump major.");
     }
     if (parsed?.type === "feat") need = "minor";
   }
@@ -74,6 +77,7 @@ export function nextVersion(current, commits, bump = "auto") {
   }
   const level = bump === "auto" ? need : bump;
   const [major, minor, patch] = current.split(".").map(Number);
+  if (level === "major") return `${major + 1}.0.0`;
   return level === "minor" ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`;
 }
 
@@ -195,8 +199,6 @@ function git(...args) {
   return r.stdout;
 }
 
-const isAncestor = (a, b) => spawnSync("git", ["merge-base", "--is-ancestor", a, b]).status === 0;
-
 function option(args, name) {
   const i = args.indexOf(name);
   if (i === -1 || i + 1 >= args.length) throw new Error(`the option ${name} is missing`);
@@ -210,8 +212,8 @@ function commitsSince(tag) {
 }
 
 function findLatestTag() {
-  const tag = latestTag(git("tag", "--list", "v1.*").split("\n"));
-  if (!tag) throw new Error("there is no v1.x.y tag");
+  const tag = latestTag(git("tag", "--list", "v*").split("\n"));
+  if (!tag) throw new Error("there is no vX.Y.Z tag");
   return tag;
 }
 
@@ -259,19 +261,13 @@ async function environment(args) {
   console.log("The release environment has the required reviewer and allows only main.");
 }
 
-async function guard(args) {
-  const v1 = option(args, "--v1");
+async function guard() {
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
   if (git("tag", "--list", `v${version}`).trim() === "") {
     throw new Error(`the package.json version ${version} has no tag v${version}. ` +
-      "An earlier release is not complete. Finish it as versioning/index.md says.");
+      "An earlier release is not complete. Finish it as CONTRIBUTING.md says.");
   }
-  const tag = findLatestTag();
-  if (!isAncestor(`${tag}^{commit}`, v1)) {
-    throw new Error(`${v1} does not contain ${tag}. An earlier release is not complete. ` +
-      "Finish it as versioning/index.md says.");
-  }
-  console.log(`The last release ${tag} is complete.`);
+  console.log(`The last release v${version} is complete.`);
 }
 
 async function main(argv) {
@@ -279,7 +275,7 @@ async function main(argv) {
   if (command === "plan") return plan(args);
   if (command === "prepare") return prepare(args);
   if (command === "environment") return environment(args);
-  if (command === "guard") return guard(args);
+  if (command === "guard") return guard();
   if (command === "notes") {
     if (!args[0]) throw new Error("give the version, as in: notes 1.4.0");
     process.stdout.write(releaseNotes(await readFile("CHANGELOG.md", "utf8"), args[0]));
