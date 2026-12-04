@@ -8,7 +8,8 @@ keeps the review and merge rules.
 ## Rules
 
 - Implement from an issue with acceptance criteria. Reason: the issue states the scope that the
-  review checks. Each issue has acceptance criteria that a test or a check can prove.
+  review checks. Each issue has acceptance criteria that a test or a check can prove. A pull
+  request from a bot is the only exception. See [pull requests from bots](#pull-requests-from-bots).
 - Use one issue, one branch and one pull request. Link the issue in the pull request. Reason: each
   change stays small and traceable.
 - The author must not review, approve or merge their own pull request. One agent can do many
@@ -53,6 +54,28 @@ gh pr merge --squash --match-head-commit <sha> <number>
 
 The command fails if the head of the pull request is not `<sha>`. Reason: a push after the review
 must not reach `main` without a new review.
+
+## Pull requests from bots
+
+A bot can open a pull request, for example a dependency update from Renovate or Dependabot. On
+GitHub, the login of a bot account ends in `[bot]`. A bot pull request uses these rules:
+
+- It needs no issue link. Reason: a dependency update has no issue.
+- Its body needs no `dk-pr` sections and no `Observability:` line. Reason: the bot writes the body.
+- Its body needs no list of tests and no NOT RUN lines. The reviewer records the result of each
+  required check in the review. Reason: the bot does not run the tests, and the reviewer must
+  still know what was tested.
+- It needs the other rules on this page: an independent review, one verdict, green required
+  checks, a conventional commit title and a squash merge. Reason: a dependency update can break
+  the build or bring a vulnerability.
+- The reviewer can edit the title to make it a conventional commit of 50 characters or fewer,
+  for example `chore(deps): bump node to 24.3.0`. Reason: squash merge uses the title as the
+  commit title.
+- If an agent pushes a commit to a bot pull request, the agent is an author of the pull request.
+  The agent adds a Summary and Evidence for its commit to the body. The issue link stays optional.
+  Reason: the reviewer must know what the agent changed.
+
+A project can have a stricter rule for bots in its `AGENTS.md`. The project rule applies.
 
 ## After the merge
 

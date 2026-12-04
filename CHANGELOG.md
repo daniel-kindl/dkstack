@@ -11,6 +11,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Added
 
 - dk-setup and the migration in ADR 0002 find the copies of the v1 scripts and their CI steps. The owner keeps, replaces or removes each copy. Removing a copy removes a quality gate (#419).
+- dk-pr and dk-review have rules for a pull request from a bot, for example Renovate or Dependabot. It needs no issue link and no `Observability:` line, but it needs an independent review and green required checks (#420).
 
 ### Changed
 

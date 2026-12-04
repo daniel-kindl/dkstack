@@ -15,6 +15,9 @@ Use the `dk-plain` skill on the body.
 
 This skill works alone. It does not need a plan or a review. Write the evidence that exists. Mark each check that did not run as NOT RUN.
 
+A pull request from a bot, for example Renovate or Dependabot, needs no issue link and no
+sections from this skill. See [pull requests from bots](references/review-and-merge.md#pull-requests-from-bots).
+
 ## Subagents
 
 Do not start subagents for this skill. Reason: the body states your own evidence. For a new reader of the body, use the `dk-plain` skill.
