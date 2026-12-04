@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -411,10 +411,16 @@ test("plan prints Already set. for an ok item", async () => {
   assert.match(out.text(), /^ok {3}merge:squash-only {2}Already set\.$/m);
 });
 
-test("the script runs when its skill folder is a symlink", () => {
-  const link = join(mkdtempSync(join(tmpdir(), "dk-setup-")), "dk-setup");
-  symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "junction");
-  const r = spawnSync(process.execPath, [join(link, "scripts", "github-settings.mjs")], { encoding: "utf8" });
-  assert.equal(r.status, 2);
-  assert.match(r.stderr, /Usage:/);
-});
+// #417 and L1 on #418: the script runs through a symlinked skill folder,
+// also when Node keeps the symlink path of the main module.
+for (const flags of [[], ["--preserve-symlinks-main"]]) {
+  test(`the script runs when its skill folder is a symlink ${flags.join(" ")}`.trim(), (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "dk-setup-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const link = join(dir, "dk-setup");
+    symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "junction");
+    const r = spawnSync(process.execPath, [...flags, join(link, "scripts", "github-settings.mjs")], { encoding: "utf8" });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /Usage:/);
+  });
+}

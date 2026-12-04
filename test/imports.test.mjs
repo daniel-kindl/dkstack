@@ -9,11 +9,25 @@ import { dirname, join } from "node:path";
 // program imports it. "node -e" has no script path in process.argv[1].
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const scripts = (await readdir(join(repoRoot, "scripts"))).filter((f) => f.endsWith(".mjs")).sort();
+const mjs = async (dir) => (await readdir(join(repoRoot, dir))).filter((f) => f.endsWith(".mjs")).sort().map((f) => `${dir}/${f}`);
+const skillScripts = [];
+for (const skill of (await readdir(join(repoRoot, "skills"), { withFileTypes: true })).filter((d) => d.isDirectory())) {
+  if ((await readdir(join(repoRoot, "skills", skill.name))).includes("scripts")) skillScripts.push(...await mjs(`skills/${skill.name}/scripts`));
+}
+const scripts = [...await mjs("scripts"), ...skillScripts];
 
 for (const script of scripts) {
-  test(`scripts/${script} can be imported from node -e`, () => {
-    const r = spawnSync(process.execPath, ["-e", `import("./scripts/${script}").then(() => console.log("ok"))`],
+  test(`${script} can be imported from node -e`, () => {
+    const r = spawnSync(process.execPath, ["-e", `import("./${script}").then(() => console.log("ok"))`],
+      { cwd: repoRoot, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, "ok\n");
+  });
+
+  // L1 on #418: with an argument, process.argv[1] is that argument, not a
+  // file. The main-module check must not throw on it.
+  test(`${script} can be imported from node -e with an argument that is not a file`, () => {
+    const r = spawnSync(process.execPath, ["-e", `import("./${script}").then(() => console.log("ok"))`, "not-a-file"],
       { cwd: repoRoot, encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, "ok\n");
