@@ -35,7 +35,7 @@ A second run on a set-up project changes nothing.
    - The default branch and the merge method.
 4. Do not invent a fact. If you cannot find a fact, keep a placeholder and ask the owner.
 5. If a project rule conflicts with a hard limit, tell the owner. Remove the rule only with the owner's OK.
-6. If the project points to the `v1` branch, move it to the skills:
+6. Move a `v1` project to the skills. Do this step when step 1 found a `v1` URL, script copy or CI step:
    - Remove each raw `v1` URL.
    - Keep each project exception that still applies. Ask the owner about each exception that names a removed rule.
    - For each script copy and its CI steps, ask the owner to select one option. See [v1 script copies](#v1-script-copies).
