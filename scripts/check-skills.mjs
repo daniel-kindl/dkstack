@@ -174,9 +174,16 @@ async function* filesUnder(dir, prefix = "") {
 
 // An installed skill folder stands alone, so two skills can hold a copy of the
 // same reference. Each copy must be the same as the first one (ADR 0002).
+// A copy of sample-AGENTS.md must be the same as the file at the root.
 async function checkSharedReferences(skillsDir, skills) {
   const first = new Map();
   const errors = [];
+  try {
+    const text = await readFile(join(skillsDir, "..", "sample-AGENTS.md"), "utf8");
+    first.set("sample-AGENTS.md", { path: "sample-AGENTS.md", text });
+  } catch {
+    // The root has no sample-AGENTS.md, so the first copy sets the text.
+  }
   for (const name of skills) {
     const dir = join(skillsDir, name, "references");
     for await (const rel of filesUnder(dir)) {

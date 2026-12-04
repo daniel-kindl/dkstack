@@ -30,6 +30,7 @@ test("the repository skills use the folder layout and valid frontmatter", async 
     "grill-me",
     "implement",
     "plan-work",
+    "setup-dkstack",
     "subagents",
     "write-pr",
     "write-spec",
@@ -357,5 +358,22 @@ test("a reference that two skills share must be the same in each skill", async (
   });
   assert.deepEqual(bad.errors, [
     "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("a skill copy of sample-AGENTS.md must be the same as the root file", async () => {
+  const ok = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md\n",
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md, old\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/a/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
   ]);
 });

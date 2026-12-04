@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`.
+This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `setup-dkstack` skill once.
 
 ## Workflow
 

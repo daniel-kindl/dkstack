@@ -25,6 +25,7 @@ The owner decided in a chat session on 2026-12-04. His words were "I think I wan
 dkstack is a set of skills that a project installs with the skills CLI. There are no rule pages outside the skills.
 
 - The skills are `grill-me`, `write-spec`, `plan-work`, `implement`, `code-review`, `docs` and `write-pr`, in the order of the workflow. Two skills support them: `writing-check` and `subagents`.
+- `setup-dkstack` sets up a project once. It writes `AGENTS.md`, and it applies the labels and the GitHub settings with the owner's OK. The owner asked for this skill to do the labels and the repository settings.
 - Each skill folder is complete. A file in a skill links only to its own folder or to a site outside dkstack. A skill names another skill in text.
 - When two skills need the same reference, each skill has a copy. `check-skills` makes sure that the copies are the same.
 - The hard limits are in `sample-AGENTS.md`. A project copies them into its own `AGENTS.md`, so the agent always reads them.
@@ -63,6 +64,7 @@ dkstack is a set of skills that a project installs with the skills CLI. There ar
 For a project that follows `v1`:
 
 1. Run `npx skills add daniel-kindl/dkstack` in the project.
-2. Replace the dkstack line in the project's `AGENTS.md` with the content of `sample-AGENTS.md`.
-3. Keep the project facts and the project exceptions in `AGENTS.md`.
-4. Remove the raw URLs to the `v1` branch from the project.
+2. Use the `setup-dkstack` skill. It does the steps below.
+3. Replace the dkstack line in the project's `AGENTS.md` with the content of `sample-AGENTS.md`.
+4. Keep the project facts and the project exceptions in `AGENTS.md`.
+5. Remove the raw URLs to the `v1` branch from the project.

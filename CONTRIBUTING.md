@@ -18,6 +18,8 @@ Do not change dkstack from another project. Propose the change in an issue.
 - Put the long rules of a skill in `skills/<name>/references/`.
 - Link only to files in the same skill folder. Name another skill in text.
 - When two skills need the same reference, put the same file in each `references/` folder. Change every copy in the same pull request.
+- `setup-dkstack` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/setup-dkstack/references/`.
+- Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
 - Add the skill to the workflow table in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
@@ -44,7 +46,7 @@ The [validate workflow](.github/workflows/validate.yml) runs the same checks on 
 - Markdown has no em dash or en dash.
 - The workflows pin actions, set permissions and set a timeout on each job. actionlint and shellcheck find no fault.
 - Markdown has no long step, no long sentence and no semicolon.
-- The unit tests pass, and they cover at least 95% of the lines and 90% of the branches in `scripts/`.
+- The unit tests pass, and they cover at least 95% of the lines and 90% of the branches in `scripts/` and `skills/*/scripts/`.
 
 The reference check needs Python 3 and the pinned skills-ref. See the [interoperability guide](docs/agent-skills-compatibility.md). Run it with `npm run validate:skills-ref`.
 

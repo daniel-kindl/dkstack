@@ -45,7 +45,13 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
 
 The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
 
-Then copy [sample-AGENTS.md](sample-AGENTS.md) into your project's `AGENTS.md`. It holds the hard limits that apply to every task.
+Then ask your agent to use the [setup-dkstack](skills/setup-dkstack/SKILL.md) skill once. It does these steps:
+
+- It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
+- It makes each agent client read `AGENTS.md`.
+- It applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
+
+The skill shows a plan first. It changes a label or a setting only after you name it.
 
 ## Workflow
 
@@ -61,8 +67,9 @@ The skills follow one path. Start at the first step that your task needs.
 | 6 | [docs](skills/docs/SKILL.md) | Updates the docs for users, developers and operators. |
 | 7 | [write-pr](skills/write-pr/SKILL.md) | Writes the pull request body with the evidence and the risk. |
 
-Two skills support the other skills:
+Three skills support the other skills:
 
+- [setup-dkstack](skills/setup-dkstack/SKILL.md) sets up a project once. See [Install](#install).
 - [writing-check](skills/writing-check/SKILL.md) applies the ASD-STE100 writing rules to all text.
 - [subagents](skills/subagents/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 
