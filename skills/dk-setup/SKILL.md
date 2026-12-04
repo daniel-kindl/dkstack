@@ -87,7 +87,9 @@ The settings are:
 1. Compare `AGENTS.md` and each changed agent file with `git diff`. All project text from before is still there.
 2. Make sure that each relative link in the changed files resolves.
 3. Run the plan again. Each applied item is `ok`.
-4. Start a new agent session. Ask it which skill it uses first for a new feature. The answer names `dk-grill`. If you cannot start a session, tell the owner that this check did not run.
+4. Start a new agent session in the project. Ask it for a fact that only the project `AGENTS.md` has. An example is the folder for ADRs. Tell it to answer from its instructions, not from other files. The answer matches `AGENTS.md`. If you cannot start a session, tell the owner that this check did not run.
+   - Do not ask about the workflow. The global agent instructions of a user can give the same workflow. Then a correct answer does not prove that the agent reads the project `AGENTS.md`.
+   - Do this check for each client from step 7 of part 1.
 
 ## Finish
 
