@@ -74,6 +74,7 @@ Check against [review and merge](references/review-and-merge.md) and [version co
 - The body links the issue.
 - The body lists the tests that prove the behavior and names each check that did not run as NOT RUN.
 - The pull request is one logical change from one issue.
+- For a pull request from a bot, use the [bot rules](references/review-and-merge.md#pull-requests-from-bots). The body needs no issue link and no `Observability:` line. Check the title, the required checks and the change as for each other pull request.
 
 ## 4. Specification axis
 
