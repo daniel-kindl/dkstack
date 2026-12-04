@@ -25,16 +25,16 @@ test("the repository skills use the folder layout and valid frontmatter", async 
   const result = await checkSkills(repoRoot);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.skills, [
-    "code-review",
-    "docs",
-    "grill-me",
-    "implement",
-    "plan-work",
-    "setup-dkstack",
-    "subagents",
-    "write-pr",
-    "write-spec",
-    "writing-check",
+    "dk-build",
+    "dk-delegate",
+    "dk-docs",
+    "dk-grill",
+    "dk-plain",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-setup",
+    "dk-spec",
   ]);
 });
 
@@ -87,13 +87,13 @@ test("a name with characters other than lowercase letters, digits and hyphens is
 
 test("an unquoted description with a second colon is rejected (the code-review bug)", async () => {
   const result = await errorsFor({
-    "skills/code-review/SKILL.md": skill(
-      "code-review",
+    "skills/dk-review/SKILL.md": skill(
+      "dk-review",
       "Review a change on two axes: standards compliance and specification fidelity.",
     ),
   });
   assert.deepEqual(result.errors, [
-    "skills/code-review/SKILL.md: line 3: description must be a double-quoted string.",
+    "skills/dk-review/SKILL.md: line 3: description must be a double-quoted string.",
   ]);
 });
 

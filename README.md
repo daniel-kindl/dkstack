@@ -45,7 +45,7 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
 
 The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
 
-Then ask your agent to use the [setup-dkstack](skills/setup-dkstack/SKILL.md) skill once. It does these steps:
+Then ask your agent to use the [dk-setup](skills/dk-setup/SKILL.md) skill once. It does these steps:
 
 - It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
 - It makes each agent client read `AGENTS.md`.
@@ -56,23 +56,23 @@ The skill shows a plan first. It changes a label or a setting only after you nam
 ## Workflow
 
 The table shows the full order. Each skill also works alone, so use only the steps that your task needs.
-For example, use `implement` with no plan, or `code-review` with no specification.
+For example, use `dk-build` with no plan, or `dk-review` with no specification.
 
 | Step | Skill | What it does |
 | --- | --- | --- |
-| 1 | [grill-me](skills/grill-me/SKILL.md) | Asks questions in rounds until the intent and the terms are clear. |
-| 2 | [write-spec](skills/write-spec/SKILL.md) | Writes a testable specification for review and owner approval. |
-| 3 | [plan-work](skills/plan-work/SKILL.md) | Splits the work into small increments that put tests first. |
-| 4 | [implement](skills/implement/SKILL.md) | Runs the red, green, refactor cycle. |
-| 5 | [code-review](skills/code-review/SKILL.md) | Reviews standards, specification and blast radius, and gives one verdict. |
-| 6 | [docs](skills/docs/SKILL.md) | Updates the docs for users, developers and operators. |
-| 7 | [write-pr](skills/write-pr/SKILL.md) | Writes the pull request body with the evidence and the risk. |
+| 1 | [dk-grill](skills/dk-grill/SKILL.md) | Asks questions in rounds until the intent and the terms are clear. |
+| 2 | [dk-spec](skills/dk-spec/SKILL.md) | Writes a testable specification for review and owner approval. |
+| 3 | [dk-plan](skills/dk-plan/SKILL.md) | Splits the work into small increments that put tests first. |
+| 4 | [dk-build](skills/dk-build/SKILL.md) | Runs the red, green, refactor cycle. |
+| 5 | [dk-review](skills/dk-review/SKILL.md) | Reviews standards, specification and blast radius, and gives one verdict. |
+| 6 | [dk-docs](skills/dk-docs/SKILL.md) | Updates the docs for users, developers and operators. |
+| 7 | [dk-pr](skills/dk-pr/SKILL.md) | Writes the pull request body with the evidence and the risk. |
 
 Three skills support the other skills:
 
-- [setup-dkstack](skills/setup-dkstack/SKILL.md) sets up a project once. See [Install](#install).
-- [writing-check](skills/writing-check/SKILL.md) applies the ASD-STE100 writing rules to all text.
-- [subagents](skills/subagents/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
+- [dk-setup](skills/dk-setup/SKILL.md) sets up a project once. See [Install](#install).
+- [dk-plain](skills/dk-plain/SKILL.md) applies the ASD-STE100 writing rules to all text.
+- [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 
 A skill names another skill in text. It does not link to a file outside its own folder.
 

@@ -9,7 +9,7 @@ Use GitHub private vulnerability reporting:
 
 ## What to include
 
-- The affected file or skill, for example `skills/implement/SKILL.md`.
+- The affected file or skill, for example `skills/dk-build/SKILL.md`.
 - The steps to reproduce the problem.
 - The impact: what an attacker or a wrong agent action can do.
 

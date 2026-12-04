@@ -5,7 +5,7 @@ This file tells you how a change gets into dkstack.
 ## Change flow
 
 1. Open an issue, or ask the owner. The owner is Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)).
-2. Make the change on a branch. Use the dkstack skills: `plan-work`, `implement`, `code-review` and `write-pr`.
+2. Make the change on a branch. Use the dkstack skills: `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
 3. Open a pull request to `main`. The title is a conventional commit of 50 characters or fewer.
 4. Get an independent review. The author does not review or merge their own pull request.
 5. Merge with squash merge only, when the review passes and every required check is green.
@@ -18,7 +18,7 @@ Do not change dkstack from another project. Propose the change in an issue.
 - Put the long rules of a skill in `skills/<name>/references/`.
 - Link only to files in the same skill folder. Name another skill in text.
 - When two skills need the same reference, put the same file in each `references/` folder. Change every copy in the same pull request.
-- `setup-dkstack` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/setup-dkstack/references/`.
+- `dk-setup` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-setup/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
 - Add the skill to the workflow table in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).

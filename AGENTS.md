@@ -10,14 +10,14 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 
 ## Rules for skills
 
-- Use the dkstack skills for work on dkstack: `grill-me`, `write-spec`, `plan-work`, `implement`, `code-review`, `docs` and `write-pr`.
+- Use the dkstack skills for work on dkstack: `dk-grill`, `dk-spec`, `dk-plan`, `dk-build`, `dk-review`, `dk-docs` and `dk-pr`.
 - Keep each skill folder complete. The skills CLI copies only the skill folder.
 - Each skill works alone. A skill uses the output of another skill when it exists. It does not stop when that output is missing.
 - Link only to files in the same skill folder, or to a site outside dkstack.
-- Name another skill in text, for example "the `implement` skill". Do not link to it.
+- Name another skill in text, for example "the `dk-build` skill". Do not link to it.
 - When two skills need the same reference, put a copy in each skill. Each copy must be the same. `npm run check:skills` fails when the copies differ.
-- `skills/setup-dkstack/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
-- Write all text in ASD-STE100. Use the `writing-check` skill.
+- `skills/dk-setup/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
+- Write all text in ASD-STE100. Use the `dk-plain` skill.
 - Write each commit title as a conventional commit of 50 characters or fewer.
 - Write a failing test before you change a script in `scripts/`.
 
