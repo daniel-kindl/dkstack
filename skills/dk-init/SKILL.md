@@ -14,7 +14,7 @@ This skill sets up dkstack only. It does not create an application, a CI pipelin
 ## Modes
 
 - Guided: ask at each decision.
-- Recommended defaults: show all proposed changes in one list. Apply them after one OK.
+- Recommended defaults: show all proposed changes in one list. Apply them after one OK. A deletion or a removal still needs an OK that names it.
 - Non-interactive: use only when the request gives each input that a decision needs. GitHub settings still need an OK that names them.
 - Check: report the state of the setup. Change nothing.
 
@@ -50,10 +50,12 @@ Each step below proposes changes. Apply them as the [rules for each change](#rul
    - `v1`: raw URLs to the dkstack `v1` branch, or copies of the `v1` scripts, for example `check-title.mjs`, `check-links.mjs` or `check-writing.mjs`. CI steps that run these copies, or that clone or download the `v1` branch.
    - `v2`: an `AGENTS.md` that names the `dk-setup` skill, or an installed `dk-setup` skill folder.
    - Current: an `AGENTS.md` with the Workflow and Hard limits sections of [sample-AGENTS.md](references/sample-AGENTS.md), and no other difference.
+   - Project only: an `AGENTS.md` with no dkstack text.
    - None: no `AGENTS.md` and no dkstack text.
 3. Propose the changes to `AGENTS.md`:
    - If the file does not exist, propose [sample-AGENTS.md](references/sample-AGENTS.md) as `AGENTS.md`.
-   - If the file exists, propose only the lines of the Workflow and Hard limits sections that differ from the sample.
+   - If the file has no Workflow or Hard limits section, propose to add the missing sections at the top. Keep the project text below them.
+   - If the file has the sections, propose only the lines that differ from the sample.
    - Propose to move project text under Project facts only when it is necessary. Ask the owner first.
 4. Write the project facts that the other skills need. Find each fact in the code, the CI files and the package files:
    - The commands for tests, coverage, lint and format.
@@ -146,7 +148,7 @@ The settings are:
 1. Compare `AGENTS.md` and each changed agent file with `git diff`. All project text from before is still there.
 2. Make sure that each relative link in the changed files resolves.
 3. Check each installed dkstack skill: the folder has a `SKILL.md` with a name and a description, and its links resolve.
-4. Run the setup steps again in check mode. They propose no change.
+4. Run the setup steps again in check mode. They propose no change, except the items that the owner turned down. List those items as declined, not as changes.
 5. If parts 2 or 3 ran, run the plan again. Each applied item is `ok`.
 6. Start a new agent session in the project. Ask it for a fact that only the project `AGENTS.md` has. An example is the folder for ADRs. Tell it to answer from its instructions, not from other files. The answer matches `AGENTS.md`. If you cannot start a session, say that this check did not run.
    - Do not ask about the workflow. The global agent instructions of a user can give the same workflow. Then a correct answer does not prove that the agent reads the project `AGENTS.md`.
