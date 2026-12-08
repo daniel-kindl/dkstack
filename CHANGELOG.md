@@ -15,6 +15,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `references/engineering-standards.md` holds the v3 engineering defaults. A file in the root `references/` folder is the source of each skill copy with the same name, and `check-skills` fails when a copy differs (#479).
 - `dk-audit` assesses the health and the systemic risks of an existing system: a repository, a subsystem or a topic. It is read-only and gives prioritized findings with P0 to P3 severity, confidence, evidence and coverage, with no approval verdict. It has a copy of `engineering-standards.md` (#468).
 - `dk-debug` reproduces an unexpected failure and finds its root cause. It diagnoses only by default. With an explicit OK, it fixes the root cause with a regression test and scoped checks. It has a copy of `engineering-standards.md` (#469).
+- `dk-architect` designs and evaluates software architecture. It is read-only by default, compares realistic options with their trade-offs, prefers simple monolith-first designs, and gives a recommendation, a comparison, a diagram or an ADR. It has a copy of `engineering-standards.md` (#470).
 
 ### Changed
 
