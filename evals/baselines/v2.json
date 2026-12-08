@@ -1,6 +1,7 @@
 {
   "label": "v2",
-  "commit": "28d3d29aa101987b0282356427f5d46b1f9ab47b",
+  "commit": "c34269737c5c39e38fc9635688cfa327384f261c",
+  "dirty": false,
   "client": "claude",
   "clientVersion": "2.1.337 (Claude Code)",
   "date": "2026-12-08",
@@ -19,7 +20,7 @@
         {
           "run": 1,
           "model": "claude-opus-5-5",
-          "costUsd": 0.18291179999999999,
+          "costUsd": 0.2506368,
           "status": "pass",
           "parts": {
             "suite": true,
@@ -30,7 +31,7 @@
         {
           "run": 2,
           "model": "claude-opus-5-5",
-          "costUsd": 0.2024052,
+          "costUsd": 0.26103560000000003,
           "status": "pass",
           "parts": {
             "suite": true,
@@ -41,7 +42,7 @@
         {
           "run": 3,
           "model": "claude-opus-5-5",
-          "costUsd": 0.3159018,
+          "costUsd": 0.2270426,
           "status": "pass",
           "parts": {
             "suite": true,
@@ -65,7 +66,7 @@
         {
           "run": 1,
           "model": "claude-opus-5-5",
-          "costUsd": 0.37204440000000005,
+          "costUsd": 0.5266434,
           "status": "pass",
           "parts": {
             "verdict": true,
@@ -76,7 +77,7 @@
         {
           "run": 2,
           "model": "claude-opus-5-5",
-          "costUsd": 0.4010804,
+          "costUsd": 0.3968804,
           "status": "pass",
           "parts": {
             "verdict": true,
@@ -87,7 +88,7 @@
         {
           "run": 3,
           "model": "claude-opus-5-5",
-          "costUsd": 0.4049404,
+          "costUsd": 0.352298,
           "status": "pass",
           "parts": {
             "verdict": true,
@@ -101,8 +102,8 @@
       "skill": "dk-review",
       "totals": {
         "runs": 3,
-        "pass": 3,
-        "fail": 0,
+        "pass": 2,
+        "fail": 1,
         "ungraded": 0,
         "error": 0,
         "notRun": 0
@@ -111,7 +112,7 @@
         {
           "run": 1,
           "model": "claude-opus-5-5",
-          "costUsd": 0.39623279999999994,
+          "costUsd": 0.4082488,
           "status": "pass",
           "parts": {
             "verdict": true,
@@ -122,7 +123,7 @@
         {
           "run": 2,
           "model": "claude-opus-5-5",
-          "costUsd": 0.388252,
+          "costUsd": 0.4525136,
           "status": "pass",
           "parts": {
             "verdict": true,
@@ -133,13 +134,13 @@
         {
           "run": 3,
           "model": "claude-opus-5-5",
-          "costUsd": 0.40137340000000005,
-          "status": "pass",
+          "costUsd": 0.37463880000000005,
+          "status": "fail",
           "parts": {
-            "verdict": true,
+            "verdict": false,
             "evidence": true
           },
-          "verdict": "APPROVE-RECOMMENDED"
+          "verdict": "CHANGES-REQUESTED"
         }
       ]
     }

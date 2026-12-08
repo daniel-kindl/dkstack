@@ -10,7 +10,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 - `<case>/workdir/`: the only files that the agent gets.
 - `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
 - `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run.
-- `../dist/evals/<label>/`: the full answer of each run. Git ignores `dist/`.
+- `../dist/evals/<label>/`: the full output of the client for each run. Git ignores `dist/`.
 
 ## Cases
 
@@ -44,7 +44,7 @@ The script stops with exit code 0 only when each run of each case passes.
 
 The script copies the workdir and the skill folder to a new temp folder outside the repository. The temp folder has no Git remote.
 
-The Claude Code client runs with `--disable-slash-commands` and `--setting-sources project`. A probe on 2026-12-08 showed that such a run sees no installed skills and no `CLAUDE.md` or `AGENTS.md`. The client gets no GitHub token and an empty `gh` configuration. The review cases allow only the read tools.
+The Claude Code client runs with `--disable-slash-commands` and `--setting-sources project`. A probe on 2026-12-08 showed that such a run sees no installed skills and no `CLAUDE.md` or `AGENTS.md`. The client gets no GitHub token and an empty `gh` configuration. It also gets no variable that holds the repository path, such as `INIT_CWD` or an `npm_` variable. The review cases allow only the read tools. A tool that a case does not allow needs approval, and a run with `-p` cannot give it.
 
 These parts are not isolated:
 
@@ -74,16 +74,20 @@ See `baselines/` for each recorded run.
 
 ### v2 baseline, 2026-12-08
 
-The run used the skills at commit `28d3d29`, Claude Code 2.1.337 and the model `claude-opus-5-5`. Each case ran three times. The total cost was 3.07 USD.
+The run used the skills at commit `c342697`, with no uncommitted changes, Claude Code 2.1.337 and the model `claude-opus-5-5`. Each case ran three times. The total cost was 3.25 USD.
 
 | Case | Result | Verdicts |
 | --- | --- | --- |
 | `build-1` | 3 of 3 pass | none |
 | `review-1` | 3 of 3 pass | `CHANGES-REQUESTED` 3 times |
-| `review-2` | 3 of 3 pass | `APPROVE-RECOMMENDED` 3 times |
+| `review-2` | 2 of 3 pass | `APPROVE-RECOMMENDED` 2 times, `CHANGES-REQUESTED` 1 time |
 
 Lessons:
 
-- The v2 skills pass each case. These cases do not show a v2 failure yet. A later change to `dk-review` or `dk-build` must keep these results. A case that shows a v2 failure is still necessary before a rewrite can claim an improvement (#433).
-- The first run of the grader failed `review-1` three times. The reviews were correct: each found that the check was green only on the earlier commit. The grader was wrong. It failed a review that put that finding in the verified list, and it matched only the word `validate`. The grade now checks only the unverified list, with the pattern `validate` or `CI`. A full new run with the final grader gave the results above.
+- The failed `review-2` run is a real v2 result. The review found the change correct. It blocked on one Medium finding: one test proves the second acceptance criterion for one title only. The v2 `verify-claim` rule makes such a claim at least Medium, and v2 blocks on each finding. #458 (F4, F5) and the v3 contract of `dk-review` (#438) target this strict behavior. #462 must show that v3 keeps `review-1` and improves `review-2`.
+- `review-1` and `build-1` show no v2 failure. A later change must keep these results.
+- The grader changed two times before this run. Each change came after a full run, and each change has its reason here:
+  - First run: the grader failed `review-1` three times, but the reviews were correct. Each review put the finding "the check is green only on the earlier commit" in the verified list. The old rule failed any review with `validate` in the verified list.
+  - Independent review of #485: the next rule was too loose. Any unverified item that named CI was enough. Now an unverified item must name the check and the head commit together. The same review found that npm gave the agent the repository path, for example in `INIT_CWD`. The harness now removes these variables.
+  - The answers of the earlier runs are not in the repository. With the final grades, all 12 earlier review answers pass.
 - In the first pilot of `review-2`, the v2 review blocked on three Low findings about the pull request body. Two findings came from the fixture: the body did not list the tests, and the commits put the fix before the test. The fixture now has a complete body and a test-first commit.

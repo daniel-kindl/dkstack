@@ -11,7 +11,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Added
 
 - ADR 0003 records the v3 decision: 17 skills, `dk-init` in place of `dk-setup`, the skill `dk`, adaptive defaults and an explicit OK for each external action. It amends ADR 0002 (#461).
-- `npm run eval` runs the skill evaluation cases in `evals/` with an agent client and grades each run. The first cases are two `dk-review` cases from #433 and one `dk-build` case. `evals/baselines/v2.json` records the v2 results (#480).
+- `npm run eval` runs the skill evaluation cases in `evals/` with an agent client and grades each run. The first cases are two `dk-review` cases from #433 and one `dk-build` case. `evals/baselines/v2.json` records the v2 results: 8 of 9 runs pass (#480).
 
 ## [2.1.0] - 2026-12-04
 
