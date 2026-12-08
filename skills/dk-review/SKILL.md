@@ -14,7 +14,7 @@ Review on two axes:
 - Standards: does the change follow the documented rules?
 - Specification: does the change do what the issue asked for, and does it fix the root cause?
 
-The review is read-only. Do not change code. Do not create an issue, a task or a pull request. Do not post the review, approve or merge unless you have an explicit OK for that action. Judge code by the same rules, if a person or an agent wrote it.
+The review is read-only. Do not change code. Do not create an issue, a task or a pull request. Do not post the review or merge unless you have an explicit OK for that action. Do not mark the pull request as approved. Judge code by the same rules, if a person or an agent wrote it.
 
 ## Documentation review gate
 

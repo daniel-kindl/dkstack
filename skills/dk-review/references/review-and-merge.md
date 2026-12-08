@@ -70,9 +70,10 @@ GitHub, the login of a bot account ends in `[bot]`. A bot pull request uses thes
 - It needs the other rules on this page: an independent review, one outcome, green required
   checks, a conventional commit title and a squash merge. Reason: a dependency update can break
   the build or bring a vulnerability.
-- The reviewer can edit the title to make it a conventional commit of 50 characters or fewer,
-  for example `chore(deps): bump node to 24.3.0`. Reason: squash merge uses the title as the
-  commit title.
+- With an explicit OK for that edit, the reviewer can make the title a conventional commit of
+  50 characters or fewer. Example: `chore(deps): bump node to 24.3.0`. Without the
+  OK, report the title as a finding. Reason: squash merge uses the title as the commit title, and
+  an edit on the code host is an external action.
 - If an agent pushes a commit to a bot pull request, the agent is an author of the pull request.
   The agent adds a Summary and Evidence for its commit to the body. The issue link stays optional.
   Reason: the reviewer must know what the agent changed.

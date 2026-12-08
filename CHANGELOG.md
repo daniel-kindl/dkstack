@@ -12,13 +12,13 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 - ADR 0003 records the v3 decision: 17 skills, `dk-init` in place of `dk-setup`, the skill `dk`, adaptive defaults and an explicit OK for each external action. It amends ADR 0002 (#461).
 - `npm run eval` runs the skill evaluation cases in `evals/` with an agent client and grades each run. The first cases are two `dk-review` cases from #433 and one `dk-build` case. `evals/baselines/v2.json` records the v2 results (#480).
-- `references/engineering-standards.md` holds the v3 engineering defaults. A file in the root `references/` folder is the source of each skill copy with the same name, and `check-skills` fails when a copy differs. No skill has a copy yet (#479).
+- `references/engineering-standards.md` holds the v3 engineering defaults. A file in the root `references/` folder is the source of each skill copy with the same name, and `check-skills` fails when a copy differs. (#479).
 
 ### Changed
 
 - `dk-delegate` is user-invocable. It selects an agent by the capability that the task needs, with the model list of the client, and has no fixed table of clients and models. A delegate never gets more permission than the lead (#464).
-- `dk-review` gives one outcome for the exact head: `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status for evidence that is not sufficient. The severities are P0 to P3, and P3 is advisory. Only a verified or strongly supported P0 to P2 finding blocks. A relevant failure that was there before the change also blocks. The review is read-only: it posts or merges only with an explicit OK. The shared copies of `review-and-merge.md`, `verify-claim.md` and `visual-verification.md` in `dk-build` and `dk-pr` change with it (#462).
-  Consumer action: a tool or a rule that reads `APPROVE-RECOMMENDED`, `CHANGES-REQUESTED`, `BLOCKED` or the words Blocking, High, Medium and Low must also read the v3 words. The `dk-review` skill has the map.
+- `dk-review` gives one outcome for the exact head: `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status for evidence that is not sufficient. The severities are P0 to P3, and P3 is advisory. Only a verified or strongly supported P0 to P2 finding blocks. A relevant failure that was there before the change also blocks. The review is read-only: it posts or merges only with an explicit OK. The shared copies of `review-and-merge.md`, `verify-claim.md` and `visual-verification.md` in `dk-build` and `dk-pr` change with it. `dk-review` has the first copy of `engineering-standards.md` (#462).
+  Consumer action: a tool or a rule that reads `APPROVE-RECOMMENDED`, `CHANGES-REQUESTED`, `BLOCKED` or the words Blocking, High, Medium and Low must also read the v3 words. The `dk-review` skill has the map. A reviewer now posts a review, edits a pull request or merges only with an explicit OK for that action. Give the OK in the request when you want it.
 
 ## [2.1.0] - 2026-12-04
 
