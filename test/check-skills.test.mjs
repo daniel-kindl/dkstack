@@ -34,6 +34,7 @@ test("the repository skills use the folder layout and valid frontmatter", async 
     "dk-grill",
     "dk-harden",
     "dk-init",
+    "dk-optimize",
     "dk-plain",
     "dk-plan",
     "dk-pr",

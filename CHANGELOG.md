@@ -18,6 +18,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `dk-architect` designs and evaluates software architecture. It is read-only by default, compares realistic options with their trade-offs, prefers simple monolith-first designs, and gives a recommendation, a comparison, a diagram or an ADR. It has a copy of `engineering-standards.md` (#470).
 - `dk-simplify` reduces code complexity and keeps the behavior. It analyzes only by default. With an explicit OK, it refactors in small steps with tests that cover the behavior first and scoped checks. It has a copy of `engineering-standards.md` (#471).
 - `dk-harden` makes software more secure, reliable and resilient. It ranks the risks first and analyzes only by default. With an explicit OK, it fixes root causes with failure-path tests. Destructive actions, secret rotation, external configuration, deployment and dependency changes need an OK that names them. It reports the residual risk. It has a copy of `engineering-standards.md` (#472).
+- `dk-optimize` improves performance and resource use with measurements. It measures a baseline, finds the bottleneck, and compares before and after under the same conditions, with the noise. It analyzes only by default and changes code only with an explicit OK. It has a copy of `engineering-standards.md` (#473).
 
 ### Changed
 
