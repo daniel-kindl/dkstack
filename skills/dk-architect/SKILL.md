@@ -25,7 +25,7 @@ Each mode is read-only by default. Do not change code or configuration. Write a 
 ## Steps
 
 1. Learn the context before you recommend a change. Find the functional needs, the constraints, the code, the infrastructure and the deployment. Find the skills of the team and the conventions of the project.
-2. Find the approved requirements, the architecture decisions and the conventions that exist. Do not override one without telling the person. A change to an approved decision needs the owner's OK.
+2. Find the approved requirements, the architecture decisions, the conventions and the explicit instructions of the person. Do not override one without telling the person. A change to an approved decision needs the owner's OK.
 3. Keep the functional needs apart from the quality attributes: performance, reliability, security, maintainability, cost, operability and scalability. Give priority to the attributes that a real requirement needs.
 4. Find the realistic options. When one approach is clearly sufficient, do not invent other options.
 5. Evaluate each option against the [design rules](#design-rules) and the quality attributes that matter.
