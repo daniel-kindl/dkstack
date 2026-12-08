@@ -50,6 +50,7 @@ Each step below proposes changes. Apply them as the [rules for each change](#rul
    - `v1`: raw URLs to the dkstack `v1` branch, or copies of the `v1` scripts, for example `check-title.mjs`, `check-links.mjs` or `check-writing.mjs`. CI steps that run these copies, or that clone or download the `v1` branch.
    - `v2`: an `AGENTS.md` that names the `dk-setup` skill, or an installed `dk-setup` skill folder.
    - Current: an `AGENTS.md` with the Workflow and Hard limits sections of [sample-AGENTS.md](references/sample-AGENTS.md), and no other difference.
+   - Current with differences: an `AGENTS.md` with dkstack text that does not name `dk-setup`, and that differs from the sample. Examples are a missing section, a local edit or a line that the owner turned down.
    - Project only: an `AGENTS.md` with no dkstack text.
    - None: no `AGENTS.md` and no dkstack text.
 3. Propose the changes to `AGENTS.md`:
