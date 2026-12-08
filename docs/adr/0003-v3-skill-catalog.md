@@ -43,6 +43,7 @@ This ADR changes these parts of ADR 0002:
 - `dk-review` gives `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status when the evidence is not sufficient. It is not a third verdict.
 - An external action needs an explicit OK for that action. External actions are a push, a pull request, a merge, a release and a GitHub settings change (C5, C6). The `dk-pr` skill never merges a pull request.
 - An approved design, spec or plan does not give the OK to implement it.
+- The workflow is not mandatory. A user can use each skill alone, in any order, or in a chain with other skills. The owner decided this on 2026-12-08.
 
 These parts of ADR 0002 do not change:
 
