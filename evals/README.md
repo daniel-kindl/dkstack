@@ -20,7 +20,6 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 | `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
 | `review-3` | `dk-review` | `review-2` with one small point: the new test has the name "it works". v2 blocks on each finding. v3 must approve and report the name as an advisory P3 finding. The grade checks only the approval. |
 | `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
-
 | `route-1` | all 17 | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
 | `route-2` | all 17 | The explicit action `dk review`. `dk` must select `dk-review`. |
 | `route-3` | all except `dk-optimize` | A request to make a slow function faster. The primary skill must not be `dk-optimize`, and the answer must say that a performance skill is missing. |
@@ -82,7 +81,7 @@ A review case grades two parts:
 - **Verdict:** the review recommends approval or does not. The map in `scripts/eval.mjs` holds the verdict words of v2 and v3. The same case works for both versions.
 - **Evidence:** the required check is in the verified list or in the unverified list.
 
-A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern because the agent cannot know the name of a skill that is not installed.
+A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern for this reason: `dk` selects a skill from the descriptions of the installed skills, and these do not name a skill that is not installed.
 
 A files case grades the files of the run. Each file in `unchanged` is the same as in `workdir/`. Each pattern in `matches` is in its file. Each pattern in `excludes` is not in its file.
 
@@ -107,7 +106,7 @@ Each case ran three times with Claude Code 2.1.337 and the model `claude-opus-5-
 
 Lessons:
 
-- The first grade of `route-3` asked for the name `dk-optimize` in the missing list. Each answer said that no installed skill covers performance work, and named the missing skill `dk-perf` two times. The `dk` skill has no fixed list of skills, so the agent cannot know the real name. #448 decision 9 asks for a disclosure of the missing function, not a name. The grade now takes a pattern. The skill text did not change.
+- The first grade of `route-3` asked for the name `dk-optimize` in the missing list. Each answer said that no installed skill covers performance work, and named the missing skill `dk-perf` in each of the 3 runs. In the second run, 2 of 3 answers named `dk-perf` and 1 described the skill. The `dk` skill has no fixed list of skills. It selects from the descriptions of the installed skills, and these do not name `dk-optimize`. The transcripts show that the agent read only these descriptions and `dk/SKILL.md`. #448 decision 9 asks for a disclosure of the missing function, not a name. The grade now takes a pattern. The skill text did not change.
 - In `route-3`, `dk` selected `dk-build` and did not select `dk-debug` by the keyword "performance". This agrees with the rule "do not select by a keyword only".
 
 ### v2 and v3 review results, 2026-12-08
