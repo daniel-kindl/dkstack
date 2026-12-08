@@ -5,13 +5,13 @@ Use this review when the [dk-spec steps](../SKILL.md) ask for an independent rev
 ## Who reviews
 
 - The reviewer must be independent of the author. An author cannot review their own specification.
-- If an independent reviewer is not available, report NOT RUN and BLOCKED.
+- If an independent reviewer is not available, report the review as NOT RUN. The status of the specification stays DRAFT or BLOCKED.
 - A review is not owner approval.
 
 ## Steps
 
 1. Check the exact revision and that the draft is kept apart from the approved text.
-2. Check completeness, scope, sources, measurable criteria, trace links, risks and consistency.
+2. Check completeness, scope, sources, measurable criteria, trace links, risks, consistency, feasibility and testability. Make the depth match the complexity and the risk.
 3. Check that each requirement links to an acceptance criterion and an evidence method.
 4. Require zero open questions and zero blockers before readiness.
 
@@ -21,4 +21,4 @@ Report each finding with the requirement ID, the problem, why it matters and a f
 
 ## Verdict
 
-Report READY FOR OWNER APPROVAL or BLOCKED, with the evidence.
+Report READY FOR OWNER APPROVAL or REQUEST CHANGES, with the evidence. If the review cannot complete, report INCOMPLETE and say what is missing. A review is not owner approval.

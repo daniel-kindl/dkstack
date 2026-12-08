@@ -1,6 +1,6 @@
 ---
 name: dk-spec
-description: "Use when asked to write, draft, revise, or formalize a software specification for a feature, product, system, or integration before implementation. Produces a research-backed, testable specification that needs independent review and explicit owner approval. Triggers: write a spec, specification, product spec, feature requirements."
+description: "Use when asked to write, draft, revise, reconcile or assess a software specification for a feature, product, system, API, integration, migration or quality need before implementation. Produces a research-backed, testable Markdown specification that needs independent review and explicit owner approval. Approval does not authorize implementation. Triggers: write a spec, specification, product spec, feature requirements."
 ---
 
 # Write a specification
@@ -10,6 +10,15 @@ Use the single adaptable template.
 Do not start implementation or substitute a plan for a specification.
 This skill works alone. It needs no other skill and no earlier step.
 
+## Modes
+
+- Create: write a new specification.
+- Refine: improve a draft or change an approved specification.
+- Reconcile: find and resolve conflicts between a specification and other specifications, decisions or the current behavior.
+- Assess: report the problems of a specification. Do not change it.
+
+In each mode, do not change source code or repository configuration.
+
 ## Inputs and scope
 
 1. Read the owner goal, issue, prior decisions, existing specifications, code and `CONTEXT.md`.
@@ -18,6 +27,7 @@ This skill works alone. It needs no other skill and no earlier step.
 4. Classify complexity and explain the choice.
 
 Reuse confirmed clarification. Return owner-owned uncertainties to clarification without inventing decisions.
+Put real user outcomes first. Challenge a requirement or a complexity that no user outcome needs.
 Do not rewrite the entire product specification for a tactical change.
 
 Use the most severe applicable complexity level:
@@ -45,22 +55,31 @@ Record a durable, hard-to-reverse decision as an ADR when the project keeps ADRs
 
 Keep requirements, constraints, assumptions, decisions, non-goals and questions distinct.
 Use stable identifiers such as R-001, C-001, A-001, D-001, Q-001 and AC-001.
-Describe applicable interfaces, invariants, security, performance, compatibility, failures and dependencies.
+Separate mandatory behavior, preferences, assumptions and exclusions.
+Define the observable behavior: inputs, outputs, state changes, validation and errors.
+Specify security, reliability, accessibility, performance, compatibility and resource limits when they apply.
+Cover the edge cases that matter for the risk: invalid input, failures, concurrency, boundaries and recovery.
+When they apply, define API contracts, schemas, data ownership, persistence, lifecycle and compatibility.
+State the necessary constraints and interfaces. Do not choose the internal design too early.
+Keep the important alternatives and the reason for each choice. Do not repeat the full discussion.
+Write acceptance criteria that you can observe and test. Do not use vague words, invented targets or tests that depend on one implementation.
+Keep a simple specification short. Link to material that exists. Do not copy it.
 Keep the high-level sequence short. Detailed work breakdown belongs to the `dk-plan` skill.
 
 ## Draft and review
 
 1. Persist the draft in the existing issue when supported. Otherwise use the project's local specification file.
-2. Resolve every open question and blocker before claiming readiness.
+2. Resolve every open question and blocker before claiming readiness. Record the other unknowns and external dependencies.
 3. Obtain an independent [specification review](references/review-spec.md).
 4. Resolve findings, then present the exact revision for explicit owner approval.
 5. Report the state of the specification. The owner decides when the work starts.
 
 A final specification has zero open questions and zero blockers.
-Independent review checks feasibility, scope, evidence, traceability, risks and completeness.
+Independent review checks feasibility, scope, evidence, traceability, risks, consistency, testability and completeness. Make the depth of the review match the complexity and the risk.
 An author cannot review their own specification.
-If independent review cannot occur, report BLOCKED. Do not claim a self-review passed.
-Clarification, silence and an agent account are never owner approval.
+If independent review cannot occur, the status stays DRAFT or BLOCKED. Do not claim a self-review passed.
+Clarification, silence, a conversation, a generated draft and an agent account are never owner approval.
+Owner approval of a specification does not authorize implementation. The start of the work is a separate decision.
 Use the `dk-plain` skill before presenting text.
 
 ## Version and change control
@@ -70,6 +89,7 @@ Use 0.1 and later minor drafts before first approval.
 Use 1.0 for the first independently reviewed and owner-approved version.
 Use later minor versions for non-substantive edits.
 A substantive approved-scope change needs a proposed major revision, new review and owner reapproval.
+Show each material change in a revision. Do not expand the scope silently.
 
 Keep the current approved text authoritative while a substantive draft is pending.
 Mark proposed drafts `DRAFT`.
@@ -96,5 +116,11 @@ Do not start subagents for this skill. Reason: one author owns the specification
 ## Output
 
 Return the durable link, document version, complexity, evidence and review/approval references.
-Use DRAFT, BLOCKED, REVIEWED AWAITING OWNER APPROVAL or APPROVED to describe the actual state.
-State the next authorized action. Mark checks that did not run as NOT RUN.
+Use one status to describe the actual state:
+
+- DRAFT: written, not reviewed, or changed after a review.
+- BLOCKED: an open question, a blocker or a missing review stops progress.
+- REVIEWED - AWAITING OWNER APPROVAL: an independent review found it ready.
+- APPROVED: the owner approved this exact revision.
+
+State the next authorized action. Approval does not authorize implementation. Mark checks that did not run as NOT RUN.
