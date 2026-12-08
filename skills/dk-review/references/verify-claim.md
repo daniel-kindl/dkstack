@@ -19,7 +19,7 @@ For each key claim, and for the one safety fact, go as far down this list as is 
 4. Run: a test or script runs the real code and fails if the claim is wrong.
 5. Reproduced: you reproduce it in the running application.
 
-A required behavior below level 4 is unproven. Mark it unproven. It is at least Medium until a test or CI proves it.
+A required behavior below level 4 is unproven. Mark it unproven. It is a P2 finding until a test or CI proves it, unless other evidence strongly supports it. Then state the limit.
 
 ## Subagents
 

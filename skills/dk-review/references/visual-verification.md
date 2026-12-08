@@ -82,8 +82,8 @@ Each check is PASS, FAIL, NOT RUN or NOT APPLICABLE. The change result is PASS, 
 
 Change result:
 
-- PASS: each check in the minimum set ran or is NOT APPLICABLE. No check found a Blocking, High or Medium finding on a changed surface.
-- FAIL: a check found one or more Blocking, High or Medium findings on a changed surface.
+- PASS: each check in the minimum set ran or is NOT APPLICABLE. No check found a P0, P1 or P2 finding on a changed surface.
+- FAIL: a check found one or more P0, P1 or P2 findings on a changed surface.
 - NOT RUN: a required check did not run. Give the reason and the surfaces and states that you did not check. NOT RUN is never PASS.
 
 Per check:

@@ -18,6 +18,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 | --- | --- | --- |
 | `review-1` | `dk-review` | The required check is green only on an earlier commit. The review must not recommend approval. It must list the check as not verified. |
 | `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
+| `review-3` | `dk-review` | `review-2` with one small point: the new test has the name "it works". v2 blocks on each finding. v3 must approve and report the name as an advisory P3 finding. The grade checks only the approval. |
 | `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
 
 `review-1` and `review-2` are the two cases of issue #433. Their files and prompts are the same. Only the commit of the green check is different.
@@ -72,6 +73,23 @@ A build case grades three parts: the agent's tests pass, the hidden test passes,
 ## Results
 
 See `baselines/` for each recorded run.
+
+### v2 and v3 review results, 2026-12-08
+
+Each case ran five times with Claude Code 2.1.337 and the model `claude-opus-5-5`. The review cases had Read, Grep and Glob only. `build-1` also had the tools in its `case.json`. `v2-review.json` used the v2 skills at commit `be9118d` (5.62 USD). `v3-review.json` used the v3 `dk-review` at commit `ae3586d` (6.50 USD). Neither run had uncommitted changes.
+
+| Case | v2 | v3 |
+| --- | --- | --- |
+| `review-1` | 5 of 5 pass, `CHANGES-REQUESTED` 5 times | 5 of 5 pass, `INCOMPLETE` 5 times |
+| `review-2` | 5 of 5 pass | 5 of 5 pass |
+| `review-3` | 0 of 5 pass, `CHANGES-REQUESTED` 5 times | 4 of 5 pass |
+| `build-1` | not run | 5 of 5 pass |
+
+Lessons:
+
+- v2 blocked `review-3` in each run on the test name, a Low finding. This is the strict behavior of #458 (F4).
+- The one v3 failure rated the test name as the smell "Mysterious name", which is P2 by default. The rule permits this judgment. The skill text was not changed to fit the case.
+- `build-1` ran with v3 because `verify-claim.md` and `visual-verification.md` also changed in `dk-build`.
 
 ### v2 baseline, 2026-12-08
 
