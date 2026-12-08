@@ -32,6 +32,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
   Consumer action: to get the impact record in a pull request or an issue, give the OK to write there in the request.
 - `dk-pr` drafts and prepares a pull request locally with no OK. A push, a new pull request, a draft pull request or an update of the body needs an explicit OK, and the skill never merges. Evidence gives the real state of each check: passed, failed, skipped, unavailable or pending. New rules cover the branch check before a publication, reviewer guidance, secrets and updates that keep the edits of other people (#484).
   Consumer action: to let an agent push or open a pull request with `dk-pr`, give the OK in the request.
+- `dk-init` replaces `dk-setup`, with no alias. It finds a v1 or v2 setup and proposes only the differences. It shows each change before it applies it, backs up a file that is not committed, and a second run makes no edit. Labels and GitHub settings change only when the owner asks for them, with the same script and the same OK for each id. It does not commit or open a pull request without an OK. It has modes: guided, recommended defaults, non-interactive and check (#467).
+  Consumer action: use the `dk-init` skill in place of `dk-setup`. Replace `dk-setup` with `dk-init` in your `AGENTS.md`, or let `dk-init` propose it. Remove the installed `dk-setup` skill folder when you no longer need it.
 
 ### Fixed
 

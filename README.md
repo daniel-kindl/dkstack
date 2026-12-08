@@ -45,13 +45,13 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
 
 The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
 
-Then ask your agent to use the [dk-setup](skills/dk-setup/SKILL.md) skill once. It does these steps:
+Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It does these steps:
 
-- It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
+- It proposes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project. For a project that has a dkstack setup, it proposes only the differences.
 - It makes each agent client read `AGENTS.md`.
-- It applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
+- Only when you ask, it applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
 
-The skill shows a plan first. It changes a label or a setting only after you name it.
+The skill shows each change first and applies it only after your OK. It changes a label or a setting only after you name it. It does not commit or open a pull request without your OK.
 
 ## Workflow
 
@@ -70,7 +70,7 @@ For example, use `dk-build` with no plan, or `dk-review` with no specification.
 
 Three skills support the other skills:
 
-- [dk-setup](skills/dk-setup/SKILL.md) sets up a project once. See [Install](#install).
+- [dk-init](skills/dk-init/SKILL.md) sets up a project once. See [Install](#install).
 - [dk-plain](skills/dk-plain/SKILL.md) applies clear writing rules from ASD-STE100 to all text. A project rule can require the strict ASD-STE100 profile.
 - [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 
