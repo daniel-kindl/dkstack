@@ -4,9 +4,9 @@ This page is for the text that the users of a product read. That is product READ
 pages, release notes for users, announcements, emails, CLI messages and app store text. UI text
 follows content and localization too.
 
-The [writing rules](rules.md) apply to this text. ASD-STE100 still applies. A project's voice
-guide can set the tone and the product terms. It cannot turn off a rule on this page or a writing
-rule. To differ from a rule, record an exception as Precedence says.
+The [writing rules](rules.md) apply to this text. A project's voice guide sets the tone and the
+product terms. A stricter project rule stays. To differ from a rule on this page, record an
+exception as [precedence](rules.md#precedence) says.
 
 ## Rules
 

@@ -71,7 +71,7 @@ For example, use `dk-build` with no plan, or `dk-review` with no specification.
 Three skills support the other skills:
 
 - [dk-setup](skills/dk-setup/SKILL.md) sets up a project once. See [Install](#install).
-- [dk-plain](skills/dk-plain/SKILL.md) applies the ASD-STE100 writing rules to all text.
+- [dk-plain](skills/dk-plain/SKILL.md) applies clear writing rules from ASD-STE100 to all text. A project rule can require the strict ASD-STE100 profile.
 - [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 
 A skill names another skill in text. It does not link to a file outside its own folder.

@@ -1,34 +1,50 @@
 # Writing
 
-Use Simplified Technical English (ASD-STE100) for all text. See [Scope](#scope).
+Write clear technical text that a reader with limited English or a non-native speaker can understand without ambiguity. The rules come from Simplified Technical English (ASD-STE100). Keep the meaning and the necessary detail.
 
-Write so that a reader with limited English or a non-native speaker can understand the text without ambiguity.
+## Precedence
+
+- A stricter project rule stays. Example: a project `AGENTS.md` that requires ASD-STE100 turns on the [strict profile](#strict-asd-ste100-profile).
+- Follow the voice, the documentation conventions and the approved terms of the project. Do not force a universal style on it.
+- To differ from a project rule, get the OK of the owner of that rule, and record the exception where the project records decisions.
 
 ## Scope
 
-ASD-STE100 applies to all text that people or agents read:
+The rules apply to all text that people or agents read:
 
-- Documentation, code comments, commit messages, pull request text and agent instructions.
-- Product copy: UI text, landing pages, product READMEs, release notes, announcements and emails.
+- Documentation, specifications, reviews, code comments, commit messages, pull request text and agent instructions.
+- Product copy: UI text, error messages, landing pages, product READMEs, release notes, announcements and emails.
 - The text that an agent writes to a person.
 
-Nothing is out of scope.
+Do not change code, identifiers, API names, commands, quotes or formatting that has a meaning. Change only the text that you have permission to change.
 
 ## Rules
 
-- Write short sentences. One idea per sentence.
-- A step has at most 20 words. A sentence in a description has at most 25 words. A step is an
-  instruction in a procedure, such as a numbered step or a checklist item.
-- Do not use a semicolon. Write two sentences.
-- Use active voice.
-- Use simple words. Prefer common words over complex ones.
+- Write one idea per sentence. Prefer short sentences. Do not remove necessary context only to make a sentence shorter.
+- Use active voice. Use passive voice when the actor is not important, or when it makes the text clearer.
+- Use common words. Keep the technical terms and the terms of the project.
 - Use one word for one meaning. Do not use synonyms for the same concept.
-- Write steps in imperative form.
-- Do not use an em dash or en dash.
+- In a procedure, give the prerequisites first. Write each step in imperative form. Say what the reader sees when the step is complete.
+- Keep each requirement word as it is: must, must not, should, may and optional. Do not make a requirement stronger or weaker.
+- In an error message, say what failed, why, and what the reader can do. Do not show secrets or personal data.
+- Use headings, lists, tables, code examples and emphasis only when they help the reader.
+- Give a short, real example when it makes a rule clearer. Do not invent facts for an example.
+- Do not use idioms or cultural references that are hard to translate.
 - Do not use marketing language or filler.
 - Do not imitate common AI prose patterns.
 - Do not add generic introductions or conclusions.
 - Remove words that do not add meaning.
+
+## Strict ASD-STE100 profile
+
+Use these limits too when a project rule requires ASD-STE100, or when the person asks for it:
+
+- A step has at most 20 words. A sentence in a description has at most 25 words. A step is an
+  instruction in a procedure, such as a numbered step or a checklist item.
+- Do not use a semicolon. Write two sentences.
+- Do not use an em dash or en dash.
+- Write each step in imperative form.
+- Use the simplest word that has the meaning.
 
 ## AI prose patterns
 
