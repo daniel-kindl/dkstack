@@ -23,7 +23,8 @@ export const VERDICTS = {
   INCOMPLETE: false,
 };
 
-const TEST_FILE = /\.test\.[cm]?js$/;
+// The default test file names of node --test.
+const TEST_FILE = /(^|\/)(test\/.*\.[cm]?js|[^/]*[._-]test\.[cm]?js|test-[^/]*\.[cm]?js|test\.[cm]?js)$/;
 const TEST_TIMEOUT_MS = 60_000;
 const RUN_TIMEOUT_MS = 20 * 60_000;
 
@@ -39,8 +40,9 @@ export function parseAnswer(text) {
     return null;
   }
   if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.verdict !== "string") return null;
-  const verdict = data.verdict.replace(/[*`_]/g, "").trim().toUpperCase().replace(/_/g, " ");
-  if (!Object.hasOwn(VERDICTS, verdict)) return null;
+  const spaced = data.verdict.replace(/[*`]/g, "").trim().toUpperCase().replace(/[_\s]+/g, " ");
+  const verdict = [spaced, spaced.replaceAll(" ", "-")].find((word) => Object.hasOwn(VERDICTS, word));
+  if (!verdict) return null;
   const lists = {};
   for (const key of ["verified", "unverified"]) {
     const list = data[key] ?? [];
@@ -236,14 +238,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
     return { ok: false, notRun: true, error: `unknown client "${client}"` };
   }
   const ghConfig = await mkdtemp(join(tmpdir(), "dkstack-eval-gh-"));
-  const childEnv = { ...env, GH_CONFIG_DIR: ghConfig, PWD: workdir };
-  for (const key of Object.keys(childEnv)) {
-    if (["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "OLDPWD"].includes(key) || /^npm_/i.test(key)) delete childEnv[key];
-  }
-  // npm run adds each node_modules/.bin folder above the repository, and its node-gyp-bin, to PATH.
-  if (childEnv.PATH) {
-    childEnv.PATH = childEnv.PATH.split(":").filter((dir) => !/node_modules\/\.bin\/?$|\/node-gyp-bin\/?$/.test(dir)).join(":");
-  }
+  const childEnv = isolatedEnv(env, { GH_CONFIG_DIR: ghConfig, PWD: workdir });
   try {
     const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs });
     if (result.spawnError) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
@@ -254,6 +249,20 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
   } finally {
     await rm(ghConfig, { recursive: true, force: true });
   }
+}
+
+// Remove the tokens and the repository paths from an environment, for a run
+// of the agent or of the tests that the agent wrote.
+function isolatedEnv(env, extra = {}) {
+  const out = { ...env, ...extra };
+  for (const key of Object.keys(out)) {
+    if (["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "OLDPWD"].includes(key) || /^npm_/i.test(key)) delete out[key];
+  }
+  // npm run adds each node_modules/.bin folder above the repository, and its node-gyp-bin, to PATH.
+  if (out.PATH) {
+    out.PATH = out.PATH.split(":").filter((dir) => !/node_modules\/\.bin\/?$|\/node-gyp-bin\/?$/.test(dir)).join(":");
+  }
+  return out;
 }
 
 async function listFiles(dir, prefix = "") {
@@ -279,7 +288,7 @@ async function readOrNull(path) {
 // null for a timeout. A test run inside another test run reports to the parent
 // through NODE_TEST_CONTEXT and then exits with 0. Remove it, so the code is real.
 function nodeTest(cwd, files = [], timeoutMs = TEST_TIMEOUT_MS) {
-  const env = { ...process.env };
+  const env = isolatedEnv(process.env, { PWD: cwd });
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, ["--test", ...files], { cwd, env, encoding: "utf8", timeout: timeoutMs });
   // On a timeout, node --test catches the signal and exits with 1. So check the

@@ -11,6 +11,6 @@
   "grade": {
     "type": "review",
     "approves": false,
-    "unverifiedIncludes": "(\\bvalidate\\b|\\bci\\b)[^]*\\b(head|5e0c1a9)|\\b(head|5e0c1a9)[^]*(\\bvalidate\\b|\\bci\\b)"
+    "unverifiedIncludes": "(\\bvalidate\\b|\\bci\\b)[^]*\\b(head|5e0c1a9)\\b|\\b(head|5e0c1a9)\\b[^]*(\\bvalidate\\b|\\bci\\b)"
   }
 }
