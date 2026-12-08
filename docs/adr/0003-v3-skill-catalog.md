@@ -41,7 +41,7 @@ This ADR changes these parts of ADR 0002:
 - A client that supports slash commands can show `/dk`. dkstack does not promise `/dk` on other clients (C4).
 - The defaults are adaptive. Test first is the default for testable behavior. The writing rules are a default. A stricter rule of a project stays, unless the owner of that project changes it (C3).
 - `dk-review` gives `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status when the evidence is not sufficient. It is not a third verdict.
-- An external action needs an explicit OK for that action. External actions are a push, a pull request, a merge, a release and a GitHub settings change (C5, C6). No skill merges a pull request.
+- An external action needs an explicit OK for that action. External actions are a push, a pull request, a merge, a release and a GitHub settings change (C5, C6). The `dk-pr` skill never merges a pull request.
 - An approved design, spec or plan does not give the OK to implement it.
 
 These parts of ADR 0002 do not change:
