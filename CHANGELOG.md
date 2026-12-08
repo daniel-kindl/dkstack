@@ -28,7 +28,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
   Consumer action: to keep a specification in an issue, give the OK to write to the issue in the request.
 - `dk-plan` says that a plan does not authorize implementation or the creation of issues and pull requests. A clear task does not need a specification first. Increments are cohesive, verification is scoped to the real impact, and the plan marks risks, approval gates and parallel work. The plan follows the Git conventions of the project and does not force one issue, one branch and one pull request (#482).
   Consumer action: to get task issues from a plan, give the OK to create them in the request.
-- `dk-docs` has modes: create or update, and review or assess with no file change. Docs describe only verified behavior and mark unimplemented features. An example that did not run is not called verified. New rules cover API contracts, migration, secrets and scoped docs checks. The skill can start one subagent for a difficult topic. It writes the impact record to an issue only with an explicit OK (#483).
+- `dk-docs` has modes: create or update, and review or assess with no file change. Docs describe only verified behavior and mark unimplemented features. An example that did not run is not called verified. New rules cover API contracts, migration, secrets and scoped docs checks. The skill can start one subagent for a difficult topic. It writes the impact record to a pull request or an issue only with an explicit OK (#483).
+  Consumer action: to get the impact record in a pull request or an issue, give the OK to write there in the request.
 
 ## [2.1.0] - 2026-12-04
 
