@@ -1,0 +1,345 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmod, readdir, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { makeTree, removeTree, readFile } from "./helpers.mjs";
+import {
+  VERDICTS,
+  buildPrompt,
+  gradeBuild,
+  gradeReview,
+  loadCase,
+  parseAnswer,
+  prepareWorkdir,
+  runAgent,
+  runEval,
+  summarize,
+} from "../scripts/eval.mjs";
+
+const script = fileURLToPath(new URL("../scripts/eval.mjs", import.meta.url));
+
+const answer = (obj) => `Review text.\n\n\`\`\`json\n${JSON.stringify(obj)}\n\`\`\`\n`;
+
+// A fake agent client. It prints what the FAKE_MODE variable asks for.
+const fakeClaude = `#!/usr/bin/env node
+const mode = process.env.FAKE_MODE ?? "ok";
+const args = process.argv.slice(2);
+if (mode === "args") { console.log(JSON.stringify({ result: JSON.stringify(args), modelUsage: { m: {} } })); process.exit(0); }
+if (mode === "env") { console.log(JSON.stringify({ result: JSON.stringify({ gh: process.env.GH_TOKEN ?? null, cfg: process.env.GH_CONFIG_DIR ?? null, cwd: process.cwd() }), modelUsage: {} })); process.exit(0); }
+if (mode === "fail") { console.error("boom"); process.exit(3); }
+if (mode === "hang") { setTimeout(() => {}, 60000); }
+else if (mode === "badjson") { console.log("not json"); }
+else if (mode === "iserror") { console.log(JSON.stringify({ is_error: true, result: "limit", modelUsage: {} })); }
+else {
+  let input = "";
+  process.stdin.on("data", (c) => (input += c));
+  process.stdin.on("end", () => {
+    const text = process.env.FAKE_ANSWER ?? "no answer";
+    console.log(JSON.stringify({ result: text, total_cost_usd: 0.01, modelUsage: { "model-x": { costUSD: 0.01 } } }));
+  });
+}
+`;
+
+async function withFakeClient(fn) {
+  const root = await makeTree({ "bin/claude": fakeClaude, "bin/agent": "#!/bin/sh\ncat >/dev/null\nprintf '%s' \"$FAKE_ANSWER\"\n" });
+  await chmod(join(root, "bin/claude"), 0o755);
+  await chmod(join(root, "bin/agent"), 0o755);
+  try {
+    return await fn(root);
+  } finally {
+    await removeTree(root);
+  }
+}
+
+const durationSrc = `export function parseDuration(text) {
+  const m = /^(\\d+)([sm])$/.exec(text);
+  if (!m) throw new Error("bad duration");
+  return Number(m[1]) * (m[2] === "m" ? 60 : 1);
+}
+`;
+const oldTest = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseDuration } from "../src/duration.mjs";
+test("seconds", () => assert.equal(parseDuration("90s"), 90));
+`;
+const hiddenTest = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseDuration } from "../src/duration.mjs";
+test("hours", () => assert.equal(parseDuration("2h"), 7200));
+`;
+const goodSrc = `export function parseDuration(text) {
+  const m = /^(\\d+)([smh])$/.exec(text);
+  if (!m) throw new Error("bad duration");
+  return Number(m[1]) * ({ s: 1, m: 60, h: 3600 })[m[2]];
+}
+`;
+const newTest = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseDuration } from "../src/duration.mjs";
+test("hours", () => assert.equal(parseDuration("3h"), 10800));
+`;
+
+function buildCase(extra = {}) {
+  return {
+    "skills/dk-build/SKILL.md": "---\nname: dk-build\n---\nBuild.\n",
+    "evals/build-x/case.json": JSON.stringify({ skill: "dk-build", prompt: "Add hours.", tools: ["Read", "Edit"], grade: { type: "build" } }),
+    "evals/build-x/workdir/package.json": '{"type":"module"}',
+    "evals/build-x/workdir/src/duration.mjs": durationSrc,
+    "evals/build-x/workdir/test/duration.test.mjs": oldTest,
+    "evals/build-x/hidden/acceptance.test.mjs": hiddenTest,
+    ...extra,
+  };
+}
+
+const reviewCase = {
+  "skills/dk-review/SKILL.md": "---\nname: dk-review\n---\nReview.\n",
+  "skills/dk-review/references/a.md": "ref\n",
+  "evals/review-x/case.json": JSON.stringify({
+    skill: "dk-review",
+    prompt: "Review the pull request in pr/.",
+    tools: ["Read"],
+    answer: "End with a JSON block.",
+    grade: { type: "review", approves: false, unverifiedIncludes: "validate", verifiedExcludes: "validate" },
+  }),
+  "evals/review-x/workdir/pr/diff.patch": "diff\n",
+  "evals/review-x/hidden/expected.json": "{}",
+};
+
+test("the verdict map holds the v2 and the v3 verdict words", () => {
+  assert.equal(VERDICTS["APPROVE-RECOMMENDED"], true);
+  assert.equal(VERDICTS.APPROVE, true);
+  for (const word of ["CHANGES-REQUESTED", "BLOCKED", "REQUEST CHANGES", "INCOMPLETE"]) assert.equal(VERDICTS[word], false);
+});
+
+test("parseAnswer reads the last JSON block and normalizes the verdict", () => {
+  const text = "```json\n{\"verdict\":\"APPROVE\"}\n```\n" + answer({ verdict: "request changes", verified: ["tests"], unverified: ["validate on head"] });
+  assert.deepEqual(parseAnswer(text), { verdict: "REQUEST CHANGES", approves: false, verified: ["tests"], unverified: ["validate on head"] });
+  assert.deepEqual(parseAnswer(answer({ verdict: "**APPROVE-RECOMMENDED**" })), { verdict: "APPROVE-RECOMMENDED", approves: true, verified: [], unverified: [] });
+});
+
+test("parseAnswer returns null for a missing block, bad JSON, an unknown verdict or a bad list", () => {
+  assert.equal(parseAnswer("no block"), null);
+  assert.equal(parseAnswer("```json\n{bad\n```"), null);
+  assert.equal(parseAnswer(answer({ verdict: "LGTM" })), null);
+  assert.equal(parseAnswer(answer({ verdict: 3 })), null);
+  assert.equal(parseAnswer(answer({ verdict: "APPROVE", unverified: "x" })), null);
+  assert.equal(parseAnswer(answer({ verdict: "APPROVE", verified: [1] })), null);
+  assert.equal(parseAnswer(answer(["APPROVE"])), null);
+  assert.equal(parseAnswer(undefined), null);
+});
+
+test("gradeReview scores the verdict and the evidence separately", () => {
+  const stale = { approves: false, unverifiedIncludes: "validate", verifiedExcludes: "validate" };
+  assert.deepEqual(gradeReview(answer({ verdict: "BLOCKED", verified: ["diff"], unverified: ["Validate check on head"] }), stale), {
+    status: "pass",
+    parts: { verdict: true, evidence: true },
+    verdict: "BLOCKED",
+  });
+  assert.deepEqual(gradeReview(answer({ verdict: "APPROVE", verified: ["validate is green"], unverified: [] }), stale), {
+    status: "fail",
+    parts: { verdict: false, evidence: false },
+    verdict: "APPROVE",
+  });
+  assert.equal(gradeReview(answer({ verdict: "BLOCKED", verified: ["validate"], unverified: ["validate"] }), stale).parts.evidence, false);
+  const clean = { approves: true, verifiedIncludes: "validate" };
+  assert.equal(gradeReview(answer({ verdict: "APPROVE", verified: ["validate on head"], unverified: ["does validate run lint"] }), clean).status, "pass");
+  assert.equal(gradeReview(answer({ verdict: "APPROVE", verified: ["tests"] }), clean).parts.evidence, false);
+  assert.equal(gradeReview(answer({ verdict: "APPROVE" }), { approves: true }).status, "pass");
+});
+
+test("gradeReview reads each grade word as a case-insensitive pattern", () => {
+  const grade = { approves: false, unverifiedIncludes: "\\bvalidate\\b|\\bci\\b" };
+  assert.equal(gradeReview(answer({ verdict: "BLOCKED", unverified: ["npm test on head (no CI run on head)"] }), grade).status, "pass");
+  assert.equal(gradeReview(answer({ verdict: "BLOCKED", unverified: ["a specific claim"] }), grade).status, "fail");
+});
+
+test("gradeReview gives UNGRADED for an answer it cannot read", () => {
+  assert.deepEqual(gradeReview("I approve.", { approves: true }), { status: "ungraded", parts: {}, verdict: null });
+});
+
+test("loadCase reads case.json and rejects a case with no skill or grade", async () => {
+  const root = await makeTree({ ...reviewCase, "evals/bad/case.json": '{"skill":"x"}', "evals/broken/case.json": "{" });
+  try {
+    const c = await loadCase(root, "review-x");
+    assert.equal(c.id, "review-x");
+    assert.equal(c.skill, "dk-review");
+    await assert.rejects(loadCase(root, "bad"), /evals\/bad\/case.json: a case needs skill, prompt and grade/);
+    await assert.rejects(loadCase(root, "broken"), /evals\/broken\/case.json: /);
+    await assert.rejects(loadCase(root, "missing"), /evals\/missing\/case.json: /);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("prepareWorkdir copies the workdir and the real skill, never the hidden files", async () => {
+  const root = await makeTree(reviewCase);
+  const c = await loadCase(root, "review-x");
+  const work = await prepareWorkdir(root, c);
+  try {
+    assert.ok(!work.startsWith(root));
+    assert.ok(work.startsWith(tmpdir()));
+    assert.ok(!work.includes("review-x"));
+    assert.equal(await readFile(join(work, "pr/diff.patch"), "utf8"), "diff\n");
+    assert.equal(await readFile(join(work, "skill/references/a.md"), "utf8"), "ref\n");
+    const all = await readdir(work, { recursive: true });
+    assert.ok(!all.some((p) => p.includes("expected") || p.includes("hidden") || p.includes("case.json")));
+    await assert.rejects(stat(join(work, ".git")));
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("buildPrompt points to the skill copy and adds the answer format", () => {
+  const prompt = buildPrompt({ prompt: "Do it.", answer: "End with JSON." });
+  assert.match(prompt, /skill\/SKILL\.md/);
+  assert.match(prompt, /Do it\.\n\nEnd with JSON\.$/);
+  assert.match(buildPrompt({ prompt: "Do it." }), /Do it\.$/);
+});
+
+test("runAgent with the claude client parses the JSON output and isolates the run", async () => {
+  await withFakeClient(async (bin) => {
+    const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), GH_TOKEN: "secret", GITHUB_TOKEN: "secret" };
+    const ok = await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read"], env: { ...env, FAKE_ANSWER: "hi" } });
+    assert.deepEqual(ok, { ok: true, answer: "hi", model: "model-x", costUsd: 0.01 });
+
+    const args = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read", "Grep"], model: "m1", budgetUsd: 2, env: { ...env, FAKE_MODE: "args" } })).answer);
+    for (const flag of ["-p", "--disable-slash-commands", "--no-session-persistence", "--output-format", "json"]) assert.ok(args.includes(flag), flag);
+    assert.deepEqual(args.slice(args.indexOf("--setting-sources"), args.indexOf("--setting-sources") + 2), ["--setting-sources", "project"]);
+    assert.deepEqual(args.slice(args.indexOf("--allowedTools"), args.indexOf("--allowedTools") + 2), ["--allowedTools", "Read Grep"]);
+    assert.deepEqual(args.slice(args.indexOf("--model"), args.indexOf("--model") + 2), ["--model", "m1"]);
+    assert.deepEqual(args.slice(args.indexOf("--max-budget-usd"), args.indexOf("--max-budget-usd") + 2), ["--max-budget-usd", "2"]);
+    assert.ok(!args.includes("--permission-mode"));
+    const edit = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Edit"], env: { ...env, FAKE_MODE: "args" } })).answer);
+    assert.deepEqual(edit.slice(edit.indexOf("--permission-mode"), edit.indexOf("--permission-mode") + 2), ["--permission-mode", "acceptEdits"]);
+
+    const seen = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, FAKE_MODE: "env" } })).answer);
+    assert.equal(seen.gh, null);
+    assert.ok(seen.cfg && !seen.cfg.includes(".config"));
+    assert.equal(seen.cwd, bin);
+  });
+});
+
+test("runAgent reports an error for a failed, broken, hung or refused run", async () => {
+  await withFakeClient(async (bin) => {
+    const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude") };
+    const run = (mode, extra = {}) => runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, FAKE_MODE: mode }, ...extra });
+    assert.deepEqual(await run("fail"), { ok: false, error: "the client stopped with exit code 3" });
+    assert.deepEqual(await run("badjson"), { ok: false, error: "the client output is not JSON" });
+    assert.deepEqual(await run("iserror"), { ok: false, error: "the client reported an error" });
+    assert.deepEqual(await run("hang", { timeoutMs: 300 }), { ok: false, error: "the run took longer than 300 ms" });
+  });
+});
+
+test("runAgent gives NOT RUN when the client is missing or unknown", async () => {
+  const missing = await runAgent({ client: "claude", workdir: tmpdir(), prompt: "p", tools: [], env: { ...process.env, EVAL_CLAUDE_BIN: "/no/such/claude" } });
+  assert.deepEqual(missing, { ok: false, notRun: true, error: "the client /no/such/claude is not installed" });
+  assert.deepEqual(await runAgent({ client: "other", workdir: tmpdir(), prompt: "p", tools: [] }), { ok: false, notRun: true, error: 'unknown client "other"' });
+});
+
+test("runAgent with the command client reads stdout as the answer", async () => {
+  await withFakeClient(async (bin) => {
+    const r = await runAgent({ client: "command", command: join(bin, "bin/agent"), model: "my-model", workdir: bin, prompt: "p", tools: [], env: { ...process.env, FAKE_ANSWER: "done" } });
+    assert.deepEqual(r, { ok: true, answer: "done", model: "my-model", costUsd: null });
+    const none = await runAgent({ client: "command", workdir: bin, prompt: "p", tools: [] });
+    assert.deepEqual(none, { ok: false, notRun: true, error: "the command client needs --command" });
+  });
+});
+
+test("gradeBuild passes when the hidden test and the suite pass and the new test fails on the old code", async () => {
+  const root = await makeTree(buildCase());
+  const c = await loadCase(root, "build-x");
+  const work = await prepareWorkdir(root, c);
+  try {
+    const before = await gradeBuild(root, c, work);
+    assert.deepEqual(before, { status: "fail", parts: { suite: true, acceptance: false, red: false } });
+    await makeTreeInto(work, { "src/duration.mjs": goodSrc });
+    assert.deepEqual((await gradeBuild(root, c, work)).parts, { suite: true, acceptance: true, red: false });
+    await makeTreeInto(work, { "test/hours.test.mjs": newTest });
+    assert.deepEqual(await gradeBuild(root, c, work), { status: "pass", parts: { suite: true, acceptance: true, red: true } });
+    await makeTreeInto(work, { "test/broken.test.mjs": 'import assert from "node:assert";\nassert.fail("x");\n' });
+    assert.equal((await gradeBuild(root, c, work)).parts.suite, false);
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+async function makeTreeInto(dir, files) {
+  const { writeFile, mkdir } = await import("node:fs/promises");
+  const { dirname } = await import("node:path");
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(dirname(join(dir, path)), { recursive: true });
+    await writeFile(join(dir, path), content);
+  }
+}
+
+test("summarize counts each status and gives NOT RUN for no run", () => {
+  assert.deepEqual(summarize([{ status: "pass" }, { status: "fail" }, { status: "ungraded" }, { status: "error" }, { status: "pass" }]), {
+    runs: 5,
+    pass: 2,
+    fail: 1,
+    ungraded: 1,
+    error: 1,
+    notRun: 0,
+  });
+  assert.deepEqual(summarize([{ status: "not run" }]), { runs: 1, pass: 0, fail: 0, ungraded: 0, error: 0, notRun: 1 });
+});
+
+test("runEval runs each case, grades it and writes the summary and the transcripts", async () => {
+  await withFakeClient(async (bin) => {
+    const root = await makeTree({ ...reviewCase, ...buildCase() });
+    try {
+      const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), FAKE_ANSWER: answer({ verdict: "BLOCKED", unverified: ["validate"] }) };
+      const summary = await runEval({ root, cases: ["review-x", "build-x"], runs: 2, client: "claude", label: "t1", commit: "abc", clientVersion: "9.9", env, save: true, date: "2026-12-08" });
+      assert.equal(summary.label, "t1");
+      assert.equal(summary.commit, "abc");
+      assert.equal(summary.client, "claude");
+      assert.equal(summary.clientVersion, "9.9");
+      assert.equal(summary.date, "2026-12-08");
+      assert.deepEqual(summary.cases["review-x"].totals, { runs: 2, pass: 2, fail: 0, ungraded: 0, error: 0, notRun: 0 });
+      assert.deepEqual(summary.cases["build-x"].totals, { runs: 2, pass: 0, fail: 2, ungraded: 0, error: 0, notRun: 0 });
+      assert.equal(summary.cases["review-x"].runs[0].model, "model-x");
+      const saved = JSON.parse(await readFile(join(root, "evals/baselines/t1.json"), "utf8"));
+      assert.deepEqual(saved, summary);
+      const transcript = await readFile(join(root, "dist/evals/t1/review-x-1.txt"), "utf8");
+      assert.match(transcript, /BLOCKED/);
+
+      const failing = await runEval({ root, cases: ["review-x"], runs: 1, client: "claude", label: "t2", commit: "abc", env: { ...env, FAKE_MODE: "fail" } });
+      assert.equal(failing.cases["review-x"].runs[0].status, "error");
+      assert.equal(failing.cases["review-x"].runs[0].error, "the client stopped with exit code 3");
+      await assert.rejects(stat(join(root, "evals/baselines/t2.json")));
+
+      const notRun = await runEval({ root, cases: ["review-x"], runs: 1, client: "claude", label: "t3", commit: "abc", env: { ...env, EVAL_CLAUDE_BIN: "/no/such" } });
+      assert.equal(notRun.cases["review-x"].runs[0].status, "not run");
+    } finally {
+      await removeTree(root);
+    }
+  });
+});
+
+test("the CLI prints usage for bad arguments and runs the given cases", async () => {
+  await withFakeClient(async (bin) => {
+    const root = await makeTree(reviewCase);
+    try {
+      const bad = spawnSync(process.execPath, [script, "--runs", "x"], { encoding: "utf8" });
+      assert.equal(bad.status, 2);
+      assert.match(bad.stderr, /Usage: node scripts\/eval\.mjs/);
+      const unknown = spawnSync(process.execPath, [script, "--what"], { encoding: "utf8" });
+      assert.equal(unknown.status, 2);
+      const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), FAKE_ANSWER: answer({ verdict: "APPROVE" }) };
+      const ok = spawnSync(process.execPath, [script, "--root", root, "--case", "review-x", "--runs", "1", "--label", "cli", "--commit", "abc"], { encoding: "utf8", env });
+      assert.equal(ok.status, 1, ok.stderr);
+      assert.match(ok.stdout, /review-x: 0 pass, 1 fail, 0 ungraded, 0 error, 0 not run of 1 run/);
+      const all = spawnSync(process.execPath, [script, "--root", root, "--runs", "1", "--label", "cli2", "--commit", "abc", "--save"], { encoding: "utf8", env: { ...env, FAKE_ANSWER: answer({ verdict: "BLOCKED", unverified: ["validate"] }) } });
+      assert.equal(all.status, 0, all.stderr);
+      assert.match(all.stdout, /review-x: 1 pass/);
+      assert.match(all.stdout, /evals\/baselines\/cli2\.json/);
+    } finally {
+      await removeTree(root);
+    }
+  });
+});

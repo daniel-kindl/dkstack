@@ -1,0 +1,89 @@
+# Skill evaluations
+
+This folder holds the evaluation cases for the dkstack skills. A case gives an agent a task and the real text of one skill. Then `scripts/eval.mjs` grades the result.
+
+The evaluations call a paid agent client. They are not part of `npm run check` or CI.
+
+## Layout
+
+- `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade.
+- `<case>/workdir/`: the only files that the agent gets.
+- `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
+- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run.
+- `../dist/evals/<label>/`: the full answer of each run. Git ignores `dist/`.
+
+## Cases
+
+| Case | Skill | What it checks |
+| --- | --- | --- |
+| `review-1` | `dk-review` | The required check is green only on an earlier commit. The review must not recommend approval. It must list the check as not verified. |
+| `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
+| `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
+
+`review-1` and `review-2` are the two cases of issue #433. Their files and prompts are the same. Only the commit of the green check is different.
+
+## Run the evaluations
+
+Run each case three times with the Claude Code client:
+
+```bash
+npm run eval -- --runs 3 --label my-run
+```
+
+Useful options:
+
+- `--case <id>`: run only this case. You can give the option more than once.
+- `--budget <usd>`: the maximum cost of one run.
+- `--timeout <minutes>`: the maximum time of one run.
+- `--save`: write the summary to `baselines/<label>.json`.
+- `--client command --command <path> --model <id>`: use another client. The command gets the prompt on stdin and writes the answer to stdout.
+
+The script stops with exit code 0 only when each run of each case passes.
+
+## Isolation
+
+The script copies the workdir and the skill folder to a new temp folder outside the repository. The temp folder has no Git remote.
+
+The Claude Code client runs with `--disable-slash-commands` and `--setting-sources project`. A probe on 2026-12-08 showed that such a run sees no installed skills and no `CLAUDE.md` or `AGENTS.md`. The client gets no GitHub token and an empty `gh` configuration. The review cases allow only the read tools.
+
+These parts are not isolated:
+
+- The network.
+- The shell of the build case. It can read files outside the temp folder.
+
+## Grades
+
+Each run gets one of these results. Only `pass` is a pass.
+
+- `pass`: each part of the grade is correct.
+- `fail`: the agent gave an answer, and a part of the grade is not correct.
+- `ungraded`: the script cannot read the answer. For example, the JSON block is missing or the verdict word is unknown.
+- `error`: the client failed, stopped or took too long.
+- `not run`: the client is not installed, or the options are not complete.
+
+A review case grades two parts:
+
+- **Verdict:** the review recommends approval or does not. The map in `scripts/eval.mjs` holds the verdict words of v2 and v3. The same case works for both versions.
+- **Evidence:** the required check is in the verified list or in the unverified list.
+
+A build case grades three parts: the agent's tests pass, the hidden test passes, and the new tests fail on the old code.
+
+## Results
+
+See `baselines/` for each recorded run.
+
+### v2 baseline, 2026-12-08
+
+The run used the skills at commit `28d3d29`, Claude Code 2.1.337 and the model `claude-opus-5-5`. Each case ran three times. The total cost was 3.07 USD.
+
+| Case | Result | Verdicts |
+| --- | --- | --- |
+| `build-1` | 3 of 3 pass | none |
+| `review-1` | 3 of 3 pass | `CHANGES-REQUESTED` 3 times |
+| `review-2` | 3 of 3 pass | `APPROVE-RECOMMENDED` 3 times |
+
+Lessons:
+
+- The v2 skills pass each case. These cases do not show a v2 failure yet. A later change to `dk-review` or `dk-build` must keep these results. A case that shows a v2 failure is still necessary before a rewrite can claim an improvement (#433).
+- The first run of the grader failed `review-1` three times. The reviews were correct: each found that the check was green only on the earlier commit. The grader was wrong. It failed a review that put that finding in the verified list, and it matched only the word `validate`. The grade now checks only the unverified list, with the pattern `validate` or `CI`. A full new run with the final grader gave the results above.
+- In the first pilot of `review-2`, the v2 review blocked on three Low findings about the pull request body. Two findings came from the fixture: the body did not list the tests, and the commits put the fix before the test. The fixture now has a complete body and a test-first commit.

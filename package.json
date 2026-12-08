@@ -19,6 +19,7 @@
     "check:workflows": "node scripts/check-workflows.mjs",
     "check:writing": "node scripts/check-writing.mjs",
     "test": "node --test --experimental-test-coverage --test-coverage-include=scripts/** --test-coverage-include=skills/*/scripts/** --test-coverage-lines=95 --test-coverage-branches=90 test/*.test.mjs",
+    "eval": "node scripts/eval.mjs",
     "check": "npm run check:skills && npm run check:links && npm run check:dashes && npm run check:workflows && npm run check:writing && npm test",
     "validate:skills-ref": "python3 -m unittest discover -s test -p test_ref_spec.py && python3 scripts/check-agent-skills-ref.py"
   }
