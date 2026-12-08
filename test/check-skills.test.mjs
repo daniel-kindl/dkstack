@@ -25,6 +25,7 @@ test("the repository skills use the folder layout and valid frontmatter", async 
   const result = await checkSkills(repoRoot);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.skills, [
+    "dk-audit",
     "dk-build",
     "dk-delegate",
     "dk-docs",
