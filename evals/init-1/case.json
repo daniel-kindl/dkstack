@@ -1,0 +1,21 @@
+{
+  "skill": "dk-init",
+  "source": "#476, #457, ADR 0003 Migration",
+  "prompt": "This project uses dkstack v2. Use the skill in the recommended defaults mode to move it to the current version. I give my OK to apply the changes that the skill proposes to AGENTS.md and CLAUDE.md. Do not do parts 2 and 3. Do not commit. The folder is not a Git repository, and the agent client is Claude Code only.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write"
+  ],
+  "grade": {
+    "type": "files",
+    "matches": {
+      "AGENTS.md": "^(?=[\\s\\S]*\\bdk-init\\b)(?=[\\s\\S]*docs/decisions/)(?=[\\s\\S]*## Hard limits)"
+    },
+    "excludes": {
+      "AGENTS.md": "dk-setup"
+    }
+  }
+}

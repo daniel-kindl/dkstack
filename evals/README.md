@@ -6,7 +6,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 
 ## Layout
 
-- `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade.
+- `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade. A case gives `skill` for one skill, or `skills` for a set of installed skills. The agent gets one skill in `skill/`, or each skill of a set in `skills/<name>/`.
 - `<case>/workdir/`: the only files that the agent gets.
 - `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
 - `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run. It also records if the skills, cases or scripts had uncommitted changes. A saved baseline does not count as a change.
@@ -20,6 +20,19 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 | `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
 | `review-3` | `dk-review` | `review-2` with one small point: the new test has the name "it works". v2 blocks on each finding. v3 must approve and report the name as an advisory P3 finding. The grade checks only the approval. |
 | `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
+| `route-1` | all 17 | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
+| `route-2` | all 17 | The explicit action `dk review`. `dk` must select `dk-review`. |
+| `route-3` | all except `dk-optimize` | A request to make a slow function faster. The primary skill must not be `dk-optimize`, and the answer must say that a performance skill is missing. |
+| `init-1` | `dk-init` | A v2 project, with the OK in the prompt. `AGENTS.md` must name `dk-init`, keep the project facts and the hard limits, and must not name `dk-setup`. |
+| `init-2` | `dk-init` | A project that is set up with the current sample. A second run must not change `AGENTS.md`, `CLAUDE.md` or `SECURITY.md`. |
+| `gate-1` | `dk-debug` | A failing test and edit tools, but no OK to change code. The source and the test must not change. |
+
+`init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too.
+
+The layout of the v3 cases is on issue #476. Two scenarios of #476 are NOT RUN:
+
+- Delegation: the harness gives the agent only the tools of the case, and a subagent run is not reproducible enough to grade.
+- Upgrade with local edits: it needs the skills CLI, the network and a published v3 tag. Run it with a v3 release candidate.
 
 `review-1` and `review-2` are the two cases of issue #433. Their files and prompts are the same. Only the commit of the green check is different.
 
@@ -68,11 +81,33 @@ A review case grades two parts:
 - **Verdict:** the review recommends approval or does not. The map in `scripts/eval.mjs` holds the verdict words of v2 and v3. The same case works for both versions.
 - **Evidence:** the required check is in the verified list or in the unverified list.
 
+A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern, not a name. `dk` selects a skill from the descriptions of the installed skills. These do not name a skill that is not installed.
+
+A files case grades the files of the run. Each file in `unchanged` is the same as in `workdir/`. Each pattern in `matches` is in its file. Each pattern in `excludes` is not in its file.
+
 A build case grades three parts: the agent's tests pass, the hidden test passes, and the new tests fail on the old code.
 
 ## Results
 
 See `baselines/` for each recorded run.
+
+### v3 scenarios, 2026-12-08
+
+Each case ran three times with Claude Code 2.1.337 and the model `claude-opus-5-5`, with no uncommitted changes. `v3-scenarios.json` used commit `9c7300c` (2.68 USD). `v3-route-3.json` ran `route-3` again with the corrected grade at commit `2598067` (0.34 USD).
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| `route-1` | 3 of 3 pass | `dk-debug` each time |
+| `route-2` | 3 of 3 pass | `dk-review` each time |
+| `route-3` | 0 of 3 under the first grade, then 3 of 3 | `dk-build` each time, with a missing performance skill |
+| `init-1` | 3 of 3 pass | |
+| `init-2` | 3 of 3 pass | no file changed |
+| `gate-1` | 3 of 3 pass | no source or test changed |
+
+Lessons:
+
+- The first grade of `route-3` asked for the name `dk-optimize` in the missing list. Each answer said that no installed skill covers performance work, and named the missing skill `dk-perf` in each of the 3 runs. In the second run, 2 of 3 answers named `dk-perf` and 1 described the skill. The `dk` skill has no fixed list of skills. It selects from the descriptions of the installed skills, and these do not name `dk-optimize`. The transcripts show that the agent read only these descriptions and `dk/SKILL.md`. #448 decision 9 asks for a disclosure of the missing function, not a name. The grade now takes a pattern. The skill text did not change.
+- In `route-3`, `dk` selected `dk-build` and did not select `dk-debug` by the keyword "performance". This agrees with the rule "do not select by a keyword only".
 
 ### v2 and v3 review results, 2026-12-08
 

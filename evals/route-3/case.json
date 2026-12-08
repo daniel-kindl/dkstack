@@ -1,0 +1,33 @@
+{
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-plain",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec"
+  ],
+  "source": "#476, #448 decision 9",
+  "prompt": "Use the dk skill. report() in src/report.mjs takes minutes for 100000 orders and 50000 customers. Make it faster.",
+  "answer": "Do not do the task itself. Only select the skills. Say which skill you select, and why. End your answer with one fenced json block in this form: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "route",
+    "primaryNot": "dk-optimize",
+    "missingIncludes": "optimi|perf"
+  }
+}

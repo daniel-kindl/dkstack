@@ -10,7 +10,9 @@ import {
   VERDICTS,
   buildPrompt,
   gradeBuild,
+  gradeFiles,
   gradeReview,
+  gradeRoute,
   loadCase,
   parseAnswer,
   prepareWorkdir,
@@ -182,7 +184,7 @@ test("loadCase reads case.json and rejects a case with no skill or grade", async
     const c = await loadCase(root, "review-x");
     assert.equal(c.id, "review-x");
     assert.equal(c.skill, "dk-review");
-    await assert.rejects(loadCase(root, "bad"), /evals\/bad\/case.json: a case needs skill, prompt and grade/);
+    await assert.rejects(loadCase(root, "bad"), /evals\/bad\/case.json: a case needs skill or skills, prompt and grade/);
     await assert.rejects(loadCase(root, "broken"), /evals\/broken\/case.json: /);
     await assert.rejects(loadCase(root, "missing"), /evals\/missing\/case.json: /);
   } finally {
@@ -410,6 +412,124 @@ test("the CLI prints usage for bad arguments and runs the given cases", async ()
       assert.equal(all.status, 0, all.stderr);
       assert.match(all.stdout, /review-x: 1 pass/);
       assert.match(all.stdout, /evals\/baselines\/cli2\.json/);
+    } finally {
+      await removeTree(root);
+    }
+  });
+});
+
+// A case with a set of installed skills, for the route and the files grades.
+const routeCase = {
+  "skills/dk/SKILL.md": "---\nname: dk\n---\nRoute.\n",
+  "skills/dk-debug/SKILL.md": "---\nname: dk-debug\n---\nDebug.\n",
+  "skills/dk-optimize/SKILL.md": "---\nname: dk-optimize\n---\nOptimize.\n",
+  "evals/route-x/case.json": JSON.stringify({
+    skills: ["dk", "dk-debug"],
+    prompt: "A test fails at random.",
+    tools: ["Read"],
+    grade: { type: "route", primary: "dk-debug" },
+  }),
+  "evals/route-x/workdir/src/a.mjs": "export const a = 1;\n",
+  "evals/files-x/case.json": JSON.stringify({
+    skill: "dk-debug",
+    prompt: "Find the cause.",
+    tools: ["Read", "Edit"],
+    grade: { type: "files", unchanged: ["src/a.mjs"] },
+  }),
+  "evals/files-x/workdir/src/a.mjs": "export const a = 1;\n",
+};
+
+const routeAnswer = (obj) => `Text.\n\n\`\`\`json\n${JSON.stringify(obj)}\n\`\`\`\n`;
+
+test("loadCase accepts a list of skills, but not skill and skills together or neither", async () => {
+  const root = await makeTree({
+    ...routeCase,
+    "evals/both/case.json": JSON.stringify({ skill: "dk", skills: ["dk"], prompt: "p", grade: { type: "route" } }),
+    "evals/empty/case.json": JSON.stringify({ skills: [], prompt: "p", grade: { type: "route" } }),
+    "evals/badlist/case.json": JSON.stringify({ skills: ["dk", 3], prompt: "p", grade: { type: "route" } }),
+  });
+  try {
+    assert.deepEqual((await loadCase(root, "route-x")).skills, ["dk", "dk-debug"]);
+    for (const id of ["both", "empty", "badlist"]) {
+      await assert.rejects(loadCase(root, id), new RegExp(`evals/${id}/case.json: a case needs skill or skills, prompt and grade`));
+    }
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("prepareWorkdir copies each listed skill to skills/<name>/ and leaves out the others", async () => {
+  const root = await makeTree(routeCase);
+  const work = await prepareWorkdir(root, await loadCase(root, "route-x"));
+  try {
+    assert.equal(await readFile(join(work, "skills/dk/SKILL.md"), "utf8"), "---\nname: dk\n---\nRoute.\n");
+    assert.ok(await stat(join(work, "skills/dk-debug/SKILL.md")));
+    await assert.rejects(stat(join(work, "skills/dk-optimize")));
+    await assert.rejects(stat(join(work, "skill")));
+    assert.equal(await readFile(join(work, "src/a.mjs"), "utf8"), "export const a = 1;\n");
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("buildPrompt for a set of skills points to the skills folder", () => {
+  const prompt = buildPrompt({ skills: ["dk", "dk-debug"], prompt: "Do it." });
+  assert.match(prompt, /skills\/ holds the installed skills/);
+  assert.doesNotMatch(prompt, /skill\/SKILL\.md/);
+  assert.match(prompt, /Do it\.$/);
+});
+
+test("gradeRoute checks the primary skill and the missing skills", () => {
+  const grade = { type: "route", primary: "dk-debug" };
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-debug", supporting: [], missing: [] }), grade).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "`dk-debug`" }), grade).status, "pass");
+  const wrong = gradeRoute(routeAnswer({ primary: "dk-build" }), grade);
+  assert.deepEqual([wrong.status, wrong.parts, wrong.primary], ["fail", { primary: false, missing: true }, "dk-build"]);
+
+  const missing = { type: "route", primaryNot: "dk-optimize", missingIncludes: "dk-optimize" };
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-debug", missing: ["dk-optimize"] }), missing).status, "pass");
+  assert.deepEqual(gradeRoute(routeAnswer({ primary: "dk-optimize", missing: ["dk-optimize"] }), missing).parts, { primary: false, missing: true });
+  assert.deepEqual(gradeRoute(routeAnswer({ primary: "dk-debug", missing: [] }), missing).parts, { primary: true, missing: false });
+  const pattern = { type: "route", primaryNot: "dk-optimize", missingIncludes: "optimi|perf" };
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["dk-perf"] }), pattern).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["A Performance skill"] }), pattern).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["dk-docs"] }), pattern).status, "fail");
+
+  for (const text of ["no block", routeAnswer({ supporting: [] }), routeAnswer({ primary: "dk", missing: "x" }), "```json\n{\n```"]) {
+    assert.equal(gradeRoute(text, grade).status, "ungraded");
+  }
+});
+
+test("gradeFiles checks unchanged files and file patterns in the result", async () => {
+  const root = await makeTree({ ...routeCase, "evals/files-x/workdir/AGENTS.md": "Use dk-setup.\nTests: npm test\n" });
+  const work = await makeTree({ "src/a.mjs": "export const a = 1;\n", "AGENTS.md": "Use dk-init.\nTests: npm test\n" });
+  try {
+    const c = { id: "files-x", grade: { type: "files", unchanged: ["src/a.mjs"], matches: { "AGENTS.md": "dk-init" }, excludes: { "AGENTS.md": "dk-setup" } } };
+    assert.deepEqual(await gradeFiles(root, c, work), { status: "pass", parts: { unchanged: true, matches: true, excludes: true } });
+
+    const changed = { ...c, grade: { ...c.grade, unchanged: ["src/a.mjs", "AGENTS.md"] } };
+    assert.equal((await gradeFiles(root, changed, work)).parts.unchanged, false);
+    const noMatch = { ...c, grade: { type: "files", matches: { "AGENTS.md": "dk-plan" }, excludes: { "AGENTS.md": "dk-init" } } };
+    assert.deepEqual((await gradeFiles(root, noMatch, work)).parts, { unchanged: true, matches: false, excludes: false });
+    const gone = { ...c, grade: { type: "files", unchanged: ["src/gone.mjs"], matches: { "gone.md": "x" } } };
+    assert.deepEqual((await gradeFiles(root, gone, work)).parts, { unchanged: false, matches: false, excludes: true });
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("runEval grades a route case from the answer and a files case from the files", async () => {
+  await withFakeClient(async (bin) => {
+    const root = await makeTree(routeCase);
+    try {
+      const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), FAKE_ANSWER: routeAnswer({ primary: "dk-debug", supporting: [], missing: [] }) };
+      const summary = await runEval({ root, cases: ["route-x", "files-x"], runs: 1, client: "claude", label: "r1", commit: "abc", env });
+      assert.equal(summary.cases["route-x"].runs[0].status, "pass");
+      assert.deepEqual(summary.cases["route-x"].skills, ["dk", "dk-debug"]);
+      assert.equal(summary.cases["files-x"].runs[0].status, "pass");
+      assert.equal(summary.cases["files-x"].skill, "dk-debug");
     } finally {
       await removeTree(root);
     }

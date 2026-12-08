@@ -21,6 +21,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `dk-optimize` improves performance and resource use with measurements. It measures a baseline, finds the bottleneck, and compares before and after under the same conditions, with the noise. It analyzes only by default and changes code only with an explicit OK. It has a copy of `engineering-standards.md` (#473).
 - `dk` is the unified interface (#474). It finds the installed dkstack skills through the native skill discovery of the client, selects one primary skill that owns the result, and adds supporting skills only when they are needed. It has no routing table and no program. A missing skill gives an honest fallback. A client that supports slash commands can show it as `/dk`. Each skill still works without it.
 - `scripts/check-catalog.mjs` and `npm run check:catalog` check that `skills/` has exactly the 17 skills of the v3 catalog. `npm run check` and the validate workflow run it (#475).
+- Evaluation cases for v3 (#476): `route-1` to `route-3` for the `dk` skill, `init-1` and `init-2` for `dk-init`, and `gate-1` for the OK gate of `dk-debug`. A case can install a set of skills. Two new grades read the selected skill and the files of a run. The results are in `evals/baselines/v3-scenarios.json` and `v3-route-3.json`.
 
 ### Changed
 
