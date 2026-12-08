@@ -114,7 +114,7 @@ Local implementation choices inside approved boundaries do not need a new specif
 
 Do not start subagents to write the specification. Reason: one author owns it.
 
-The independent review is the one exception. If you can start subagents, start a separate reviewer for it, as the independent review loop of the `dk-delegate` skill says. Give it the specification and [review-spec.md](references/review-spec.md). The reviewer must not have written the specification.
+The independent review is the one exception. If you can start subagents, start a separate reviewer for it, as the independent review loop of the `dk-delegate` skill says. Give it the specification and [review-spec.md](references/review-spec.md). The reviewer must not have written the specification. Start it with tier large, effort high. The `dk-delegate` skill maps each tier to a model. If you cannot start subagents, ask another agent session or a person for the review.
 
 ## Output
 

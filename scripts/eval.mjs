@@ -24,7 +24,7 @@ export const VERDICTS = {
 };
 
 // The default test file names of node --test.
-const TEST_FILE = /(^|\/)(test\/.*\.[cm]?js|[^/]*[._-]test\.[cm]?js|test-[^/]*\.[cm]?js|test\.[cm]?js)$/;
+const TEST_FILE = /(^|\/)(test\/.*\.[cm]?[jt]s|[^/]*[._-]test\.[cm]?[jt]s|test-[^/]*\.[cm]?[jt]s|test\.[cm]?[jt]s)$/;
 const TEST_TIMEOUT_MS = 60_000;
 const RUN_TIMEOUT_MS = 20 * 60_000;
 
@@ -40,7 +40,7 @@ export function parseAnswer(text) {
     return null;
   }
   if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.verdict !== "string") return null;
-  const spaced = data.verdict.replace(/[*`]/g, "").trim().toUpperCase().replace(/[_\s]+/g, " ");
+  const spaced = data.verdict.replace(/[*`]/g, "").trim().replace(/^_+|_+$/g, "").toUpperCase().replace(/[_\s]+/g, " ");
   const verdict = [spaced, spaced.replaceAll(" ", "-")].find((word) => Object.hasOwn(VERDICTS, word));
   if (!verdict) return null;
   const lists = {};
@@ -288,7 +288,8 @@ async function readOrNull(path) {
 // null for a timeout. A test run inside another test run reports to the parent
 // through NODE_TEST_CONTEXT and then exits with 0. Remove it, so the code is real.
 function nodeTest(cwd, files = [], timeoutMs = TEST_TIMEOUT_MS) {
-  const env = isolatedEnv(process.env, { PWD: cwd });
+  // An empty gh configuration, so a test cannot use the stored gh login.
+  const env = isolatedEnv(process.env, { PWD: cwd, GH_CONFIG_DIR: join(dirname(cwd), "gh-config") });
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, ["--test", ...files], { cwd, env, encoding: "utf8", timeout: timeoutMs });
   // On a timeout, node --test catches the signal and exits with 1. So check the

@@ -22,7 +22,7 @@ keeps the review and merge rules.
   status, not a third verdict. It says that the evidence is not sufficient for a decision. Reason:
   one outcome tells the author the next step.
 - The author starts an independent reviewer after completing the change and self-review.
-  Supply the issue, diff, rules, head SHA and check evidence. The reviewer must not have
+  Supply the scope and the acceptance criteria, diff, rules, head SHA and check evidence. The reviewer must not have
   implemented the change. See the `dk-delegate` skill.
 - After an outcome that is not APPROVE, the author fixes each P0 to P2 finding with the `dk-build`
   skill, or supplies the missing evidence. A P3 finding is advisory. Then the author gets a new independent review of
@@ -156,4 +156,4 @@ The pull request title is `docs(workflow): write the team operating rules`. The 
 
 ## Bad example
 
-The pull request title is `update docs`. The body does not link an issue.
+The pull request title is `update docs`. The body does not state the scope or link the issue that the project uses.

@@ -102,7 +102,7 @@ Installed skills do not update by themselves. To get the latest skills, run:
 npx skills update
 ```
 
-`npx skills update` updates only the skills that you have. To also install new skills and remove the skills that a release deleted, run `npx skills update --discover --prune`.
+`npx skills update` updates only the skills that you have. To also install the new skills of a release, run `npx skills update --discover`. For a project installation, `--prune` also removes the skills that a release deleted. To remove a skill from a global installation, run `npx skills remove -g <skill>`.
 
 Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before you update to a new major version.
 

@@ -72,7 +72,7 @@ These parts are not isolated:
 - The environment variables of the session that runs the harness, such as the `CLAUDE_` variables of a Claude Code session. One of them can hold a folder name that comes from the repository path.
 - The shell and the edit tools of `build-1` and `gate-1`. They can read and write files outside the temp folder, and Git can use the SSH keys and the credentials of the user. Run these cases only on a machine where that is safe.
 
-The tests that the agent wrote run in the grade with the same environment as the client: no GitHub token and no repository path.
+The tests that the agent wrote run in the grade with no GitHub token, an empty `gh` configuration and no repository path.
 
 ## Grades
 
