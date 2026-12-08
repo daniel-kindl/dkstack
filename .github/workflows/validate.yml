@@ -68,6 +68,10 @@ jobs:
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: npm run check:skills
 
+      - name: Check the skill catalog
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: npm run check:catalog
+
       - name: Validate core Agent Skills specification
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: |

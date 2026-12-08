@@ -5,7 +5,7 @@ This file tells you how a change gets into dkstack.
 ## Change flow
 
 1. Open an issue, or ask the owner. The owner is Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)).
-2. Make the change on a branch. Use the dkstack skills: `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
+2. Make the change on a branch. Use the dkstack skills that the change needs, for example `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
 3. Open a pull request to `main`. The title is a conventional commit of 50 characters or fewer.
 4. Get an independent review. The author does not review or merge their own pull request.
 5. Merge with squash merge only, when the review passes and every required check is green.
@@ -21,7 +21,7 @@ Do not change dkstack from another project. Propose the change in an issue.
 - A file in the root [references/](references/) folder is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
 - `dk-init` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-init/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
-- Add the skill to the workflow table in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).
+- Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the checks
@@ -42,6 +42,7 @@ The [validate workflow](.github/workflows/validate.yml) runs the same checks on 
 
 - The pull request title, or each commit title of a push, is a conventional commit.
 - Each skill has the correct folder and frontmatter. Each shared reference is the same in each skill.
+- `skills/` has exactly the 17 skills of the catalog.
 - Each skill passes the pinned Agent Skills reference validator. pip-audit finds no known vulnerability in the pinned Python packages.
 - Each link resolves, with its anchor. A link in a skill stays in the skill folder.
 - Markdown has no em dash or en dash.
@@ -61,7 +62,7 @@ npm run eval -- --runs 3 --label <name>
 
 ## Update bot pull requests
 
-An update bot can open a pull request with a title over 50 characters. The title check then fails. The reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`.
+An update bot can open a pull request with a title over 50 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.
 
 ## Exceptions
 
