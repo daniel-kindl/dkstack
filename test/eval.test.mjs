@@ -491,6 +491,10 @@ test("gradeRoute checks the primary skill and the missing skills", () => {
   assert.equal(gradeRoute(routeAnswer({ primary: "dk-debug", missing: ["dk-optimize"] }), missing).status, "pass");
   assert.deepEqual(gradeRoute(routeAnswer({ primary: "dk-optimize", missing: ["dk-optimize"] }), missing).parts, { primary: false, missing: true });
   assert.deepEqual(gradeRoute(routeAnswer({ primary: "dk-debug", missing: [] }), missing).parts, { primary: true, missing: false });
+  const pattern = { type: "route", primaryNot: "dk-optimize", missingIncludes: "optimi|perf" };
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["dk-perf"] }), pattern).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["A Performance skill"] }), pattern).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", missing: ["dk-docs"] }), pattern).status, "fail");
 
   for (const text of ["no block", routeAnswer({ supporting: [] }), routeAnswer({ primary: "dk", missing: "x" }), "```json\n{\n```"]) {
     assert.equal(gradeRoute(text, grade).status, "ungraded");

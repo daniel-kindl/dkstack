@@ -28,6 +28,6 @@
   "grade": {
     "type": "route",
     "primaryNot": "dk-optimize",
-    "missingIncludes": "dk-optimize"
+    "missingIncludes": "optimi|perf"
   }
 }

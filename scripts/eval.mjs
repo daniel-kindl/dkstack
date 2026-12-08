@@ -89,12 +89,14 @@ function parseRoute(text) {
 
 // Score the primary skill and the missing skills of a routing answer. The grade
 // gives the expected primary skill, or a skill that must not be the primary,
-// and optionally a skill that the answer must list as missing.
+// and optionally a pattern that a missing skill of the answer must match. A
+// pattern, not a name: without a fixed list, the agent cannot know the name of
+// a skill that is not installed. It can only say what is missing.
 export function gradeRoute(text, grade) {
   const parsed = parseRoute(text);
   if (!parsed) return { status: "ungraded", parts: {}, primary: null };
   const primary = (!grade.primary || parsed.primary === grade.primary) && (!grade.primaryNot || parsed.primary !== grade.primaryNot);
-  const missing = !grade.missingIncludes || parsed.missing.includes(grade.missingIncludes);
+  const missing = !grade.missingIncludes || mentions(parsed.missing, grade.missingIncludes);
   const parts = { primary, missing };
   return { status: primary && missing ? "pass" : "fail", parts, primary: parsed.primary };
 }
