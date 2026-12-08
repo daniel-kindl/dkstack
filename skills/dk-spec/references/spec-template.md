@@ -33,7 +33,7 @@ Assumptions: <A-001, evidence or path to resolution>.
 Open questions: none
 Blockers: none
 
-<!-- Keep as DRAFT if any question or blocker remains. -->
+<!-- Keep as DRAFT or BLOCKED if any question or blocker remains. -->
 
 ## 5. Requirements and constraints
 

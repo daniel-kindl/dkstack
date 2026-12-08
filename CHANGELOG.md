@@ -24,7 +24,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
   Consumer action: if your project needs the strict ASD-STE100 rules, say so in your `AGENTS.md`, for example "Write all text in ASD-STE100."
 - `dk-grill` reads the context first and asks grouped questions. Each important question has a recommendation with its reason, trade-off and evidence. It stops when more questions add little value. Exploration is not a commitment. It writes a record or a glossary term to a file only when the person asks or the task includes it (#466).
   Consumer action: if your project relied on `dk-grill` to add each new term to the glossary, ask for it in the request or in your `AGENTS.md`.
-- `dk-spec` has four modes: create, refine, reconcile and assess. The text of each status now matches `check-spec.mjs`, and owner approval of a specification does not authorize implementation. New rules cover user outcomes, observable behavior, quality needs, edge cases, interfaces, alternatives and silent scope growth. The specification review reports READY FOR OWNER APPROVAL, REQUEST CHANGES or INCOMPLETE (#481).
+- `dk-spec` has four modes: create, refine, reconcile and assess. The text of each status now matches `check-spec.mjs`, and owner approval of a specification does not authorize implementation. New rules cover user outcomes, observable behavior, quality needs, edge cases, interfaces, alternatives and silent scope growth. The specification review reports READY FOR OWNER APPROVAL, REQUEST CHANGES or INCOMPLETE. Each write to an issue needs an explicit OK (#481).
+  Consumer action: to keep a specification in an issue, give the OK to write to the issue in the request.
 
 ## [2.1.0] - 2026-12-04
 

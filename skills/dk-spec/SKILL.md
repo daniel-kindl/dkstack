@@ -68,7 +68,7 @@ Keep the high-level sequence short. Detailed work breakdown belongs to the `dk-p
 
 ## Draft and review
 
-1. Persist the draft in the existing issue when supported. Otherwise use the project's local specification file.
+1. Persist the draft. With an explicit OK to write to the issue, use the existing issue. Otherwise use the project's local specification file, or give the draft in the chat.
 2. Resolve every open question and blocker before claiming readiness. Record the other unknowns and external dependencies.
 3. Obtain an independent [specification review](references/review-spec.md).
 4. Resolve findings, then present the exact revision for explicit owner approval.
@@ -95,6 +95,7 @@ Keep the current approved text authoritative while a substantive draft is pendin
 Mark proposed drafts `DRAFT`.
 This ASCII status has the same meaning as the owner-approved draft marker.
 
+Each write to an issue needs an explicit OK for that action: a comment, an edit of the body or a new issue.
 For issue-backed specifications, preserve every approved full snapshot in a separate append-only comment.
 Link explicit owner approval to the exact version and snapshot.
 After approval, update the issue body and revision history to point to that snapshot.
