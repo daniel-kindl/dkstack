@@ -47,11 +47,11 @@ The command installs from `main` when you give no tag. `main` can have changes t
 
 Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It does these steps:
 
-- It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
+- It proposes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project. For a project that has a dkstack setup, it proposes only the differences.
 - It makes each agent client read `AGENTS.md`.
-- It applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
+- Only when you ask, it applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
 
-The skill shows a plan first. It changes a label or a setting only after you name it.
+The skill shows each change first and applies it only after your OK. It changes a label or a setting only after you name it. It does not commit or open a pull request without your OK.
 
 ## Workflow
 
