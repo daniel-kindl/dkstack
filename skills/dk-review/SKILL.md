@@ -142,7 +142,7 @@ Only a verified or strongly supported P0 to P2 finding blocks approval. A specul
 Code that contradicts an Accepted ADR is P1. An ADR is Accepted when its `Status:` line says Accepted.
 
 - A P1 ADR finding quotes the ADR line and the code line that it breaks. Without both quotes, write it as a question, not as a P1 finding.
-- A newer ADR that supersedes the old ADR clears the finding.
+- A newer Accepted ADR that supersedes or amends the old ADR clears the finding for the part that it changes.
 - To find the ADRs that apply, read each Accepted ADR whose `Affects:` line matches a changed file. For each old ADR with no `Affects:` line, read its title and its Decision section.
 - A missing `Affects:` line on an old ADR is never a finding. Do not ask for one.
 

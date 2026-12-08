@@ -6,6 +6,7 @@
 - Deciders: Daniel Kindl (owner)
 - Author: an agent, at the owner's request in a chat session
 - Supersedes: [ADR 0001](0001-how-consumers-follow-versions.md)
+- Amended by: [ADR 0003](0003-v3-skill-catalog.md)
 
 ## Context
 

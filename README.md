@@ -40,7 +40,7 @@ npx skills add daniel-kindl/dkstack --list
 To pin a release, use its tag in a tree URL, for example:
 
 ```bash
-npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
+npx skills add https://github.com/daniel-kindl/dkstack/tree/v3.0.0
 ```
 
 The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
@@ -102,17 +102,19 @@ Installed skills do not update by themselves. To get the latest skills, run:
 npx skills update
 ```
 
+`npx skills update` updates only the skills that you have. To also install new skills and remove the skills that a release deleted, run `npx skills update --discover --prune`.
+
 Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before you update to a new major version.
 
 ### Version 2
 
-Version 3 replaces `dk-setup` with `dk-init`, and has no `dk-setup` alias. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
+Version 3 replaces `dk-setup` with `dk-init`, and has no `dk-setup` alias. It adds seven skills. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
 
 ### Version 1
 
 Version 1 was a set of rules and skills that agents read online from the `v1` branch.
 The `v1` branch is frozen. Projects that point to it keep working, but `v1` gets no more changes.
-To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration).
+To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration). In step 2, use the `dk-init` skill in place of `dk-setup`.
 
 ## Get help
 
