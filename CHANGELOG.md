@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- ADR 0003 records the v3 decision: 17 skills, `dk-init` in place of `dk-setup`, the skill `dk`, adaptive defaults and an explicit OK for each external action. It amends ADR 0002 (#461).
+
 ## [2.1.0] - 2026-12-04
 
 ### Added
