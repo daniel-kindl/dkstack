@@ -44,8 +44,8 @@ Do not commit, push, open a pull request or publish a result without an explicit
 1. Rank the possible changes by the gain, the effect on users, the work, the risk and the added complexity. Do not optimize too early.
 2. Look first at the algorithm, the data access, work that is not necessary and simpler execution paths. Do micro-optimizations last.
 3. Look at the areas that apply:
-   - Memory and resources: allocations, retention, pooling, leaks, garbage collection and lifetimes.
-   - Concurrency: add parallelism, batching or asynchronous work only when the measurements justify it. Check contention, consistency and overhead.
+   - Memory and resources: allocations, retention, pooling, leaks, garbage collection, lifetimes and memory pressure.
+   - Concurrency: add parallelism, batching, caching or asynchronous work only when the measurements justify it. Check contention, consistency and overhead.
    - Caching and persistence: invalidation, consistency, memory cost, queries, indexes and storage.
 
 ## Optimize
@@ -81,6 +81,6 @@ If you cannot start subagents, investigate the topics one at a time.
 
 - The bottlenecks, with the measurements that show them.
 - In the analysis only mode: the proposed changes, in the order of value and risk.
-- In the optimization mode: the changes, the before and after values with the noise, and the trade-offs.
+- In the optimization mode: the changes, the before and after values with the noise, and the trade-offs. The checks that ran, with their results.
 - Each regression and each check that did not run.
-- The limits of the measurements, for example a synthetic workload or a different hardware.
+- The limits of the measurements, for example a synthetic workload or different hardware.
