@@ -101,7 +101,8 @@ export function buildPrompt(testCase) {
 }
 
 function claudeArgs({ tools, model, budgetUsd }) {
-  const args = ["-p", "--disable-slash-commands", "--setting-sources", "project", "--no-session-persistence", "--output-format", "json"];
+  const args = ["-p", "--disable-slash-commands", "--setting-sources", "project", "--no-session-persistence"];
+  args.push("--output-format", "stream-json", "--verbose");
   args.push("--allowedTools", tools.join(" "));
   if (tools.includes("Edit") || tools.includes("Write")) args.push("--permission-mode", "acceptEdits");
   if (model) args.push("--model", model);
@@ -109,16 +110,22 @@ function claudeArgs({ tools, model, budgetUsd }) {
   return args;
 }
 
+// The stream-json output has one JSON event on each line. The last "result"
+// event holds the answer, the cost and the models. Keep all lines as the transcript.
 function parseClaude(stdout) {
-  let data;
-  try {
-    data = JSON.parse(stdout);
-  } catch {
-    return { ok: false, error: "the client output is not JSON" };
+  let data = null;
+  for (const line of stdout.split("\n")) {
+    try {
+      const event = JSON.parse(line);
+      if (event && event.type === "result") data = event;
+    } catch {
+      // A line that is not JSON is not an event.
+    }
   }
+  if (!data) return { ok: false, error: "the client output has no result event" };
   if (data.is_error) return { ok: false, error: "the client reported an error" };
   const models = Object.keys(data.modelUsage ?? {});
-  return { ok: true, answer: data.result, model: models[0] ?? null, costUsd: data.total_cost_usd ?? null };
+  return { ok: true, answer: data.result, model: models[0] ?? null, costUsd: data.total_cost_usd ?? null, transcript: stdout };
 }
 
 // Run one process with the prompt on stdin. Resolve with its exit code and output.
@@ -147,7 +154,8 @@ function execute(bin, args, { cwd, env, input, timeoutMs }) {
 }
 
 // Run the agent client in the workdir. The client gets no GitHub token and an
-// empty gh configuration, so it cannot act on a real repository with gh.
+// empty gh configuration, so it cannot act on a real repository with gh. It
+// also gets no variable that holds the repository path, such as INIT_CWD from npm.
 export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
   let bin;
   let args = [];
@@ -161,16 +169,17 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
     return { ok: false, notRun: true, error: `unknown client "${client}"` };
   }
   const ghConfig = await mkdtemp(join(tmpdir(), "dkstack-eval-gh-"));
-  const childEnv = { ...env, GH_CONFIG_DIR: ghConfig };
-  delete childEnv.GH_TOKEN;
-  delete childEnv.GITHUB_TOKEN;
+  const childEnv = { ...env, GH_CONFIG_DIR: ghConfig, PWD: workdir };
+  for (const key of Object.keys(childEnv)) {
+    if (["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "OLDPWD"].includes(key) || /^npm_/i.test(key)) delete childEnv[key];
+  }
   try {
     const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs });
     if (result.spawnError) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
     if (result.timedOut) return { ok: false, error: `the run took longer than ${timeoutMs} ms` };
     if (result.code !== 0) return { ok: false, error: `the client stopped with exit code ${result.code}` };
     if (client === "claude") return parseClaude(result.stdout);
-    return { ok: true, answer: result.stdout, model: model ?? null, costUsd: null };
+    return { ok: true, answer: result.stdout, model: model ?? null, costUsd: null, transcript: result.stdout };
   } finally {
     await rm(ghConfig, { recursive: true, force: true });
   }
@@ -195,13 +204,14 @@ async function readOrNull(path) {
   }
 }
 
-// A test run inside another test run reports to the parent through
-// NODE_TEST_CONTEXT and then exits with 0. Remove it, so the exit code is real.
+// Return the exit code of node --test: 0 for a pass, 1 for a failed test, and
+// null for a timeout. A test run inside another test run reports to the parent
+// through NODE_TEST_CONTEXT and then exits with 0. Remove it, so the code is real.
 function nodeTest(cwd, files = []) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, ["--test", ...files], { cwd, env, encoding: "utf8", timeout: TEST_TIMEOUT_MS });
-  return r.status === 0;
+  return r.status;
 }
 
 // Grade a build run by its outcome. The suite of the agent passes, the hidden
@@ -212,10 +222,10 @@ export async function gradeBuild(root, testCase, work) {
   try {
     const result = join(scratch, "result");
     await cp(work, result, { recursive: true, filter: (src) => relative(work, src) !== "skill" });
-    const suite = nodeTest(result);
+    const suite = nodeTest(result) === 0;
     await cp(join(root, "evals", testCase.id, "hidden"), join(result, "acceptance-hidden"), { recursive: true });
     const hidden = (await listFiles(join(result, "acceptance-hidden"))).map((f) => `acceptance-hidden/${f}`);
-    const acceptance = nodeTest(result, hidden);
+    const acceptance = nodeTest(result, hidden) === 0;
 
     const changed = [];
     for (const file of (await listFiles(work)).filter((f) => !f.startsWith("skill/") && TEST_FILE.test(f))) {
@@ -230,7 +240,8 @@ export async function gradeBuild(root, testCase, work) {
         await mkdir(dirname(join(before, file)), { recursive: true });
         await cp(join(work, file), join(before, file));
       }
-      red = !nodeTest(before, changed);
+      // Only a real test failure counts. A timeout or a crash of node is not red.
+      red = nodeTest(before, changed) === 1;
     }
     const parts = { suite, acceptance, red };
     return { status: suite && acceptance && red ? "pass" : "fail", parts };
@@ -255,7 +266,7 @@ async function runOnce(root, testCase, options, n) {
   const work = await prepareWorkdir(root, testCase);
   try {
     const agent = await runAgent({ ...options, workdir: work, prompt: buildPrompt(testCase), tools: testCase.tools });
-    const transcript = agent.ok ? String(agent.answer ?? "") : `ERROR: ${agent.error}\n`;
+    const transcript = agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`;
     const dir = join(root, "dist", "evals", options.label);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, `${testCase.id}-${n}.txt`), transcript);
@@ -276,8 +287,8 @@ export async function listCases(root) {
   return ids.sort();
 }
 
-export async function runEval({ root, cases, runs = 1, client = "claude", command, model, budgetUsd, timeoutMs, label, commit, clientVersion = null, env = process.env, save = false, date = new Date().toISOString().slice(0, 10) }) {
-  const summary = { label, commit, client, clientVersion, date, cases: {} };
+export async function runEval({ root, cases, runs = 1, client = "claude", command, model, budgetUsd, timeoutMs, label, commit, dirty = null, clientVersion = null, env = process.env, save = false, date = new Date().toISOString().slice(0, 10) }) {
+  const summary = { label, commit, dirty, client, clientVersion, date, cases: {} };
   for (const id of cases) {
     const testCase = await loadCase(root, id);
     const results = [];
@@ -331,12 +342,15 @@ async function main() {
   const root = resolve(opts.root ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const cases = opts.cases.length > 0 ? opts.cases : await listCases(root);
   const commit = opts.commit ?? spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+  // dirty is true when the skills, the cases or the scripts have changes that are not committed.
+  const status = spawnSync("git", ["status", "--porcelain", "--", "skills", "evals", "scripts"], { cwd: root, encoding: "utf8" });
+  const dirty = status.status === 0 ? status.stdout.trim() !== "" : null;
   let clientVersion = null;
   if (opts.client === "claude") {
     const v = spawnSync(process.env.EVAL_CLAUDE_BIN ?? "claude", ["--version"], { encoding: "utf8", input: "" });
     clientVersion = v.stdout ? v.stdout.split("\n")[0].trim() : null;
   }
-  const summary = await runEval({ ...opts, root, cases, commit, clientVersion });
+  const summary = await runEval({ ...opts, root, cases, commit, dirty, clientVersion });
   let allPass = true;
   for (const [id, { totals: t }] of Object.entries(summary.cases)) {
     console.log(`${id}: ${t.pass} pass, ${t.fail} fail, ${t.ungraded} ungraded, ${t.error} error, ${t.notRun} not run of ${t.runs} run(s)`);

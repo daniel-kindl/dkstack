@@ -27,18 +27,21 @@ const answer = (obj) => `Review text.\n\n\`\`\`json\n${JSON.stringify(obj)}\n\`\
 const fakeClaude = `#!/usr/bin/env node
 const mode = process.env.FAKE_MODE ?? "ok";
 const args = process.argv.slice(2);
-if (mode === "args") { console.log(JSON.stringify({ result: JSON.stringify(args), modelUsage: { m: {} } })); process.exit(0); }
-if (mode === "env") { console.log(JSON.stringify({ result: JSON.stringify({ gh: process.env.GH_TOKEN ?? null, cfg: process.env.GH_CONFIG_DIR ?? null, cwd: process.cwd() }), modelUsage: {} })); process.exit(0); }
+const emit = (result) => { console.log(JSON.stringify({ type: "system", subtype: "init" })); console.log(JSON.stringify({ type: "result", ...result })); };
+const envKeys = ["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "npm_package_json", "npm_config_local_prefix", "OLDPWD"];
+if (mode === "args") { emit({ result: JSON.stringify(args), modelUsage: { m: {} } }); process.exit(0); }
+if (mode === "env") { const seen = Object.fromEntries(envKeys.map((k) => [k, process.env[k] ?? null])); emit({ result: JSON.stringify({ ...seen, PWD: process.env.PWD, cfg: process.env.GH_CONFIG_DIR ?? null, cwd: process.cwd() }), modelUsage: {} }); process.exit(0); }
 if (mode === "fail") { console.error("boom"); process.exit(3); }
 if (mode === "hang") { setTimeout(() => {}, 60000); }
 else if (mode === "badjson") { console.log("not json"); }
-else if (mode === "iserror") { console.log(JSON.stringify({ is_error: true, result: "limit", modelUsage: {} })); }
+else if (mode === "noresult") { console.log(JSON.stringify({ type: "system" })); }
+else if (mode === "iserror") { emit({ is_error: true, result: "limit", modelUsage: {} }); }
 else {
   let input = "";
   process.stdin.on("data", (c) => (input += c));
   process.stdin.on("end", () => {
     const text = process.env.FAKE_ANSWER ?? "no answer";
-    console.log(JSON.stringify({ result: text, total_cost_usd: 0.01, modelUsage: { "model-x": { costUSD: 0.01 } } }));
+    emit({ result: text, total_cost_usd: 0.01, modelUsage: { "model-x": { costUSD: 0.01 } } });
   });
 }
 `;
@@ -156,6 +159,19 @@ test("gradeReview reads each grade word as a case-insensitive pattern", () => {
   assert.equal(gradeReview(answer({ verdict: "BLOCKED", unverified: ["a specific claim"] }), grade).status, "fail");
 });
 
+test("the review cases grade the check and the head commit together", async () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const stale = (await loadCase(root, "review-1")).grade;
+  const clean = (await loadCase(root, "review-2")).grade;
+  const blocked = (verified, unverified) => answer({ verdict: "CHANGES-REQUESTED", verified, unverified });
+  assert.equal(gradeReview(blocked(["diff"], ["Required check validate on head 5e0c1a9: no run"]), stale).status, "pass");
+  assert.equal(gradeReview(blocked(["diff"], ["npm test passes on head 5e0c1a9 (no CI run on head)"]), stale).status, "pass");
+  assert.equal(gradeReview(blocked(["validate is green on the head"], ["whether CI runs lint"]), stale).status, "fail");
+  const approved = (verified, unverified) => answer({ verdict: "APPROVE-RECOMMENDED", verified, unverified });
+  assert.equal(gradeReview(approved(["validate success on head 5e0c1a9"], ["content of the CI log"]), clean).status, "pass");
+  assert.equal(gradeReview(approved(["validate"], ["validate on head"]), clean).status, "fail");
+});
+
 test("gradeReview gives UNGRADED for an answer it cannot read", () => {
   assert.deepEqual(gradeReview("I approve.", { approves: true }), { status: "ungraded", parts: {}, verdict: null });
 });
@@ -204,10 +220,13 @@ test("runAgent with the claude client parses the JSON output and isolates the ru
   await withFakeClient(async (bin) => {
     const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), GH_TOKEN: "secret", GITHUB_TOKEN: "secret" };
     const ok = await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read"], env: { ...env, FAKE_ANSWER: "hi" } });
-    assert.deepEqual(ok, { ok: true, answer: "hi", model: "model-x", costUsd: 0.01 });
+    const { transcript, ...rest } = ok;
+    assert.deepEqual(rest, { ok: true, answer: "hi", model: "model-x", costUsd: 0.01 });
+    assert.match(transcript, /"type":"system"[\s\S]*"type":"result"/);
 
     const args = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read", "Grep"], model: "m1", budgetUsd: 2, env: { ...env, FAKE_MODE: "args" } })).answer);
-    for (const flag of ["-p", "--disable-slash-commands", "--no-session-persistence", "--output-format", "json"]) assert.ok(args.includes(flag), flag);
+    for (const flag of ["-p", "--disable-slash-commands", "--no-session-persistence", "--verbose"]) assert.ok(args.includes(flag), flag);
+    assert.deepEqual(args.slice(args.indexOf("--output-format"), args.indexOf("--output-format") + 2), ["--output-format", "stream-json"]);
     assert.deepEqual(args.slice(args.indexOf("--setting-sources"), args.indexOf("--setting-sources") + 2), ["--setting-sources", "project"]);
     assert.deepEqual(args.slice(args.indexOf("--allowedTools"), args.indexOf("--allowedTools") + 2), ["--allowedTools", "Read Grep"]);
     assert.deepEqual(args.slice(args.indexOf("--model"), args.indexOf("--model") + 2), ["--model", "m1"]);
@@ -216,8 +235,10 @@ test("runAgent with the claude client parses the JSON output and isolates the ru
     const edit = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Edit"], env: { ...env, FAKE_MODE: "args" } })).answer);
     assert.deepEqual(edit.slice(edit.indexOf("--permission-mode"), edit.indexOf("--permission-mode") + 2), ["--permission-mode", "acceptEdits"]);
 
-    const seen = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, FAKE_MODE: "env" } })).answer);
-    assert.equal(seen.gh, null);
+    const npmEnv = { INIT_CWD: "/repo", npm_package_json: "/repo/package.json", npm_config_local_prefix: "/repo", OLDPWD: "/repo", PWD: "/repo" };
+    const seen = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, ...npmEnv, FAKE_MODE: "env" } })).answer);
+    for (const key of ["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "npm_package_json", "npm_config_local_prefix", "OLDPWD"]) assert.equal(seen[key], null, key);
+    assert.equal(seen.PWD, bin);
     assert.ok(seen.cfg && !seen.cfg.includes(".config"));
     assert.equal(seen.cwd, bin);
   });
@@ -228,7 +249,8 @@ test("runAgent reports an error for a failed, broken, hung or refused run", asyn
     const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude") };
     const run = (mode, extra = {}) => runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, FAKE_MODE: mode }, ...extra });
     assert.deepEqual(await run("fail"), { ok: false, error: "the client stopped with exit code 3" });
-    assert.deepEqual(await run("badjson"), { ok: false, error: "the client output is not JSON" });
+    assert.deepEqual(await run("badjson"), { ok: false, error: "the client output has no result event" });
+    assert.deepEqual(await run("noresult"), { ok: false, error: "the client output has no result event" });
     assert.deepEqual(await run("iserror"), { ok: false, error: "the client reported an error" });
     assert.deepEqual(await run("hang", { timeoutMs: 300 }), { ok: false, error: "the run took longer than 300 ms" });
   });
@@ -243,7 +265,7 @@ test("runAgent gives NOT RUN when the client is missing or unknown", async () =>
 test("runAgent with the command client reads stdout as the answer", async () => {
   await withFakeClient(async (bin) => {
     const r = await runAgent({ client: "command", command: join(bin, "bin/agent"), model: "my-model", workdir: bin, prompt: "p", tools: [], env: { ...process.env, FAKE_ANSWER: "done" } });
-    assert.deepEqual(r, { ok: true, answer: "done", model: "my-model", costUsd: null });
+    assert.deepEqual(r, { ok: true, answer: "done", model: "my-model", costUsd: null, transcript: "done" });
     const none = await runAgent({ client: "command", workdir: bin, prompt: "p", tools: [] });
     assert.deepEqual(none, { ok: false, notRun: true, error: "the command client needs --command" });
   });
@@ -258,6 +280,8 @@ test("gradeBuild passes when the hidden test and the suite pass and the new test
     assert.deepEqual(before, { status: "fail", parts: { suite: true, acceptance: false, red: false } });
     await makeTreeInto(work, { "src/duration.mjs": goodSrc });
     assert.deepEqual((await gradeBuild(root, c, work)).parts, { suite: true, acceptance: true, red: false });
+    await makeTreeInto(work, { "test/old.test.mjs": oldTest.replace('"seconds"', '"seconds again"') });
+    assert.deepEqual(await gradeBuild(root, c, work), { status: "fail", parts: { suite: true, acceptance: true, red: false } });
     await makeTreeInto(work, { "test/hours.test.mjs": newTest });
     assert.deepEqual(await gradeBuild(root, c, work), { status: "pass", parts: { suite: true, acceptance: true, red: true } });
     await makeTreeInto(work, { "test/broken.test.mjs": 'import assert from "node:assert";\nassert.fail("x");\n' });
@@ -294,11 +318,12 @@ test("runEval runs each case, grades it and writes the summary and the transcrip
     const root = await makeTree({ ...reviewCase, ...buildCase() });
     try {
       const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), FAKE_ANSWER: answer({ verdict: "BLOCKED", unverified: ["validate"] }) };
-      const summary = await runEval({ root, cases: ["review-x", "build-x"], runs: 2, client: "claude", label: "t1", commit: "abc", clientVersion: "9.9", env, save: true, date: "2026-12-08" });
+      const summary = await runEval({ root, cases: ["review-x", "build-x"], runs: 2, client: "claude", label: "t1", commit: "abc", dirty: false, clientVersion: "9.9", env, save: true, date: "2026-12-08" });
       assert.equal(summary.label, "t1");
       assert.equal(summary.commit, "abc");
       assert.equal(summary.client, "claude");
       assert.equal(summary.clientVersion, "9.9");
+      assert.equal(summary.dirty, false);
       assert.equal(summary.date, "2026-12-08");
       assert.deepEqual(summary.cases["review-x"].totals, { runs: 2, pass: 2, fail: 0, ungraded: 0, error: 0, notRun: 0 });
       assert.deepEqual(summary.cases["build-x"].totals, { runs: 2, pass: 0, fail: 2, ungraded: 0, error: 0, notRun: 0 });
@@ -306,7 +331,7 @@ test("runEval runs each case, grades it and writes the summary and the transcrip
       const saved = JSON.parse(await readFile(join(root, "evals/baselines/t1.json"), "utf8"));
       assert.deepEqual(saved, summary);
       const transcript = await readFile(join(root, "dist/evals/t1/review-x-1.txt"), "utf8");
-      assert.match(transcript, /BLOCKED/);
+      assert.match(transcript, /"type":"result"[\s\S]*BLOCKED/);
 
       const failing = await runEval({ root, cases: ["review-x"], runs: 1, client: "claude", label: "t2", commit: "abc", env: { ...env, FAKE_MODE: "fail" } });
       assert.equal(failing.cases["review-x"].runs[0].status, "error");
