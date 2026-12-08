@@ -45,7 +45,7 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v2.0.0
 
 The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
 
-Then ask your agent to use the [dk-setup](skills/dk-setup/SKILL.md) skill once. It does these steps:
+Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It does these steps:
 
 - It writes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the workflow, the hard limits and the facts of your project.
 - It makes each agent client read `AGENTS.md`.
@@ -70,7 +70,7 @@ For example, use `dk-build` with no plan, or `dk-review` with no specification.
 
 Three skills support the other skills:
 
-- [dk-setup](skills/dk-setup/SKILL.md) sets up a project once. See [Install](#install).
+- [dk-init](skills/dk-init/SKILL.md) sets up a project once. See [Install](#install).
 - [dk-plain](skills/dk-plain/SKILL.md) applies clear writing rules from ASD-STE100 to all text. A project rule can require the strict ASD-STE100 profile.
 - [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 

@@ -1,5 +1,5 @@
 ---
-name: dk-setup
+name: dk-init
 description: "Use once in a project, after the dkstack skills are installed, or when the project still points to the v1 branch. Writes AGENTS.md with the workflow and the project facts, points each agent client to it, and applies the dkstack labels and GitHub settings with the owner's OK. Triggers: set up dkstack, use dkstack here, move from dkstack v1."
 ---
 
