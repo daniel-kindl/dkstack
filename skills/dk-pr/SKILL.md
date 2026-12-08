@@ -37,8 +37,8 @@ work is ready to merge.
 
 ## In each mode
 
-- Read the real diff and the commits, the base, the related issues, the requirements and the
-  project conventions. Write only what the diff shows.
+- Read the real diff and the commits, the base, the branch status, the related issues, the
+  requirements and the project conventions. Write only what the diff shows.
 - Keep secrets, private data, sensitive logs and confidential details out of the title, the body
   and the commits.
 
