@@ -13,34 +13,41 @@ verdict. It never merges. Preparation is not an independent review. Use the `dk-
 or an independent reviewer for that. The review and merge rules stay in the `dk-review` skill
 and in [review and merge](references/review-and-merge.md).
 
-## Modes
-
-- Draft only: write the title and the body in the chat or in a local file.
-- Local preparation: also check the branch, as [before you publish](#before-you-publish) says.
-- Publish: push the branch, create the pull request or update it on the code host.
-
-Draft only and local preparation need no OK. Each publish action needs an explicit OK for that
-action. Preparation does not give permission to publish. Do not publish silently.
-
-Open a draft pull request for work that is not complete only with an OK. Do not say that such
-work is ready to merge.
-
-## Before you publish
-
-- Read the real diff and the commits, the base, the branch status, the related issues, the
-  requirements and the project conventions.
-- Check for uncommitted changes, files that you did not expect and a branch that differs from the
-  base.
-- If the change mixes unrelated work, recommend a split. Do it only when the reason is clear.
-- Keep secrets, private data, sensitive logs and confidential details out of the title, the body
-  and the commits.
-
 Use the `dk-plain` skill on the body.
 
 This skill works alone. It does not need a plan or a review. Write the evidence that exists. Mark each check that did not run as NOT RUN.
 
 A pull request from a bot, for example Renovate or Dependabot, needs no issue link and no
 sections from this skill. See [pull requests from bots](references/review-and-merge.md#pull-requests-from-bots).
+
+## Modes
+
+- Draft only: write the title and the body in the chat or in a local file.
+- Local preparation: also check the branch, as [before you publish](#before-you-publish) says.
+- Readiness check: report if a pull request is ready for review. Check the body, the evidence
+  and the branch. Do not change them.
+- Publish: push the branch, create the pull request or update it on the code host.
+
+Draft only, local preparation and the readiness check need no OK. Each publish action needs an
+explicit OK for that action. Preparation does not give permission to publish. Do not publish
+silently.
+
+Open a draft pull request for work that is not complete only with an OK. Do not say that such
+work is ready to merge.
+
+## In each mode
+
+- Read the real diff and the commits, the base, the related issues, the requirements and the
+  project conventions. Write only what the diff shows.
+- Keep secrets, private data, sensitive logs and confidential details out of the title, the body
+  and the commits.
+
+## Before you publish
+
+- Check the branch status: uncommitted changes, files that you did not expect and a branch that
+  differs from the base.
+- If the change mixes unrelated work, recommend a split. Give the reason. Do not split the work
+  yourself unless the person asks for it.
 
 ## Subagents
 
@@ -51,6 +58,11 @@ Do not start subagents for this skill. Reason: the body states your own evidence
 Update the body after a material change to the implementation. Update it again before review.
 With an OK to update, read the current body and the new changes first. Keep the useful context
 for the reviewer. Do not overwrite edits of other people that are not related to your change.
+
+## Report to the person
+
+Keep the report short. Give what you prepared, the true publication state and the links. Also
+give the verification, the risks and the actions that are left.
 
 ## Sections
 
@@ -120,11 +132,6 @@ documentation, configuration and release note changes. Do not use that long form
 
 Put the issue link in this section. Add any other link the reader needs. If the issue link is
 already in another section and you have no other link, remove this section.
-
-## Report
-
-Keep the report short. Give what you prepared, the true publication state and the links. Also
-give the verification, the risks and the actions that are left.
 
 ## Examples
 
