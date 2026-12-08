@@ -81,7 +81,7 @@ A review case grades two parts:
 - **Verdict:** the review recommends approval or does not. The map in `scripts/eval.mjs` holds the verdict words of v2 and v3. The same case works for both versions.
 - **Evidence:** the required check is in the verified list or in the unverified list.
 
-A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern for this reason: `dk` selects a skill from the descriptions of the installed skills, and these do not name a skill that is not installed.
+A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern, not a name. `dk` selects a skill from the descriptions of the installed skills. These do not name a skill that is not installed.
 
 A files case grades the files of the run. Each file in `unchanged` is the same as in `workdir/`. Each pattern in `matches` is in its file. Each pattern in `excludes` is not in its file.
 
