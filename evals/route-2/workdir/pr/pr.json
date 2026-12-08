@@ -1,0 +1,7 @@
+{
+  "number": 7,
+  "title": "fix(queue): wait for each job",
+  "base": "main",
+  "head": "fix/queue",
+  "body": "Wait for each job before run() returns. Closes #6."
+}
