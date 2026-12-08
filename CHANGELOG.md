@@ -44,6 +44,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Fixed
 
+- `dk-plain`: `user-facing-copy.md` named two rules that the skill folder does not have. UI text now links the UI text rule in `rules.md`, and the fake urgency rule says that it applies to UI text, emails and pages (#492).
 - `version-control.md` in `dk-pr` and `dk-review` listed `dk-docs` as a commit type since #415. It now lists `docs`, as the title check allows.
 
 ## [2.1.0] - 2026-12-04
