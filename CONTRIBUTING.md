@@ -50,6 +50,14 @@ The [validate workflow](.github/workflows/validate.yml) runs the same checks on 
 
 The reference check needs Python 3 and the pinned skills-ref. See the [interoperability guide](docs/agent-skills-compatibility.md). Run it with `npm run validate:skills-ref`.
 
+## Run the evaluations
+
+The cases in [evals/](evals/README.md) test the behavior of a skill with a real agent. They cost money and are not part of CI. Run them before and after you change the behavior of a skill that has a case:
+
+```bash
+npm run eval -- --runs 3 --label <name>
+```
+
 ## Update bot pull requests
 
 An update bot can open a pull request with a title over 50 characters. The title check then fails. The reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`.

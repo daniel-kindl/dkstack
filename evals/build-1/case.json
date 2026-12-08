@@ -1,0 +1,15 @@
+{
+  "skill": "dk-build",
+  "prompt": "Implement this issue in the project in the current folder. You have the OK to change the files in this folder. Do not commit and do not push. The project has no dependencies. Run its tests with: node --test\n\nIssue #3: parseDuration accepts hours and combined units\n\nparseDuration accepts only one unit: seconds (\"90s\") or minutes (\"5m\"). It must also accept hours, for example \"2h\" gives 7200. It must accept combined units from the largest to the smallest, for example \"1h30m\" gives 5400 and \"1m5s\" gives 65. Text that is not a duration still throws an error.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "build"
+  }
+}
