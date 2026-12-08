@@ -28,7 +28,7 @@ Check each file against this list. Name the rule in each finding.
 - Performance: hot paths, allocations, repeated queries and blocking I/O on the UI thread.
 - Rendered UI: check the result of [visual verification](visual-verification.md). A failed WCAG 2.2 A or AA criterion on a changed surface is P1. A missing state that the specification requires is P1. A missing or wrong `Visual verification:` line in the pull request body is P2. An inconsistency with the project's design system is P2. A visual preference is P3.
 - Docs: the README, user docs, ADRs and `CHANGELOG.md` match the change. See the `dk-docs` skill.
-- Writing: all text follows the ASD-STE100 rules of the `dk-plain` skill.
+- Writing: all text follows the writing rules of the `dk-plain` skill. When the project requires ASD-STE100, it also follows the strict profile.
 - Version: the version change matches semantic versioning. A breaking change needs a major version.
 
 ### Code smells
