@@ -28,6 +28,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
   Consumer action: to keep a specification in an issue, give the OK to write to the issue in the request.
 - `dk-plan` says that a plan does not authorize implementation or the creation of issues and pull requests. A clear task does not need a specification first. Increments are cohesive, verification is scoped to the real impact, and the plan marks risks, approval gates and parallel work. The plan follows the Git conventions of the project and does not force one issue, one branch and one pull request (#482).
   Consumer action: to get task issues from a plan, give the OK to create them in the request.
+- `dk-pr` drafts and prepares a pull request locally with no OK. A push, a new pull request, a draft pull request or an update of the body needs an explicit OK, and the skill never merges. Evidence gives the real state of each check: passed, failed, skipped, unavailable or pending. New rules cover the branch check before a publication, reviewer guidance, secrets and updates that keep the edits of other people (#484).
+  Consumer action: to let an agent push or open a pull request with `dk-pr`, give the OK in the request.
 
 ## [2.1.0] - 2026-12-04
 
