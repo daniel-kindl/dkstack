@@ -66,23 +66,23 @@ Ask the person to confirm the summary before you continue with a specification, 
 
 ## Subagents
 
-If you can start subagents and the research is large, use them for research that the code, the docs or external sources can answer. For a small question, read it yourself. Do steps 1 and 3 yourself. Then read the code and the docs at the same time, the code in one subagent and the docs in another subagent. Give each subagent a brief that is complete without your context:
+If you can start subagents and the research is large, use them for research that the code, the docs or external sources can answer. For a small question, read it yourself. Do steps 1 and 3 yourself. Then read the code and the other sources at the same time, the code in one subagent and the other sources in another subagent. Give each subagent a brief that is complete without your context:
 
 - The request, as you restated it in step 1.
 - The open questions from step 3.
-- What to read: the code, or the docs, for example the README, the ADRs and the glossary.
-- What to report: for each question, the answer with its file path and line, or "not found". The domain terms that it finds.
+- What to read: the code, or the other sources. Examples of other sources are the README, the ADRs, the glossary, the standards and external sources.
+- What to report: for each question, the answer with its file path and line or its URL, or "not found". The domain terms that it finds.
 - A word limit, for example 400 words.
 - This line: "Report to me only. Do not change files, ask the owner, post, approve or merge."
 
 Start each subagent with the setting below. The `dk-delegate` skill maps each tier to a model.
 
 - Code reader: tier medium, effort medium.
-- Docs reader: tier small, effort medium.
+- Other sources reader: tier small, effort medium.
 
-Then collect the reports. Read each answer at its file path and line yourself. If the code and the docs disagree, keep the question open. Ask only the questions that are still open.
+Then collect the reports. Read each answer at its source yourself. If two sources disagree, keep the question open. Ask only the questions that are still open.
 
-If you cannot start subagents, read the code and then the docs in step 2 yourself.
+If you cannot start subagents, or the research is small, read the code and then the other sources in step 2 yourself.
 
 ## Rules
 
