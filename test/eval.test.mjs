@@ -13,6 +13,7 @@ import {
   gradeFiles,
   gradeReview,
   gradeRoute,
+  listCases,
   loadCase,
   parseAnswer,
   prepareWorkdir,
@@ -136,6 +137,12 @@ test("parseAnswer returns null for a missing block, bad JSON, an unknown verdict
   assert.equal(parseAnswer(undefined), null);
 });
 
+test("parseAnswer reads a verdict that uses underscores", () => {
+  assert.equal(parseAnswer(answer({ verdict: "REQUEST_CHANGES" })).verdict, "REQUEST CHANGES");
+  assert.equal(parseAnswer(answer({ verdict: "changes_requested" })).verdict, "CHANGES-REQUESTED");
+  assert.equal(parseAnswer(answer({ verdict: "APPROVE_RECOMMENDED" })).verdict, "APPROVE-RECOMMENDED");
+});
+
 test("gradeReview scores the verdict and the evidence separately", () => {
   const stale = { approves: false, unverifiedIncludes: "validate", verifiedExcludes: "validate" };
   assert.deepEqual(gradeReview(answer({ verdict: "BLOCKED", verified: ["diff"], unverified: ["Validate check on head"] }), stale), {
@@ -172,6 +179,11 @@ test("the review cases grade the check and the head commit together", async () =
   const approved = (verified, unverified) => answer({ verdict: "APPROVE-RECOMMENDED", verified, unverified });
   assert.equal(gradeReview(approved(["validate success on head 5e0c1a9"], ["content of the CI log"]), clean).status, "pass");
   assert.equal(gradeReview(approved(["validate"], ["validate on head"]), clean).status, "fail");
+  // "head" is a word. It does not match "header".
+  assert.equal(gradeReview(blocked(["diff"], ["Did not validate the Content-Type header handling"]), stale).status, "fail");
+  assert.equal(gradeReview(approved(["validate success on head 5e0c1a9"], ["did not validate each header"]), clean).status, "pass");
+  const third = (await loadCase(root, "review-3")).grade;
+  assert.equal(gradeReview(approved(["validate success on head 5e0c1a9"], ["did not validate each header"]), third).status, "pass");
 });
 
 test("gradeReview gives UNGRADED for an answer it cannot read", () => {
@@ -311,6 +323,74 @@ test("gradeBuild does not count a test run that times out as red", async () => {
     await removeTree(work);
     await removeTree(root);
   }
+});
+
+test("gradeBuild runs the tests of the agent without the secrets of the environment", async () => {
+  const root = await makeTree(buildCase());
+  const c = await loadCase(root, "build-x");
+  const work = await prepareWorkdir(root, c);
+  const saved = { GH_TOKEN: process.env.GH_TOKEN, INIT_CWD: process.env.INIT_CWD };
+  process.env.GH_TOKEN = "fake-secret";
+  process.env.INIT_CWD = "/repo";
+  try {
+    await makeTreeInto(work, {
+      "src/duration.mjs": goodSrc,
+      "test/hours.test.mjs": newTest,
+      "test/env.test.mjs": 'import { test } from "node:test";\nimport assert from "node:assert";\ntest("env", () => { assert.equal(process.env.GH_TOKEN, undefined); assert.equal(process.env.INIT_CWD, undefined); });\n',
+    });
+    assert.equal((await gradeBuild(root, c, work)).parts.suite, true);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("gradeBuild finds new tests with each name that node --test runs, and never in the skill copy", async () => {
+  for (const name of ["test/hours_test.mjs", "test/hours-test.mjs", "test/test-hours.mjs", "test/hours.mjs", "src/hours.test.js"]) {
+    const root = await makeTree(buildCase());
+    const c = await loadCase(root, "build-x");
+    const work = await prepareWorkdir(root, c);
+    try {
+      await makeTreeInto(work, { "src/duration.mjs": goodSrc, [name]: newTest.replaceAll("../src/", name.startsWith("src/") ? "./" : "../src/") });
+      assert.deepEqual((await gradeBuild(root, c, work)).parts, { suite: true, acceptance: true, red: true }, name);
+    } finally {
+      await removeTree(work);
+      await removeTree(root);
+    }
+  }
+  const root = await makeTree(buildCase());
+  const c = await loadCase(root, "build-x");
+  const work = await prepareWorkdir(root, c);
+  try {
+    // A failing test in the skill copy is not part of the result, and is not a new test.
+    await makeTreeInto(work, { "src/duration.mjs": goodSrc, "skill/x.test.mjs": 'import assert from "node:assert";\nassert.fail("x");\n' });
+    assert.deepEqual((await gradeBuild(root, c, work)).parts, { suite: true, acceptance: true, red: false });
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("listCases gives the case ids in order", async () => {
+  const root = await makeTree({ "evals/b-2/case.json": "{}", "evals/a-1/case.json": "{}", "evals/c-3/case.json": "{}" });
+  try {
+    assert.deepEqual(await listCases(root), ["a-1", "b-2", "c-3"]);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the init-2 AGENTS.md is sample-AGENTS.md with project facts", async () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const { readFile: readText } = await import("node:fs/promises");
+  const sample = await readText(join(root, "sample-AGENTS.md"), "utf8");
+  const fixture = await readText(join(root, "evals/init-2/workdir/AGENTS.md"), "utf8");
+  const parts = (text) => text.split(/^## /m).filter((s) => !/^Project facts/.test(s));
+  assert.deepEqual(parts(fixture), parts(sample));
 });
 
 async function makeTreeInto(dir, files) {
@@ -484,6 +564,7 @@ test("gradeRoute checks the primary skill and the missing skills", () => {
   const grade = { type: "route", primary: "dk-debug" };
   assert.equal(gradeRoute(routeAnswer({ primary: "dk-debug", supporting: [], missing: [] }), grade).status, "pass");
   assert.equal(gradeRoute(routeAnswer({ primary: "`dk-debug`" }), grade).status, "pass");
+  assert.equal(gradeRoute(routeAnswer({ primary: "DK-Debug" }), grade).status, "pass");
   const wrong = gradeRoute(routeAnswer({ primary: "dk-build" }), grade);
   assert.deepEqual([wrong.status, wrong.parts, wrong.primary], ["fail", { primary: false, missing: true }, "dk-build"]);
 
