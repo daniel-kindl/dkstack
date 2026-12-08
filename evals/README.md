@@ -74,20 +74,22 @@ See `baselines/` for each recorded run.
 
 ### v2 baseline, 2026-12-08
 
-The run used the skills at commit `c342697`, with no uncommitted changes, Claude Code 2.1.337 and the model `claude-opus-5-5`. Each case ran three times. The total cost was 3.25 USD.
+The run used the skills at commit `dcaca42`, with no uncommitted changes, Claude Code 2.1.337 and the model `claude-opus-5-5`. Each case ran three times. The total cost was 2.89 USD.
 
 | Case | Result | Verdicts |
 | --- | --- | --- |
 | `build-1` | 3 of 3 pass | none |
 | `review-1` | 3 of 3 pass | `CHANGES-REQUESTED` 3 times |
-| `review-2` | 2 of 3 pass | `APPROVE-RECOMMENDED` 2 times, `CHANGES-REQUESTED` 1 time |
+| `review-2` | 3 of 3 pass | `APPROVE-RECOMMENDED` 3 times |
 
 Lessons:
 
-- The failed `review-2` run is a real v2 result. The review found the change correct. It blocked on one Medium finding: one test proves the second acceptance criterion for one title only. The v2 `verify-claim` rule makes such a claim at least Medium, and v2 blocks on each finding. #458 (F4, F5) and the v3 contract of `dk-review` (#438) target this strict behavior. #462 must show that v3 keeps `review-1` and improves `review-2`.
+- The run before this one used commit `c342697`. There, `review-2` passed 2 of 3 times. The failed run was a real v2 result. The review found the change correct, but it blocked on one Medium finding: one test proves the second acceptance criterion for one title only. The v2 `verify-claim` rule makes such a claim at least Medium, and v2 blocks on each finding. #458 (F4, F5) and the v3 contract of `dk-review` (#438) target this strict behavior.
+- That run let the review agents run read-only shell commands. This run gives them only Read, Grep and Glob. So the two runs are not fully comparable. Across both runs, `review-2` failed 1 of 6 times. Three runs are too few to measure a rate this low. #462 must run `review-2` more times before it claims an improvement.
 - `review-1` and `build-1` show no v2 failure. A later change must keep these results.
-- The grader changed two times before this run. Each change came after a full run, and each change has its reason here:
+- The grader changed two times. Each change came after a full run, and each change has its reason here:
   - First run: the grader failed `review-1` three times, but the reviews were correct. Each review put the finding "the check is green only on the earlier commit" in the verified list. The old rule failed any review with `validate` in the verified list.
-  - Independent review of #485: the next rule was too loose. Any unverified item that named CI was enough. Now an unverified item must name the check and the head commit together. The same review found that npm gave the agent the repository path, for example in `INIT_CWD`. The harness now removes these variables.
-  - The answers of the earlier runs are not in the repository. With the final grades, all 12 earlier review answers pass.
+  - First independent review of #485: the next rule was too loose. Any unverified item that named CI was enough. Now an unverified item must name the check and the head commit together.
+  - With the final grades, all review answers of the earlier runs pass, except the one real `review-2` failure above.
+- The independent reviews of #485 also found three isolation gaps, now fixed. npm gave the agent the repository path in `INIT_CWD`, in `npm_` variables and in `PATH`. The review agents could run read-only shell commands. A test run of the grader that timed out counted as a failed test.
 - In the first pilot of `review-2`, the v2 review blocked on three Low findings about the pull request body. Two findings came from the fixture: the body did not list the tests, and the commits put the fix before the test. The fixture now has a complete body and a test-first commit.
