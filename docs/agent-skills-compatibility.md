@@ -36,7 +36,7 @@ Then it installs skills-ref at the pinned commit and runs `npm run validate:skil
 A skill can have two invocation keys in its frontmatter. They are client hints:
 
 - `disable-model-invocation: true`: only a person starts the skill. The skill then also needs `agents/openai.yaml` with `allow_implicit_invocation: false` under `policy:`, for Codex.
-- `user-invocable: false`: only an agent loads the skill. The `dk-delegate` skill uses this key.
+- `user-invocable: false`: only an agent loads the skill. No dkstack skill uses this key now.
 
 Never rely on these hints for authorization or security.
 Each skill description must permit independent discovery.
