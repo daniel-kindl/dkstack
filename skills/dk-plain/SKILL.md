@@ -11,7 +11,7 @@ Apply the [writing rules](references/rules.md) to each kind of text in its [scop
 
 ## Steps
 
-1. Find the project rules for text, the approved terms and the readers. A stricter project rule stays. See [precedence](references/rules.md#precedence).
+1. Find the project rules for text, the approved terms and the readers. A stricter project rule stays. See [precedence](references/rules.md#precedence). Select the words, the context and the detail that these readers need.
 2. Read the text.
 3. Check the text against each [writing rule](references/rules.md#rules), and against the [AI prose patterns](references/rules.md#ai-prose-patterns). If a project rule or the person requires it, also use the [strict profile](references/rules.md#strict-asd-ste100-profile).
 4. Rewrite each sentence that breaks a rule. Keep the technical meaning, the facts, the requirements and the limits. Keep the difference between must, should and may.

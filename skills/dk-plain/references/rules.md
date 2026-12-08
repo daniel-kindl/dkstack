@@ -6,7 +6,7 @@ Write clear technical text that a reader with limited English or a non-native sp
 
 - A stricter project rule stays. Example: a project `AGENTS.md` that requires ASD-STE100 turns on the [strict profile](#strict-asd-ste100-profile).
 - Follow the voice, the documentation conventions and the approved terms of the project. Do not force a universal style on it.
-- To differ from a project rule, get the OK of the owner of that rule, and record the exception where the project records decisions.
+- To differ from a project rule or from a rule of this skill, get the OK of the owner of that rule. Record the exception where the project records decisions.
 
 ## Scope
 
@@ -27,6 +27,7 @@ Do not change code, identifiers, API names, commands, quotes or formatting that 
 - In a procedure, give the prerequisites first. Write each step in imperative form. Say what the reader sees when the step is complete.
 - Keep each requirement word as it is: must, must not, should, may and optional. Do not make a requirement stronger or weaker.
 - In an error message, say what failed, why, and what the reader can do. Do not show secrets or personal data.
+- In UI text, write clear labels and accessible, inclusive words. Do not use jargon that the users do not know. Do not give a direction that depends only on a position or a color, for example "click the button on the left".
 - Use headings, lists, tables, code examples and emphasis only when they help the reader.
 - Give a short, real example when it makes a rule clearer. Do not invent facts for an example.
 - Do not use idioms or cultural references that are hard to translate.
@@ -43,7 +44,6 @@ Use these limits too when a project rule requires ASD-STE100, or when the person
   instruction in a procedure, such as a numbered step or a checklist item.
 - Do not use a semicolon. Write two sentences.
 - Do not use an em dash or en dash.
-- Write each step in imperative form.
 - Use the simplest word that has the meaning.
 
 ## AI prose patterns
