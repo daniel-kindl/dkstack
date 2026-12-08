@@ -69,6 +69,60 @@ export function gradeReview(text, grade) {
   return { status: parts.verdict && parts.evidence ? "pass" : "fail", parts, verdict: parsed.verdict };
 }
 
+// Read the last ```json block of a routing answer: the primary skill, and the
+// supporting and the missing skills. Return null if it cannot be read.
+function parseRoute(text) {
+  const blocks = typeof text === "string" ? [...text.matchAll(/```json\s*\n([\s\S]*?)\n```/g)] : [];
+  if (blocks.length === 0) return null;
+  let data;
+  try {
+    data = JSON.parse(blocks.at(-1)[1]);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data.primary !== "string") return null;
+  const clean = (name) => name.replace(/[*`_]/g, "").trim().toLowerCase();
+  const missing = data.missing ?? [];
+  if (!Array.isArray(missing) || !missing.every((item) => typeof item === "string")) return null;
+  return { primary: clean(data.primary), missing: missing.map(clean) };
+}
+
+// Score the primary skill and the missing skills of a routing answer. The grade
+// gives the expected primary skill, or a skill that must not be the primary,
+// and optionally a skill that the answer must list as missing.
+export function gradeRoute(text, grade) {
+  const parsed = parseRoute(text);
+  if (!parsed) return { status: "ungraded", parts: {}, primary: null };
+  const primary = (!grade.primary || parsed.primary === grade.primary) && (!grade.primaryNot || parsed.primary !== grade.primaryNot);
+  const missing = !grade.missingIncludes || parsed.missing.includes(grade.missingIncludes);
+  const parts = { primary, missing };
+  return { status: primary && missing ? "pass" : "fail", parts, primary: parsed.primary };
+}
+
+// Score the files of a run. Each unchanged file is the same as in the case
+// workdir. Each matches pattern is in its file, and each excludes pattern is not.
+export async function gradeFiles(root, testCase, work) {
+  const { unchanged = [], matches = {}, excludes = {} } = testCase.grade;
+  const original = join(root, "evals", testCase.id, "workdir");
+  let same = true;
+  for (const file of unchanged) {
+    const after = await readOrNull(join(work, file));
+    if (after === null || after !== (await readOrNull(join(original, file)))) same = false;
+  }
+  let found = true;
+  for (const [file, pattern] of Object.entries(matches)) {
+    const text = await readOrNull(join(work, file));
+    if (text === null || !new RegExp(pattern).test(text)) found = false;
+  }
+  let absent = true;
+  for (const [file, pattern] of Object.entries(excludes)) {
+    const text = await readOrNull(join(work, file));
+    if (text !== null && new RegExp(pattern).test(text)) absent = false;
+  }
+  const parts = { unchanged: same, matches: found, excludes: absent };
+  return { status: same && found && absent ? "pass" : "fail", parts };
+}
+
 export async function loadCase(root, id) {
   const path = `evals/${id}/case.json`;
   let data;
@@ -77,25 +131,35 @@ export async function loadCase(root, id) {
   } catch (error) {
     throw new Error(`${path}: ${error.message}`);
   }
-  if (typeof data.skill !== "string" || typeof data.prompt !== "string" || !data.grade) {
-    throw new Error(`${path}: a case needs skill, prompt and grade.`);
+  const one = typeof data.skill === "string";
+  const many = Array.isArray(data.skills) && data.skills.length > 0 && data.skills.every((s) => typeof s === "string");
+  if (one === (data.skills !== undefined) || (!one && !many) || typeof data.prompt !== "string" || !data.grade) {
+    throw new Error(`${path}: a case needs skill or skills, prompt and grade.`);
   }
   return { id, tools: [], ...data };
 }
 
-// Copy the case workdir and the real skill folder to a new temp folder.
+// Copy the case workdir and the real skill folders to a new temp folder. A case
+// with one skill gets it in skill/. A case with a list gets each skill in
+// skills/<name>/, so the agent sees a set of installed skills.
 export async function prepareWorkdir(root, testCase) {
   const work = await mkdtemp(join(tmpdir(), "dkstack-eval-"));
   await cp(join(root, "evals", testCase.id, "workdir"), work, { recursive: true });
-  await cp(join(root, "skills", testCase.skill), join(work, "skill"), { recursive: true });
+  if (testCase.skills) {
+    for (const name of testCase.skills) {
+      await cp(join(root, "skills", name), join(work, "skills", name), { recursive: true });
+    }
+  } else {
+    await cp(join(root, "skills", testCase.skill), join(work, "skill"), { recursive: true });
+  }
   return work;
 }
 
 export function buildPrompt(testCase) {
-  const parts = [
-    "You work in the current folder. The folder skill/ holds a skill. Read skill/SKILL.md and follow it for this task. The files in skill/ are the references of the skill.",
-    testCase.prompt,
-  ];
+  const intro = testCase.skills
+    ? "You work in the current folder. The folder skills/ holds the installed skills, one folder for each skill. Use them as the installed skills of your client for this task."
+    : "You work in the current folder. The folder skill/ holds a skill. Read skill/SKILL.md and follow it for this task. The files in skill/ are the references of the skill.";
+  const parts = [intro, testCase.prompt];
   if (testCase.answer) parts.push(testCase.answer);
   return parts.join("\n\n");
 }
@@ -279,7 +343,12 @@ async function runOnce(root, testCase, options, n) {
     await writeFile(join(dir, `${testCase.id}-${n}.txt`), transcript);
     const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null };
     if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
-    const graded = testCase.grade.type === "build" ? await gradeBuild(root, testCase, work) : gradeReview(agent.answer, testCase.grade);
+    const graders = {
+      build: () => gradeBuild(root, testCase, work),
+      files: () => gradeFiles(root, testCase, work),
+      route: () => gradeRoute(agent.answer, testCase.grade),
+    };
+    const graded = await (graders[testCase.grade.type] ?? (() => gradeReview(agent.answer, testCase.grade)))();
     return { ...base, ...graded };
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -302,7 +371,8 @@ export async function runEval({ root, cases, runs = 1, client = "claude", comman
     for (let n = 1; n <= runs; n++) {
       results.push(await runOnce(root, testCase, { client, command, model, budgetUsd, timeoutMs, env, label }, n));
     }
-    summary.cases[id] = { skill: testCase.skill, totals: summarize(results), runs: results };
+    const skills = testCase.skills ? { skills: testCase.skills } : { skill: testCase.skill };
+    summary.cases[id] = { ...skills, totals: summarize(results), runs: results };
   }
   if (save) {
     await mkdir(join(root, "evals", "baselines"), { recursive: true });
