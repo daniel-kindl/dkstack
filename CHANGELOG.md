@@ -24,7 +24,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
-- The README, `sample-AGENTS.md`, `AGENTS.md` and `CONTRIBUTING.md` list the 17 v3 skills. No skill is a required step: use each skill alone, in any order or in a chain. The README links the v2 to v3 migration in ADR 0003. A reviewer edits the title of a bot pull request only with an explicit OK (#475).
+- The README and `sample-AGENTS.md` list the 17 v3 skills. `AGENTS.md` and `CONTRIBUTING.md` point to the catalog in `scripts/check-catalog.mjs`. No skill is a required step: use each skill alone, in any order or in a chain. The README links the v2 to v3 migration in ADR 0003. A reviewer edits the title of a bot pull request only with an explicit OK (#475).
   Consumer action: let `dk-init` propose the new Workflow section of `sample-AGENTS.md` for your `AGENTS.md`.
 - `dk-delegate` is user-invocable. It selects an agent by the capability that the task needs, with the model list of the client, and has no fixed table of clients and models. A delegate never gets more permission than the lead (#464).
 - `dk-review` gives one outcome for the exact head: `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status for evidence that is not sufficient. The severities are P0 to P3, and P3 is advisory. Only a verified or strongly supported P0 to P2 finding blocks. A relevant failure that was there before the change also blocks. The review is read-only: it posts or merges only with an explicit OK. The shared copies of `review-and-merge.md`, `verify-claim.md` and `visual-verification.md` in `dk-build` and `dk-pr` change with it. `dk-review` has the first copy of `engineering-standards.md` (#462).
