@@ -36,7 +36,8 @@ These are the default engineering standards of dkstack. Apply them in proportion
 - Do not make a test weaker to make it pass.
 - Run the checks of the components that the change affects and of their consumers. Do not run unrelated suites by default.
 - Fix each error, warning and hint that the change adds. Investigate a relevant old one, but do not let it grow the scope.
-- Report only the checks that ran. Say which checks passed, failed, were skipped or were not available.
+- Report only the checks that ran. Say which checks passed, failed, are pending, were skipped or were not available.
+- Keep a failure that the change causes apart from an old failure that is not related to the change.
 
 ## Root causes
 

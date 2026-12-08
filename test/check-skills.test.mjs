@@ -416,3 +416,17 @@ test("a root reference with no skill copy is valid, and other shared references 
     "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
   ]);
 });
+
+test("the root sample-AGENTS.md stays the source when the root references folder has a file with the same name", async () => {
+  const result = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "references/sample-AGENTS.md": "# Other\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/sample-AGENTS.md": "# Other\n",
+  });
+  assert.deepEqual(result.errors, [
+    "skills/b/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
+  ]);
+});

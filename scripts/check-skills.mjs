@@ -188,6 +188,8 @@ async function checkSharedReferences(skillsDir, skills) {
   }
   const rootReferences = join(skillsDir, "..", "references");
   for await (const rel of filesUnder(rootReferences)) {
+    // The root sample-AGENTS.md stays the source of its copies.
+    if (first.has(rel)) continue;
     first.set(rel, { path: `references/${rel}`, text: await readFile(join(rootReferences, rel), "utf8") });
   }
   for (const name of skills) {
