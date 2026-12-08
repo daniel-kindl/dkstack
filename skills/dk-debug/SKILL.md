@@ -22,7 +22,8 @@ A request to investigate does not give permission to change code.
 2. Find the components that the failure affects. Read the logs, the tests, the recent changes and the environment.
 3. Reproduce the failure before you change code. Make the reproduction as small and as reliable as you can.
    - If you cannot reproduce it, record the evidence that you have and the uncertainty.
-   - For an intermittent failure, run the reproduction many times in a controlled way. Add instrumentation if it helps. One passing run is not proof.
+   - For an intermittent failure, run the reproduction many times in a controlled way. One passing run is not proof.
+   - Instrumentation in the code is a change to the code. In the diagnosis only mode, add it only with an OK. Remove it when the diagnosis is done.
 4. Start at the component that fails. Follow its dependencies, its contracts and its environment only as far as the evidence leads.
 5. Make hypotheses when there is more than one possible cause. Test first the hypothesis that is most likely, or the one that separates the most causes. Drop each hypothesis that the evidence does not support.
 6. Use the history, the diffs and a focused search for the change that caused a regression when it helps. Do not start an expensive search without a reason.
@@ -37,7 +38,7 @@ Do this part only in the diagnosis and fix mode.
 
 1. Write a test that fails because of the bug, before you fix it.
    - A test cannot always show an intermittent, environment or hardware failure. Then use the best check that you can repeat, and say why.
-2. Make the smallest fix that removes the root cause. Do not hide the symptom. Do not add speculative abstractions or unrelated cleanup.
+2. Make the smallest fix that removes the root cause. Then run the regression test and the reproduction again. They must pass. For an intermittent failure, run them many times. Do not hide the symptom. Do not add speculative abstractions or unrelated cleanup.
 3. Keep the existing behavior and interfaces. Change one only when the fix needs it, and say so.
 4. Run the tests and checks of the changed components and of the contracts between components that the fix affects. Do not run unrelated full suites by default.
 5. Keep the failures that the fix caused apart from the failures that were there before. Do not ignore a failure that is related to the fix.
