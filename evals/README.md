@@ -76,7 +76,7 @@ See `baselines/` for each recorded run.
 
 ### v2 and v3 review results, 2026-12-08
 
-Each case ran five times with Claude Code 2.1.337 and the model `claude-opus-5-5`, with Read, Grep and Glob only. `v2-review.json` used the v2 skills at commit `be9118d` (5.62 USD). `v3-review.json` used the v3 `dk-review` at commit `ae3586d` (6.50 USD). Neither run had uncommitted changes.
+Each case ran five times with Claude Code 2.1.337 and the model `claude-opus-5-5`. The review cases had Read, Grep and Glob only. `build-1` also had the tools in its `case.json`. `v2-review.json` used the v2 skills at commit `be9118d` (5.62 USD). `v3-review.json` used the v3 `dk-review` at commit `ae3586d` (6.50 USD). Neither run had uncommitted changes.
 
 | Case | v2 | v3 |
 | --- | --- | --- |
