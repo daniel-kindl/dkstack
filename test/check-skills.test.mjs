@@ -377,3 +377,42 @@ test("a skill copy of sample-AGENTS.md must be the same as the root file", async
     "skills/a/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
   ]);
 });
+
+test("a skill copy of a file in the root references folder must be the same as the root file", async () => {
+  const ok = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "references/deep/more.md": "# More\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/rules.md": "# Rules\n",
+    "skills/a/references/deep/more.md": "# More\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "references/deep/more.md": "# More\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/rules.md": "# Rules, old\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/rules.md": "# Rules, other\n",
+    "skills/b/references/deep/more.md": "# More, old\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/a/references/rules.md: a shared reference must be the same as references/rules.md. Copy the changed file to each skill.",
+    "skills/b/references/deep/more.md: a shared reference must be the same as references/deep/more.md. Copy the changed file to each skill.",
+    "skills/b/references/rules.md: a shared reference must be the same as references/rules.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("a root reference with no skill copy is valid, and other shared references keep the first-copy rule", async () => {
+  const result = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared, changed\n",
+  });
+  assert.deepEqual(result.errors, [
+    "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
+  ]);
+});
