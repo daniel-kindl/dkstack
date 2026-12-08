@@ -84,15 +84,15 @@ Use the plan to show progress, for example with a short status for each incremen
 
 ## More than one task
 
-A plan can cover more than one task, for example a milestone. Follow the issue conventions of the project and what the person wants for the delivery. Do not force one issue, one branch and one pull request for each task.
+A plan can cover more than one task, for example a milestone. The plan issue is the issue in the `Issue` field. Follow the issue conventions of the project and what the person wants for the delivery. Do not force one issue, one branch and one pull request for each task.
 
-When the project uses one issue for each task, and the person gives an explicit OK to create issues:
+When the project uses one issue for each task, and the person gives an explicit OK to create issues and set their relations:
 
 - Open each task issue as a sub-issue of the plan issue.
 - Write the task issue in the heading of each increment of that task, for example `### 2. Export the file (#161)`.
 - Set the order as "blocked by" relations. When an increment depends on an increment of a different task, its task issue is blocked by that other task issue.
 
-If the `Issue` field is `none`, there is no parent. Still set the "blocked by" relations between the task issues.
+If the `Issue` field is `none`, there is no parent. With the same OK, still set the "blocked by" relations between the task issues.
 
 ## Delegation
 
