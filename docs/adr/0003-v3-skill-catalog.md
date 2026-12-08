@@ -33,7 +33,7 @@ dkstack v3 has these 17 skills. Each skill works alone, offline, with no runtime
 | Supporting | `dk-delegate`, `dk-plain` |
 | Initialization | `dk-init` |
 
-This ADR changes these parts of ADR 0002:
+This ADR changes these parts of ADR 0002 and adds these decisions:
 
 - The catalog above replaces the list of skills in ADR 0002.
 - `dk-init` replaces `dk-setup`. v3 has no `dk-setup` alias. `dk-init` finds a v2 setup and explains the migration (C2).
@@ -41,7 +41,7 @@ This ADR changes these parts of ADR 0002:
 - A client that supports slash commands can show `/dk`. dkstack does not promise `/dk` on other clients (C4).
 - The defaults are adaptive. Test first is the default for testable behavior. The writing rules are a default. A stricter rule of a project stays, unless the owner of that project changes it (C3).
 - `dk-review` gives `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status when the evidence is not sufficient. It is not a third verdict.
-- An external action needs an explicit OK for that action. External actions are a push, a pull request, a merge, a release and a GitHub settings change (C5, C6). The `dk-pr` skill never merges a pull request.
+- An external action or a destructive change needs an explicit OK for that action (C5, C6, S-23). Examples are a push, a pull request, a merge, a release and a production deploy. Other examples are a published review, a published comment and a GitHub settings change. The `dk-pr` skill never merges a pull request.
 - An approved design, spec or plan does not give the OK to implement it.
 - The workflow is not mandatory. A user can use each skill alone, in any order, or in a chain with other skills. The owner decided this on 2026-12-08.
 
