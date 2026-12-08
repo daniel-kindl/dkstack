@@ -23,6 +23,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `dk-plain` has a pragmatic default from ASD-STE100. It keeps the meaning, the technical terms and the requirement words, and it follows the style of the project. The word limits, the semicolon rule and the dash rule are now a strict profile. A project rule or the person turns it on. dkstack itself keeps the strict profile. The skill can also assess text without a change to the files (#465).
   Consumer action: if your project needs the strict ASD-STE100 rules, say so in your `AGENTS.md`, for example "Write all text in ASD-STE100."
 - `dk-grill` reads the context first and asks grouped questions. Each important question has a recommendation with its reason, trade-off and evidence. It stops when more questions add little value. Exploration is not a commitment. It writes a record or a glossary term to a file only when the person asks or the task includes it (#466).
+  Consumer action: if your project relied on `dk-grill` to add each new term to the glossary, ask for it in the request or in your `AGENTS.md`.
 
 ## [2.1.0] - 2026-12-04
 

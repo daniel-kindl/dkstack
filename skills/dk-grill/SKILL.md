@@ -21,6 +21,7 @@ Select the mode that the person wants:
 
 1. Restate the request in your own words.
 2. Read the context first: the docs, the specifications, the decisions, the glossary and the code. Do not ask for a fact that you can find.
+   When it helps, also read the standards and external sources.
 3. List the open questions. Keep only a question whose answer can change the requirements, the design, the feasibility or the implementation.
 4. Ask the questions in [rounds](#rounds). Do not assume answers.
 5. Capture domain terms. Prefer the language of the problem. Check each term against the project glossary, for example `CONTEXT.md`, if it exists.
@@ -65,7 +66,7 @@ Ask the person to confirm the summary before you continue with a specification, 
 
 ## Subagents
 
-If you can start subagents, use them for research that the repository or the documentation can answer. Do steps 1 and 3 yourself. Then read the code and the docs at the same time, the code in one subagent and the docs in another subagent. Give each subagent a brief that is complete without your context:
+If you can start subagents and the research is large, use them for research that the code, the docs or external sources can answer. For a small question, read it yourself. Do steps 1 and 3 yourself. Then read the code and the docs at the same time, the code in one subagent and the docs in another subagent. Give each subagent a brief that is complete without your context:
 
 - The request, as you restated it in step 1.
 - The open questions from step 3.
