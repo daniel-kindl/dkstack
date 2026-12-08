@@ -9,7 +9,7 @@ Use conventional commits. Keep history clear and machine-readable. Use short-liv
   `fix(skills): ...`. Use only `a-z`, `0-9` and single hyphens.
 - The `!` is optional. It marks a breaking change, for example `feat(api)!: ...`. A breaking change
   needs a MAJOR version. See versioning.
-- Allowed types: `feat`, `fix`, `dk-docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`,
+- Allowed types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`,
   `style`, `revert`. A title with a different type fails the title check.
 - Write the description in imperative mood. Start with a verb. The title check gives a warning
   when the first word ends in `-ed`, `-ing` or `-s`, for example `added`. The warning does not
