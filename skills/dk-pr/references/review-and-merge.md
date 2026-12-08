@@ -17,14 +17,15 @@ keeps the review and merge rules.
   does not see.
 - The pull request body lists the tests that prove the behavior. It names each check that did not
   run as NOT RUN. Reason: the reviewer must know what was tested.
-- The review gives one verdict: APPROVE-RECOMMENDED, CHANGES-REQUESTED or BLOCKED. Reason: one
-  verdict tells the author the next step.
+- The review gives one outcome for the exact head: APPROVE or REQUEST CHANGES. INCOMPLETE is a
+  status, not a third verdict. It says that the evidence is not sufficient for a decision. Reason:
+  one outcome tells the author the next step.
 - The author starts an independent reviewer after completing the change and self-review.
   Supply the issue, diff, rules, head SHA and check evidence. The reviewer must not have
   implemented the change. See the `dk-delegate` skill.
-- After a verdict that is not APPROVE-RECOMMENDED, the author fixes each finding of every severity
-  with the `dk-build` skill. Then the author gets a new independent review of
-  the new head. Repeat until the verdict is APPROVE-RECOMMENDED. Do not ask the owner whether to
+- After an outcome that is not APPROVE, the author fixes each P0 to P2 finding with the `dk-build`
+  skill, or supplies the missing evidence. A P3 finding is advisory. Then the author gets a new independent review of
+  the new head. Repeat until the outcome is APPROVE. Do not ask the owner whether to
   fix a finding. Ask the owner only for a decision that only the owner can make. If you think
   that a finding is wrong, give the evidence on the pull request. The next review decides.
   The author starts each subsequent reviewer without waiting for routine owner instructions. A new
@@ -32,7 +33,8 @@ keeps the review and merge rules.
   rounds make no progress, report the blocker instead of claiming approval.
   Reason: a finding that is not fixed reaches `main`, and a question about each fix stops the
   work.
-- The reviewer merges only the head that they reviewed. The reviewer merges only when the review
+- The reviewer merges only with an explicit OK from the owner for that merge. The reviewer
+  merges only the head that they reviewed. The reviewer merges only when the review
   passes and all required checks are green. The reviewer also merges only when the code host shows
   the pull request as ready to merge with no rule bypassed. The author never merges. The
   owner may also merge, including a pull request that they
@@ -65,7 +67,7 @@ GitHub, the login of a bot account ends in `[bot]`. A bot pull request uses thes
 - Its body needs no list of tests and no NOT RUN lines. The reviewer records the result of each
   required check in the review. Reason: the bot does not run the tests, and the reviewer must
   still know what was tested.
-- It needs the other rules on this page: an independent review, one verdict, green required
+- It needs the other rules on this page: an independent review, one outcome, green required
   checks, a conventional commit title and a squash merge. Reason: a dependency update can break
   the build or bring a vulnerability.
 - The reviewer can edit the title to make it a conventional commit of 50 characters or fewer,

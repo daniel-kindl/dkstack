@@ -17,6 +17,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Changed
 
 - `dk-delegate` is user-invocable. It selects an agent by the capability that the task needs, with the model list of the client, and has no fixed table of clients and models. A delegate never gets more permission than the lead (#464).
+- `dk-review` gives one outcome for the exact head: `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status for evidence that is not sufficient. The severities are P0 to P3, and P3 is advisory. Only a verified or strongly supported P0 to P2 finding blocks. A relevant failure that was there before the change also blocks. The review is read-only: it posts or merges only with an explicit OK. The shared copies of `review-and-merge.md`, `verify-claim.md` and `visual-verification.md` in `dk-build` and `dk-pr` change with it (#462).
+  Consumer action: a tool or a rule that reads `APPROVE-RECOMMENDED`, `CHANGES-REQUESTED`, `BLOCKED` or the words Blocking, High, Medium and Low must also read the v3 words. The `dk-review` skill has the map.
 
 ## [2.1.0] - 2026-12-04
 
