@@ -16,7 +16,7 @@ Use this workflow only when people deploy or operate the project in self-hosted 
 6. Generate operator reference material from stable schemas or tool metadata when feasible. Otherwise verify handwritten reference against its authoritative source.
 7. Verify deployment, health checks, maintenance, backup, restore, upgrade and recovery in a safe authorized test environment. Never test destructive recovery in production.
 8. Record environment, version, commands, observed outcomes, skipped checks and unresolved risks.
-9. Update affected instructions with the same change. Require independent review and explicit owner approval. Do not self-approve.
+9. Update affected instructions with the same change. Request independent review when the change needs it. Do not self-approve.
 
 
 ## Completion

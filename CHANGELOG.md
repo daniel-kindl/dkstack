@@ -48,6 +48,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Fixed
 
+- Findings of the whole v3 review: `dk-debug` and `dk-simplify` need an OK that names a destructive action, a dependency change, a deployment or a merge. `dk-harden` uses P0 to P3 and confidence, and has a fallback when a test cannot show a weakness. `dk-audit` and `dk-harden` split read-only assessment from planned fixes. `dk-optimize` needs an OK for files that a benchmark adds in analysis mode. `dk` and `dk-init` have a Subagents section. The review rules link issues only when the project uses them, and post evidence or open an issue only with an OK. `dk-spec` links its template, examples and checker, and can start a reviewer subagent. The `dk-docs` references no longer add an owner approval gate. Three `dk-review` lines agree with the rest of the skill (#477).
 - `dk-plain`: `user-facing-copy.md` named two rules that the skill folder does not have. UI text now links the UI text rule in `rules.md`, and the fake urgency rule says that it applies to UI text, emails and pages (#492).
 - `version-control.md` in `dk-pr` and `dk-review` listed `dk-docs` as a commit type since #415. It now lists `docs`, as the title check allows.
 

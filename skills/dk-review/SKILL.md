@@ -76,9 +76,9 @@ Find the specification with the [sources](references/spec-axis.md#sources) of th
 Check against [review and merge](references/review-and-merge.md) and [version control](references/version-control.md):
 
 - The title is a conventional commit that follows the [title rules](references/version-control.md#rules).
-- The body links the issue.
+- When the project uses issues, the body links each issue that the change covers.
 - The body lists the tests that prove the behavior and names each check that did not run as NOT RUN.
-- The pull request is one logical change from one issue.
+- The pull request is one logical change.
 - For a pull request from a bot, use the [bot rules](references/review-and-merge.md#pull-requests-from-bots). The body needs no issue link, no `Observability:` line and no list of tests. Record the result of each required check in the review. Check the title and the change as for each other pull request.
 
 ## 4. Specification axis
@@ -100,7 +100,7 @@ Check against the TDD rules of the `dk-build` skill:
 - Each behavior change has a test that fails when the behavior is wrong. Check outputs, state, side effects, errors and edges.
 - Each bug fix has a regression test.
 - A test that cannot fail is a P2 finding. Examples are a constant compared with itself, a check that a type exists, a mock that returns its input and a plain getter test.
-- The body says which tests came first and what they prove.
+- The body lists the tests that prove the behavior. When the order matters for the change, it says which tests came first.
 - If you can, break the code on purpose and make sure that a test fails.
 
 ## 8. Verify
@@ -171,7 +171,7 @@ If a required check is pending, give no outcome yet. Wait for the result, then g
 
 ## Output
 
-Write the review in a file first. Give it in the chat, or to the person who asked for it. Post it as one comment on the pull request only when you have an explicit OK to post. See [When a piece is missing](#when-a-piece-is-missing).
+Give the review in the chat, or to the person who asked for it. Post it as one comment on the pull request only when you have an explicit OK to post. See [When a piece is missing](#when-a-piece-is-missing).
 
 Start each finding line with its ID. The ID can follow a list marker or a heading marker. A table row can also start with the ID.
 
@@ -204,7 +204,7 @@ starts a new reviewer for each revision under the independent review loop of the
 
 ## Self-review
 
-The author uses the same steps on their own change before they open the pull request. The author fixes each finding. A self-review never replaces the review. The author never gives the outcome on, approves or merges their own pull request. If no independent reviewer is available, say that no authoritative approval is possible. Who may merge is in the [merge rule](references/review-and-merge.md#rules).
+The author uses the same steps on their own change before they open the pull request. The author fixes each P0 to P2 finding. A P3 finding is advisory. A self-review never replaces the review. The author never gives the outcome on, approves or merges their own pull request. If no independent reviewer is available, say that no authoritative approval is possible. Who may merge is in the [merge rule](references/review-and-merge.md#rules).
 
 ## Rules
 

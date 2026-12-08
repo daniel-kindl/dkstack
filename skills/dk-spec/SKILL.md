@@ -6,7 +6,7 @@ description: "Use when asked to write, draft, revise, reconcile or assess a soft
 # Write a specification
 
 Define what must be built and how to prove its outcome.
-Use the single adaptable template.
+Use the single adaptable [template](references/spec-template.md). The [examples](references/examples/small-feature.md) show it for a [small feature](references/examples/small-feature.md), an [integration](references/examples/integration.md) and a [new product](references/examples/new-product.md). [check-spec.mjs](scripts/check-spec.mjs) checks the structure of a specification.
 Do not start implementation or substitute a plan for a specification.
 This skill works alone. It needs no other skill and no earlier step.
 
@@ -112,7 +112,9 @@ Local implementation choices inside approved boundaries do not need a new specif
 
 ## Subagents
 
-Do not start subagents for this skill. Reason: one author owns the specification. A separate agent must independently review it.
+Do not start subagents to write the specification. Reason: one author owns it.
+
+The independent review is the one exception. If you can start subagents, start a separate reviewer for it, as the independent review loop of the `dk-delegate` skill says. Give it the specification and [review-spec.md](references/review-spec.md). The reviewer must not have written the specification.
 
 ## Output
 

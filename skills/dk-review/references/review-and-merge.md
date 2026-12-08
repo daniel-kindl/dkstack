@@ -1,17 +1,18 @@
 # Review and merge
 
-Every change goes from an issue to a reviewed pull request. No change reaches `main` without review.
+Every change reaches `main` through a reviewed pull request. No change reaches `main` without review.
 
 The author writes the pull request body with the `dk-pr` skill. This page
 keeps the review and merge rules.
 
 ## Rules
 
-- Implement from an issue with acceptance criteria. Reason: the issue states the scope that the
-  review checks. Each issue has acceptance criteria that a test or a check can prove. A pull
-  request from a bot is the only exception. See [pull requests from bots](#pull-requests-from-bots).
-- Use one issue, one branch and one pull request. Link the issue in the pull request. Reason: each
-  change stays small and traceable.
+- State the scope and the acceptance criteria of the change, for example in an issue, a
+  specification, a plan or the pull request body. Reason: the review checks the change against
+  them. A pull request from a bot needs none. See [pull requests from bots](#pull-requests-from-bots).
+- When the project uses issues, link each issue that the pull request covers. Follow the
+  project's convention for how many issues, branches and pull requests a task has. Reason: each
+  change stays traceable.
 - The author must not review, approve or merge their own pull request. One agent can do many
   tasks, but not the review of its own work. Reason: a second agent finds errors that the author
   does not see.
@@ -27,7 +28,8 @@ keeps the review and merge rules.
   skill, or supplies the missing evidence. A P3 finding is advisory. Then the author gets a new independent review of
   the new head. Repeat until the outcome is APPROVE. Do not ask the owner whether to
   fix a finding. Ask the owner only for a decision that only the owner can make. If you think
-  that a finding is wrong, give the evidence on the pull request. The next review decides.
+  that a finding is wrong, give the evidence to the next reviewer. Post it on the pull request
+  only with an explicit OK for that comment. The next review decides.
   The author starts each subsequent reviewer without waiting for routine owner instructions. A new
   commit invalidates a prior passing verdict for the old head. If review cannot proceed or successive
   rounds make no progress, report the blocker instead of claiming approval.
