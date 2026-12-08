@@ -110,8 +110,9 @@ the need for an OK to change code, publish, deploy or delete.
   comment, an approval or a merge.
 - A subagent that changes files works only on the files or the components that the lead gives
   it. It works in its own isolated copy when another subagent can change the same files.
-- A designated independent reviewer may post its own review evidence. If the owner authorized
-  it, it may merge the exact reviewed head. It must not implement changes that it reviews.
+- If it is authorized, a designated independent reviewer may post its own review evidence. If
+  the owner authorized it, it may merge the exact reviewed head. It must not implement changes
+  that it reviews.
 - Owner-only approvals and release authority never pass to a subagent.
 
 ## Parallel and independent work
@@ -150,18 +151,19 @@ can check its own work, but it cannot approve it.
 
 1. Complete the change, self-review and verification. Fix known issues.
 2. Start a separate reviewer subagent. Give it the issue, the acceptance criteria and the rules.
-3. Also give it the full diff, the base, the exact head SHA and the check evidence. Do not suggest a verdict.
-4. The reviewer uses the review skill and verifies the change independently.
-5. It reports a verdict for the exact revision. It posts its review evidence when it is authorized.
-6. The reviewer must not fix the change or review work that it implemented.
-7. If the reviewer reports blocking findings, investigate them and fix the defects.
-8. Record the evidence for a finding that you dispute. Rerun the affected checks.
-9. Start a new independent reviewer for the changed revision. Give it the previous findings.
-10. Repeat until the reviewer approves and all required checks are green.
-11. Never reuse an approval for another revision. Do not ask the owner about routine fixes.
-12. The author cannot dismiss a finding alone.
-13. Stop and report when the review is incomplete or blocked, or when no independent reviewer is available.
-14. Also stop when checks are missing, when the owner must decide, or when rounds repeat with no progress.
+3. Also give it the full diff or the artifact, and the check evidence. Do not suggest a verdict.
+4. Give the base and the exact head SHA, or a stable revision of the artifact.
+5. The reviewer uses the review skill and verifies the change independently.
+6. It reports a verdict for the exact revision. It posts its review evidence when it is authorized.
+7. The reviewer must not fix the change or review work that it implemented.
+8. If the reviewer reports blocking findings, investigate them and fix the defects.
+9. Record the evidence for a finding that you dispute. Rerun the affected checks.
+10. Start a new independent reviewer for the changed revision. Give it the previous findings.
+11. Repeat until the reviewer approves and all required checks are green.
+12. Never reuse an approval for another revision. Do not ask the owner about routine fixes.
+13. The author cannot dismiss a finding alone.
+14. Stop and report when the review is incomplete or blocked, or when no independent reviewer is available.
+15. Also stop when checks are missing, when the owner must decide, or when rounds repeat with no progress.
 
 Do not fake an approval or bypass a safety gate. When subagents are not available, request review
 from another agent session or a person. A sequential self-review by the author is not an
