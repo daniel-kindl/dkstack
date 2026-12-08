@@ -9,7 +9,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 - `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade.
 - `<case>/workdir/`: the only files that the agent gets.
 - `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
-- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, if the skills, cases or scripts had uncommitted changes, the client, the client version, the model, the date and the result of each run.
+- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run. It also records if the skills, cases or scripts had uncommitted changes.
 - `../dist/evals/<label>/`: the full output of the client for each run. Git ignores `dist/`.
 
 ## Cases
