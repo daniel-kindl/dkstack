@@ -182,7 +182,7 @@ Write the overall result yourself, in proportion to the task:
 
 ## In a skill
 
-Each skill has a `## Subagents` section. The section does one of these:
+Each other dkstack skill has a `## Subagents` section. The section does one of these:
 
 - It names the steps that subagents do and the brief for each subagent. It gives the setting
   for each subagent in this form: `tier <tier>, effort <effort>`. Then it says what the lead does

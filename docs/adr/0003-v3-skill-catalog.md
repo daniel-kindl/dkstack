@@ -74,15 +74,16 @@ These parts of ADR 0002 do not change:
 - v3 is a breaking change. Its release needs the bump `major`.
 - The v3 work goes into the `v3` branch. `main` stays v2 until the owner merges `v3`.
 - A project that installed v2 keeps its rules, its labels and its rulesets (C5).
-- An installed skill that a user changed is not replaced without the user's OK (C7).
+- An installed skill that a user changed is not replaced without the user's OK (C7). The skills CLI does the update, so the migration tells the user to keep a copy of the change first.
 
 ## Migration
 
 For a project that uses v2:
 
-1. Install the v3 release with `npx skills add daniel-kindl/dkstack`.
-2. Use the `dk-init` skill. It finds the v2 setup and shows the changes before it applies them.
-3. Keep the project facts and the project rules in `AGENTS.md`.
-4. Remove the `dk-setup` skill folder only with the owner's OK.
+1. If you changed an installed dkstack skill, commit or copy the change first. An update replaces the skill files.
+2. Install the v3 skills with `npx skills add daniel-kindl/dkstack --skill '*'`. Add `-g` for a global installation. A plain `npx skills update` does not install the new skills.
+3. Use the `dk-init` skill. It finds the v2 setup and shows the changes before it applies them.
+4. Keep the project facts and the project rules in `AGENTS.md`.
+5. With the owner's OK, remove the `dk-setup` skill with `npx skills remove dk-setup`, if it is still installed. Add `-g` for a global installation.
 
-The migration from `v1` in ADR 0002 stays valid.
+The migration from `v1` in ADR 0002 stays valid, with one change: in step 2, use the `dk-init` skill in place of `dk-setup`.

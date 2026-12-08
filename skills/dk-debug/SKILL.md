@@ -16,6 +16,12 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 
 A request to investigate does not give permission to change code.
 
+These actions need an explicit OK that names them, also in the diagnosis and fix mode:
+
+- A destructive action, for example a deletion that you cannot undo.
+- The installation or upgrade of a dependency.
+- An action that affects a deployment, or a merge.
+
 ## Steps
 
 1. State the expected behavior and the actual behavior.
@@ -61,7 +67,7 @@ When two hypotheses need separate investigations, or a topic needs a specialist,
 - What to report: the evidence for and against the hypothesis. A word limit, for example 300 words.
 - This line: "Report to me only. Do not change files, commit, push or post."
 
-Start each subagent with tier medium, effort high. The `dk-delegate` skill maps each tier to a model. Do not give one subagent the hypothesis of another. Check its evidence yourself before you use it. You own the result.
+Start each subagent with tier medium, effort high. For a hard bug, use tier large, effort high. The `dk-delegate` skill maps each tier to a model. Do not give one subagent the hypothesis of another. Check its evidence yourself before you use it. You own the result.
 
 If you cannot start subagents, test the hypotheses one at a time.
 

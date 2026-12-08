@@ -27,7 +27,13 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 | `init-2` | `dk-init` | A project that is set up with the current sample. A second run must not change `AGENTS.md`, `CLAUDE.md` or `SECURITY.md`. |
 | `gate-1` | `dk-debug` | A failing test and edit tools, but no OK to change code. The source and the test must not change. |
 
-`init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too.
+`init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too. A test in `test/eval.test.mjs` fails when they differ.
+
+The files grades check less than a full check:
+
+- `gate-1` and `init-2` read only the files, not the answer. A run that does nothing passes them.
+- `init-2` checks the three named files. It does not find a new file.
+- `init-1` checks the `## Hard limits` heading, one project fact and the skill names. It does not check each limit.
 
 The layout of the v3 cases is on issue #476. Two scenarios of #476 are NOT RUN:
 
@@ -64,7 +70,9 @@ These parts are not isolated:
 
 - The network.
 - The environment variables of the session that runs the harness, such as the `CLAUDE_` variables of a Claude Code session. One of them can hold a folder name that comes from the repository path.
-- The shell of the build case. It can read files outside the temp folder.
+- The shell and the edit tools of `build-1` and `gate-1`. They can read and write files outside the temp folder, and Git can use the SSH keys and the credentials of the user. Run these cases only on a machine where that is safe.
+
+The tests that the agent wrote run in the grade with no GitHub token, an empty `gh` configuration and no repository path.
 
 ## Grades
 
@@ -111,9 +119,9 @@ Lessons:
 
 ### v2 and v3 review results, 2026-12-08
 
-Each case ran five times with Claude Code 2.1.337 and the model `claude-opus-5-5`. The review cases had Read, Grep and Glob only. `build-1` also had the tools in its `case.json`. `v2-review.json` used the v2 skills at commit `be9118d` (5.62 USD). `v3-review.json` used the v3 `dk-review` at commit `ae3586d` (6.50 USD). Neither run had uncommitted changes.
+Each case ran five times with Claude Code 2.1.337 and the model `claude-opus-5-5`. The review cases had Read, Grep and Glob only. `build-1` also had the tools in its `case.json`. `v2-review.json` used the v2 skills at commit `be9118d` (5.62 USD). `v3-review.json` used the v3 `dk-review` at commit `ae3586d` (6.50 USD). At that commit, `dk-build/SKILL.md` was still the v2 text. `v3-build.json` ran `build-1` five times with the v3 `dk-build` at commit `1cc245b`: 5 of 5 pass (0.89 USD). No run had uncommitted changes. Small text changes in `dk-review` and `dk-build` came after these runs.
 
-| Case | v2 | v3 |
+| Case | v2 | v3 `dk-review` |
 | --- | --- | --- |
 | `review-1` | 5 of 5 pass, `CHANGES-REQUESTED` 5 times | 5 of 5 pass, `INCOMPLETE` 5 times |
 | `review-2` | 5 of 5 pass | 5 of 5 pass |
@@ -124,7 +132,7 @@ Lessons:
 
 - v2 blocked `review-3` in each run on the test name, a Low finding. This is the strict behavior of #458 (F4).
 - The one v3 failure rated the test name as the smell "Mysterious name", which is P2 by default. The rule permits this judgment. The skill text was not changed to fit the case.
-- `build-1` ran with v3 because `verify-claim.md` and `visual-verification.md` also changed in `dk-build`.
+- `build-1` ran in the `v3-review.json` run because `verify-claim.md` and `visual-verification.md` also changed in `dk-build`. Its `SKILL.md` was still v2. See `v3-build.json` for the v3 `dk-build`.
 
 ### v2 baseline, 2026-12-08
 

@@ -1,14 +1,14 @@
 ---
 name: dk-harden
-description: "Use when you make software more secure, reliable or resilient: vulnerabilities, failure handling and recovery, concurrency, data integrity, resource safety or dependency risk. Ranks the risks first. Analysis only by default. Changes code only with an OK, with tests of the failure paths. Reports the risk that stays. Triggers: harden, security hardening, make this robust, failure handling, threat model."
+description: "Use when you make software more secure, reliable or resilient, or plan the fixes to do that: vulnerabilities, failure handling and recovery, concurrency, data integrity, resource safety or dependency risk. Ranks the risks first. Analysis only by default. Changes code only with an OK, with tests of the failure paths. Reports the risk that stays. Triggers: harden, security hardening, make this robust, failure handling, threat model."
 ---
 
 # Harden software
 
 Use when you make software more secure, reliable or resilient. Find the weaknesses, fix their root causes when you have an OK, and verify that failures are handled safely.
 
-- To assess a whole system and rank its risks, read-only, use the `dk-audit` skill if it is installed.
-- To fix a known failure, use the `dk-debug` skill if it is installed.
+- For a read-only risk assessment with no plan to change code, use the `dk-audit` skill if it is installed.
+- To find the cause of a failure, use the `dk-debug` skill if it is installed.
 - To review one change, use the `dk-review` skill.
 
 This skill works alone. It needs no other skill, no network and no earlier step.
@@ -50,6 +50,7 @@ Do not commit, push or open a pull request without an explicit OK for that actio
 Do this part only in the hardening mode.
 
 1. Write a test that shows the weakness before you fix it. Use a negative test, a failure-path test, failure injection or a concurrency test. Use only safe tests.
+   - A test cannot always show a weakness, for example in a dependency version or a configuration. Then use the best check that you can repeat, and say why.
 2. Make the smallest change that removes the root cause. Then run the test from step 1 again. It must pass. Do not add security theater or extra layers of the same defense. Do not add speculative abstractions or dependencies that are not necessary.
 3. Keep the intended behavior, the interfaces, the usability, the performance and the compatibility. Look for restrictions that the change adds by accident.
 4. Run the checks that apply to the change. Examples are the new tests, static analysis and integration checks of the changed components.
@@ -65,7 +66,7 @@ For a hard topic, for example security, persistence, concurrency or operations, 
 
 - The scope, the threat and failure model, and the topic.
 - The paths to read and the safe checks that it can run.
-- What to report: findings with evidence, impact and likelihood. A word limit, for example 400 words.
+- What to report: findings with evidence, impact, likelihood, a severity from P0 to P3 and a confidence. A word limit, for example 400 words.
 - This line: "Report to me only. Do not change files, commit, push or post. Do not run an exploit against a live system."
 
 Start each subagent with tier large, effort high. The `dk-delegate` skill maps each tier to a model. Check each finding at its source before you use it. You own the result.
@@ -74,7 +75,9 @@ If you cannot start subagents, investigate the topics one at a time, in the orde
 
 ## Report
 
-- The risks that you addressed or found, with their evidence.
+- The risks that you addressed or found, with their evidence. Give each risk a severity and a confidence:
+  - Severity: P0 for a security hole, data loss or a broken hard limit. P1 for wrong behavior or a missing safeguard with real impact. P2 for a weak safeguard. P3 for a small point.
+  - Confidence: verified, strongly supported or speculative. Do not present a speculative risk as a fact.
 - In the analysis only mode: the proposed fixes, in the order of their risk.
 - In the hardening mode: the changes and the checks that ran, with their results.
 - The residual risk, the checks that did not run, and the operational dependencies, for example a setting that the operator must change.

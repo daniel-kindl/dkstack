@@ -25,6 +25,7 @@ These actions need an explicit OK, also in the optimization mode:
 - The installation of a tool or a dependency.
 - A benchmark or a load test with a large external effect, for example on a shared system or a paid service.
 - A change to behavior, an interface or the compatibility.
+- In the analysis only mode: a benchmark, a profile setup or instrumentation that adds or changes files. Remove it when the analysis is done.
 
 Do not commit, push, open a pull request or publish a result without an explicit OK for that action.
 

@@ -71,7 +71,7 @@ would be empty.
 
 The title is a conventional commit of 50 characters or fewer. See
 [version control](references/version-control.md).
-Use one issue for one pull request. Link the issue. See
+When the project uses issues, link each issue that the pull request covers. See
 [review and merge](references/review-and-merge.md).
 
 ## Summary

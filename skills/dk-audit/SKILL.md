@@ -1,6 +1,6 @@
 ---
 name: dk-audit
-description: "Use when you assess the health and the systemic risks of an existing system: a whole repository, a subsystem or one topic, such as security or tests. Read-only. Gives prioritized findings with evidence, confidence and severity P0 to P3, and the coverage. It gives no approval verdict. Triggers: audit, assess this codebase, health check, risk review."
+description: "Use when you assess the health and the systemic risks of an existing system: a whole repository, a subsystem or one topic, such as security or tests. Read-only. Gives prioritized findings with evidence, confidence and severity P0 to P3, and the coverage. It gives no approval verdict and plans no change. To harden the system, use dk-harden. Triggers: audit, assess this codebase, health check, risk review."
 ---
 
 # Audit a system

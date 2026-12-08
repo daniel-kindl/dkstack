@@ -5,7 +5,7 @@ description: "Use when the person asks dkstack for an outcome and does not name 
 
 # dkstack
 
-Use this skill to send a request to the dkstack skill that fits it. This skill is an interface. It is not a required step, and it adds no rules. Every dkstack skill works directly, without this skill.
+Use this skill to send a request to the dkstack skill that fits it. This skill is an interface. It is not a required step, and it gives no permission. Every dkstack skill works directly, without this skill.
 
 A client that supports slash commands can show this skill as `/dk`. Other clients use it by name or from the request.
 
@@ -38,7 +38,7 @@ Do not run a skill twice for the same work.
   - The client supports it, and the work gains from it.
   - No two parts change the same files.
 - Load the context when you need it: the project rules first, then the related source and tests, then the references of each skill.
-- Each skill keeps its own rules. The strictest rule of the skills in use applies. No skill gives permission that the person did not give. Do not change code, publish or do an external action without the OK that each skill needs.
+- Each skill keeps its own rules for its own part of the work. When two skills have rules for the same action, the stricter rule applies. No skill gives permission that the person did not give. Do not change code, publish or do an external action without the OK that each skill needs.
 - At each handoff, give the next skill the decisions, the findings and the progress so far. Keep a short summary of them in the session, so that they stay after an interruption or a context compaction. Write the summary to a file only when the person allows it.
 
 ## When a skill is missing
@@ -55,6 +55,10 @@ If the skill that fits is not installed:
 2. Try again only when it is safe.
 3. Continue the work that the failure does not affect.
 4. Stop when a necessary capability or a necessary check is not available. Report what is done and what is not done.
+
+## Subagents
+
+Do not start subagents for this skill. Reason: this skill only selects skills. Each selected skill decides about subagents in its own Subagents section.
 
 ## Report
 

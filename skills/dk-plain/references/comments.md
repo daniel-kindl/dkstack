@@ -20,8 +20,8 @@ Prefer clear names and structure over comments.
 Some comments show a problem in the code. Do not keep such a comment as the fix.
 
 - A comment that explains a workaround or a surprise in your own code shows a design problem.
-  Fix the cause, then delete the comment. If the cause is out of scope, keep the comment,
-  open an issue and link the issue in the comment. A temporary warning suppression
+  Fix the cause, then delete the comment. If the cause is out of scope, keep the comment and
+  propose an issue to the person. With an explicit OK, open the issue and link it in the comment. A temporary warning suppression
   uses the same model.
 - A comment that guards a constraint, for example "do not remove" or "do not change the order",
   is a rule that nothing enforces. Encode the constraint as a type, a runtime check, a test or

@@ -8,7 +8,7 @@ description: "Use when code is more complex than it needs to be: duplicated rule
 Use when code is more complex than it needs to be. The goal is code that is easier to read, understand and maintain, with the same behavior. The goal is not the fewest lines or clever code.
 
 - To build a feature or change behavior, use the `dk-build` skill.
-- To fix a failure, use the `dk-debug` skill if it is installed.
+- To find the cause of a failure, use the `dk-debug` skill if it is installed.
 - To recommend a design change, use the `dk-architect` skill if it is installed.
 
 This skill works alone. It needs no other skill, no network and no earlier step.
@@ -19,6 +19,12 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 - Refactor: only when the person gives an explicit OK to change code.
 
 A request to find complexity does not give permission to change code.
+
+These actions need an explicit OK that names them, also in the refactor mode:
+
+- A destructive action, for example a deletion that you cannot undo.
+- The installation or upgrade of a dependency.
+- An action that affects a deployment, or a merge.
 
 ## Analyze
 

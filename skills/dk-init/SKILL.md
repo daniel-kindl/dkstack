@@ -161,6 +161,10 @@ Report each check that you could not run.
 
 Do not commit or open a pull request on your own. With the owner's OK for each action, commit the file changes on a branch with the title `docs: set up dkstack`. Then open a pull request with the `dk-pr` skill.
 
+## Subagents
+
+Do not start subagents for this skill. Reason: each change needs the owner's OK in the session, and each step depends on the step before it.
+
 ## Report
 
 Tell the owner:
