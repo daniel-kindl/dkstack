@@ -367,7 +367,7 @@ test("runEval runs each case, grades it and writes the summary and the transcrip
 
 test("the CLI records if the skills, cases or scripts have uncommitted changes", async () => {
   await withFakeClient(async (bin) => {
-    const root = await makeTree(reviewCase);
+    const root = await makeTree({ ...reviewCase, "scripts/tool.mjs": "export {};\n" });
     try {
       const git = (...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: root, encoding: "utf8" });
       git("init", "-q");
@@ -378,11 +378,15 @@ test("the CLI records if the skills, cases or scripts have uncommitted changes",
         spawnSync(process.execPath, [script, "--root", root, "--runs", "1", "--label", label, "--save"], { encoding: "utf8", env });
         return JSON.parse(await readFile(join(root, `evals/baselines/${label}.json`), "utf8"));
       };
-      const clean = await run("clean");
-      assert.equal(clean.dirty, false);
-      assert.equal(clean.commit, git("rev-parse", "HEAD").stdout.trim());
-      await makeTreeInto(root, { "skills/dk-review/SKILL.md": "---\nname: dk-review\n---\nChanged.\n" });
-      assert.equal((await run("changed")).dirty, true);
+      const first = await run("first");
+      assert.equal(first.dirty, false);
+      assert.equal(first.commit, git("rev-parse", "HEAD").stdout.trim());
+      assert.equal((await run("second")).dirty, false, "a saved baseline is not a change");
+      for (const [path, text] of [["skills/dk-review/SKILL.md", "---\nname: dk-review\n---\nChanged.\n"], ["evals/review-x/workdir/pr/diff.patch", "changed\n"], ["scripts/tool.mjs", "export const x = 1;\n"]]) {
+        await makeTreeInto(root, { [path]: text });
+        assert.equal((await run("changed")).dirty, true, path);
+        git("checkout", "-q", "--", path);
+      }
     } finally {
       await removeTree(root);
     }

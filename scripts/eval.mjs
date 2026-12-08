@@ -350,7 +350,8 @@ async function main() {
   const cases = opts.cases.length > 0 ? opts.cases : await listCases(root);
   const commit = opts.commit ?? spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
   // dirty is true when the skills, the cases or the scripts have changes that are not committed.
-  const status = spawnSync("git", ["status", "--porcelain", "--", "skills", "evals", "scripts"], { cwd: root, encoding: "utf8" });
+  // A saved baseline in evals/baselines is a result, not a change.
+  const status = spawnSync("git", ["status", "--porcelain", "--", "skills", "evals", "scripts", ":(exclude)evals/baselines"], { cwd: root, encoding: "utf8" });
   const dirty = status.status === 0 ? status.stdout.trim() !== "" : null;
   let clientVersion = null;
   if (opts.client === "claude") {

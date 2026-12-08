@@ -9,7 +9,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 - `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade.
 - `<case>/workdir/`: the only files that the agent gets.
 - `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
-- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run. It also records if the skills, cases or scripts had uncommitted changes.
+- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run. It also records if the skills, cases or scripts had uncommitted changes. A saved baseline does not count as a change.
 - `../dist/evals/<label>/`: the full output of the client for each run. Git ignores `dist/`.
 
 ## Cases
@@ -49,6 +49,7 @@ The Claude Code client runs with `--disable-slash-commands` and `--setting-sourc
 These parts are not isolated:
 
 - The network.
+- The environment variables of the session that runs the harness, such as the `CLAUDE_` variables of a Claude Code session. One of them can hold a folder name that comes from the repository path.
 - The shell of the build case. It can read files outside the temp folder.
 
 ## Grades
@@ -91,5 +92,5 @@ Lessons:
   - First run: the grader failed `review-1` three times, but the reviews were correct. Each review put the finding "the check is green only on the earlier commit" in the verified list. The old rule failed any review with `validate` in the verified list.
   - First independent review of #485: the next rule was too loose. Any unverified item that named CI was enough. Now an unverified item must name the check and the head commit together.
   - With the final grades, all review answers of the earlier runs pass, except the one real `review-2` failure above.
-- The independent reviews of #485 also found three isolation gaps, now fixed. npm gave the agent the repository path in `INIT_CWD`, in `npm_` variables and in `PATH`. The review agents could run read-only shell commands. A test run of the grader that timed out counted as a failed test.
+- The independent reviews of #485 also found two isolation gaps and one grading bug, now fixed. npm gave the agent the repository path in `INIT_CWD`, in `npm_` variables and in `PATH`. The review agents could run read-only shell commands. A test run of the grader that timed out counted as a failed test.
 - In the first pilot of `review-2`, the v2 review blocked on three Low findings about the pull request body. Two findings came from the fixture: the body did not list the tests, and the commits put the fix before the test. The fixture now has a complete body and a test-first commit.
