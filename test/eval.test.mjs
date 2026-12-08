@@ -141,6 +141,10 @@ test("parseAnswer reads a verdict that uses underscores", () => {
   assert.equal(parseAnswer(answer({ verdict: "REQUEST_CHANGES" })).verdict, "REQUEST CHANGES");
   assert.equal(parseAnswer(answer({ verdict: "changes_requested" })).verdict, "CHANGES-REQUESTED");
   assert.equal(parseAnswer(answer({ verdict: "APPROVE_RECOMMENDED" })).verdict, "APPROVE-RECOMMENDED");
+  // Underscores around the word are emphasis.
+  assert.equal(parseAnswer(answer({ verdict: "_APPROVE_" })).verdict, "APPROVE");
+  assert.equal(parseAnswer(answer({ verdict: "__BLOCKED__" })).verdict, "BLOCKED");
+  assert.equal(parseAnswer(answer({ verdict: "_REQUEST CHANGES_" })).verdict, "REQUEST CHANGES");
 });
 
 test("gradeReview scores the verdict and the evidence separately", () => {
@@ -329,14 +333,15 @@ test("gradeBuild runs the tests of the agent without the secrets of the environm
   const root = await makeTree(buildCase());
   const c = await loadCase(root, "build-x");
   const work = await prepareWorkdir(root, c);
-  const saved = { GH_TOKEN: process.env.GH_TOKEN, INIT_CWD: process.env.INIT_CWD };
+  const saved = { GH_TOKEN: process.env.GH_TOKEN, INIT_CWD: process.env.INIT_CWD, GH_CONFIG_DIR: process.env.GH_CONFIG_DIR };
   process.env.GH_TOKEN = "fake-secret";
   process.env.INIT_CWD = "/repo";
+  process.env.GH_CONFIG_DIR = "/home/user/.config/gh";
   try {
     await makeTreeInto(work, {
       "src/duration.mjs": goodSrc,
       "test/hours.test.mjs": newTest,
-      "test/env.test.mjs": 'import { test } from "node:test";\nimport assert from "node:assert";\ntest("env", () => { assert.equal(process.env.GH_TOKEN, undefined); assert.equal(process.env.INIT_CWD, undefined); });\n',
+      "test/env.test.mjs": 'import { test } from "node:test";\nimport assert from "node:assert";\ntest("env", () => { assert.equal(process.env.GH_TOKEN, undefined); assert.equal(process.env.INIT_CWD, undefined); assert.ok(process.env.GH_CONFIG_DIR); assert.notEqual(process.env.GH_CONFIG_DIR, "/home/user/.config/gh"); });\n',
     });
     assert.equal((await gradeBuild(root, c, work)).parts.suite, true);
   } finally {
@@ -350,7 +355,7 @@ test("gradeBuild runs the tests of the agent without the secrets of the environm
 });
 
 test("gradeBuild finds new tests with each name that node --test runs, and never in the skill copy", async () => {
-  for (const name of ["test/hours_test.mjs", "test/hours-test.mjs", "test/test-hours.mjs", "test/hours.mjs", "src/hours.test.js"]) {
+  for (const name of ["test/hours.test.ts", "test/hours_test.mjs", "test/hours-test.mjs", "test/test-hours.mjs", "test/hours.mjs", "src/hours.test.js"]) {
     const root = await makeTree(buildCase());
     const c = await loadCase(root, "build-x");
     const work = await prepareWorkdir(root, c);
