@@ -13,7 +13,7 @@ Use the [docs rules](../SKILL.md) and the `dk-plain` skill.
 7. For extended docs, select only useful tutorials, how-to guides, reference or explanation. [Diátaxis](https://diataxis.fr/) is optional.
 8. Verify the first-success path by running applicable instructions and checking observable results. Verify links, images, accessibility and version alignment.
 9. Record command results, checked links, current version and any NOT RUN checks. Fix discrepancies before claiming completion.
-10. Submit documentation with its related change for independent review and explicit owner approval. Do not self-approve.
+10. Submit documentation with its related change for independent review when the change needs it. Do not self-approve.
 
 
 ## Completion

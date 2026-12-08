@@ -15,27 +15,27 @@ A documented project rule wins over this page. Skip what an automated check in t
 
 Check each file against this list. Name the rule in each finding.
 
-- Safety: no change breaks a hard limit in the project's `AGENTS.md`. A path that lets an agent start a production deploy or a project's release workflow, or release without the owner's OK, is Blocking.
+- Safety: no change breaks a hard limit in the project's `AGENTS.md`. A path that lets an agent start a production deploy or a project's release workflow, or release without the owner's OK, is P0.
 - Correctness: logic, edge cases, empty and null input, error paths and resource cleanup. Each resource that the code opens is closed on every path, including the error path.
 - Security: input validation, secrets, injection, permissions, and CI triggers and tokens. A CI workflow gets the smallest permissions that it needs. A workflow that runs untrusted code gets no secret.
 - Dependencies: each new dependency has a reason, a pinned version and a lockfile change. Each third-party CI step is pinned to a full commit SHA. Run the project's dependency audit if you can.
 - Naming: each changed name says what the thing does or holds, with the terms of the domain. Do not repeat a naming form check that the project's automated checks reliably enforce.
-- Domain language: names in code, tests and docs use the terms of the project glossary, for example `CONTEXT.md`, if it exists. A name that uses a word that the glossary says to avoid is Low. A name that gives a glossary term a different meaning is Medium. A changed meaning with no change to the glossary is Medium.
+- Domain language: names in code, tests and docs use the terms of the project glossary, for example `CONTEXT.md`, if it exists. A name that uses a word that the glossary says to avoid is P3. A name that gives a glossary term a different meaning is P2. A changed meaning with no change to the glossary is P2.
 - Quality gates: no check is disabled, skipped or lowered. A warning suppression has the smallest scope, names one rule and states why the cause cannot be fixed.
-- Logging: check the changed events and the `Observability:` line against [logging](logging.md). A secret or personal data in a log is Blocking. A missing or wrong `Observability:` line in the pull request body is Medium. A [pull request from a bot](review-and-merge.md#pull-requests-from-bots) needs no `Observability:` line. A duplicate terminal Error is Medium. A missing event is Medium only when you name the diagnostic gap. A wrong level is Low.
-- Architecture: the change follows the Accepted ADRs. Code that contradicts one is High under the [ADR findings](../SKILL.md#adr-findings) rule. Prefer the smallest design that works.
+- Logging: check the changed events and the `Observability:` line against [logging](logging.md). A secret or personal data in a log is P0. A missing or wrong `Observability:` line in the pull request body is P2. A [pull request from a bot](review-and-merge.md#pull-requests-from-bots) needs no `Observability:` line. A duplicate terminal Error is P2. A missing event is P2 only when you name the diagnostic gap. A wrong level is P3.
+- Architecture: the change follows the Accepted ADRs. Code that contradicts one is P1 under the [ADR findings](../SKILL.md#adr-findings) rule. Prefer the smallest design that works.
 - Sustainability: follow [stewardship](stewardship.md) when the change matches a signal on that page. An unrelated refactor is work the specification did not ask for. Do not require a stewardship report for ordinary work.
 - Performance: hot paths, allocations, repeated queries and blocking I/O on the UI thread.
-- Rendered UI: check the result of [visual verification](visual-verification.md). A failed WCAG 2.2 A or AA criterion on a changed surface is High. A missing state that the specification requires is High. A missing or wrong `Visual verification:` line in the pull request body is Medium. An inconsistency with the project's design system is Medium. A visual preference is Low.
+- Rendered UI: check the result of [visual verification](visual-verification.md). A failed WCAG 2.2 A or AA criterion on a changed surface is P1. A missing state that the specification requires is P1. A missing or wrong `Visual verification:` line in the pull request body is P2. An inconsistency with the project's design system is P2. A visual preference is P3.
 - Docs: the README, user docs, ADRs and `CHANGELOG.md` match the change. See the `dk-docs` skill.
-- Writing: all text follows the ASD-STE100 rules of the `dk-plain` skill.
+- Writing: all text follows the writing rules of the `dk-plain` skill. When the project requires ASD-STE100, it also follows the strict profile.
 - Version: the version change matches semantic versioning. A breaking change needs a major version.
 
 ### Code smells
 
 Use this list even if the project documents no rules. A documented rule wins over this list. If a project rule allows a pattern, do not report it as a smell.
 
-A smell is a judgement, not a hard violation. Write it as "possible feature envy". A smell is Medium by default. Make it Low if the impact is small, and give the reason. Make it High if it causes wrong behavior.
+A smell is a judgement, not a hard violation. Write it as "possible feature envy". A smell is P2 by default. Make it P3 if the impact is small, and give the reason. Make it P1 if it causes wrong behavior.
 
 | Smell | Fix | Principle |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ A smell is a judgement, not a hard violation. Write it as "possible feature envy
 | Magic value: a literal with no name | Use a named constant. If the value depends on the environment, make it configuration | literal values, DRY, configuration |
 | Type escape: `any`, `dynamic`, a cast that no check proves, or a comment that turns off the type check | Use the real type. For an unknown value, use the safe top type and check it at the boundary | types |
 | Boolean flags that together encode a state | Model the states and transitions | state machines |
-| Shared mutable state with no owner, atomic operation or lock. This is High by default | Give the state one owner, or guard it | concurrency |
+| Shared mutable state with no owner, atomic operation or lock. This is P1 by default | Give the state one owner, or guard it | concurrency |
 | Configuration read in many places, or environment values in code | Read configuration in one place and pass it in | configuration, reversibility |
 | An error is ignored, or bad input is accepted and fails later | Fail at once, at the boundary | fail fast, design by contract |
 | Calls that must run in a hidden order | Make the order explicit, or remove it | temporal coupling |

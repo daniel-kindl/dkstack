@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents that work on dkstack itself.
 
-dkstack is a set of installable [Agent Skills](https://agentskills.io/specification). Each skill is a folder in `skills/`. See [README.md](README.md) for the workflow and [CONTRIBUTING.md](CONTRIBUTING.md) for the change flow and the checks.
+dkstack is a set of installable [Agent Skills](https://agentskills.io/specification). Each skill is a folder in `skills/`. See [README.md](README.md) for the skills and [CONTRIBUTING.md](CONTRIBUTING.md) for the change flow and the checks.
 
 ## Hard limits
 
@@ -10,13 +10,15 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 
 ## Rules for skills
 
-- Use the dkstack skills for work on dkstack: `dk-grill`, `dk-spec`, `dk-plan`, `dk-build`, `dk-review`, `dk-docs` and `dk-pr`.
+- Use the dkstack skills that the task needs for work on dkstack. Each skill works alone, and no order is required.
+- `scripts/check-catalog.mjs` lists the 17 skills. Change the list when you add or remove a skill.
 - Keep each skill folder complete. The skills CLI copies only the skill folder.
 - Each skill works alone. A skill uses the output of another skill when it exists. It does not stop when that output is missing.
 - Link only to files in the same skill folder, or to a site outside dkstack.
 - Name another skill in text, for example "the `dk-build` skill". Do not link to it.
 - When two skills need the same reference, put a copy in each skill. Each copy must be the same. `npm run check:skills` fails when the copies differ.
-- `skills/dk-setup/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
+- A file in the root `references/` folder is the source of each skill copy with the same name. Change the root file first, then each copy.
+- `skills/dk-init/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
 - Write all text in ASD-STE100. Use the `dk-plain` skill.
 - Write each commit title as a conventional commit of 50 characters or fewer.
 - Write a failing test before you change a script in `scripts/`.

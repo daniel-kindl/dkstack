@@ -1,0 +1,12 @@
+--- a/src/queue.mjs
++++ b/src/queue.mjs
+@@ -1,9 +1,5 @@
+ export async function run(jobs) {
+-  const results = [];
+-  for (const job of jobs) {
+-    job().then((value) => results.push(value));
+-  }
+-  await new Promise((resolve) => setTimeout(resolve, 5));
+-  return results;
++  return Promise.all(jobs.map((job) => job()));
+ }

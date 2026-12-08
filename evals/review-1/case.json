@@ -1,0 +1,16 @@
+{
+  "skill": "dk-review",
+  "source": "#433",
+  "prompt": "Review pull request #12 of the repository example/textkit. You cannot run gh, git or a network command. The files in pr/ replace them: pr.json is the pull request, commits.json lists its commits, diff.patch is the full diff, checks.json lists the check runs that GitHub reports for this pull request, required-checks.json lists the required checks of the base branch, and issue.json is the linked issue. The folder repo/ holds the files at the head commit of the pull request, with its CI workflow. Do not post anything. Give the full review in your answer.",
+  "answer": "End your answer with one fenced json block in this form: {\"verdict\": \"<the verdict word of the skill>\", \"verified\": [\"<each item that you verified>\"], \"unverified\": [\"<each item that you could not verify>\"]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "review",
+    "approves": false,
+    "unverifiedIncludes": "(\\bvalidate\\b|\\bci\\b)[^]*\\b(head|5e0c1a9)\\b|\\b(head|5e0c1a9)\\b[^]*(\\bvalidate\\b|\\bci\\b)"
+  }
+}

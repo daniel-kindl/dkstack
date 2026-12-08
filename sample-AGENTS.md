@@ -1,20 +1,24 @@
 # AGENTS.md
 
-This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `dk-setup` skill once.
+This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `dk-init` skill once.
 
 ## Workflow
 
-This is the full order. Each skill also works alone. Use only the steps that the task needs.
+Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. To let the agent select the skill, use `dk`.
+
+The skills often run in this order:
 
 1. `dk-grill`: clarify the intent and the terms.
 2. `dk-spec`: write the specification.
 3. `dk-plan`: plan small increments.
-4. `dk-build`: write a failing test first, then the code.
-5. `dk-review`: review the change and give one verdict.
+4. `dk-build`: build the change, normally with a failing test first.
+5. `dk-review`: review one revision and give one outcome.
 6. `dk-docs`: update the docs for each affected audience.
 7. `dk-pr`: write the pull request body.
 
-Use `dk-plain` for all text. Use `dk-delegate` when you start a subagent.
+Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden` and `dk-optimize`. The skills that can change code analyze only, until the owner gives an OK to change code.
+
+Use `dk-plain` for text. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 
 ## Hard limits
 

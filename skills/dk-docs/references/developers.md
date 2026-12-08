@@ -13,7 +13,7 @@ Use the [docs rules](../SKILL.md) and the `dk-plain` skill.
 7. Explain how to propose changes when external contributions are accepted. Link to applicable security reporting and safe secrets setup.
 8. Generate API, CLI and configuration reference from stable authoritative sources when tooling can do so accurately without substantial manual work. Otherwise verify handwritten reference against source.
 9. Test applicable steps from a clean checkout through a first meaningful contribution. Check links, commands, configuration examples and outcomes.
-10. Record execution evidence, unsupported steps as NOT RUN and any blockers. Request independent review and explicit owner approval. Do not self-approve.
+10. Record execution evidence, unsupported steps as NOT RUN and any blockers. Request independent review when the change needs it. Do not self-approve.
 
 
 ## Completion

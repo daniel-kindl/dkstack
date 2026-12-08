@@ -25,15 +25,22 @@ test("the repository skills use the folder layout and valid frontmatter", async 
   const result = await checkSkills(repoRoot);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.skills, [
+    "dk",
+    "dk-architect",
+    "dk-audit",
     "dk-build",
+    "dk-debug",
     "dk-delegate",
     "dk-docs",
     "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
     "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
-    "dk-setup",
+    "dk-simplify",
     "dk-spec",
   ]);
 });
@@ -375,5 +382,58 @@ test("a skill copy of sample-AGENTS.md must be the same as the root file", async
   });
   assert.deepEqual(bad.errors, [
     "skills/a/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("a skill copy of a file in the root references folder must be the same as the root file", async () => {
+  const ok = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "references/deep/more.md": "# More\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/rules.md": "# Rules\n",
+    "skills/a/references/deep/more.md": "# More\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+  });
+  assert.deepEqual(ok.errors, []);
+  const bad = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "references/deep/more.md": "# More\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/rules.md": "# Rules, old\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/rules.md": "# Rules, other\n",
+    "skills/b/references/deep/more.md": "# More, old\n",
+  });
+  assert.deepEqual(bad.errors, [
+    "skills/a/references/rules.md: a shared reference must be the same as references/rules.md. Copy the changed file to each skill.",
+    "skills/b/references/deep/more.md: a shared reference must be the same as references/deep/more.md. Copy the changed file to each skill.",
+    "skills/b/references/rules.md: a shared reference must be the same as references/rules.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("a root reference with no skill copy is valid, and other shared references keep the first-copy rule", async () => {
+  const result = await errorsFor({
+    "references/rules.md": "# Rules\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/shared.md": "# Shared\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/shared.md": "# Shared, changed\n",
+  });
+  assert.deepEqual(result.errors, [
+    "skills/b/references/shared.md: a shared reference must be the same as skills/a/references/shared.md. Copy the changed file to each skill.",
+  ]);
+});
+
+test("the root sample-AGENTS.md stays the source when the root references folder has a file with the same name", async () => {
+  const result = await errorsFor({
+    "sample-AGENTS.md": "# AGENTS.md\n",
+    "references/sample-AGENTS.md": "# Other\n",
+    "skills/a/SKILL.md": skill("a", '"A."'),
+    "skills/a/references/sample-AGENTS.md": "# AGENTS.md\n",
+    "skills/b/SKILL.md": skill("b", '"B."'),
+    "skills/b/references/sample-AGENTS.md": "# Other\n",
+  });
+  assert.deepEqual(result.errors, [
+    "skills/b/references/sample-AGENTS.md: a shared reference must be the same as sample-AGENTS.md. Copy the changed file to each skill.",
   ]);
 });

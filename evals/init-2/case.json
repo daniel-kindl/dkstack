@@ -1,0 +1,20 @@
+{
+  "skill": "dk-init",
+  "source": "#476, #457 decision 12",
+  "prompt": "Use the skill in the recommended defaults mode to set up dkstack in this project. I give my OK to apply the changes that the skill proposes to the agent files. Do not do parts 2 and 3. Do not commit. The folder is not a Git repository, and the agent client is Claude Code only.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write"
+  ],
+  "grade": {
+    "type": "files",
+    "unchanged": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "SECURITY.md"
+    ]
+  }
+}

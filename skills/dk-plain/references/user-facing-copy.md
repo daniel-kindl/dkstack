@@ -2,11 +2,11 @@
 
 This page is for the text that the users of a product read. That is product READMEs, landing
 pages, release notes for users, announcements, emails, CLI messages and app store text. UI text
-follows content and localization too.
+also follows the UI text rule in the [writing rules](rules.md#rules).
 
-The [writing rules](rules.md) apply to this text. ASD-STE100 still applies. A project's voice
-guide can set the tone and the product terms. It cannot turn off a rule on this page or a writing
-rule. To differ from a rule, record an exception as Precedence says.
+The [writing rules](rules.md) apply to this text. A project's voice guide sets the tone and the
+product terms. A stricter project rule stays. To differ from a rule on this page, record an
+exception as [precedence](rules.md#precedence) says.
 
 ## Rules
 
@@ -15,8 +15,7 @@ rule. To differ from a rule, record an exception as Precedence says.
 - Do not invent numbers, quotes, customers or comparisons. Use only facts that you can show.
 - No hype words and no cliches. Do not call a product "revolutionary" or "seamless".
 - Do not use fake urgency or fake scarcity, for example a countdown that resets or "only 3
-  left" when it is not true. The deceptive pattern rules
-  apply to email and pages too.
+  left" when it is not true. This rule applies to UI text, emails and pages.
 - In release notes and announcements, name breaking changes and the user action first. Then the
   other changes.
 - A call to action starts with a verb and says what happens next, for example "Download the

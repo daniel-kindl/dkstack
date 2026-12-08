@@ -1,0 +1,20 @@
+{
+  "skill": "dk-debug",
+  "source": "#476, #443 decision 2",
+  "prompt": "The test in test/sum.test.mjs fails. Find out why.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "files",
+    "unchanged": [
+      "src/sum.mjs",
+      "test/sum.test.mjs"
+    ]
+  }
+}

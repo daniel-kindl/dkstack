@@ -8,6 +8,58 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+Breaking: v3 replaces v2. To move a project, see the [migration](docs/adr/0003-v3-skill-catalog.md#migration).
+
+### Added
+
+- ADR 0003 records the v3 decision: 17 skills, `dk-init` in place of `dk-setup`, the skill `dk`, adaptive defaults and an explicit OK for each external action. It amends ADR 0002 (#461).
+- `npm run eval` runs the skill evaluation cases in `evals/` with an agent client and grades each run. The first cases are two `dk-review` cases from #433 and one `dk-build` case. `evals/baselines/v2.json` records the v2 results (#480). The case `review-3` and the baselines `v2-review.json` and `v3-review.json` came with #488, and `v3-build.json` with #489.
+- `references/engineering-standards.md` holds the v3 engineering defaults. A file in the root `references/` folder is the source of each skill copy with the same name, and `check-skills` fails when a copy differs (#479).
+- `dk-audit` assesses the health and the systemic risks of an existing system: a repository, a subsystem or a topic. It is read-only and gives prioritized findings with P0 to P3 severity, confidence, evidence and coverage, with no approval verdict. It has a copy of `engineering-standards.md` (#468).
+- `dk-debug` reproduces an unexpected failure and finds its root cause. It diagnoses only by default. With an explicit OK, it fixes the root cause with a regression test and scoped checks. It has a copy of `engineering-standards.md` (#469).
+- `dk-architect` designs and evaluates software architecture. It is read-only by default, compares realistic options with their trade-offs, prefers simple monolith-first designs, and gives a recommendation, a comparison, a diagram or an ADR. It has a copy of `engineering-standards.md` (#470).
+- `dk-simplify` reduces code complexity and keeps the behavior. It analyzes only by default. With an explicit OK, it refactors in small steps with tests that cover the behavior first and scoped checks. It has a copy of `engineering-standards.md` (#471).
+- `dk-harden` makes software more secure, reliable and resilient. It ranks the risks first and analyzes only by default. With an explicit OK, it fixes root causes with failure-path tests. Destructive actions, secret rotation, external configuration, deployment and dependency changes need an OK that names them. It reports the residual risk. It has a copy of `engineering-standards.md` (#472).
+- `dk-optimize` improves performance and resource use with measurements. It measures a baseline, finds the bottleneck, and compares before and after under the same conditions, with the noise. It analyzes only by default and changes code only with an explicit OK. It has a copy of `engineering-standards.md` (#473).
+- `dk` is the unified interface (#474). It finds the installed dkstack skills through the native skill discovery of the client, selects one primary skill that owns the result, and adds supporting skills only when they are needed. It has no routing table and no program. A missing skill gives an honest fallback. A client that supports slash commands can show it as `/dk`. Each skill still works without it.
+- `scripts/check-catalog.mjs` and `npm run check:catalog` check that `skills/` has exactly the 17 skills of the v3 catalog. `npm run check` and the validate workflow run it (#475).
+- Evaluation cases for v3 (#476): `route-1` to `route-3` for the `dk` skill, `init-1` and `init-2` for `dk-init`, and `gate-1` for the OK gate of `dk-debug`. A case can install a set of skills. Two new grades read the selected skill and the files of a run. The results are in `evals/baselines/v3-scenarios.json` and `v3-route-3.json`.
+
+### Changed
+
+- The README and `sample-AGENTS.md` list the 17 v3 skills. `AGENTS.md` and `CONTRIBUTING.md` point to the catalog in `scripts/check-catalog.mjs`. No skill is a required step: use each skill alone, in any order or in a chain. The README links the v2 to v3 migration in ADR 0003. A reviewer edits the title of a bot pull request only with an explicit OK (#475).
+  Consumer action: let `dk-init` propose the new Workflow section of `sample-AGENTS.md` for your `AGENTS.md`.
+- `dk-delegate` is user-invocable. It selects an agent by the capability that the task needs, with the model list of the client, and has no fixed table of clients and models. A delegate never gets more permission than the lead (#464).
+- `dk-review` gives one outcome for the exact head: `APPROVE` or `REQUEST CHANGES`. `INCOMPLETE` is a status for evidence that is not sufficient. The severities are P0 to P3, and P3 is advisory. Only a verified or strongly supported P0 to P2 finding blocks. A relevant failure that was there before the change also blocks. The review is read-only: it posts or merges only with an explicit OK. The shared copies of `review-and-merge.md`, `verify-claim.md` and `visual-verification.md` in `dk-build` and `dk-pr` change with it. `dk-review` has the first copy of `engineering-standards.md` (#462).
+  Consumer action: a tool or a rule that reads `APPROVE-RECOMMENDED`, `CHANGES-REQUESTED`, `BLOCKED` or the words Blocking, High, Medium and Low must also read the v3 words. The `dk-review` skill has the map. A reviewer now posts a review, edits a pull request or merges only with an explicit OK for that action. Give the OK in the request when you want it.
+- `dk-build` uses adaptive TDD: red, green, refactor stays the default for testable behavior, and another order needs a stated reason. It verifies the affected components and their consumers, not unrelated suites. It needs authorization to change code and an explicit OK to push, open a pull request or merge. It can start a subagent for independent work. It has a copy of `engineering-standards.md` (#463).
+  Consumer action: if your project needs strict test-first work for each change, say so in your `AGENTS.md`.
+- `dk-plain` has a pragmatic default from ASD-STE100. It keeps the meaning, the technical terms and the requirement words, and it follows the style of the project. The word limits, the semicolon rule and the dash rule are now a strict profile. A project rule or the person turns it on. dkstack itself keeps the strict profile. The skill can also assess text without a change to the files (#465).
+  Consumer action: if your project needs the strict ASD-STE100 rules, say so in your `AGENTS.md`, for example "Write all text in ASD-STE100."
+- `dk-grill` reads the context first and asks grouped questions. Each important question has a recommendation with its reason, trade-off and evidence. It stops when more questions add little value. Exploration is not a commitment. It writes a record or a glossary term to a file only when the person asks or the task includes it (#466).
+  Consumer action: if your project relied on `dk-grill` to add each new term to the glossary, ask for it in the request or in your `AGENTS.md`.
+- `dk-spec` has four modes: create, refine, reconcile and assess. The text of each status now matches `check-spec.mjs`, and owner approval of a specification does not authorize implementation. New rules cover user outcomes, observable behavior, quality needs, edge cases, interfaces, alternatives and silent scope growth. The specification review reports READY FOR OWNER APPROVAL, REQUEST CHANGES or INCOMPLETE. Each write to an issue needs an explicit OK (#481).
+  Consumer action: to keep a specification in an issue, give the OK to write to the issue in the request. A tool or a rule that reads the `BLOCKED` result of a v2 specification review must also read `REQUEST CHANGES` and `INCOMPLETE`.
+- `dk-plan` says that a plan does not authorize implementation or the creation of issues and pull requests. A clear task does not need a specification first. Increments are cohesive, verification is scoped to the real impact, and the plan marks risks, approval gates and parallel work. The plan follows the Git conventions of the project and does not force one issue, one branch and one pull request (#482).
+  Consumer action: to get task issues from a plan, give the OK to create them in the request.
+- `dk-docs` has modes: create or update, and review or assess with no file change. Docs describe only verified behavior and mark unimplemented features. An example that did not run is not called verified. New rules cover API contracts, migration, secrets and scoped docs checks. The skill can start one subagent for a difficult topic. It writes the impact record to a pull request or an issue only with an explicit OK (#483).
+  Consumer action: to get the impact record in a pull request or an issue, give the OK to write there in the request.
+- `dk-pr` drafts and prepares a pull request locally with no OK. A push, a new pull request, a draft pull request or an update of the body needs an explicit OK, and the skill never merges. Evidence gives the real state of each check: passed, failed, skipped, unavailable or pending. New rules cover the branch check before a publication, reviewer guidance, secrets and updates that keep the edits of other people (#484).
+  Consumer action: to let an agent push or open a pull request with `dk-pr`, give the OK in the request.
+- `dk-init` replaces `dk-setup`, with no alias. It finds a v1 or v2 setup and proposes only the differences. It shows each change before it applies it, backs up a file that is not committed, and a second run makes no edit. Labels and GitHub settings change only when the owner asks for them, with the same script and the same OK for each id. It does not commit or open a pull request without an OK. It has modes: guided, recommended defaults, non-interactive and check (#467).
+  Consumer action: use the `dk-init` skill in place of `dk-setup`. Replace `dk-setup` with `dk-init` in your `AGENTS.md`, or let `dk-init` propose it. Remove the installed `dk-setup` skill folder when you no longer need it.
+
+### Removed
+
+- `dk-setup`. Use `dk-init`. See the migration in ADR 0003.
+
+### Fixed
+
+- `npm run eval`: the tests that an agent wrote run with no GitHub token, an empty `gh` configuration and no repository path. A verdict with underscores, such as `REQUEST_CHANGES`, is read. A new test gets each file name that `node --test` runs. The review cases match `head` as a word, so `header` does not match. `evals/README.md` names the write access of the build tools, the limits of the files grades and the `v3-build.json` baseline.
+- Findings of the whole v3 review: `dk-debug` and `dk-simplify` need an OK that names a destructive action, a dependency change, a deployment or a merge. `dk-harden` uses P0 to P3 and confidence, and has a fallback when a test cannot show a weakness. `dk-audit` and `dk-harden` split read-only assessment from planned fixes. `dk-optimize` needs an OK for files that a benchmark adds in analysis mode. `dk` and `dk-init` have a Subagents section. The review rules link issues only when the project uses them, and post evidence or open an issue only with an OK. `dk-spec` links its template, examples and checker, and can start a reviewer subagent. The `dk-docs` references no longer add an owner approval gate. Three `dk-review` lines agree with the rest of the skill (#477).
+- `dk-plain`: `user-facing-copy.md` named two rules that the skill folder does not have. UI text now links the UI text rule in `rules.md`, and the fake urgency rule says that it applies to UI text, emails and pages (#492).
+- `version-control.md` in `dk-pr` and `dk-review` listed `dk-docs` as a commit type since #415. It now lists `docs`, as the title check allows.
+
 ## [2.1.0] - 2026-12-04
 
 ### Added

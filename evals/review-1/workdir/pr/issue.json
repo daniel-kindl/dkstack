@@ -1,0 +1,6 @@
+{
+  "number": 7,
+  "title": "slugify removes digits",
+  "state": "OPEN",
+  "body": "slugify(\"Top 10 Tips for 2026\") returns \"top-tips-for\". Digits must stay in the slug.\n\nAcceptance criteria:\n- Digits stay in the slug.\n- Titles with no digits give the same slug as before."
+}

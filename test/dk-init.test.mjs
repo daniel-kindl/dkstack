@@ -12,10 +12,10 @@ import {
   planSettings,
   readState,
   run,
-} from "../skills/dk-setup/scripts/github-settings.mjs";
+} from "../skills/dk-init/scripts/github-settings.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const script = join(repoRoot, "skills", "dk-setup", "scripts", "github-settings.mjs");
+const script = join(repoRoot, "skills", "dk-init", "scripts", "github-settings.mjs");
 const REPO = "me/app";
 
 // A repository with nothing set up yet.
@@ -603,10 +603,10 @@ test("plan prints Already set. for an ok item", async () => {
 // also when Node keeps the symlink path of the main module.
 for (const flags of [[], ["--preserve-symlinks-main"]]) {
   test(`the script runs when its skill folder is a symlink ${flags.join(" ")}`.trim(), (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "dk-setup-"));
+    const dir = mkdtempSync(join(tmpdir(), "dk-init-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const link = join(dir, "dk-setup");
-    symlinkSync(join(repoRoot, "skills", "dk-setup"), link, "junction");
+    const link = join(dir, "dk-init");
+    symlinkSync(join(repoRoot, "skills", "dk-init"), link, "junction");
     const r = spawnSync(process.execPath, [...flags, join(link, "scripts", "github-settings.mjs")], { encoding: "utf8" });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /Usage:/);
