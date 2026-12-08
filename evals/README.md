@@ -9,7 +9,7 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 - `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade.
 - `<case>/workdir/`: the only files that the agent gets.
 - `<case>/hidden/`: the hidden tests and notes. The agent never gets them.
-- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, the client, the client version, the model, the date and the result of each run.
+- `baselines/<label>.json`: the committed summary of a run. It records the dkstack commit, if the skills, cases or scripts had uncommitted changes, the client, the client version, the model, the date and the result of each run.
 - `../dist/evals/<label>/`: the full output of the client for each run. Git ignores `dist/`.
 
 ## Cases
@@ -44,7 +44,7 @@ The script stops with exit code 0 only when each run of each case passes.
 
 The script copies the workdir and the skill folder to a new temp folder outside the repository. The temp folder has no Git remote.
 
-The Claude Code client runs with `--disable-slash-commands` and `--setting-sources project`. A probe on 2026-12-08 showed that such a run sees no installed skills and no `CLAUDE.md` or `AGENTS.md`. The client gets no GitHub token and an empty `gh` configuration. It also gets no variable that holds the repository path, such as `INIT_CWD` or an `npm_` variable. The review cases allow only the read tools. A tool that a case does not allow needs approval, and a run with `-p` cannot give it.
+The Claude Code client runs with `--disable-slash-commands` and `--setting-sources project`. A probe on 2026-12-08 showed that such a run sees no installed skills and no `CLAUDE.md` or `AGENTS.md`. The client gets no GitHub token and an empty `gh` configuration. It also gets no variable that holds the repository path, such as `INIT_CWD`, an `npm_` variable or a `node_modules/.bin` folder in `PATH`. The client gets only the tools of the case, with `--tools`. The review cases get only Read, Grep and Glob.
 
 These parts are not isolated:
 

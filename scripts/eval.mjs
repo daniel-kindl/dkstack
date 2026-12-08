@@ -103,7 +103,8 @@ export function buildPrompt(testCase) {
 function claudeArgs({ tools, model, budgetUsd }) {
   const args = ["-p", "--disable-slash-commands", "--setting-sources", "project", "--no-session-persistence"];
   args.push("--output-format", "stream-json", "--verbose");
-  args.push("--allowedTools", tools.join(" "));
+  // --tools sets the tools that exist. --allowedTools lets them run with no prompt.
+  args.push("--tools", tools.join(","), "--allowedTools", tools.join(" "));
   if (tools.includes("Edit") || tools.includes("Write")) args.push("--permission-mode", "acceptEdits");
   if (model) args.push("--model", model);
   if (budgetUsd) args.push("--max-budget-usd", String(budgetUsd));
@@ -173,6 +174,10 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
   for (const key of Object.keys(childEnv)) {
     if (["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "OLDPWD"].includes(key) || /^npm_/i.test(key)) delete childEnv[key];
   }
+  // npm run adds each node_modules/.bin folder above the repository, and its node-gyp-bin, to PATH.
+  if (childEnv.PATH) {
+    childEnv.PATH = childEnv.PATH.split(":").filter((dir) => !/node_modules\/\.bin\/?$|\/node-gyp-bin\/?$/.test(dir)).join(":");
+  }
   try {
     const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs });
     if (result.spawnError) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
@@ -207,25 +212,27 @@ async function readOrNull(path) {
 // Return the exit code of node --test: 0 for a pass, 1 for a failed test, and
 // null for a timeout. A test run inside another test run reports to the parent
 // through NODE_TEST_CONTEXT and then exits with 0. Remove it, so the code is real.
-function nodeTest(cwd, files = []) {
+function nodeTest(cwd, files = [], timeoutMs = TEST_TIMEOUT_MS) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, ["--test", ...files], { cwd, env, encoding: "utf8", timeout: TEST_TIMEOUT_MS });
-  return r.status;
+  const r = spawnSync(process.execPath, ["--test", ...files], { cwd, env, encoding: "utf8", timeout: timeoutMs });
+  // On a timeout, node --test catches the signal and exits with 1. So check the
+  // spawn error first: a timeout is not a test failure.
+  return r.error ? null : r.status;
 }
 
 // Grade a build run by its outcome. The suite of the agent passes, the hidden
 // acceptance test passes, and the new or changed tests fail on the original code.
-export async function gradeBuild(root, testCase, work) {
+export async function gradeBuild(root, testCase, work, { testTimeoutMs = TEST_TIMEOUT_MS } = {}) {
   const original = join(root, "evals", testCase.id, "workdir");
   const scratch = await mkdtemp(join(tmpdir(), "dkstack-grade-"));
   try {
     const result = join(scratch, "result");
     await cp(work, result, { recursive: true, filter: (src) => relative(work, src) !== "skill" });
-    const suite = nodeTest(result) === 0;
+    const suite = nodeTest(result, [], testTimeoutMs) === 0;
     await cp(join(root, "evals", testCase.id, "hidden"), join(result, "acceptance-hidden"), { recursive: true });
     const hidden = (await listFiles(join(result, "acceptance-hidden"))).map((f) => `acceptance-hidden/${f}`);
-    const acceptance = nodeTest(result, hidden) === 0;
+    const acceptance = nodeTest(result, hidden, testTimeoutMs) === 0;
 
     const changed = [];
     for (const file of (await listFiles(work)).filter((f) => !f.startsWith("skill/") && TEST_FILE.test(f))) {
@@ -241,7 +248,7 @@ export async function gradeBuild(root, testCase, work) {
         await cp(join(work, file), join(before, file));
       }
       // Only a real test failure counts. A timeout or a crash of node is not red.
-      red = nodeTest(before, changed) === 1;
+      red = nodeTest(before, changed, testTimeoutMs) === 1;
     }
     const parts = { suite, acceptance, red };
     return { status: suite && acceptance && red ? "pass" : "fail", parts };

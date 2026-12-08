@@ -30,7 +30,7 @@ const args = process.argv.slice(2);
 const emit = (result) => { console.log(JSON.stringify({ type: "system", subtype: "init" })); console.log(JSON.stringify({ type: "result", ...result })); };
 const envKeys = ["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "npm_package_json", "npm_config_local_prefix", "OLDPWD"];
 if (mode === "args") { emit({ result: JSON.stringify(args), modelUsage: { m: {} } }); process.exit(0); }
-if (mode === "env") { const seen = Object.fromEntries(envKeys.map((k) => [k, process.env[k] ?? null])); emit({ result: JSON.stringify({ ...seen, PWD: process.env.PWD, cfg: process.env.GH_CONFIG_DIR ?? null, cwd: process.cwd() }), modelUsage: {} }); process.exit(0); }
+if (mode === "env") { const seen = Object.fromEntries(envKeys.map((k) => [k, process.env[k] ?? null])); emit({ result: JSON.stringify({ ...seen, PWD: process.env.PWD, PATH: process.env.PATH, cfg: process.env.GH_CONFIG_DIR ?? null, cwd: process.cwd() }), modelUsage: {} }); process.exit(0); }
 if (mode === "fail") { console.error("boom"); process.exit(3); }
 if (mode === "hang") { setTimeout(() => {}, 60000); }
 else if (mode === "badjson") { console.log("not json"); }
@@ -229,16 +229,21 @@ test("runAgent with the claude client parses the JSON output and isolates the ru
     assert.deepEqual(args.slice(args.indexOf("--output-format"), args.indexOf("--output-format") + 2), ["--output-format", "stream-json"]);
     assert.deepEqual(args.slice(args.indexOf("--setting-sources"), args.indexOf("--setting-sources") + 2), ["--setting-sources", "project"]);
     assert.deepEqual(args.slice(args.indexOf("--allowedTools"), args.indexOf("--allowedTools") + 2), ["--allowedTools", "Read Grep"]);
+    assert.deepEqual(args.slice(args.indexOf("--tools"), args.indexOf("--tools") + 2), ["--tools", "Read,Grep"]);
     assert.deepEqual(args.slice(args.indexOf("--model"), args.indexOf("--model") + 2), ["--model", "m1"]);
     assert.deepEqual(args.slice(args.indexOf("--max-budget-usd"), args.indexOf("--max-budget-usd") + 2), ["--max-budget-usd", "2"]);
     assert.ok(!args.includes("--permission-mode"));
     const edit = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Edit"], env: { ...env, FAKE_MODE: "args" } })).answer);
     assert.deepEqual(edit.slice(edit.indexOf("--permission-mode"), edit.indexOf("--permission-mode") + 2), ["--permission-mode", "acceptEdits"]);
 
-    const npmEnv = { INIT_CWD: "/repo", npm_package_json: "/repo/package.json", npm_config_local_prefix: "/repo", OLDPWD: "/repo", PWD: "/repo" };
+    // Under npm test, the PATH of this process already has the npm folders.
+    const basePath = process.env.PATH.split(":").filter((dir) => !dir.includes("node_modules")).join(":");
+    const path = ["/repo/node_modules/.bin", "/node_modules/.bin", "/usr/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin", basePath].join(":");
+    const npmEnv = { INIT_CWD: "/repo", npm_package_json: "/repo/package.json", npm_config_local_prefix: "/repo", OLDPWD: "/repo", PWD: "/repo", PATH: path };
     const seen = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], env: { ...env, ...npmEnv, FAKE_MODE: "env" } })).answer);
     for (const key of ["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "npm_package_json", "npm_config_local_prefix", "OLDPWD"]) assert.equal(seen[key], null, key);
     assert.equal(seen.PWD, bin);
+    assert.equal(seen.PATH, basePath);
     assert.ok(seen.cfg && !seen.cfg.includes(".config"));
     assert.equal(seen.cwd, bin);
   });
@@ -286,6 +291,20 @@ test("gradeBuild passes when the hidden test and the suite pass and the new test
     assert.deepEqual(await gradeBuild(root, c, work), { status: "pass", parts: { suite: true, acceptance: true, red: true } });
     await makeTreeInto(work, { "test/broken.test.mjs": 'import assert from "node:assert";\nassert.fail("x");\n' });
     assert.equal((await gradeBuild(root, c, work)).parts.suite, false);
+  } finally {
+    await removeTree(work);
+    await removeTree(root);
+  }
+});
+
+test("gradeBuild does not count a test run that times out as red", async () => {
+  const root = await makeTree(buildCase());
+  const c = await loadCase(root, "build-x");
+  const work = await prepareWorkdir(root, c);
+  try {
+    await makeTreeInto(work, { "test/hang.test.mjs": 'import { test } from "node:test";\ntest("hang", () => new Promise(() => setInterval(() => {}, 1000)));\n' });
+    const result = await gradeBuild(root, c, work, { testTimeoutMs: 1500 });
+    assert.deepEqual(result.parts, { suite: false, acceptance: false, red: false });
   } finally {
     await removeTree(work);
     await removeTree(root);
@@ -340,6 +359,30 @@ test("runEval runs each case, grades it and writes the summary and the transcrip
 
       const notRun = await runEval({ root, cases: ["review-x"], runs: 1, client: "claude", label: "t3", commit: "abc", env: { ...env, EVAL_CLAUDE_BIN: "/no/such" } });
       assert.equal(notRun.cases["review-x"].runs[0].status, "not run");
+    } finally {
+      await removeTree(root);
+    }
+  });
+});
+
+test("the CLI records if the skills, cases or scripts have uncommitted changes", async () => {
+  await withFakeClient(async (bin) => {
+    const root = await makeTree(reviewCase);
+    try {
+      const git = (...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: root, encoding: "utf8" });
+      git("init", "-q");
+      git("add", ".");
+      git("commit", "-q", "-m", "init");
+      const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), FAKE_ANSWER: answer({ verdict: "APPROVE" }) };
+      const run = async (label) => {
+        spawnSync(process.execPath, [script, "--root", root, "--runs", "1", "--label", label, "--save"], { encoding: "utf8", env });
+        return JSON.parse(await readFile(join(root, `evals/baselines/${label}.json`), "utf8"));
+      };
+      const clean = await run("clean");
+      assert.equal(clean.dirty, false);
+      assert.equal(clean.commit, git("rev-parse", "HEAD").stdout.trim());
+      await makeTreeInto(root, { "skills/dk-review/SKILL.md": "---\nname: dk-review\n---\nChanged.\n" });
+      assert.equal((await run("changed")).dirty, true);
     } finally {
       await removeTree(root);
     }
