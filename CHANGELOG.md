@@ -31,6 +31,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `dk-pr` drafts and prepares a pull request locally with no OK. A push, a new pull request, a draft pull request or an update of the body needs an explicit OK, and the skill never merges. Evidence gives the real state of each check: passed, failed, skipped, unavailable or pending. New rules cover the branch check before a publication, reviewer guidance, secrets and updates that keep the edits of other people (#484).
   Consumer action: to let an agent push or open a pull request with `dk-pr`, give the OK in the request.
 
+### Fixed
+
+- `version-control.md` in `dk-pr` and `dk-review` listed `dk-docs` as a commit type since #415. It now lists `docs`, as the title check allows.
+
 ## [2.1.0] - 2026-12-04
 
 ### Added
