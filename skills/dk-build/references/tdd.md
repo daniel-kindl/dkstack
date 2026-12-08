@@ -36,4 +36,6 @@ TDD applies to new behavior, changed behavior and bug fixes. A refactor keeps be
 
 Formatting, documentation and mechanical changes do not need a failing test. A mechanical change is a rename or a move that a tool does, with no change in behavior. Run the checks that apply to them. You can write a spike to explore a solution. Do not merge spike code without tests. Test generated code through its consumer or test the generator.
 
+Some work needs another order. Examples are exploratory UI work, generated code, infrastructure and code that needs hardware. Use the order that the work needs, and state the reason. Add the tests as soon as the behavior is clear.
+
 When you cannot do a test-first red step, state the constraint and the verification that ran in the pull request. Do not call that work TDD. Do not claim that a check passed unless it ran. Existing code without tests does not permit new behavior without tests.
