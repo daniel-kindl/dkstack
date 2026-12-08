@@ -1,6 +1,6 @@
 {
   "name": "dkstack",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Installable skills for AI coding agents, from the question to the pull request.",
   "private": true,
   "repository": {
