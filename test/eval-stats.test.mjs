@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFile } from "node:fs/promises";
-import { makeTree, removeTree } from "./helpers.mjs";
+import { makeTree, removeTree, readFile } from "./helpers.mjs";
 import {
   wilson,
   rng,
@@ -243,9 +243,10 @@ test("decide in superiority mode accepts only a lower bound above zero", () => {
 });
 
 test("report compares each skill arm with the placebo and gives a holdout section", () => {
-  const exp = { ...experiment({ a: { split: "holdout", arms: { none: arm(["fail"]), skill: arm(["pass"]), generic: arm(["fail"]) } } }), arms: ["none", "skill", "generic"] };
+  const exp = { ...experiment({ a: { split: "holdout", skill: "dk-x", arms: { none: arm(["fail"]), skill: arm(["pass"]), generic: arm(["fail"]) } } }), arms: ["none", "skill", "generic"] };
   const text = report(exp, { iters: 20 });
   assert.match(text, /Difference: skill minus generic/);
+  assert.match(text, /Mean difference by skill: dk-x 1\.00/);
   assert.match(text, /Holdout cases only/);
 });
 
@@ -257,6 +258,45 @@ test("the gate CLI reads --superiority and --split", async () => {
     await writeFile(file, JSON.stringify(exp));
     const r = spawnSync(process.execPath, [script, "gate", "--base", `${file}:none`, "--candidate", `${file}:skill`, "--superiority", "--split", "holdout", "--iters", "20"], { encoding: "utf8" });
     assert.equal(r.status, 3, r.stdout + r.stderr);
+  } finally {
+    await removeTree(dir);
+  }
+});
+
+test("blind writes packets in a seeded random order and unblind counts the preferences by arm", async () => {
+  const { blind, unblind } = await import("../scripts/eval-stats.mjs");
+  const dir = await makeTree({
+    "experiment.json": JSON.stringify({ label: "x", arms: ["none", "skill"], cases: { c: { arms: { none: { runs: [{ run: 1 }, { run: 2 }] }, skill: { runs: [{ run: 1 }] } } } } }),
+    "c/none-1.answer.txt": "answer N1",
+    "c/none-1.diff": "diff N1",
+    "c/none-2.answer.txt": "answer N2",
+    "c/skill-1.answer.txt": "answer S1",
+    "c/skill-1.diff": "diff S1",
+  });
+  try {
+    const { packets, key } = await blind(dir, { a: "none", b: "skill", seed: 3 });
+    // Only run 1 has both arms.
+    assert.equal(packets.length, 1);
+    assert.match(packets[0].text, /Solution X/);
+    assert.match(packets[0].text, /answer N1/);
+    assert.match(packets[0].text, /diff S1/);
+    assert.doesNotMatch(packets[0].text, /none|skill/);
+    const xIsSkill = key[packets[0].id].X === "skill";
+    const scores = { [packets[0].id]: "X" };
+    const u = unblind(key, scores);
+    assert.deepEqual(u, { skill: xIsSkill ? 1 : 0, none: xIsSkill ? 0 : 1, tie: 0, p: 1 });
+    assert.deepEqual(unblind(key, { [packets[0].id]: "tie" }), { skill: 0, none: 0, tie: 1, p: 1 });
+    assert.throws(() => unblind(key, { [packets[0].id]: "Q" }), /bad score/);
+    const cli = spawnSync(process.execPath, [script, "blind", dir, "--a", "none", "--b", "skill"], { encoding: "utf8" });
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.match(cli.stdout, /1 packet/);
+    const keyFile = join(dir, "blind-none-skill.key.json");
+    const scoreFile = join(dir, "scores.json");
+    const k = JSON.parse(await readFile(keyFile, "utf8"));
+    await writeFile(scoreFile, JSON.stringify({ [Object.keys(k)[0]]: "Y" }));
+    const un = spawnSync(process.execPath, [script, "unblind", keyFile, scoreFile], { encoding: "utf8" });
+    assert.equal(un.status, 0, un.stderr);
+    assert.match(un.stdout, /"tie": 0/);
   } finally {
     await removeTree(dir);
   }

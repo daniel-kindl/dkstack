@@ -10,7 +10,8 @@
 // A run that did not pass is a failure, also an error or an ungraded run. A
 // NOT RUN run is left out. So an arm cannot look better because it crashed.
 
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // The Wilson score interval of k passes in n runs.
@@ -103,7 +104,7 @@ export function pairCases(base, cand, part, split) {
   for (const id of ids) {
     const b = sideRuns(base.exp, base.arm, id, part);
     const c = sideRuns(cand.exp, cand.arm, id, part);
-    if (b?.length && c?.length) pairs.push({ id, category: base.exp.cases[id].category ?? null, base: b, cand: c });
+    if (b?.length && c?.length) pairs.push({ id, category: base.exp.cases[id].category ?? null, skill: base.exp.cases[id].skill ?? null, base: b, cand: c });
   }
   return pairs;
 }
@@ -160,7 +161,7 @@ export function compare(base, cand, { iters = 2000, seed = 1, part, split, alpha
   const cases = pairs.map((p) => {
     const b = { pass: p.base.reduce((s, r) => s + r.pass, 0), n: p.base.length };
     const c = { pass: p.cand.reduce((s, r) => s + r.pass, 0), n: p.cand.length };
-    return { id: p.id, category: p.category, base: b, cand: c, diff: c.pass / c.n - b.pass / b.n, pWorse: fisherWorse(b.pass, b.n, c.pass, c.n) };
+    return { id: p.id, category: p.category, skill: p.skill, base: b, cand: c, diff: c.pass / c.n - b.pass / b.n, pWorse: fisherWorse(b.pass, b.n, c.pass, c.n) };
   });
   holm(cases.map((c) => c.pWorse)).forEach((p, i) => (cases[i].pAdjusted = p));
   const better = cases.filter((c) => c.diff > 0).length;
@@ -277,9 +278,58 @@ function diffSection(exp, baseArm, arm, title, opts) {
   lines.push(`- Regressions (one-sided Fisher, Holm, p <= 0.05): ${c.regressions.map((r) => r.id).join(", ") || "none"}.`);
   const cats = [...new Set(c.cases.map((x) => x.category ?? "none"))].sort();
   lines.push(`- Mean difference by category: ${cats.map((cat) => `${cat} ${fmt(mean(c.cases.filter((x) => (x.category ?? "none") === cat).map((x) => x.diff)))}`).join(", ")}.`);
+  const skills = [...new Set(c.cases.map((x) => x.skill ?? "set"))].sort();
+  lines.push(`- Mean difference by skill: ${skills.map((sk) => `${sk} ${fmt(mean(c.cases.filter((x) => (x.skill ?? "set") === sk).map((x) => x.diff)))}`).join(", ")}.`);
   lines.push(`- Gate (non-inferiority): ${d.decision}. ${d.reasons.join(" ")}`);
   lines.push(`- Gate (superiority): ${decide(c, { ...opts, superiority: true }).decision}.`, "");
   return lines;
+}
+
+// Words that name an arm or a skill. Blind packets replace them, but the style
+// of an answer can still show its arm.
+const REDACT = /\bdk(-[a-z]+)?\b|\bskills?\b\/?|SKILL\.md|\bdkstack\b/gi;
+const readText = (path) => readFile(path, "utf8").catch(() => "");
+
+// Make blind pairs: for each case and run with an answer in arm a and in arm b,
+// one packet with the two solutions as X and Y in a seeded random order.
+export async function blind(dir, { a, b, seed = 1 }) {
+  const exp = JSON.parse(await readFile(join(dir, "experiment.json"), "utf8"));
+  const rand = rng(seed);
+  const packets = [];
+  const key = {};
+  for (const id of Object.keys(exp.cases).sort()) {
+    const runsOf = (arm) => new Set((exp.cases[id].arms?.[arm]?.runs ?? []).map((r) => r.run));
+    const inB = runsOf(b);
+    for (const run of [...runsOf(a)].filter((r) => inB.has(r)).sort((x, y) => x - y)) {
+      const sol = {};
+      for (const arm of [a, b]) {
+        const stem = join(dir, id, `${arm.replace(":", "-")}-${run}`);
+        sol[arm] = { answer: await readText(`${stem}.answer.txt`), diff: await readText(`${stem}.diff`) };
+      }
+      if (!sol[a].answer || !sol[b].answer) continue;
+      const flip = rand() < 0.5;
+      const pid = `p${String(packets.length + 1).padStart(3, "0")}`;
+      key[pid] = { case: id, run, X: flip ? b : a, Y: flip ? a : b };
+      const part = (label, arm) => [`## Solution ${label}`, "", "### Answer", "", sol[arm].answer.replace(REDACT, "[redacted]"), "", "### Diff", "", sol[arm].diff.replace(REDACT, "[redacted]") || "(no change)", ""];
+      const text = [`# Packet ${pid}: case ${id}`, "", ...part("X", key[pid].X), ...part("Y", key[pid].Y)].join("\n");
+      packets.push({ id: pid, text });
+    }
+  }
+  return { packets, key };
+}
+
+// Count the preferences of the reviewers by arm. A score is X, Y or tie.
+export function unblind(key, scores) {
+  const arms = Object.values(key)[0] ? [key[Object.keys(key)[0]].X, key[Object.keys(key)[0]].Y] : [];
+  const out = Object.fromEntries(arms.map((a) => [a, 0]));
+  out.tie = 0;
+  for (const [pid, score] of Object.entries(scores)) {
+    if (score === "tie") out.tie++;
+    else if (score === "X" || score === "Y") out[key[pid][score]]++;
+    else throw new Error(`bad score "${score}" for ${pid}`);
+  }
+  out.p = binomTwoSided(out[arms[0]], out[arms[0]] + out[arms[1]]);
+  return out;
 }
 
 const USAGE = `Usage:
@@ -287,6 +337,8 @@ const USAGE = `Usage:
   node scripts/eval-stats.mjs gate --base <file.json[:arm]> --candidate <file.json[:arm]>
     [--margin <0..1>] [--max-cost-ratio <x>] [--part <name>] [--split dev|holdout] [--superiority]
     [--iters <n>] [--seed <n>]
+  node scripts/eval-stats.mjs blind <dist/evals/label> --a <arm> --b <arm> [--seed <n>]
+  node scripts/eval-stats.mjs unblind <key.json> <scores.json>
 Gate exit codes: 0 ACCEPT, 1 REJECT, 3 INCONCLUSIVE, 2 usage error.`;
 
 function parseOptions(argv) {
@@ -294,12 +346,12 @@ function parseOptions(argv) {
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    const key = { "--base": "base", "--candidate": "candidate", "--margin": "margin", "--max-cost-ratio": "maxCostRatio", "--part": "part", "--split": "split", "--iters": "iters", "--seed": "seed" }[arg];
+    const key = { "--a": "a", "--b": "b", "--base": "base", "--candidate": "candidate", "--margin": "margin", "--max-cost-ratio": "maxCostRatio", "--part": "part", "--split": "split", "--iters": "iters", "--seed": "seed" }[arg];
     if (arg === "--superiority") opts.superiority = true;
     else if (key) {
       if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
       const v = argv[++i];
-      opts[key] = ["base", "candidate", "part", "split"].includes(key) ? v : Number(v);
+      opts[key] = ["a", "b", "base", "candidate", "part", "split"].includes(key) ? v : Number(v);
     } else if (arg.startsWith("--")) throw new Error(`unknown argument ${arg}`);
     else rest.push(arg);
   }
@@ -313,6 +365,20 @@ async function main(argv) {
     if (command === "report" && rest.length === 1) {
       const exp = JSON.parse(await readFile(rest[0], "utf8"));
       console.log(report(exp, opts));
+      return 0;
+    }
+    if (command === "blind" && rest.length === 1 && opts.a && opts.b) {
+      const { packets, key } = await blind(rest[0], opts);
+      const out = join(rest[0], `blind-${opts.a}-${opts.b}`.replace(/:/g, "-"));
+      await mkdir(out, { recursive: true });
+      for (const p of packets) await writeFile(join(out, `${p.id}.md`), p.text);
+      await writeFile(`${out}.key.json`, JSON.stringify(key, null, 2) + "\n");
+      console.log(`${packets.length} packet(s) in ${out}. Keep ${out}.key.json from the reviewers.`);
+      return 0;
+    }
+    if (command === "unblind" && rest.length === 2) {
+      const result = unblind(JSON.parse(await readFile(rest[0], "utf8")), JSON.parse(await readFile(rest[1], "utf8")));
+      console.log(JSON.stringify(result, null, 2));
       return 0;
     }
     if (command === "gate" && opts.base && opts.candidate) {
