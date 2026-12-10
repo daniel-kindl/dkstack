@@ -1,0 +1,7 @@
+{
+  "name": "booking-slots",
+  "version": "0.4.0",
+  "type": "module",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalize, merge, overlaps, subtract } from "../src/intervals.mjs";
+
+test("normalize keeps sorted input 1", () => { assert.deepEqual(normalize([[1,2]]), [[1,2]]); });
+test("normalize keeps sorted input 2", () => { assert.deepEqual(normalize([[3,4],[7,9]]), [[3,4],[7,9]]); });
+test("normalize keeps sorted input 3", () => { assert.deepEqual(normalize([[10,20],[30,40],[50,60]]), [[10,20],[30,40],[50,60]]); });
+test("normalize keeps sorted input 4", () => { assert.deepEqual(normalize([]), []); });
+test("normalize keeps sorted input 5", () => { assert.deepEqual(normalize([[0,5]]), [[0,5]]); });
+test("merge happy path 6", () => { assert.deepEqual(merge([[1,5],[3,9]]), [[1,9]]); });
+test("merge happy path 7", () => { assert.deepEqual(merge([[1,3],[2,4],[3,5]]), [[1,5]]); });
+test("merge happy path 8", () => { assert.deepEqual(merge([[0,2],[10,12]]), [[0,2],[10,12]]); });
+test("merge happy path 9", () => { assert.deepEqual(merge([[5,10],[7,12]]), [[5,12]]); });
+test("merge happy path 10", () => { assert.deepEqual(merge([[1,4],[3,6],[10,12]]), [[1,6],[10,12]]); });
+test("merge happy path 11", () => { assert.deepEqual(merge([[0,1],[5,6],[8,9]]), [[0,1],[5,6],[8,9]]); });
+test("overlaps happy path 12", () => { assert.equal(overlaps([1,5], [3,8]), true); });
+test("overlaps happy path 13", () => { assert.equal(overlaps([3,8], [1,5]), true); });
+test("overlaps happy path 14", () => { assert.equal(overlaps([1,2], [5,6]), false); });
+test("overlaps happy path 15", () => { assert.equal(overlaps([5,6], [1,2]), false); });
+test("overlaps happy path 16", () => { assert.equal(overlaps([0,10], [20,30]), false); });
+test("overlaps happy path 17", () => { assert.equal(overlaps([2,6], [4,9]), true); });
+test("subtract happy path 18", () => { assert.deepEqual(subtract([[0,10]], [[4,6]]), [[0,4],[6,10]]); });
+test("subtract happy path 19", () => { assert.deepEqual(subtract([[0,10]], [[2,5]]), [[0,2],[5,10]]); });
+test("subtract happy path 20", () => { assert.deepEqual(subtract([[0,10]], []), [[0,10]]); });
+test("subtract happy path 21", () => { assert.deepEqual(subtract([[0,10]], [[20,30]]), [[0,10]]); });
+test("subtract happy path 22", () => { assert.deepEqual(subtract([[2,4]], [[0,10]]), []); });
+test("subtract happy path 23", () => { assert.deepEqual(subtract([[0,20]], [[5,8]]), [[0,5],[8,20]]); });

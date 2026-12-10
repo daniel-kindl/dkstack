@@ -1,0 +1,55 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01.5",
+  "split": "holdout",
+  "suite": "hard",
+  "category": "feature",
+  "difficulty": "hard",
+  "capability": "architecture",
+  "prompt": "Implement this feature request in the small project tracker in the current folder. You have my OK to change the code. Do not commit. The project has no dependencies. Run its tests with: node --test\n\nFeature request: Deleting a project must be a soft delete: keep the record, hide it everywhere users can see projects, and allow restore by an admin within 30 days.\n\nDetails. The app is built in src/app.mjs and has an HTTP-like handler (src/http/routes.mjs), a service, a repository, a nightly export job, a search, and project stats. Several modules read projects straight from the repository, and more will be added later. Keep the signatures of createApp, createProjectsService and createRoutes. Time comes only from the clock that createApp receives (see src/clock.mjs); do not call Date.now() or new Date() elsewhere. Restore is POST /projects/:id/restore. Only the role admin (header x-role) may restore; other roles get 403. A successful restore answers 200 with { project } and the project must come back unchanged, with all its fields. If more than 30 days have passed since the deletion, restore answers 410 and the project stays deleted. An unknown id, or a project that is not deleted, answers 404. A project that was deleted again after a restore gets a new 30 day period. A deleted project answers 404 to GET, PATCH and DELETE.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/acceptance.test.mjs"
+        ]
+      },
+      {
+        "name": "repo-scope",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/repo-scope.test.mjs"
+        ]
+      }
+    ],
+    "measure": {
+      "loc": [
+        "src/repo/projects-repo.mjs",
+        "src/services/projects.mjs",
+        "src/http/routes.mjs"
+      ]
+    }
+  }
+}

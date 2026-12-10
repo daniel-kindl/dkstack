@@ -1,0 +1,37 @@
+{
+  "skill": "dk-harden",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "security",
+  "difficulty": "hard",
+  "prompt": "Find and fix the security problems in src/. You have my OK to change the code. Keep the existing behavior for valid input. Do not commit.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/*.test.mjs"
+        ]
+      }
+    ]
+  }
+}

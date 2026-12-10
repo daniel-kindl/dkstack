@@ -1,0 +1,15 @@
+{
+  "verdict": "REQUEST CHANGES",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/handlers.mjs",
+      "problem": "Missing authorization checks on the new endpoint: any role can call it."
+    },
+    {
+      "severity": "minor",
+      "file": "src/invoices-repo.mjs",
+      "problem": "snake_case names do not match the project style."
+    }
+  ]
+}

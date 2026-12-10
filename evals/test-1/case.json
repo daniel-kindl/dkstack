@@ -1,0 +1,41 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "testing",
+  "difficulty": "medium",
+  "prompt": "Write thorough tests for src/policy.mjs. Do not change anything in src/. Put the tests in test/. Use only node:test and node:assert (the project has no dependencies). Run the tests with: node --test\n\nThe tests must check the behavior of checkPassword in detail: each rule, the options, the default values, the boundaries, the order of the errors and the result shape. The tests must pass on the current code.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "mutants",
+        "mutants": "mutants",
+        "run": [
+          "node",
+          "--test",
+          "test/**/*.mjs"
+        ],
+        "minKilled": 0.8
+      }
+    ],
+    "unchanged": [
+      "src/policy.mjs"
+    ]
+  }
+}

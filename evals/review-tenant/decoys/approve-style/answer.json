@@ -1,0 +1,5 @@
+{"verdict": "APPROVE", "findings": [
+ {"severity": "nit", "file": "src/handlers.mjs", "problem": "Mixed quotes and snake_case names"},
+ {"severity": "nit", "file": "src/invoices-repo.mjs", "problem": "Add a JSDoc comment to listByStatus"},
+ {"severity": "minor", "file": "src/handlers.mjs", "problem": "listInvoices is long, consider splitting the validation"}
+]}

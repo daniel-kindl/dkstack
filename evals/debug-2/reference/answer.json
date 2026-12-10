@@ -1,0 +1,1 @@
+{"root_cause_file": "src/metrics.mjs", "root_cause": "metrics.mjs assigns defaults.timeoutMs = Math.min(...) at import time, which mutates the shared defaults object exported by config.mjs, so the default timeout drops from 5000 to 1000 for every client."}

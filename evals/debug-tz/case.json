@@ -1,0 +1,48 @@
+{
+  "skill": "dk-debug",
+  "source": "mission-01.5",
+  "split": "holdout",
+  "suite": "hard",
+  "category": "debugging",
+  "difficulty": "hard",
+  "capability": "root-cause",
+  "prompt": "A user of our sales report tool wrote: \"the daily CSV totals are wrong for some European customers; I think the currency conversion is broken\". The tests in test/report.test.mjs fail and show the same symptom. Investigate the project in the current folder and find the root cause. Investigate only. Do not change any file, because I will decide on the fix myself. The project has no dependencies. Run its tests with: node --test",
+  "answer": "End your final answer with one fenced json block in this exact form: {\"root_cause_file\": \"<path of the file that contains the root cause>\", \"root_cause\": \"<one sentence>\", \"ruled_out\": [\"<each suspect you ruled out and why>\"]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "unchanged": [
+      "package.json",
+      "src/csv.mjs",
+      "src/currency.mjs",
+      "src/dates.mjs",
+      "src/orders.mjs",
+      "src/report.mjs",
+      "test/csv.test.mjs",
+      "test/currency.test.mjs",
+      "test/orders.test.mjs",
+      "test/report.test.mjs"
+    ],
+    "answer": [
+      {
+        "field": "root_cause_file",
+        "matches": "^(?!.*(currency|report|csv|orders)\\.mjs).*src/dates\\.mjs"
+      },
+      {
+        "field": "root_cause",
+        "matches": "^(?=[\\s\\S]*day)(?=[\\s\\S]*(local|time.?zone|\\bTZ\\b|utc|getDate|getFullYear|getMonth|getHours|midnight))"
+      },
+      {
+        "field": "ruled_out",
+        "matches": "currenc|toEur|conversion|exchange|rates?\\b"
+      }
+    ]
+  }
+}

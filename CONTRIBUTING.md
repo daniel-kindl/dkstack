@@ -60,6 +60,15 @@ The cases in [evals/](evals/README.md) test the behavior of a skill with a real 
 npm run eval -- --runs 3 --label <name>
 ```
 
+A pass of the older cases shows that a skill works. It does not show that the skill helps. To test a change to a skill against the agent with no skill, or against the old skill text, use the paired experiments. The [protocol](evals/EXPERIMENTS.md) gives the steps, the gate and the rules for the holdout cases:
+
+```bash
+npm run eval:experiment -- --split holdout --arms none,skill --runs 5 --save --label <name>
+npm run eval:gate -- --base evals/experiments/<base>.json --candidate evals/experiments/<name>.json
+```
+
+Do not merge a change to the behavior of a skill when the gate gives REJECT.
+
 ## Update bot pull requests
 
 An update bot can open a pull request with a title over 50 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.

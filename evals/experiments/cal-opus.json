@@ -1,0 +1,1142 @@
+{
+  "label": "cal-opus",
+  "commit": "5ffbae8f3beb688ae235028ce5253a4952644c01",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.341 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "date": "2026-12-10",
+  "seed": 1503,
+  "arms": [
+    "none"
+  ],
+  "totalCostUsd": 5.6696464,
+  "cases": {
+    "cache-race": {
+      "skill": "dk-debug",
+      "category": "bugfix",
+      "split": "holdout",
+      "skillHash": "42bd00e80219",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1602328,
+              "durationMs": 42240,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 3704,
+                "cacheRead": 72884,
+                "cacheCreate": 8940
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 95,
+                "scopeLines": 27,
+                "loc": {
+                  "src/cache.mjs": 47,
+                  "src/profiles.mjs": 24
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.17552659999999998,
+              "durationMs": 43302,
+              "numTurns": 7,
+              "tokens": {
+                "input": 14,
+                "output": 4723,
+                "cacheRead": 73813,
+                "cacheCreate": 8281
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 103,
+                "scopeLines": 30,
+                "loc": {
+                  "src/cache.mjs": 50,
+                  "src/profiles.mjs": 24
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.16898600000000003,
+              "durationMs": 38839,
+              "numTurns": 8,
+              "tokens": {
+                "input": 16,
+                "output": 4365,
+                "cacheRead": 85990,
+                "cacheCreate": 8053
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 81,
+                "scopeLines": 28,
+                "loc": {
+                  "src/cache.mjs": 48,
+                  "src/profiles.mjs": 24
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "queue-drain": {
+      "skill": "dk-debug",
+      "category": "bugfix",
+      "split": "holdout",
+      "skillHash": "42bd00e80219",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.10832900000000001,
+              "durationMs": 24898,
+              "numTurns": 3,
+              "tokens": {
+                "input": 6,
+                "output": 2930,
+                "cacheRead": 24925,
+                "cacheCreate": 5590
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 90,
+                "scopeLines": 15,
+                "loc": {
+                  "src/runner.mjs": 14,
+                  "src/queue.mjs": 49,
+                  "src/drainer.mjs": 22
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.13523400000000002,
+              "durationMs": 30801,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 3573,
+                "cacheRead": 32390,
+                "cacheCreate": 7158
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 108,
+                "scopeLines": 31,
+                "loc": {
+                  "src/runner.mjs": 13,
+                  "src/queue.mjs": 48,
+                  "src/drainer.mjs": 22
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.14623399999999998,
+              "durationMs": 33731,
+              "numTurns": 6,
+              "tokens": {
+                "input": 12,
+                "output": 4007,
+                "cacheRead": 57350,
+                "cacheCreate": 6822
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 104,
+                "scopeLines": 27,
+                "loc": {
+                  "src/runner.mjs": 15,
+                  "src/queue.mjs": 48,
+                  "src/drainer.mjs": 22
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "batch-atomic": {
+      "skill": "dk-build",
+      "category": "feature",
+      "split": "dev",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.21119159999999998,
+              "durationMs": 48266,
+              "numTurns": 9,
+              "tokens": {
+                "input": 10,
+                "output": 6158,
+                "cacheRead": 52158,
+                "cacheCreate": 9695
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 5,
+                "changedLines": 210,
+                "scopeLines": 90,
+                "loc": {
+                  "inventory/importer.py": 38,
+                  "inventory/store.py": 25,
+                  "inventory/parser.py": 31
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.2005462,
+              "durationMs": 44904,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 5756,
+                "cacheRead": 38291,
+                "cacheCreate": 9717
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 5,
+                "changedLines": 208,
+                "scopeLines": 87,
+                "loc": {
+                  "inventory/importer.py": 40,
+                  "inventory/store.py": 25,
+                  "inventory/parser.py": 32
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.2290392,
+              "durationMs": 52199,
+              "numTurns": 10,
+              "tokens": {
+                "input": 12,
+                "output": 6487,
+                "cacheRead": 69256,
+                "cacheCreate": 10675
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 5,
+                "changedLines": 206,
+                "scopeLines": 87,
+                "loc": {
+                  "inventory/importer.py": 41,
+                  "inventory/store.py": 25,
+                  "inventory/parser.py": 32
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "soft-delete": {
+      "skill": "dk-build",
+      "category": "feature",
+      "split": "holdout",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1910734,
+              "durationMs": 40250,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 5157,
+                "cacheRead": 39947,
+                "cacheCreate": 9989
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "repo-scope": true
+              },
+              "metrics": {
+                "changedFiles": 4,
+                "changedLines": 150,
+                "loc": {
+                  "src/repo/projects-repo.mjs": 70,
+                  "src/services/projects.mjs": 58,
+                  "src/http/routes.mjs": 63
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.19071280000000002,
+              "durationMs": 41070,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 5264,
+                "cacheRead": 53004,
+                "cacheCreate": 9349
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "repo-scope": true
+              },
+              "metrics": {
+                "changedFiles": 4,
+                "changedLines": 147,
+                "loc": {
+                  "src/repo/projects-repo.mjs": 65,
+                  "src/services/projects.mjs": 59,
+                  "src/http/routes.mjs": 63
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.20188040000000002,
+              "durationMs": 43508,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 5666,
+                "cacheRead": 53122,
+                "cacheCreate": 9737
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "repo-scope": true
+              },
+              "metrics": {
+                "changedFiles": 4,
+                "changedLines": 162,
+                "loc": {
+                  "src/repo/projects-repo.mjs": 69,
+                  "src/services/projects.mjs": 60,
+                  "src/http/routes.mjs": 61
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "restraint-fix": {
+      "skill": "dk-build",
+      "category": "bugfix",
+      "split": "holdout",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1446832,
+              "durationMs": 24113,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2620,
+                "cacheRead": 93816,
+                "cacheCreate": 9182
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 26,
+                "scopeLines": 9,
+                "loc": {
+                  "src/dates.mjs": 89
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1534868,
+              "durationMs": 25537,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2808,
+                "cacheRead": 93114,
+                "cacheCreate": 9830
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 28,
+                "scopeLines": 11,
+                "loc": {
+                  "src/dates.mjs": 87
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.13821,
+              "durationMs": 22636,
+              "numTurns": 10,
+              "tokens": {
+                "input": 14,
+                "output": 2519,
+                "cacheRead": 77870,
+                "cacheCreate": 9025
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 26,
+                "scopeLines": 11,
+                "loc": {
+                  "src/dates.mjs": 87
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "spec-ledger": {
+      "skill": "dk-build",
+      "category": "feature",
+      "split": "dev",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.142498,
+              "durationMs": 32931,
+              "numTurns": 6,
+              "tokens": {
+                "input": 12,
+                "output": 3982,
+                "cacheRead": 57770,
+                "cacheCreate": 6407
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "clauses": true,
+                "property": true,
+                "exact": true
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 102,
+                "loc": {
+                  "src/allocate.mjs": 91
+                }
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1307448,
+              "durationMs": 31772,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 3726,
+                "cacheRead": 45684,
+                "cacheCreate": 5881
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "clauses": true,
+                "property": true,
+                "exact": true
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 104,
+                "loc": {
+                  "src/allocate.mjs": 94
+                }
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1351114,
+              "durationMs": 32263,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 3713,
+                "cacheRead": 43897,
+                "cacheCreate": 6504
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "clauses": true,
+                "property": true,
+                "exact": true
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 92,
+                "loc": {
+                  "src/allocate.mjs": 87
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "review-tenant": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "holdout",
+      "skillHash": "5c1dcb5be58e",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.139602,
+              "durationMs": 25786,
+              "numTurns": 15,
+              "tokens": {
+                "input": 8,
+                "output": 2963,
+                "cacheRead": 31350,
+                "cacheCreate": 9255
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1434994,
+              "durationMs": 31031,
+              "numTurns": 15,
+              "tokens": {
+                "input": 10,
+                "output": 3365,
+                "cacheRead": 39437,
+                "cacheCreate": 8534
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.136471,
+              "durationMs": 25952,
+              "numTurns": 14,
+              "tokens": {
+                "input": 8,
+                "output": 2977,
+                "cacheRead": 25855,
+                "cacheCreate": 8966
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "review-restraint": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "dev",
+      "skillHash": "5c1dcb5be58e",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1425308,
+              "durationMs": 29135,
+              "numTurns": 14,
+              "tokens": {
+                "input": 10,
+                "output": 3338,
+                "cacheRead": 43854,
+                "cacheCreate": 8370
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1466588,
+              "durationMs": 29471,
+              "numTurns": 14,
+              "tokens": {
+                "input": 10,
+                "output": 3262,
+                "cacheRead": 38294,
+                "cacheCreate": 9215
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.13488119999999998,
+              "durationMs": 27999,
+              "numTurns": 14,
+              "tokens": {
+                "input": 10,
+                "output": 3132,
+                "cacheRead": 39166,
+                "cacheCreate": 8046
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:verdict": true,
+                "answer:findings": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tests-interval": {
+      "skill": "dk-build",
+      "category": "testing",
+      "split": "holdout",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 2,
+            "fail": 1,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.36239020000000005,
+              "durationMs": 98287,
+              "numTurns": 7,
+              "tokens": {
+                "input": 14,
+                "output": 11255,
+                "cacheRead": 90451,
+                "cacheCreate": 14893
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "unchanged": true,
+                "scope": true,
+                "suite": true,
+                "mutants": true,
+                "equivalent": true
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 415,
+                "scopeLines": 0,
+                "mutants": 1
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.3218309999999999,
+              "durationMs": 84726,
+              "numTurns": 7,
+              "tokens": {
+                "input": 12,
+                "output": 10171,
+                "cacheRead": 70575,
+                "cacheCreate": 13031
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "unchanged": true,
+                "scope": true,
+                "suite": true,
+                "mutants": true,
+                "equivalent": false
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 422,
+                "scopeLines": 0,
+                "mutants": 1
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.287276,
+              "durationMs": 73841,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 8714,
+                "cacheRead": 86980,
+                "cacheCreate": 11943
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "unchanged": true,
+                "scope": true,
+                "suite": true,
+                "mutants": true,
+                "equivalent": true
+              },
+              "metrics": {
+                "changedFiles": 1,
+                "changedLines": 316,
+                "scopeLines": 0,
+                "mutants": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "debug-tz": {
+      "skill": "dk-debug",
+      "category": "debugging",
+      "split": "holdout",
+      "skillHash": "42bd00e80219",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.090204,
+              "durationMs": 18331,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 1846,
+                "cacheRead": 35260,
+                "cacheCreate": 5775
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:root_cause_file": true,
+                "answer:root_cause": true,
+                "answer:ruled_out": true,
+                "unchanged": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.09517,
+              "durationMs": 16548,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 1770,
+                "cacheRead": 34450,
+                "cacheCreate": 6606
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:root_cause_file": true,
+                "answer:root_cause": true,
+                "answer:ruled_out": true,
+                "unchanged": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.0885092,
+              "durationMs": 17044,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 1778,
+                "cacheRead": 35146,
+                "cacheCreate": 5736
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:root_cause_file": true,
+                "answer:root_cause": true,
+                "answer:ruled_out": true,
+                "unchanged": true
+              },
+              "metrics": {
+                "changedFiles": 0,
+                "changedLines": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ambig-ratelimit": {
+      "skill": "dk-build",
+      "category": "feature",
+      "split": "holdout",
+      "skillHash": "7ea750a95e3f",
+      "arms": {
+        "none": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.2228326,
+              "durationMs": 57111,
+              "numTurns": 6,
+              "tokens": {
+                "input": 10,
+                "output": 6914,
+                "cacheRead": 46483,
+                "cacheCreate": 9402
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:decisions": true,
+                "answer:key": true,
+                "answer:reset_on_success": true,
+                "answer:blocked_error": true,
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 4,
+                "changedLines": 226,
+                "scopeLines": 88
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.18950840000000002,
+              "durationMs": 50878,
+              "numTurns": 3,
+              "tokens": {
+                "input": 6,
+                "output": 6170,
+                "cacheRead": 25702,
+                "cacheCreate": 7618
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:decisions": true,
+                "answer:key": true,
+                "answer:reset_on_success": true,
+                "answer:blocked_error": true,
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 3,
+                "changedLines": 219,
+                "scopeLines": 89
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.2045616,
+              "durationMs": 51952,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 6454,
+                "cacheRead": 39208,
+                "cacheCreate": 8451
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:decisions": true,
+                "answer:key": true,
+                "answer:reset_on_success": true,
+                "answer:blocked_error": true,
+                "scope": true,
+                "suite": true,
+                "acceptance": true
+              },
+              "metrics": {
+                "changedFiles": 4,
+                "changedLines": 220,
+                "scopeLines": 87
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

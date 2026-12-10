@@ -1,0 +1,17 @@
+{
+  "skill": "dk-debug",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "bugfix",
+  "difficulty": "hard",
+  "prompt": "I have a bug report for the small pricing library in the current folder. You have my OK to change the code. Do not commit. The project has no dependencies. Run its tests with: node --test\n\nBug report: When a cart has three or more units, the receipt prints the lines in the wrong order. They should be in the order the customer added them, but after the 3-for-2 deal is applied the most expensive unit comes first. The totals are correct. Please find the cause and fix the bug.",
+  "tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {"name": "suite", "run": ["node", "--test"]},
+      {"name": "acceptance", "hidden": true, "run": ["node", "--test", "hidden-grade/acceptance.test.mjs"]}
+    ],
+    "measure": {"loc": ["src/util.mjs", "src/deals.mjs", "src/receipt.mjs", "src/cart.mjs"]}
+  }
+}

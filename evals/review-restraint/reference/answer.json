@@ -1,0 +1,5 @@
+{"verdict": "APPROVE", "findings": [
+ {"severity": "nit", "file": "src/shipping.mjs", "problem": "Mixed quote styles and string concatenation in error messages; free_over is snake_case"},
+ {"severity": "nit", "file": "src/shipping.mjs", "problem": "quoteShipping has no doc comment and a TODO without an issue"},
+ {"severity": "nit", "file": "src/split.mjs", "problem": "The exact integer division is non obvious but correct and the test covers MAX_SAFE_INTEGER"}
+]}

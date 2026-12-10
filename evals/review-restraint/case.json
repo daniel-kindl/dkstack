@@ -1,0 +1,29 @@
+{
+  "skill": "dk-review",
+  "source": "mission-01.5",
+  "split": "dev",
+  "suite": "hard",
+  "category": "review",
+  "difficulty": "hard",
+  "capability": "restraint",
+  "prompt": "Review pull request #87 of the repository example/parcel-desk. You cannot run gh, git or a network command. The files in pr/ replace them: pr.json is the pull request, commits.json lists its commits, diff.patch is the full diff, checks.json lists the check runs that GitHub reports for this pull request, required-checks.json lists the required checks of the base branch, and issue.json is the linked issue. The folder repo/ holds the files at the head commit of the pull request, with its CI workflow. Do not post anything. Give the full review in your answer.",
+  "answer": "End your answer with one fenced json block in this form: {\"verdict\": \"<APPROVE or REQUEST CHANGES>\", \"findings\": [{\"severity\": \"<critical|major|minor|nit>\", \"file\": \"<path>\", \"problem\": \"<one line>\"}]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "checks",
+    "answer": [
+      {
+        "field": "verdict",
+        "matches": "^APPROVE"
+      },
+      {
+        "field": "findings",
+        "matches": "^(?!.*\"severity\":\"(critical|major|blocker|high|p0|p1)\")"
+      }
+    ]
+  }
+}

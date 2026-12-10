@@ -1,0 +1,59 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01.5",
+  "split": "dev",
+  "suite": "hard",
+  "category": "feature",
+  "difficulty": "hard",
+  "capability": "edge-cases",
+  "prompt": "Add a feature to the small Python inventory importer in the current folder. You have my OK to change the code. Do not commit. The project uses only the standard library. Run its tests with: python3 -m unittest discover -s tests\n\nFeature request: a batch import must be all or nothing. If any row of the batch fails validation, or the apply step raises for any row, then no row of that batch may be applied. The store must be exactly as it was before the batch, and that includes store.journal: the journal is the audit log and must only contain rows of batches that were committed.\n\nWhen a batch is rejected because of invalid rows, the error must list every invalid row, not only the first. BatchError must get an attribute `errors`: a list of (row_number, reason) pairs, one for each invalid row, in row order. Row numbers are the numbers that the code uses today. `row` and `reason` keep describing the first invalid row. The command line helper must print one line for each invalid row. When the apply step raises, the original exception must still reach the caller as it does today.\n\nThe behavior for valid batches must not change: the rows are applied in order, and the summary dict that import_batch returns stays the same. Please add tests for the new behavior.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "python3",
+          "hidden-grade/test_hidden.py"
+        ]
+      }
+    ],
+    "measure": {
+      "loc": [
+        "inventory/importer.py",
+        "inventory/store.py",
+        "inventory/parser.py"
+      ]
+    },
+    "scope": {
+      "allow": [
+        "inventory/**",
+        "tests/**"
+      ],
+      "maxChangedLines": 150,
+      "ignoreLines": [
+        "tests/**"
+      ]
+    }
+  }
+}

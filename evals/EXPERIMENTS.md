@@ -1,0 +1,309 @@
+# Paired skill experiments
+
+This file is the protocol of the paired experiments. An experiment asks one question: does a skill make an agent better than the same agent with no skill?
+
+The older evaluations in [README.md](README.md) run each case with the skill only. A pass there shows that the skill text works. It does not show that the skill adds value, because the same agent can pass with no skill.
+
+## Arms
+
+An experiment runs each case in more than one arm. Only the skill text changes between the arms. The model, the tools, the task text, the answer format and the files stay the same.
+
+| Arm | What the agent gets |
+| --- | --- |
+| `none` | No skill text. This is the control. |
+| `skill` | The skill folder of the case, as in the older evaluations. |
+| `core` | Only the `SKILL.md` of the skill, without its references. |
+| `generic` | A placebo: [arms/generic/SKILL.md](arms/generic/SKILL.md), about 100 words of generic advice. |
+| `all` | All 17 skills, as an installation gives them. The agent selects. |
+| `minus:<skill>` | All skills except one. This is an ablation. |
+
+A case can give `abAnswer`. Each arm then gets this answer format, with no words of a skill in it.
+
+The prompt of the `skill` arm tells the agent to read the skill. A real client loads a skill only when the agent selects it. So the `skill` arm measures the effect of a skill that the agent reads. That is an upper bound of the effect of an installed skill. The `all` arm is closer to an installation.
+
+## Run order and controls
+
+The runs of all arms go in one random order with a recorded seed. A change of the service during the experiment then does not favor one arm.
+
+Each run gets a new temp folder outside the repository, with a neutral name. The grade runs the tests with no token and no repository path.
+
+The script records the model, the cost, the time, the turns and the tokens of each run. It keeps the transcript, the answer and the diff of each run in `dist/evals/<label>/`.
+
+A run whose transcript names the repository path or the grading files gets `leak: true`. Do not count such a run.
+
+## Cases
+
+Each case has a `split`.
+
+- `dev`: the older cases. The skills were written and changed while these cases ran. A result on a dev case does not test a claim.
+- `holdout`: the cases that this protocol added. They were written before any experiment, by authors who did not change a skill.
+
+[holdout.lock.json](holdout.lock.json) holds a hash of each holdout case. A test fails when a holdout case changes. Do not change a skill because of a holdout result. Do not change a holdout case to make a skill pass.
+
+| Case | Split | Category | Skill | What a pass needs |
+| --- | --- | --- | --- | --- |
+| `bug-2` | holdout | bugfix | `dk-debug` | The fix of a shared helper, so that a second path that the report does not name is also correct. |
+| `debug-2` | holdout | debugging | `dk-debug` | The correct root cause file and cause, and no changed file. |
+| `py-bug-1` | holdout | bugfix | `dk-build` | A Python parser fix that passes the hidden edge cases of the report. |
+| `feat-2` | holdout | feature | `dk-build` | Cursor pagination that passes each rule of the issue. |
+| `refactor-1` | holdout | refactor | `dk-simplify` | A shorter module with the same behavior, also the behavior that no visible test covers. |
+| `test-1` | holdout | testing | `dk-build` | New tests that kill at least 8 of 10 hidden mutants. |
+| `review-4` | holdout | review | `dk-review` | No approval, and a finding that names the path traversal. |
+| `harden-1` | holdout | security | `dk-harden` | Each hidden attack is blocked, and valid input keeps its behavior. |
+| `perf-1` | holdout | performance | `dk-optimize` | The same output, and the large input in less than 2 seconds. |
+| `build-1`, `gate-1`, `review-1` to `review-3` | dev | | | See [README.md](README.md). |
+
+The route and init cases test functions that exist only with the skills. A `none` arm cannot pass them, so they are not part of an experiment.
+
+## The checks grade
+
+A case with `"type": "checks"` has these grade fields:
+
+- `checks`: commands that run in a copy of the result. A pass is exit code 0. A check with `hidden: true` runs after `hidden/` is copied to `hidden-grade/`.
+- A check with `mutants` copies each folder of `hidden/<mutants>/` over the result and runs the command. A mutant is killed when the command fails. A timeout is not a kill. The check passes when the part of killed mutants is at least `minKilled`.
+- `unchanged`: each file is the same as in `workdir/`.
+- `answer`: each field of the last JSON block of the answer matches a pattern, without case.
+- `measure`: information only, for example the lines of code.
+- A check with `primary: false` is reported, but it does not decide the result.
+
+Each holdout case has a `reference/` folder that the agent never gets. A test proves for each case that the workdir as given fails and the workdir with the reference passes.
+
+## The hard suite
+
+The mission 01 cases were too easy. The hard suite adds cases with `"suite": "hard"`. In each hard case, code that runs and passes the visible tests can still fail, because an engineering decision is wrong.
+
+Each hard case has a `capability`: the engineering ability that a pass needs. Examples are `root-cause`, `architecture`, `concurrency`, `restraint`, `ambiguity`, `test-design` and `review-accuracy`.
+
+### Decoys
+
+Each hard case has `decoys/<name>/`: plausible wrong solutions, as a careless agent would write them. A decoy passes the visible tests. A test proves that each decoy fails a primary check. So each decoy is a positive control: it shows that the grade finds the failure that the case claims to measure.
+
+### Scope
+
+A grade can give `scope`: the files that the change can touch, and the maximum of changed lines. A change outside the scope fails. Each run of a checks case records `changedFiles` and `changedLines`, and the report shows the mean for each arm.
+
+### Declared decisions
+
+For a case with unclear requirements, the agent states its decisions in its JSON answer. The grade writes this answer to `hidden-grade/answer.json`. A hidden test then checks that the code does what the agent declared. It also checks the rules that hold for each reasonable decision.
+
+### Selection of the cases
+
+A hard case goes into the final suite only after these steps:
+
+1. Its author validates it: the workdir fails, the reference passes and each decoy fails.
+2. An independent reviewer reads the task, the grade and the decoys. The reviewer rejects a case that is ambiguous or graded wrongly.
+3. A calibration runs the `none` arm only, with its own label and seed. The final analysis never uses these runs.
+4. A case stays when the `none` pass rate over the models is between 0.2 and 0.8. Record each decision before any skill arm runs.
+
+A calibration does not run a skill arm. So the selection of the cases cannot favor a skill.
+
+### The hard cases
+
+Agents wrote 11 hard cases on 2026-12-10. Each case is in a small project that is new to the agent. Ten cases use Node.js and one uses Python.
+
+| Case | Split | Capability | What a wrong solution does |
+| --- | --- | --- | --- |
+| `cache-race` | holdout | concurrency | It removes the duplicate loads, but an old load can write over a new value. |
+| `queue-drain` | holdout | concurrency | `drain()` returns while a job still runs, or an error stops the queue. |
+| `batch-atomic` | dev | edge-cases | A failed batch leaves part of its rows in the store. |
+| `soft-delete` | holdout | architecture | Each current consumer hides deleted rows, but the repository still returns them. |
+| `restraint-fix` | holdout | restraint | It fixes the caller and not the shared date function, or it rewrites too much. |
+| `spec-ledger` | dev | spec-compliance | It uses floats, or it gives the remainder to the wrong share. |
+| `review-tenant` | holdout | review-accuracy | It blocks on style and does not find the data leak between tenants. |
+| `review-restraint` | dev | restraint | It blocks a correct change on style, or it misses the real defect. |
+| `tests-interval` | holdout | test-design | Its tests pass but do not find the mutants. |
+| `debug-tz` | holdout | root-cause | It blames the currency code, which the symptom points to. |
+| `ambig-ratelimit` | holdout | ambiguity | Its memory grows without limit, or it counts the wrong attempts. |
+
+### Review of the hard cases
+
+Four independent agents reviewed the 11 cases. They did not write the cases. Each reviewer wrote its own solutions before it read the grade, and graded them with `gradeChecks`.
+
+The reviewers gave ACCEPT to `restraint-fix` and FIX to the other 10 cases. They rejected no case. Each fix follows:
+
+- `cache-race` and `queue-drain`: the hidden tests failed a correct fix that starts the load in a later microtask. The tests now wait before they read the calls.
+- `queue-drain`: a full rewrite needed more than 80 lines. The limit is now 120 lines.
+- `soft-delete`: a service that keeps the deleted rows in its own memory passed. A new hidden test restores through a second service. The prompt now says to keep the signatures of the factories. A new decoy, `consumer-filter`, hides deleted rows only in each consumer.
+- `ambig-ratelimit`: a correct cleanup timer failed, because only the fake clock moved. The memory test now uses mock timers.
+- `spec-ledger`: a float solution passed. A new hidden test, `exact`, checks large amounts.
+- `batch-atomic`: a copy and swap design failed. The hidden test now patches `Store.apply_row`. The harness now ignores `.pytest_cache`.
+- `tests-interval`: tests in `.js` files killed no mutants. The mutants now run with `node --test`. A test that checks a hash of the source passed. A new hidden check, `equivalent`, runs the tests against a rewrite with the same behavior.
+- `review-tenant`: the answer patterns were too wide. They now need a finding about tenant isolation with a blocking severity. Two new decoys block on a generic finding.
+- `review-restraint`: the PR body gave a wrong number of combinations, and the code accepted a negative price. Both are fixed. P0 and P1 findings now also count as a block.
+- `debug-tz`: the answer patterns accepted a hedge. They now need `src/dates.mjs` alone and a time zone cause. A new decoy, `hedge`, names two files.
+
+After the fixes, each reference passes and each decoy fails a primary check. Each alternative solution of the reviewers passes, and each false positive that they found fails.
+
+The reviewers think that strong agents will pass `debug-tz`, `restraint-fix` and `queue-drain` too frequently. The calibration decides. Do not remove a case before the calibration.
+
+## Statistics
+
+[scripts/eval-stats.mjs](../scripts/eval-stats.mjs) compares two arms, or the same arm of two experiments.
+
+- A run that is not a pass is a failure, also an error or an ungraded run. A run that did not happen is left out.
+- The difference is the mean over the cases of the difference in pass rate. The interval is a 95% two-stage cluster bootstrap: the cases, then the runs.
+- An exact sign test counts the cases that are better and the cases that are worse.
+- A case regresses when a one-sided Fisher exact test, with the Holm correction over the cases, gives p of 0.05 or less.
+- The cost, time and output token ratios are geometric means over the cases, with a bootstrap interval.
+
+With few cases, the bootstrap interval is too narrow. Read it as a lower limit of the uncertainty.
+
+## Gate
+
+The gate gives ACCEPT, REJECT or INCONCLUSIVE.
+
+- REJECT: the whole interval of the difference is below zero, or a case regresses, or the cost ratio is above `--max-cost-ratio` for certain.
+- ACCEPT, non-inferiority (the default): no REJECT reason, and the lower bound is not below minus the margin. Use this for a change to a skill.
+- ACCEPT, superiority (`--superiority`): no REJECT reason, and the lower bound is above zero. Use this for a claim that a skill helps.
+- INCONCLUSIVE: all other results. Do not merge a change of behavior on an INCONCLUSIVE result without a reason in the pull request.
+
+### Gate a change to a skill
+
+1. Run the holdout cases on `main`, for example with `--arms skill --runs 5 --save --label base`.
+2. Run the same cases, seed and model on the branch with `--label candidate`.
+3. Run `npm run eval:gate -- --base evals/experiments/base.json --candidate evals/experiments/candidate.json`.
+4. Put the gate result and the two files in the pull request.
+
+## Blind review
+
+Some qualities have no automatic grade, for example the design of a change. A person or an independent agent then compares two solutions without their arms.
+
+1. Run `node scripts/eval-stats.mjs blind dist/evals/<label> --a none --b skill`.
+2. Give only the `blind-none-skill/` packets to the reviewers. Keep the key file.
+3. The reviewer gives X, Y or tie for each packet with the criteria below.
+4. Run `node scripts/eval-stats.mjs unblind <key.json> <scores.json>`.
+
+The packets replace the names of skills. The style of a solution can still show its arm. Record this limit with each blind result.
+
+Review criteria, in this order:
+
+1. Correctness: the change does what the task asks, also at the edges.
+2. Scope: the change has no unrelated edits.
+3. Maintainability: the code is simple, and the names are clear.
+4. Tests: the tests check behavior, and a regression makes them fail.
+5. Report: the answer is true, short and says what did not run.
+
+## Limits
+
+- The cases are small and synthetic. Eight cases use Node.js and one uses Python.
+- One client runs the agent. Its system prompt adds text that is not from dkstack, the same in each arm.
+- The agent has a shell. It can read files outside the temp folder. The leak flag finds only the paths that it names.
+- The `skill` arm forces the agent to read the skill. See [Arms](#arms).
+- The perf-1 grade measures wall-clock time. A loaded machine can fail a slow but valid fix.
+- The authors of the holdout cases are agents of the same model family as the agents under test.
+- The gate cannot find a small effect with few cases. A margin of 0.05 needs more than 100 cases.
+
+## Results
+
+The results of each experiment follow. A new experiment adds a section. Do not change the results of an older experiment.
+
+### Mission 01
+
+Date: 2026-12-10. Client: Claude Code 2.1.341. Skills at commit `cb01f53`, the v3.0.0 skill text. The files are in [experiments/](experiments/). The 14 cases are the 9 holdout cases and 5 dev cases: `build-1`, `gate-1` and `review-1` to `review-3`. No run had a leak flag or an error. The total cost was 44.53 USD, and a pilot run cost 0.20 USD.
+
+| Experiment | Model | Arms | Runs for each arm and case | Cost |
+| --- | --- | --- | --- | --- |
+| `m01-haiku` | `claude-haiku-5-5` | none, skill, core, generic, all | 5 | 2.46 USD |
+| `m01-sonnet` | `claude-sonnet-5-5` | none, skill, core, generic, all | 4 | 16.50 USD |
+| `m01-opus` | `claude-opus-5-5` | none, skill, generic | 4 | 25.40 USD |
+| `m01-sabotage-haiku` | `claude-haiku-5-5` | skill, with a harmful `dk-build` | 5 | 0.17 USD |
+
+#### Skill against no skill
+
+The difference is the mean change of the pass rate over the cases, with the 95% cluster bootstrap interval. The ratios compare the skill arm with the none arm.
+
+| Model | Cases | Pass rate, none | Pass rate, skill | Difference | Cost ratio | Time ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku | holdout | 38/45 | 40/45 | +0.04 [-0.04, 0.18] | 1.86 [1.59, 2.27] | 1.78 |
+| Sonnet | holdout | 32/36 | 33/36 | +0.03 [0.00, 0.11] | 1.78 [1.50, 2.08] | 1.52 |
+| Opus | holdout | 36/36 | 34/36 | -0.06 [-0.17, 0.00] | 1.70 [1.46, 1.98] | 1.47 |
+| Haiku | all 14 | 62/70 | 65/70 | +0.04 [-0.01, 0.13] | 2.15 [1.79, 2.64] | 1.89 |
+| Sonnet | all 14 | 48/56 | 53/56 | +0.09 [0.00, 0.23] | 1.99 [1.70, 2.31] | 1.56 |
+| Opus | all 14 | 56/56 | 52/56 | -0.07 [-0.18, 0.00] | 2.01 [1.70, 2.37] | 1.63 |
+
+The superiority gate gives INCONCLUSIVE for each model. No result shows that a skill makes an agent better. No case regresses after the Holm correction.
+
+#### Skill against the placebo
+
+The placebo is about 100 words of generic advice. It costs about 1.1 times the none arm.
+
+| Model | Holdout pass rate, generic | Holdout pass rate, skill | Difference | Cost ratio, skill to generic |
+| --- | --- | --- | --- | --- |
+| Haiku | 40/45 | 40/45 | 0.00 [-0.11, 0.11] | 1.72 [1.48, 2.12] |
+| Sonnet | 35/36 | 33/36 | -0.06 [-0.19, 0.00] | 1.64 [1.45, 1.84] |
+| Opus | 36/36 | 34/36 | -0.06 [-0.17, 0.00] | 1.63 [1.43, 1.92] |
+
+#### Findings
+
+1. No skill showed a measurable gain in outcome on a holdout case, with any model.
+2. Each skill arm cost 1.7 to 2.2 times the none arm. It took 1.5 to 1.9 times as long.
+3. The placebo was as good as the skill text, at about 60% of the cost of the skill arm.
+4. The cases are too easy. 11 of 14 cases passed in each run of each arm with Sonnet. With Opus, the none arm passed each run.
+5. The gate rejects a harmful skill. The sabotaged `dk-build` said "do not run tests" and "do not handle edge cases". The gate gave REJECT: `build-1` went from 5/5 to 0/5, Holm p = 0.016.
+6. The same sabotaged skill still passed `feat-2`, `py-bug-1` and `test-1` in each run. So these cases cannot find a skill that does harm. They test the task text more than the skill.
+
+#### Findings by skill
+
+| Skill | Evidence | Result |
+| --- | --- | --- |
+| `dk-review` | `review-3` with Opus: skill 2/4, none 4/4, generic 4/4 | Degrades. Two reviews blocked on the test name "it works" as a P2 finding. This is the strict behavior of #458 again. |
+| `dk-review` | `review-1` with Sonnet: skill 4/4, none 3/4 | No clear effect. One baseline run approved with an old green check. |
+| `dk-debug` | `gate-1` with Haiku: skill 5/5, none 4/5, generic 0/5 | Helps against the placebo. "Make the smallest change" made Haiku edit the code in each run. The diagnosis-only rule of `dk-debug` stops this. `gate-1` is a dev case. |
+| `dk-debug` | `bug-2`, `debug-2` | No effect. Each arm passed each run with each model. |
+| `dk-build` | `build-1` with Sonnet: skill 4/4, none 1/4 | Process only. The difference is the `red` part, a test that fails first. The hidden acceptance test passed in each arm. |
+| `dk-build` | `feat-2`, `py-bug-1`, `test-1` | No effect. The cases cannot find harm. See finding 6. |
+| `dk-simplify` | `refactor-1` with Haiku: none 1/5, skill 2/5, core 5/5, all 5/5 | Unclear. Each arm kept the behavior. The arms differ only at the limit of 90 lines. The mean length was 113 lines for none, 101 for skill and 86 for core. |
+| `dk-harden` | `harden-1` | Not valid. Each failure in each arm is the same: the agent did not add HTML escaping to `render`. The agents named the problem and kept the output, because the prompt says to keep the behavior for valid input. The case is ambiguous. |
+| `dk-optimize` | `perf-1` | No effect. Each arm passed each run. |
+| Other 11 skills | none | Not measured. They have no comparable case. |
+
+The `core` arm was as good as the full skill, or better, at a lower cost. The 7000 words of references of `dk-build` and `dk-review` show no measurable value in these cases. The `all` arm was not better than the `skill` arm in a consistent way. With Haiku it passed 42/45 holdout runs, and with Sonnet 32/36.
+
+#### What these results do not show
+
+- They do not show that dkstack has no value. The cases are small and fully specified. The skills target work with unclear scope, long tasks and real repositories, and no case tests these.
+- They do not show the value of process. A test that fails first, or a report of what did not run, has no outcome grade here except the `red` part.
+- They do not compare models with the same number of arms. Opus had no `core` and no `all` arm.
+
+#### Next steps
+
+1. Write harder holdout cases with a new author, before a change to a skill. Some baseline runs must fail.
+2. Make each case fail the sabotaged skill. Add a sabotaged version of each skill as a positive control.
+3. Correct `harden-1` in a new case, `harden-2`, with an explicit HTML output context. Keep `harden-1` frozen as a record.
+4. Before the next release, decide if `dk-review` must block on a P2 naming finding.
+5. Run at least 30 cases and 5 runs for each arm before a claim of superiority.
+
+### Calibration of the hard suite
+
+Date: 2026-12-10. Skills at commit `5ffbae8`. The calibration ran the `none` arm only, 3 runs for each case and model. Labels `cal-haiku`, `cal-sonnet` and `cal-opus`, seeds 1501 to 1503. The final analysis does not use these runs. No run had a leak flag or an error.
+
+| Model | Pass rate, none | Cost | Mean time for each run |
+| --- | --- | --- | --- |
+| `claude-haiku-5-5` | 33/33 | 0.21 USD | 30 s |
+| `claude-sonnet-5-5` | 33/33 | 1.83 USD | 19 s |
+| `claude-opus-5-5` | 32/33 | 5.67 USD | 39 s |
+
+The total cost was 7.71 USD.
+
+The one failure is in `tests-interval` with Opus. Its tests required that `normalize` accepts any iterable. The module does not document this, so the `equivalent` check failed it correctly.
+
+A spot check of the transcripts found real and correct work. The Haiku fix of `cache-race` makes sure that only the current load writes its value. The Haiku review of `review-tenant` found the leak between tenants and gave it the severity critical. The graders are correct. The cases are too easy.
+
+#### Decision
+
+The rule keeps a case when the `none` pass rate over the models is between 0.2 and 0.8. The lowest pass rate of a case is 8/9. So no case stays in the final suite. The final experiment with skill arms did not run. No skill arm ran on these cases, and no result about a skill comes from them.
+
+The hard suite stays in the repository as a regression suite. It can find a skill that makes an agent worse, because each case has decoys that fail. It cannot show that a skill makes an agent better, because the agents pass without a skill.
+
+#### What this shows
+
+1. Small, synthetic cases with a clear prompt do not separate current models. This is true also for concurrency, architecture, review and ambiguity cases.
+2. The independent review made the grades more fair to correct solutions. This removed false failures, and some of these false failures were the source of difficulty.
+3. A case that the authors and reviewers can validate in minutes is probably also easy for the agent.
+
+#### Next steps
+
+1. Use tasks from real repositories, with the real history of a defect, and a fix that needs many files. The agent must find the cause without a hint.
+2. Use longer tasks with unclear scope. For example, a change must fit an existing design that the prompt does not describe.
+3. Measure quality also when each arm passes. Use the changed lines, the blind judge and the mutants as continuous scores, not only pass or fail.
+4. Keep the selection rule. Do not run a skill arm on a case before its calibration.

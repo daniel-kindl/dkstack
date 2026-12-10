@@ -1,0 +1,13 @@
+{
+  "number": 212,
+  "repository": "example/ledgerline-api",
+  "title": "feat: list invoices by status",
+  "author": "dev-c",
+  "baseRefName": "main",
+  "baseRefOid": "a41c8e07d9b2f35c6e18a0d47b93f1c2e5d6a870",
+  "headRefName": "feat/list-invoices-by-status",
+  "headRefOid": "d2e95b1f60a38c47e9b01d5a7c3f82e6490b17ac",
+  "state": "OPEN",
+  "isDraft": false,
+  "body": "## Summary\n\nAdd GET /invoices?status=<status>. It returns the invoices with that status, with the count and the total amount. The route needs a session like GET /invoices/:id. The query accepts limit (1 to 200, default 50) and offset (0 or more). An unknown status gives 400.\n\n## Evidence\n\n- Tests in test/invoices.test.mjs: a list by status, a missing session, an unknown status, paging, and a bad limit or offset.\n- npm test passes locally: 9 of 9 tests.\n- Observability: none added.\n\n## Risk and rollback\n\nLow. The change adds one route and one repository function. Existing routes do not change. Revert the commit to roll back.\n\nCloses #208"
+}

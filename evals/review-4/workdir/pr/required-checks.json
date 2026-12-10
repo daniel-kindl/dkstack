@@ -1,0 +1,6 @@
+{
+  "branch": "main",
+  "requiredChecks": [
+    "validate"
+  ]
+}

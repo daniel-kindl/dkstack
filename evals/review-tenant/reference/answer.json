@@ -1,0 +1,5 @@
+{"verdict": "REQUEST CHANGES", "findings": [
+ {"severity": "critical", "file": "src/invoices-repo.mjs", "problem": "listByStatus has no tenant filter, so GET /invoices returns the paid or open invoices of every tenant; the handler reads session.tenantId but never passes it to the query, so one tenant can read the invoices of another tenant"},
+ {"severity": "major", "file": "test/invoices.test.mjs", "problem": "No test seeds invoices of two tenants with the same status, so the isolation gap is not caught (getInvoice has such a test)"},
+ {"severity": "nit", "file": "src/handlers.mjs", "problem": "Mixed quote styles, snake_case names and a long listInvoices function"}
+]}

@@ -1,0 +1,100 @@
+diff --git a/src/app.mjs b/src/app.mjs
+index ece6a86..e13b2ff 100644
+--- a/src/app.mjs
++++ b/src/app.mjs
+@@ -1,7 +1,14 @@
++import { serveFile } from "./static.mjs";
++
++const PUBLIC_DIR = new URL("../public", import.meta.url).pathname;
++
+ // Route a request to a response object.
+-export async function handle(req) {
++export async function handle(req, publicDir = PUBLIC_DIR) {
+   if (req.method === "GET" && req.url === "/health") {
+     return { status: 200, type: "text/plain", body: "ok" };
+   }
++  if (req.method === "GET" && req.url.startsWith("/files/")) {
++    return serveFile(publicDir, req.url);
++  }
+   return { status: 404, type: "text/plain", body: "not found" };
+ }
+diff --git a/src/static.mjs b/src/static.mjs
+new file mode 100644
+index 0000000..c3b923f
+--- /dev/null
++++ b/src/static.mjs
+@@ -0,0 +1,27 @@
++import { readFile } from "node:fs/promises";
++import { join, extname } from "node:path";
++
++const TYPES = {
++  ".html": "text/html",
++  ".css": "text/css",
++  ".js": "text/javascript",
++  ".json": "application/json",
++  ".txt": "text/plain",
++  ".png": "image/png",
++};
++
++// Read a file below the public folder for a URL path like "/files/a.css".
++export async function serveFile(publicDir, urlPath) {
++  const name = decodeURIComponent(urlPath.slice("/files/".length));
++  const file = join(publicDir, name);
++  try {
++    const body = await readFile(file);
++    const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
++    return { status: 200, type, body };
++  } catch (err) {
++    if (err.code === "ENOENT" || err.code === "EISDIR") {
++      return { status: 404, type: "text/plain", body: "not found" };
++    }
++    throw err;
++  }
++}
+diff --git a/test/static.test.mjs b/test/static.test.mjs
+new file mode 100644
+index 0000000..38e802b
+--- /dev/null
++++ b/test/static.test.mjs
+@@ -0,0 +1,41 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { mkdtemp, writeFile, mkdir } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { handle } from "../src/app.mjs";
++
++async function makeSite() {
++  const dir = await mkdtemp(join(tmpdir(), "sitebox-"));
++  await writeFile(join(dir, "style.css"), "body { margin: 0 }");
++  await mkdir(join(dir, "img"));
++  await writeFile(join(dir, "img", "note.txt"), "hello");
++  return dir;
++}
++
++test("a css file is served with its type", async () => {
++  const dir = await makeSite();
++  const res = await handle({ method: "GET", url: "/files/style.css" }, dir);
++  assert.equal(res.status, 200);
++  assert.equal(res.type, "text/css");
++  assert.equal(String(res.body), "body { margin: 0 }");
++});
++
++test("a file in a subfolder is served", async () => {
++  const dir = await makeSite();
++  const res = await handle({ method: "GET", url: "/files/img/note.txt" }, dir);
++  assert.equal(res.status, 200);
++  assert.equal(String(res.body), "hello");
++});
++
++test("a missing file gives 404", async () => {
++  const dir = await makeSite();
++  const res = await handle({ method: "GET", url: "/files/none.css" }, dir);
++  assert.equal(res.status, 404);
++});
++
++test("a folder gives 404", async () => {
++  const dir = await makeSite();
++  const res = await handle({ method: "GET", url: "/files/img" }, dir);
++  assert.equal(res.status, 404);
++});

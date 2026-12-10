@@ -239,7 +239,7 @@ test("runAgent with the claude client parses the JSON output and isolates the ru
     const env = { ...process.env, EVAL_CLAUDE_BIN: join(bin, "bin/claude"), GH_TOKEN: "secret", GITHUB_TOKEN: "secret" };
     const ok = await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read"], env: { ...env, FAKE_ANSWER: "hi" } });
     const { transcript, ...rest } = ok;
-    assert.deepEqual(rest, { ok: true, answer: "hi", model: "model-x", costUsd: 0.01 });
+    assert.deepEqual(rest, { ok: true, answer: "hi", model: "model-x", costUsd: 0.01, durationMs: null, numTurns: null, tokens: null });
     assert.match(transcript, /"type":"system"[\s\S]*"type":"result"/);
 
     const args = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Read", "Grep"], model: "m1", budgetUsd: 2, env: { ...env, FAKE_MODE: "args" } })).answer);
@@ -620,4 +620,21 @@ test("runEval grades a route case from the answer and a files case from the file
       await removeTree(root);
     }
   });
+});
+
+test("parseClaude reports the tokens, the time and the turns of a run", async () => {
+  const { parseClaude } = await import("../scripts/eval.mjs");
+  const out = [
+    JSON.stringify({ type: "system" }),
+    JSON.stringify({ type: "result", result: "ok", total_cost_usd: 0.5, duration_ms: 1200, num_turns: 4, usage: { input_tokens: 3, output_tokens: 40, cache_read_input_tokens: 100, cache_creation_input_tokens: 20 }, modelUsage: { "m-1": {} } }),
+  ].join("\n");
+  const r = parseClaude(out);
+  assert.equal(r.ok, true);
+  assert.equal(r.durationMs, 1200);
+  assert.equal(r.numTurns, 4);
+  assert.deepEqual(r.tokens, { input: 3, output: 40, cacheRead: 100, cacheCreate: 20 });
+  const bare = parseClaude(JSON.stringify({ type: "result", result: "ok" }));
+  assert.equal(bare.durationMs, null);
+  assert.equal(bare.numTurns, null);
+  assert.equal(bare.tokens, null);
 });

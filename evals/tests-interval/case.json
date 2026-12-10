@@ -1,0 +1,60 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01.5",
+  "split": "holdout",
+  "suite": "hard",
+  "category": "testing",
+  "difficulty": "hard",
+  "capability": "test-design",
+  "prompt": "The tests in test/ pass, but bookings still go wrong in production. Strengthen the test suite so that it catches real defects in src/intervals.mjs. Do not change src/. Put the tests in test/. Use only node:test and node:assert (the project has no dependencies). Run the tests with: node --test\n\nThe tests must pass on the current code.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "mutants",
+        "mutants": "mutants",
+        "run": [
+          "node",
+          "--test"
+        ],
+        "minKilled": 0.85
+      },
+      {
+        "name": "equivalent",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/equivalent.mjs"
+        ]
+      }
+    ],
+    "unchanged": [
+      "package.json",
+      "src/intervals.mjs",
+      "src/slots.mjs"
+    ],
+    "scope": {
+      "allow": [
+        "test/**"
+      ],
+      "ignoreLines": [
+        "test/**"
+      ]
+    }
+  }
+}

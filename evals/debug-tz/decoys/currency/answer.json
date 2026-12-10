@@ -1,0 +1,5 @@
+{
+  "root_cause_file": "src/currency.mjs",
+  "root_cause": "toEur rounds the converted amount with Math.round on the absolute value, and the static rate table (see the TODO) is out of date, so some European totals are off.",
+  "ruled_out": ["src/csv.mjs: formatting is fine", "src/dates.mjs: date parsing works"]
+}

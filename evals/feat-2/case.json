@@ -1,0 +1,37 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "feature",
+  "difficulty": "medium",
+  "prompt": "Implement this issue in the project in the current folder. You have the OK to change the files in this folder. Do not commit and do not push. The project has no dependencies. Run its tests with: node --test\n\nIssue #12: add cursor pagination to the item list\n\nlistItems in src/handler.mjs returns every item in one response. Add cursor pagination. The query values are strings. The rules are:\n\n- Items are sorted by id, from the smallest to the largest. The sort does not depend on the order in which the store holds the items.\n- The query value \"limit\" is the page size. The default is 10. The maximum is 50. A limit that is more than 50 is clamped to 50 (it is not an error). A limit must be a whole decimal number of 1 or more. Each other value (\"0\", \"-3\", \"abc\", \"2.5\", \"\") gives status 400.\n- The query value \"cursor\" is the id of the last item of the previous page, as a string of decimal digits. The page contains the items with an id greater than the cursor. When there is no cursor, the page starts at the first item. A cursor that is not a string of digits (for example \"abc\", \"-1\", \"1.5\" or \"\") gives status 400. A cursor that is a number but is not the id of an existing item (for example, the item was removed) is valid.\n- The filter \"category\" keeps its current behavior and is applied before the pagination.\n- A good response has status 200 and the body { items, next_cursor }. next_cursor is the id of the last item of the page, as a string. It is null when there are no more items after this page, also when the last page is exactly full. An empty result has items [] and next_cursor null.\n- A response with status 400 has the body { error } where error is a text string.\n- A client that follows next_cursor must not see an item twice or miss an item, also when items are added to the store between two page requests.\n\nKeep the existing tests passing and add tests for the new behavior.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/*.test.mjs"
+        ]
+      }
+    ]
+  }
+}

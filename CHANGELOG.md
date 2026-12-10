@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- Paired skill experiments: a no-skill arm, a placebo arm and ablation arms, nine frozen holdout cases, statistics and a regression gate. See `evals/EXPERIMENTS.md`. The first results show no measurable gain from the skills on these cases, at about twice the cost.
+
 ## [3.0.0] - 2026-12-08
 
 Breaking: v3 replaces v2. To move a project, see the [migration](docs/adr/0003-v3-skill-catalog.md#migration).

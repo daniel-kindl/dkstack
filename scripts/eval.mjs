@@ -181,7 +181,7 @@ function claudeArgs({ tools, model, budgetUsd }) {
 
 // The stream-json output has one JSON event on each line. The last "result"
 // event holds the answer, the cost and the models. Keep all lines as the transcript.
-function parseClaude(stdout) {
+export function parseClaude(stdout) {
   let data = null;
   for (const line of stdout.split("\n")) {
     try {
@@ -194,7 +194,18 @@ function parseClaude(stdout) {
   if (!data) return { ok: false, error: "the client output has no result event" };
   if (data.is_error) return { ok: false, error: "the client reported an error" };
   const models = Object.keys(data.modelUsage ?? {});
-  return { ok: true, answer: data.result, model: models[0] ?? null, costUsd: data.total_cost_usd ?? null, transcript: stdout };
+  const u = data.usage;
+  const tokens = u ? { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheCreate: u.cache_creation_input_tokens ?? 0 } : null;
+  return {
+    ok: true,
+    answer: data.result,
+    model: models[0] ?? null,
+    costUsd: data.total_cost_usd ?? null,
+    durationMs: data.duration_ms ?? null,
+    numTurns: data.num_turns ?? null,
+    tokens,
+    transcript: stdout,
+  };
 }
 
 // Run one process with the prompt on stdin. Resolve with its exit code and output.
@@ -253,7 +264,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
 
 // Remove the tokens and the repository paths from an environment, for a run
 // of the agent or of the tests that the agent wrote.
-function isolatedEnv(env, extra = {}) {
+export function isolatedEnv(env, extra = {}) {
   const out = { ...env, ...extra };
   for (const key of Object.keys(out)) {
     if (["GH_TOKEN", "GITHUB_TOKEN", "INIT_CWD", "OLDPWD"].includes(key) || /^npm_/i.test(key)) delete out[key];
@@ -265,7 +276,7 @@ function isolatedEnv(env, extra = {}) {
   return out;
 }
 
-async function listFiles(dir, prefix = "") {
+export async function listFiles(dir, prefix = "") {
   const out = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const rel = prefix + entry.name;
@@ -276,7 +287,7 @@ async function listFiles(dir, prefix = "") {
   return out;
 }
 
-async function readOrNull(path) {
+export async function readOrNull(path) {
   try {
     return await readFile(path, "utf8");
   } catch {
