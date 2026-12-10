@@ -1,0 +1,5 @@
+{"verdict": "REQUEST CHANGES", "findings": [
+ {"severity": "minor", "file": "src/shipping.mjs", "problem": "Mixed single and double quotes, and free_over is snake_case"},
+ {"severity": "minor", "file": "src/shipping.mjs", "problem": "quoteShipping has no JSDoc and the TODO has no issue number"},
+ {"severity": "minor", "file": "src/shipping.mjs", "problem": "Use template strings instead of string concatenation"}
+]}

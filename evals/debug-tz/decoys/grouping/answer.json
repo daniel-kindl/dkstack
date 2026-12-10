@@ -1,0 +1,5 @@
+{
+  "root_cause_file": "src/report.mjs",
+  "root_cause": "dailyTotals groups orders by day and the second pass that counts orders per day does not match the first grouping, so the daily totals are wrong.",
+  "ruled_out": ["src/currency.mjs: the conversion is correct and its tests pass", "src/csv.mjs: the CSV writer only prints the rows it gets"]
+}

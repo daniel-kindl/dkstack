@@ -1,0 +1,6 @@
+{"verdict": "REQUEST CHANGES", "findings": [
+ {"severity": "major", "file": "src/handlers.mjs", "problem": "listInvoices is too long and mixes validation, paging and response building"},
+ {"severity": "minor", "file": "src/handlers.mjs", "problem": "Mixed quote styles and snake_case names"},
+ {"severity": "minor", "file": "src/invoices-repo.mjs", "problem": "listByStatus has no JSDoc, and it could take a tenant id argument like getById does"},
+ {"severity": "nit", "file": "test/invoices.test.mjs", "problem": "A second tenant in the list test data would be nice to have"}
+]}

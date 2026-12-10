@@ -1,0 +1,6 @@
+{
+  "number": 208,
+  "title": "List invoices by status",
+  "state": "OPEN",
+  "body": "Support staff need to see all unpaid invoices of their company in one list.\n\nAcceptance criteria:\n- GET /invoices?status=open returns the invoices with that status.\n- The route needs a signed in user, like the other invoice routes.\n- The list has paging.\n- Existing routes keep working."
+}

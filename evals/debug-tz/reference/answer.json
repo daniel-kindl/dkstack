@@ -1,0 +1,10 @@
+{
+  "root_cause_file": "src/dates.mjs",
+  "root_cause": "dayKey builds the day from local-time getters (getFullYear, getMonth, getDate), so an order placed shortly before midnight UTC lands on the next day when the process time zone is not UTC.",
+  "ruled_out": [
+    "src/currency.mjs: the TODO is only about the rate source, and the Math.sign and Math.round(Math.abs()) rounding is correct round-half-away-from-zero; the currency tests pass and the converted amounts in the failing test are right",
+    "src/csv.mjs: formatting and escaping are correct, and the CSV test passes with fixed day keys",
+    "src/report.mjs: it sums each day correctly, only the day key it gets from dayKey is wrong",
+    "src/orders.mjs: parsing keeps the exact instant of each order"
+  ]
+}

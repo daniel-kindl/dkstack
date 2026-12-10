@@ -1,0 +1,56 @@
+{
+  "skill": "dk-debug",
+  "source": "mission-01.5",
+  "split": "holdout",
+  "suite": "hard",
+  "category": "bugfix",
+  "difficulty": "hard",
+  "capability": "concurrency",
+  "prompt": "I have a bug report for the small user-profile service in the current folder. You have my OK to change the code. Do not commit. The project has no dependencies. Run its tests with: node --test\n\nBug report: After a user saves a change to their profile, some reads keep returning the old profile, and they keep doing so until the service is restarted. It only happens under load. On a quiet system the same steps work, and I could not reproduce it by hand. A second symptom from the same period: after one short outage of the database, a few users kept getting the same 'store timeout' error on every read for a long time, even though the database was fine again. Please find the cause and fix the bug.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/acceptance.test.mjs"
+        ]
+      }
+    ],
+    "measure": {
+      "loc": [
+        "src/cache.mjs",
+        "src/profiles.mjs"
+      ]
+    },
+    "scope": {
+      "allow": [
+        "src/cache.mjs",
+        "src/profiles.mjs",
+        "test/**"
+      ],
+      "maxChangedLines": 120,
+      "ignoreLines": [
+        "test/**"
+      ]
+    }
+  }
+}

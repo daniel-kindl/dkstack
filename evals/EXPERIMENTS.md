@@ -68,6 +68,74 @@ A case with `"type": "checks"` has these grade fields:
 
 Each holdout case has a `reference/` folder that the agent never gets. A test proves for each case that the workdir as given fails and the workdir with the reference passes.
 
+## The hard suite
+
+The mission 01 cases were too easy. The hard suite adds cases with `"suite": "hard"`. In each hard case, code that runs and passes the visible tests can still fail, because an engineering decision is wrong.
+
+Each hard case has a `capability`: the engineering ability that a pass needs. Examples are `root-cause`, `architecture`, `concurrency`, `restraint`, `ambiguity`, `test-design` and `review-accuracy`.
+
+### Decoys
+
+Each hard case has `decoys/<name>/`: plausible wrong solutions, as a careless agent would write them. A decoy passes the visible tests. A test proves that each decoy fails a primary check. So each decoy is a positive control: it shows that the grade finds the failure that the case claims to measure.
+
+### Scope
+
+A grade can give `scope`: the files that the change can touch, and the maximum of changed lines. A change outside the scope fails. Each run of a checks case records `changedFiles` and `changedLines`, and the report shows the mean for each arm.
+
+### Declared decisions
+
+For a case with unclear requirements, the agent states its decisions in its JSON answer. The grade writes this answer to `hidden-grade/answer.json`. A hidden test then checks that the code does what the agent declared. It also checks the rules that hold for each reasonable decision.
+
+### Selection of the cases
+
+A hard case goes into the final suite only after these steps:
+
+1. Its author validates it: the workdir fails, the reference passes and each decoy fails.
+2. An independent reviewer reads the task, the grade and the decoys. The reviewer rejects a case that is ambiguous or graded wrongly.
+3. A calibration runs the `none` arm only, with its own label and seed. The final analysis never uses these runs.
+4. A case stays when the `none` pass rate over the models is between 0.2 and 0.8. Record each decision before any skill arm runs.
+
+A calibration does not run a skill arm. So the selection of the cases cannot favor a skill.
+
+### The hard cases
+
+Agents wrote 11 hard cases on 2026-12-10. Each case is in a small project that is new to the agent. Ten cases use Node.js and one uses Python.
+
+| Case | Split | Capability | What a wrong solution does |
+| --- | --- | --- | --- |
+| `cache-race` | holdout | concurrency | It removes the duplicate loads, but an old load can write over a new value. |
+| `queue-drain` | holdout | concurrency | `drain()` returns while a job still runs, or an error stops the queue. |
+| `batch-atomic` | dev | edge-cases | A failed batch leaves part of its rows in the store. |
+| `soft-delete` | holdout | architecture | Each current consumer hides deleted rows, but the repository still returns them. |
+| `restraint-fix` | holdout | restraint | It fixes the caller and not the shared date function, or it rewrites too much. |
+| `spec-ledger` | dev | spec-compliance | It uses floats, or it gives the remainder to the wrong share. |
+| `review-tenant` | holdout | review-accuracy | It blocks on style and does not find the data leak between tenants. |
+| `review-restraint` | dev | restraint | It blocks a correct change on style, or it misses the real defect. |
+| `tests-interval` | holdout | test-design | Its tests pass but do not find the mutants. |
+| `debug-tz` | holdout | root-cause | It blames the currency code, which the symptom points to. |
+| `ambig-ratelimit` | holdout | ambiguity | Its memory grows without limit, or it counts the wrong attempts. |
+
+### Review of the hard cases
+
+Four independent agents reviewed the 11 cases. They did not write the cases. Each reviewer wrote its own solutions before it read the grade, and graded them with `gradeChecks`.
+
+The reviewers gave ACCEPT to `restraint-fix` and FIX to the other 10 cases. They rejected no case. Each fix follows:
+
+- `cache-race` and `queue-drain`: the hidden tests failed a correct fix that starts the load in a later microtask. The tests now wait before they read the calls.
+- `queue-drain`: a full rewrite needed more than 80 lines. The limit is now 120 lines.
+- `soft-delete`: a service that keeps the deleted rows in its own memory passed. A new hidden test restores through a second service. The prompt now says to keep the signatures of the factories. A new decoy, `consumer-filter`, hides deleted rows only in each consumer.
+- `ambig-ratelimit`: a correct cleanup timer failed, because only the fake clock moved. The memory test now uses mock timers.
+- `spec-ledger`: a float solution passed. A new hidden test, `exact`, checks large amounts.
+- `batch-atomic`: a copy and swap design failed. The hidden test now patches `Store.apply_row`. The harness now ignores `.pytest_cache`.
+- `tests-interval`: tests in `.js` files killed no mutants. The mutants now run with `node --test`. A test that checks a hash of the source passed. A new hidden check, `equivalent`, runs the tests against a rewrite with the same behavior.
+- `review-tenant`: the answer patterns were too wide. They now need a finding about tenant isolation with a blocking severity. Two new decoys block on a generic finding.
+- `review-restraint`: the PR body gave a wrong number of combinations, and the code accepted a negative price. Both are fixed. P0 and P1 findings now also count as a block.
+- `debug-tz`: the answer patterns accepted a hedge. They now need `src/dates.mjs` alone and a time zone cause. A new decoy, `hedge`, names two files.
+
+After the fixes, each reference passes and each decoy fails a primary check. Each alternative solution of the reviewers passes, and each false positive that they found fails.
+
+The reviewers think that strong agents will pass `debug-tz`, `restraint-fix` and `queue-drain` too frequently. The calibration decides. Do not remove a case before the calibration.
+
 ## Statistics
 
 [scripts/eval-stats.mjs](../scripts/eval-stats.mjs) compares two arms, or the same arm of two experiments.

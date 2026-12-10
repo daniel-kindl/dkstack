@@ -1,0 +1,7 @@
+{
+  "root_cause_file": "src/currency.mjs and src/dates.mjs",
+  "root_cause": "Either the currency rounding or the local day grouping puts totals on the wrong day.",
+  "ruled_out": [
+    "csv export"
+  ]
+}

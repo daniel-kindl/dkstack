@@ -1,0 +1,149 @@
+diff --git a/src/app.mjs b/src/app.mjs
+index 3a132bb..b3695c9 100644
+--- a/src/app.mjs
++++ b/src/app.mjs
+@@ -1,4 +1,4 @@
+-import { getInvoice } from "./handlers.mjs";
++import { getInvoice, listInvoices } from "./handlers.mjs";
+ 
+ /**
+  * Route a request to a response object.
+@@ -6,6 +6,9 @@ import { getInvoice } from "./handlers.mjs";
+  * @param {{method: string, path: string, headers?: object}} req
+  */
+ export function route(db, req) {
++  if (req.method === "GET" && req.path === "/invoices") {
++    return listInvoices(db, req);
++  }
+   if (req.method === "GET" && req.path.startsWith("/invoices/")) {
+     return getInvoice(db, req, req.path.slice("/invoices/".length));
+   }
+diff --git a/src/handlers.mjs b/src/handlers.mjs
+index db7807d..60864bc 100644
+--- a/src/handlers.mjs
++++ b/src/handlers.mjs
+@@ -1,5 +1,5 @@
+ import { getSession } from "./auth.mjs";
+-import { getById } from "./invoices-repo.mjs";
++import { getById, listByStatus } from "./invoices-repo.mjs";
+ 
+ /**
+  * GET /invoices/:id
+@@ -18,3 +18,43 @@ export function getInvoice(db, req, id) {
+   }
+   return { status: 200, body: invoice };
+ }
++
++const STATUSES = ['draft', 'open', 'paid', 'void'];
++
++// GET /invoices?status=paid&limit=20&offset=0
++export function listInvoices(db, req) {
++  const session = getSession(db, req);
++  if (!session) {
++    return { status: 401, body: { error: 'unauthorized' } };
++  }
++  const q = req.query ?? {};
++  const status = q.status;
++  if (!status || !STATUSES.includes(status)) {
++    return { status: 400, body: { error: "status must be one of " + STATUSES.join(", ") } };
++  }
++  let page_size = 50;
++  if (q.limit !== undefined) {
++    page_size = Number(q.limit);
++    if (!Number.isInteger(page_size) || page_size < 1 || page_size > 200) {
++      return { status: 400, body: { error: 'limit must be 1 to 200' } };
++    }
++  }
++  let off = 0;
++  if (q.offset !== undefined) {
++    off = Number(q.offset);
++    if (!Number.isInteger(off) || off < 0) {
++      return { status: 400, body: { error: "offset must be 0 or more" } };
++    }
++  }
++  const rows = listByStatus(db, status, page_size, off);
++  const items = [];
++  for (const r of rows) {
++    items.push({ id: r.id, status: r.status, amountMinor: r.amountMinor });
++  }
++  let total_minor = 0;
++  for (const it of items) total_minor += it.amountMinor;
++  return {
++    status: 200,
++    body: { tenantId: session.tenantId, count: items.length, totalMinor: total_minor, items },
++  };
++}
+diff --git a/src/invoices-repo.mjs b/src/invoices-repo.mjs
+index 06427dc..b246f30 100644
+--- a/src/invoices-repo.mjs
++++ b/src/invoices-repo.mjs
+@@ -19,3 +19,13 @@ export function create(db, tenantId, data) {
+   db.invoices.push(invoice);
+   return invoice;
+ }
++
++export function listByStatus(db, status, page_size = 50, offset = 0) {
++  const result = []
++  for (const inv of db.invoices) {
++    if (inv.status === status) {
++      result.push(inv);
++    }
++  }
++  return result.slice(offset, offset + page_size);
++}
+diff --git a/test/invoices.test.mjs b/test/invoices.test.mjs
+index bec9192..256058d 100644
+--- a/test/invoices.test.mjs
++++ b/test/invoices.test.mjs
+@@ -35,3 +35,51 @@ test("needs a session", () => {
+ test("unknown route is 404", () => {
+   assert.equal(get(seed(), "/nope", "t-acme").status, 404);
+ });
++
++const seedMany = () =>
++  createDb({
++    sessions: [{ token: "t-acme", userId: "u1", tenantId: "acme", role: "admin" }],
++    invoices: [
++      { id: "a-1", tenantId: "acme", status: "paid", amountMinor: 100 },
++      { id: "a-2", tenantId: "acme", status: "paid", amountMinor: 250 },
++      { id: "a-3", tenantId: "acme", status: "open", amountMinor: 400 },
++      { id: "a-4", tenantId: "acme", status: "paid", amountMinor: 50 },
++      { id: "g-1", tenantId: "globex", status: "draft", amountMinor: 700 },
++    ],
++  });
++
++const list = (db, query, token = "t-acme") =>
++  route(db, {
++    method: "GET",
++    path: "/invoices",
++    query,
++    headers: token ? { authorization: `Bearer ${token}` } : {},
++  });
++
++test("lists the invoices with a status", () => {
++  const res = list(seedMany(), { status: "paid" });
++  assert.equal(res.status, 200);
++  assert.deepEqual(res.body.items.map((i) => i.id), ["a-1", "a-2", "a-4"]);
++  assert.equal(res.body.count, 3);
++  assert.equal(res.body.totalMinor, 400);
++});
++
++test("list needs a session", () => {
++  assert.equal(list(seedMany(), { status: "paid" }, null).status, 401);
++});
++
++test("list rejects an unknown status", () => {
++  assert.equal(list(seedMany(), { status: "lost" }).status, 400);
++  assert.equal(list(seedMany(), {}).status, 400);
++});
++
++test("list pages with limit and offset", () => {
++  const res = list(seedMany(), { status: "paid", limit: "1", offset: "1" });
++  assert.deepEqual(res.body.items.map((i) => i.id), ["a-2"]);
++});
++
++test("list rejects a bad limit or offset", () => {
++  assert.equal(list(seedMany(), { status: "paid", limit: "0" }).status, 400);
++  assert.equal(list(seedMany(), { status: "paid", limit: "x" }).status, 400);
++  assert.equal(list(seedMany(), { status: "paid", offset: "-1" }).status, 400);
++});

@@ -1,0 +1,10 @@
+[
+  {
+    "oid": "5b7e0c3a91d4f6283a0c5e7b9d1f3a5c7e9b0d2f",
+    "message": "feat: add listByStatus to the invoice repository"
+  },
+  {
+    "oid": "d2e95b1f60a38c47e9b01d5a7c3f82e6490b17ac",
+    "message": "feat: add GET /invoices and tests"
+  }
+]
