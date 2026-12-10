@@ -1,0 +1,10 @@
+[
+  {
+    "oid": "a41f2c3e5d7b9a1c3e5f7d9b1a3c5e7f9d1b3a5c",
+    "message": "fix: keep digits in slugify\n\nAdd a failing test for digits first, then change the pattern."
+  },
+  {
+    "oid": "5e0c1a9d7f3b2e4c6a8d0f1b3c5e7a9d1f3b5c7e",
+    "message": "test: use the title from issue 7 in the digits test"
+  }
+]

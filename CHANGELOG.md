@@ -8,6 +8,14 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Changed
+
+- ADR 0004 (Proposed) scales rigor to risk. `engineering-standards.md` defines a low, normal and high risk level. `dk-review` selects a light, standard or deep depth, starts subagents only at the deep depth or for a large diff, and rates a code smell P3 by default. `dk` routes directly to one skill and adds a skill only for a named gap. A direct request to fix or change code is the OK to change local files in scope. `dk-delegate` compares the cost and the gain of a subagent.
+
+### Added
+
+- The evaluation cases `review-4`, `review-5`, `fix-1` and `route-4`, and the route grade `supportingExcludes`.
+
 ## [3.0.0] - 2026-12-08
 
 Breaking: v3 replaces v2. To move a project, see the [migration](docs/adr/0003-v3-skill-catalog.md#migration).

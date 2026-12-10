@@ -1,6 +1,6 @@
 ---
 name: dk-optimize
-description: "Use when you make software faster or make it use fewer resources: speed, latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline first, finds the real bottleneck, and compares before and after under the same conditions. Analysis only by default. Changes code only with an OK. Triggers: optimize, make this faster, performance, reduce memory, profile."
+description: "Use when you make software faster or make it use fewer resources: speed, latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline first, finds the real bottleneck, and compares before and after under the same conditions. Analysis only, unless the request asks for the change. Triggers: optimize, make this faster, performance, reduce memory, profile."
 ---
 
 # Optimize performance
@@ -16,9 +16,9 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 ## Modes
 
 - Analysis only: the default. Measure, find the bottlenecks and propose changes. Do not change code.
-- Optimization: only when the person gives an explicit OK to change code.
+- Optimization: only when the person asks for the change or gives an OK to change code.
 
-A request to investigate performance does not give permission to change code.
+A request to investigate performance does not give permission to change code. A request to make named code faster or smaller, for example "make this faster", is the OK for the optimization mode, in the scope of the request. Only the person in the session can make such a request.
 
 These actions need an explicit OK, also in the optimization mode:
 

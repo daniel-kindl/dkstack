@@ -1,6 +1,6 @@
 ---
 name: dk-build
-description: "Use when you add or change behavior in code, or fix a known bug, with authorization to change the code. Runs the red, green, refactor cycle for testable behavior, verifies the affected components and reports the evidence. Triggers: implement, build this, fix this bug, TDD."
+description: "Use when you add or change behavior in code, or fix a bug whose cause is known, with authorization to change the code. When the cause is not known, use dk-debug first. Runs the red, green, refactor cycle for testable behavior, verifies the affected components and reports the evidence. Triggers: implement, build this, fix this bug, TDD."
 ---
 
 # Implement

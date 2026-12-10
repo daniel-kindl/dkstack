@@ -587,6 +587,15 @@ test("gradeRoute checks the primary skill and the missing skills", () => {
   }
 });
 
+test("gradeRoute can ask that no supporting skill matches a pattern", () => {
+  const grade = { type: "route", primary: "dk-build", supportingExcludes: "dk-(spec|plan|review)" };
+  assert.deepEqual(gradeRoute(routeAnswer({ primary: "dk-build", supporting: [] }), grade).parts, { primary: true, missing: true, supporting: true });
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build" }), grade).status, "pass");
+  const extra = gradeRoute(routeAnswer({ primary: "dk-build", supporting: ["`dk-plan`", "dk-docs"] }), grade);
+  assert.deepEqual([extra.status, extra.parts], ["fail", { primary: true, missing: true, supporting: false }]);
+  assert.equal(gradeRoute(routeAnswer({ primary: "dk-build", supporting: "dk-plan" }), grade).status, "ungraded");
+});
+
 test("gradeFiles checks unchanged files and file patterns in the result", async () => {
   const root = await makeTree({ ...routeCase, "evals/files-x/workdir/AGENTS.md": "Use dk-setup.\nTests: npm test\n" });
   const work = await makeTree({ "src/a.mjs": "export const a = 1;\n", "AGENTS.md": "Use dk-init.\nTests: npm test\n" });

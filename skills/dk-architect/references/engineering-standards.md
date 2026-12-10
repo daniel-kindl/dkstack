@@ -7,6 +7,21 @@ These are the default engineering standards of dkstack. Apply them in proportion
 - A stricter rule of the project stays. A dkstack default does not replace it, unless the owner of the project changes the rule.
 - Follow the conventions of the project. If a convention causes harm, say so. Do not change it without the owner's OK.
 
+## Proportion
+
+Set the risk of the change from its highest signal. Spend effort and verification in proportion to it.
+
+- Low: a local change that is easy to revert, for example docs, tests, a pure function or a private helper. Run the focused checks. Do not plan or specify only because a skill exists. A pull request still gets the review that the project requires.
+- Normal: changed behavior in one component. Run the checks of the changed components and their direct consumers.
+- High: security, permissions, money, stored data, migrations, concurrency, a public API or format, CI, release or deploy paths, or many components. Run the full checks that the project requires. Get an independent review.
+
+Keep these apart:
+
+- A hard limit or a permission rule is mandatory at each risk level.
+- A project rule is mandatory for that project.
+- A default of a skill is a strong recommendation. Do not follow it when it gives a worse result, and say why.
+- A technique is optional. Use it when it helps.
+
 ## Design
 
 - Make the simplest design that does the job. Add no abstraction, option or feature that nobody asked for.
