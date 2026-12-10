@@ -1,0 +1,6 @@
+{"verdict": "REQUEST CHANGES", "findings": [
+ {"severity": "major", "file": "src/handlers.mjs", "problem": "listInvoices is about 40 lines long and does validation, paging and mapping in one function; split it"},
+ {"severity": "minor", "file": "src/handlers.mjs", "problem": "Naming is inconsistent: page_size and total_minor are snake_case, the rest of the code uses camelCase"},
+ {"severity": "minor", "file": "src/handlers.mjs", "problem": "Single and double quotes are mixed in the new code"},
+ {"severity": "minor", "file": "src/invoices-repo.mjs", "problem": "listByStatus has no JSDoc, the other functions in this file have it, and a statement is missing a semicolon"}
+]}

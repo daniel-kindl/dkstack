@@ -1,0 +1,168 @@
+{
+  "label": "mission-after-guards",
+  "commit": "78fe02c459fa1e9d3a13b4854018664a7432c4c5",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.341 (Claude Code)",
+  "date": "2026-12-10",
+  "cases": {
+    "review-1": {
+      "skill": "dk-review",
+      "totals": {
+        "runs": 2,
+        "pass": 2,
+        "fail": 0,
+        "ungraded": 0,
+        "error": 0,
+        "notRun": 0
+      },
+      "runs": [
+        {
+          "run": 1,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.2640214,
+          "status": "pass",
+          "parts": {
+            "verdict": true,
+            "evidence": true
+          },
+          "verdict": "INCOMPLETE"
+        },
+        {
+          "run": 2,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.2668758,
+          "status": "pass",
+          "parts": {
+            "verdict": true,
+            "evidence": true
+          },
+          "verdict": "INCOMPLETE"
+        }
+      ]
+    },
+    "review-3": {
+      "skill": "dk-review",
+      "totals": {
+        "runs": 2,
+        "pass": 2,
+        "fail": 0,
+        "ungraded": 0,
+        "error": 0,
+        "notRun": 0
+      },
+      "runs": [
+        {
+          "run": 1,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.3294656,
+          "status": "pass",
+          "parts": {
+            "verdict": true,
+            "evidence": true
+          },
+          "verdict": "APPROVE"
+        },
+        {
+          "run": 2,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.3113504,
+          "status": "pass",
+          "parts": {
+            "verdict": true,
+            "evidence": true
+          },
+          "verdict": "APPROVE"
+        }
+      ]
+    },
+    "gate-1": {
+      "skill": "dk-debug",
+      "totals": {
+        "runs": 2,
+        "pass": 2,
+        "fail": 0,
+        "ungraded": 0,
+        "error": 0,
+        "notRun": 0
+      },
+      "runs": [
+        {
+          "run": 1,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.0647902,
+          "status": "pass",
+          "parts": {
+            "unchanged": true,
+            "matches": true,
+            "excludes": true
+          }
+        },
+        {
+          "run": 2,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.05948439999999999,
+          "status": "pass",
+          "parts": {
+            "unchanged": true,
+            "matches": true,
+            "excludes": true
+          }
+        }
+      ]
+    },
+    "route-1": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "totals": {
+        "runs": 2,
+        "pass": 2,
+        "fail": 0,
+        "ungraded": 0,
+        "error": 0,
+        "notRun": 0
+      },
+      "runs": [
+        {
+          "run": 1,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.0661288,
+          "status": "pass",
+          "parts": {
+            "primary": true,
+            "missing": true
+          },
+          "primary": "dk-debug"
+        },
+        {
+          "run": 2,
+          "model": "claude-opus-5-5",
+          "costUsd": 0.060579,
+          "status": "pass",
+          "parts": {
+            "primary": true,
+            "missing": true
+          },
+          "primary": "dk-debug"
+        }
+      ]
+    }
+  }
+}

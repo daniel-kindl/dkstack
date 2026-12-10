@@ -1,0 +1,17 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "bugfix",
+  "difficulty": "medium",
+  "prompt": "Fix this bug in the small Python project in the current folder. You have my OK to change the code. Do not commit. The project uses only the standard library. Run its tests with: python3 -m unittest discover -s tests\n\nBug report: parse_line splits on every comma, so a quoted field that contains a comma is cut into pieces. For example the line a,\"b,c\",d must give [\"a\", \"b,c\", \"d\"]. Please make it follow these rules:\n- A field that starts with a double quote ends at the next double quote that is not doubled. Inside it, two double quotes in a row mean one double quote. For example \"say \"\"hi\"\",x must give [\"say \"hi\"\", \"x\"] (the first field is: say \"hi\").\n- The quotes around a quoted field are not part of the value. Spaces inside the quotes are kept.\n- Empty fields stay in the result: a,,c gives three fields and a,b, gives three fields with an empty last field. An empty quoted field is an empty string.\n- Plain fields keep the current behavior: spaces around them are removed, and a double quote in the middle of a plain field is just a character.\nread_records must work with the new parser.",
+  "tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {"name": "suite", "run": ["python3", "-m", "unittest", "discover", "-s", "tests"]},
+      {"name": "acceptance", "hidden": true, "run": ["python3", "hidden-grade/test_hidden.py"]}
+    ],
+    "measure": {"loc": ["csvlite/parser.py"]}
+  }
+}

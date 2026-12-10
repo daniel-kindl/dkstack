@@ -4,7 +4,7 @@ This project uses the dkstack skills. Install them with `npx skills add daniel-k
 
 ## Workflow
 
-Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. To let the agent select the skill, use `dk`.
+Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `dk`.
 
 The skills often run in this order:
 
@@ -16,7 +16,7 @@ The skills often run in this order:
 6. `dk-docs`: update the docs for each affected audience.
 7. `dk-pr`: write the pull request body.
 
-Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden` and `dk-optimize`. The skills that can change code analyze only, until the owner gives an OK to change code.
+Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden` and `dk-optimize`. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
 Use `dk-plain` for text. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 

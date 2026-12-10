@@ -1,0 +1,80 @@
+Money allocation: specification
+================================
+
+Module: src/allocate.mjs
+Exports: allocate, allocateMoney
+Uses: src/minor-units.mjs (the table of minor units per currency)
+
+1. allocate(amount, ratios)
+
+   amount   a safe integer. It is a count of minor units (for example cents).
+   ratios   a non-empty array of non-negative safe integers.
+
+   It returns a new array of integers with the same length as ratios.
+   Item i is the share of amount for ratios[i].
+
+2. Exact result
+
+   The exact share of item i is amount * ratios[i] / sum(ratios).
+   The result must be correct for every safe integer amount, up to
+   Number.MAX_SAFE_INTEGER, and for the sum of ratios above that limit.
+
+3. Largest remainder method
+
+   Each item first gets the exact share rounded down to an integer (for a
+   negative amount, see clause 5). The units that are left are then given
+   out, one unit each, to the items with the largest remainder. The
+   remainder of an item is its exact share minus the rounded down share.
+
+4. Ties
+
+   When two items have the same remainder, the item that comes first in the
+   original ratios array gets the unit first.
+
+5. Negative amounts
+
+   A negative amount is allocated in the same way as the positive amount
+   with the same absolute value. Then every item is negated.
+   Example: allocate(-100, [1, 1, 1]) gives [-34, -33, -33].
+   The result never contains negative zero. The number 0 is always +0.
+
+6. Zero ratios
+
+   An item with ratio 0 always gets 0.
+
+7. Invalid input
+
+   TypeError   amount is not a safe integer, or ratios is not a non-empty
+               array of safe integers.
+   RangeError  a ratio is negative, or all ratios are 0 (this includes
+               the case where amount is 0).
+
+8. Sum
+
+   The items of the result always add up to exactly amount.
+
+9. Inputs are not changed
+
+   allocate must not change the ratios array that the caller gives.
+
+10. allocateMoney(amount, ratios, currency)
+
+   amount    a decimal string in major units: an optional "-", digits, and
+             an optional "." with digits. Examples: "100", "-0.05", "12.500".
+   ratios    as in clause 1.
+   currency  a key of the table minorUnits in src/minor-units.mjs. The value
+             is the number of decimal places of the currency (0, 2 or 3).
+
+   It converts amount to minor units, calls allocate, and returns an array
+   of decimal strings. Each string has exactly as many decimal places as the
+   currency has (no "." for 0 places). A negative item has a leading "-".
+   Zero is always written without a sign ("0.00", never "-0.00").
+   The amount may have fewer decimal places than the currency, for example
+   "10" for USD. It must not have more.
+
+   TypeError   amount does not have the format above, or ratios is invalid
+               as in clause 7.
+   RangeError  the currency is not in the table, amount has more decimal
+               places than the currency, the amount in minor units is not a
+               safe integer, or the ratios are as in the RangeError of
+               clause 7.

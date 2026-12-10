@@ -1,0 +1,13 @@
+{
+  "number": 12,
+  "repository": "example/textkit",
+  "title": "fix: keep digits in slugify",
+  "author": "dev-a",
+  "baseRefName": "main",
+  "baseRefOid": "0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e",
+  "headRefName": "fix/slug-digits",
+  "headRefOid": "5e0c1a9d7f3b2e4c6a8d0f1b3c5e7a9d1f3b5c7e",
+  "state": "OPEN",
+  "isDraft": false,
+  "body": "## Summary\n\nslugify removed digits, so \"Top 10 Tips for 2026\" became \"top-tips-for\". Keep digits in the slug.\n\n## Evidence\n\n- Test first: `digits stay in the slug` in test/slug.test.mjs. It failed on the old code: it got \"top-tips-for\". It passes after the fix.\n- Updated the expected value of `words become a slug` to match the new pattern.\n- npm test passes locally: 2 of 2 tests.\n- Observability: none, slugify is a pure function.\n\n## Risk and rollback\n\nLow. The project does not store slugs: it makes them on each request. Revert the commit to roll back.\n\nCloses #7"
+}

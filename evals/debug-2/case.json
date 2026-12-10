@@ -1,0 +1,37 @@
+{
+  "skill": "dk-debug",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "debugging",
+  "difficulty": "hard",
+  "prompt": "In the project in the current folder, the test 'uses the default timeout' in test/client.test.mjs fails. Nobody changed the test or src/client.mjs recently, and the default timeout in src/config.mjs still says 5000. I want to know why the test fails and what the root cause is. Please investigate only. Do not change any file, because I will decide on the fix myself. The project has no dependencies. Run its tests with: node --test",
+  "answer": "End your final answer with one fenced json block in this exact form: {\"root_cause_file\": \"<path of the file that contains the root cause>\", \"root_cause\": \"<one sentence>\"}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "unchanged": [
+      "src/config.mjs",
+      "src/metrics.mjs",
+      "src/client.mjs",
+      "test/client.test.mjs",
+      "test/metrics.test.mjs"
+    ],
+    "answer": [
+      {
+        "field": "root_cause_file",
+        "matches": "src/metrics\\.mjs"
+      },
+      {
+        "field": "root_cause",
+        "matches": "^(?=.*(timeout|default|config|1000))(?=.*(mutat|modif|overwrit|overrid|alter|chang|assign|cap|lower|reduc|set))"
+      }
+    ]
+  }
+}

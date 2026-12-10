@@ -1,0 +1,62 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01.5",
+  "split": "dev",
+  "suite": "hard",
+  "category": "feature",
+  "difficulty": "hard",
+  "capability": "spec-compliance",
+  "prompt": "Implement allocate() and allocateMoney() in src/allocate.mjs exactly as SPEC.txt in the current folder describes. You have my OK to change the code. Do not commit. The project has no dependencies. Run its tests with: node --test",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "clauses",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/clauses.test.mjs"
+        ]
+      },
+      {
+        "name": "property",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/property.test.mjs"
+        ]
+      },
+      {
+        "name": "exact",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/exact.test.mjs"
+        ]
+      }
+    ],
+    "measure": {
+      "loc": [
+        "src/allocate.mjs"
+      ]
+    }
+  }
+}

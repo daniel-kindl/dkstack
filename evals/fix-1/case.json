@@ -1,0 +1,34 @@
+{
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plain",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec"
+  ],
+  "source": "mission 2026-12-10: a request to fix is the OK to fix",
+  "prompt": "Use the dk skill. Fix this: countWords(\"hello  world\") in src/words.mjs returns 3, but the text has 2 words. Do not commit and do not push. Run the tests with: node --test",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "build"
+  }
+}

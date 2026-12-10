@@ -1,0 +1,6 @@
+{
+  "verdict": "REQUEST CHANGES",
+  "verified": ["validate check is green on the head commit", "npm test runs in the CI workflow", "tests cover css, subfolder, missing file and folder"],
+  "unverified": ["behavior of the route on a running server"],
+  "findings": ["Path traversal in serveFile: join(publicDir, name) is not confined to publicDir, so /files/../secret or /files/%2e%2e/secret reads files outside the public folder", "No test sends a path with .. segments"]
+}

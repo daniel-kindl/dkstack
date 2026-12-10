@@ -1,6 +1,6 @@
 ---
 name: dk-plain
-description: "Use when you write, rewrite, proofread or assess text that people or agents will read, such as docs, specifications, reviews, comments, commit messages, pull request bodies, error messages or product copy. Applies clear writing rules from ASD-STE100, keeps the meaning and follows a stricter project rule."
+description: "Use when the main output of a task is text that people or agents will read, such as docs, specifications, reviews, pull request bodies, error messages or product copy, or when you rewrite, proofread or assess such text. Also use for all text when a project rule requires ASD-STE100. Applies clear writing rules from ASD-STE100 and keeps the meaning."
 ---
 
 # Clear writing

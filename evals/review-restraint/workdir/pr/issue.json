@@ -1,0 +1,6 @@
+{
+  "number": 81,
+  "title": "Shipping fees by zone and splitting a bill",
+  "state": "OPEN",
+  "body": "The checkout page needs the shipping fee for a zone and a way to split a bill between people.\n\nAcceptance criteria:\n- Zones are domestic, regional and remote. A farther zone pays its own fee and the fees of the nearer zones.\n- Domestic orders of 100.00 or more ship free.\n- A bill in cents is split into shares that add up to the bill and differ by at most one cent.\n- An unknown zone is an error."
+}

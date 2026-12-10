@@ -1,0 +1,13 @@
+{
+  "number": 87,
+  "repository": "example/parcel-desk",
+  "title": "feat: shipping surcharge and even bill split",
+  "author": "dev-d",
+  "baseRefName": "main",
+  "baseRefOid": "7c20e9a4b5d18f36a0c2e4b6d8f01a3c5e7b9d24",
+  "headRefName": "feat/shipping-and-split",
+  "headRefOid": "e83a5c1d07b9f2468ace0b13d5f7a9c2e4b6d801",
+  "state": "OPEN",
+  "isDraft": false,
+  "body": "## Summary\n\nAdd shippingSurcharge and quoteShipping for the checkout page. The zones add up: a remote parcel pays the remote, regional and domestic fee. Domestic orders of 100.00 or more ship free. Add splitEvenly to split a bill in cents into shares that differ by at most one cent.\n\n## Evidence\n\n- Tests in test/shipping.test.mjs: each zone, an unknown zone, a quote, the free shipping limit and bad items, also a negative price.\n- Tests in test/split.test.mjs: even and uneven splits, 2200 combinations of total and parts, the largest safe integer, and bad input.\n- npm test passes locally: 12 of 12 tests.\n- Observability: none added. The functions are pure.\n\n## Risk and rollback\n\nLow. The change adds two new modules and no caller yet. Revert the commit to roll back.\n\nCloses #81"
+}

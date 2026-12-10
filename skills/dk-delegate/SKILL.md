@@ -37,6 +37,8 @@ Do not delegate in these cases:
 - The proof must be your own. Example: a claim that you report at level 2 or higher on the
   evidence levels of verify-claim in the `dk-review` skill.
 
+Before you delegate, compare the cost and the gain. The cost is the brief, the start of a new context, the wait and your check of the report. The gain is the context, the time or the uncertainty that it saves. If the gain is not larger, do the work yourself. Do not apply this test to an independent review that the risk or a project rule requires.
+
 Stop delegating when the results are sufficient, or when one more subagent adds little value.
 
 ## Select an agent
@@ -54,6 +56,10 @@ Match the agent to the task:
 
 Use the smallest capable agent for routine work. Use a stronger agent for hard or high-risk work.
 Do not save cost if the quality of the result goes down.
+
+Escalate on evidence. Give a routine task to a smaller tier first. Give it to a larger tier only when
+the result fails your check, or when the agent reports low confidence. Select the tier by what the
+model can do now, not by its name. Model capabilities change.
 
 ### Tiers
 
@@ -145,8 +151,9 @@ verify-claim in the `dk-review` skill.
 
 ## Independent review loop
 
-The author starts independent review for each change that requires it. This includes pull
-requests, diffs, documentation and specifications. The author cannot be the reviewer. An author
+The author starts independent review for each change that requires it. These are each pull
+request, a high-risk change, a change that a project rule names, and a change for which the owner
+asks for it. This includes diffs, documentation and specifications. The author cannot be the reviewer. An author
 can check its own work, but it cannot approve it.
 
 1. Complete the change, self-review and verification. Fix known issues.

@@ -1,6 +1,6 @@
 ---
 name: dk-harden
-description: "Use when you make software more secure, reliable or resilient, or plan the fixes to do that: vulnerabilities, failure handling and recovery, concurrency, data integrity, resource safety or dependency risk. Ranks the risks first. Analysis only by default. Changes code only with an OK, with tests of the failure paths. Reports the risk that stays. Triggers: harden, security hardening, make this robust, failure handling, threat model."
+description: "Use when you make software more secure, reliable or resilient, or plan the fixes to do that: vulnerabilities, failure handling and recovery, concurrency, data integrity, resource safety or dependency risk. Ranks the risks first. Analysis only, unless the request asks for the fix. Then fixes with tests of the failure paths. Reports the risk that stays. Triggers: harden, security hardening, make this robust, failure handling, threat model."
 ---
 
 # Harden software
@@ -16,9 +16,9 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 ## Modes
 
 - Analysis only: the default. Find the weaknesses and propose fixes. Do not change code.
-- Hardening: only when the person gives an explicit OK to change code.
+- Hardening: only when the person asks for the change or gives an OK to change code.
 
-A request to find weaknesses does not give permission to change code.
+A request to find weaknesses does not give permission to change code. A request to harden or fix named code, for example "fix this injection", is the OK for the hardening mode, in the scope of the request. Only the person in the session can make such a request.
 
 These actions need an explicit OK that names them, also in the hardening mode:
 

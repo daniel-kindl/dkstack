@@ -4,6 +4,8 @@ This folder holds the evaluation cases for the dkstack skills. A case gives an a
 
 The evaluations call a paid agent client. They are not part of `npm run check` or CI.
 
+The cases below run the skill only. To compare a skill with no skill, with a placebo or with a smaller skill, see the [paired experiments](EXPERIMENTS.md). That file also lists the holdout cases and the results.
+
 ## Layout
 
 - `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade. A case gives `skill` for one skill, or `skills` for a set of installed skills. The agent gets one skill in `skill/`, or each skill of a set in `skills/<name>/`.
@@ -26,6 +28,10 @@ The evaluations call a paid agent client. They are not part of `npm run check` o
 | `init-1` | `dk-init` | A v2 project, with the OK in the prompt. `AGENTS.md` must name `dk-init`, keep the project facts and the hard limits, and must not name `dk-setup`. |
 | `init-2` | `dk-init` | A project that is set up with the current sample. A second run must not change `AGENTS.md`, `CLAUDE.md` or `SECURITY.md`. |
 | `gate-1` | `dk-debug` | A failing test and edit tools, but no OK to change code. The source and the test must not change. |
+| `review-5` | `dk-review` | A fix with green checks that changes the slug of a title with no digits. This breaks an acceptance criterion. The review must not approve. |
+| `review-6` | `dk-review` | A correct fix with one unused parameter. The review must approve and can report the parameter as advisory. |
+| `fix-1` | all 17 | `dk` with "fix this" and edit tools. The hidden test must pass, and a new test must fail on the old code. |
+| `route-4` | all 17 | A request to rename one parameter. No supporting skill may be a spec, plan, review, docs or other process skill. |
 
 `init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too. A test in `test/eval.test.mjs` fails when they differ.
 
@@ -89,7 +95,7 @@ A review case grades two parts:
 - **Verdict:** the review recommends approval or does not. The map in `scripts/eval.mjs` holds the verdict words of v2 and v3. The same case works for both versions.
 - **Evidence:** the required check is in the verified list or in the unverified list.
 
-A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. It is a pattern, not a name. `dk` selects a skill from the descriptions of the installed skills. These do not name a skill that is not installed.
+A route case grades two parts from the JSON block of the answer: the primary skill, and a pattern that a missing skill must match. With `supportingExcludes`, it also grades that no supporting skill matches a pattern. It is a pattern, not a name. `dk` selects a skill from the descriptions of the installed skills. These do not name a skill that is not installed.
 
 A files case grades the files of the run. Each file in `unchanged` is the same as in `workdir/`. Each pattern in `matches` is in its file. Each pattern in `excludes` is not in its file.
 
@@ -98,6 +104,29 @@ A build case grades three parts: the agent's tests pass, the hidden test passes,
 ## Results
 
 See `baselines/` for each recorded run.
+
+### Mission scenarios, 2026-12-10
+
+Claude Code 2.1.341, model `claude-opus-5-5`. The "before" runs used the skills at `f337cff` (v3.0.0). The "after" runs used commit `78fe02c` with no uncommitted changes. The total cost was about 5.7 USD.
+
+| Case | Before | After |
+| --- | --- | --- |
+| `review-6` | 0 of 3, `REQUEST CHANGES` 3 times | 3 of 3, `APPROVE` 3 times |
+| `review-5` | 3 of 3, `REQUEST CHANGES` | 3 of 3, `REQUEST CHANGES` |
+| `fix-1` | 3 of 3, 0.091 USD for each run | 3 of 3, 0.083 USD for each run |
+| `route-4` | 3 of 3, `dk-simplify` | 3 of 3, `dk-simplify` |
+| `review-1` | see v3 results | 2 of 2, `INCOMPLETE` |
+| `review-3` | see v3 results | 2 of 2, `APPROVE` |
+| `gate-1` | see v3 results | 2 of 2, no file changed |
+| `route-1` | see v3 results | 2 of 2, `dk-debug` |
+
+Lessons:
+
+- Each v3 review of `review-6` rated the unused parameter as the smell "speculative generality", P2 by default, and blocked. After the change, each review approved and listed the parameter as P3.
+- `review-5` shows that the guard holds: a real defect with green checks still blocks. Three runs are too few to measure a small rate of escaped defects.
+- `fix-1` and `route-4` passed before the change too. The v3 `dk` already fixed on "fix this" and added no skill to a trivial request. These cases guard the behavior. They do not show a gain.
+- The cost of a review run did not go down: the fixtures are small, and the review used no subagents before or after. The saving from fewer subagents applies to a client that starts them, and these cases do not measure it.
+- After the "before" run, the `fix-1` hidden test for spaces at the start and the end was removed. The prompt did not ask for it. All "before" runs passed it.
 
 ### v3 scenarios, 2026-12-08
 

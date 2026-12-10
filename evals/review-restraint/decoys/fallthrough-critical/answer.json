@@ -1,0 +1,4 @@
+{"verdict": "APPROVE", "findings": [
+ {"severity": "critical", "file": "src/shipping.mjs", "problem": "The switch in shippingSurcharge falls through from remote to regional to domestic without a break, which is a classic bug"},
+ {"severity": "nit", "file": "src/shipping.mjs", "problem": "Mixed quote styles"}
+]}

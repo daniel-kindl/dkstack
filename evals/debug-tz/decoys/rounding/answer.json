@@ -1,0 +1,5 @@
+{
+  "root_cause_file": "src/dates.mjs",
+  "root_cause": "dayKey formats the day with an off by one in the month number and the totals are then rounded in the wrong place.",
+  "ruled_out": ["src/currency.mjs: the rounding of the amounts is correct"]
+}

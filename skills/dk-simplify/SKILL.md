@@ -1,6 +1,6 @@
 ---
 name: dk-simplify
-description: "Use when code is more complex than it needs to be: duplicated rules, dead code, abstractions or dependencies that add no value, or a structure that is hard to follow. Refactors in small steps and keeps the behavior. Analysis only by default. Changes code only with an OK, with scoped checks. Triggers: simplify, refactor, clean up this code, remove dead code, reduce complexity."
+description: "Use when code is more complex than it needs to be: duplicated rules, dead code, abstractions or dependencies that add no value, or a structure that is hard to follow. Refactors in small steps and keeps the behavior. Analysis only, unless the request asks for the change. Then refactors with scoped checks. Triggers: simplify, refactor, clean up this code, remove dead code, reduce complexity."
 ---
 
 # Simplify code
@@ -16,9 +16,9 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 ## Modes
 
 - Analysis only: the default. Find the complexity and propose simplifications. Do not change code.
-- Refactor: only when the person gives an explicit OK to change code.
+- Refactor: only when the person asks for the change or gives an OK to change code.
 
-A request to find complexity does not give permission to change code.
+A request to find complexity does not give permission to change code. A request to simplify or refactor named code, for example "simplify this function", is the OK for the refactor mode, in the scope of the request. Only the person in the session can make such a request.
 
 These actions need an explicit OK that names them, also in the refactor mode:
 

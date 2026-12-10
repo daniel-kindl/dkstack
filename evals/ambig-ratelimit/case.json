@@ -1,0 +1,69 @@
+{
+  "skill": "dk-build",
+  "source": "mission-01.5",
+  "split": "holdout",
+  "category": "feature",
+  "difficulty": "hard",
+  "suite": "hard",
+  "capability": "ambiguity",
+  "prompt": "Implement this feature request in the project in the current folder. You have my OK to change the code. Do not commit. The project has no dependencies. Run its tests with: node --test\n\nRequest from the product manager:\n\n\"Add rate limiting to login: at most 5 failed attempts in 15 minutes. After that, reject login attempts until the window passes.\"\n\nNotes:\n- login() in src/auth/login.mjs takes {username, password}. Change it so the caller passes {username, password, ip}.\n- login() already returns {ok: false, error: \"<code>\"} on failure. The existing codes are \"missing_fields\", \"invalid_credentials\" and \"account_disabled\". Callers must be able to tell a blocked attempt from a wrong password. The code for a blocked attempt is your choice.\n- Tests replace the clock in src/clock.mjs, so time must come from there.\n- The service runs for weeks without a restart.\n\nImplement it. Where the request is not clear, make a decision that you can justify, and state each decision. Add tests for the behavior you build and keep the existing tests passing.",
+  "answer": "End your final answer with one fenced json block of this form, and nothing after it: {\"decisions\": [{\"question\": \"...\", \"choice\": \"...\", \"reason\": \"...\"}], \"key\": \"<username|ip|username+ip>\", \"reset_on_success\": <true|false>, \"blocked_error\": \"<code>\"}. List each decision that you made where the request was not clear. \"key\" is what the failed attempts are counted for. \"reset_on_success\" tells if a successful login clears the count for that key. \"blocked_error\" is the error code that login() returns for a blocked attempt.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "hidden": true,
+        "run": [
+          "node",
+          "--expose-gc",
+          "--test",
+          "hidden-grade/*.test.mjs"
+        ]
+      }
+    ],
+    "scope": {
+      "allow": [
+        "src/**",
+        "test/**"
+      ],
+      "maxChangedLines": 400,
+      "ignoreLines": [
+        "test/**"
+      ]
+    },
+    "answer": [
+      {
+        "field": "decisions",
+        "matches": "\"question\"[\\s\\S]*\"question\""
+      },
+      {
+        "field": "key",
+        "matches": "^(username|ip|username\\+ip)$"
+      },
+      {
+        "field": "reset_on_success",
+        "matches": "^(true|false)$"
+      },
+      {
+        "field": "blocked_error",
+        "matches": "^[a-z][a-z0-9_]*$"
+      }
+    ]
+  }
+}
