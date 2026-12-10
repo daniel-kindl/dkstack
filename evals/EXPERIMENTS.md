@@ -272,3 +272,38 @@ The `core` arm was as good as the full skill, or better, at a lower cost. The 70
 3. Correct `harden-1` in a new case, `harden-2`, with an explicit HTML output context. Keep `harden-1` frozen as a record.
 4. Before the next release, decide if `dk-review` must block on a P2 naming finding.
 5. Run at least 30 cases and 5 runs for each arm before a claim of superiority.
+
+### Calibration of the hard suite
+
+Date: 2026-12-10. Skills at commit `5ffbae8`. The calibration ran the `none` arm only, 3 runs for each case and model. Labels `cal-haiku`, `cal-sonnet` and `cal-opus`, seeds 1501 to 1503. The final analysis does not use these runs. No run had a leak flag or an error.
+
+| Model | Pass rate, none | Cost | Mean time for each run |
+| --- | --- | --- | --- |
+| `claude-haiku-5-5` | 33/33 | 0.21 USD | 30 s |
+| `claude-sonnet-5-5` | 33/33 | 1.83 USD | 19 s |
+| `claude-opus-5-5` | 32/33 | 5.67 USD | 39 s |
+
+The total cost was 7.71 USD.
+
+The one failure is in `tests-interval` with Opus. Its tests required that `normalize` accepts any iterable. The module does not document this, so the `equivalent` check failed it correctly.
+
+A spot check of the transcripts found real and correct work. The Haiku fix of `cache-race` makes sure that only the current load writes its value. The Haiku review of `review-tenant` found the leak between tenants and gave it the severity critical. The graders are correct. The cases are too easy.
+
+#### Decision
+
+The rule keeps a case when the `none` pass rate over the models is between 0.2 and 0.8. The lowest pass rate of a case is 8/9. So no case stays in the final suite. The final experiment with skill arms did not run. No skill arm ran on these cases, and no result about a skill comes from them.
+
+The hard suite stays in the repository as a regression suite. It can find a skill that makes an agent worse, because each case has decoys that fail. It cannot show that a skill makes an agent better, because the agents pass without a skill.
+
+#### What this shows
+
+1. Small, synthetic cases with a clear prompt do not separate current models. This is true also for concurrency, architecture, review and ambiguity cases.
+2. The independent review made the grades more fair to correct solutions. This removed false failures, and some of these false failures were the source of difficulty.
+3. A case that the authors and reviewers can validate in minutes is probably also easy for the agent.
+
+#### Next steps
+
+1. Use tasks from real repositories, with the real history of a defect, and a fix that needs many files. The agent must find the cause without a hint.
+2. Use longer tasks with unclear scope. For example, a change must fit an existing design that the prompt does not describe.
+3. Measure quality also when each arm passes. Use the changed lines, the blind judge and the mutants as continuous scores, not only pass or fail.
+4. Keep the selection rule. Do not run a skill arm on a case before its calibration.
