@@ -1,6 +1,6 @@
 ---
 name: dk-plan
-description: "Use when you plan a feature, a bug fix, a refactor, a migration, an integration or a milestone before you implement it. Writes a plan with the goal, the acceptance criteria, cohesive increments that put tests first, scoped verification, risks and approval gates. A plan does not authorize implementation."
+description: "Use when you plan a feature, a bug fix, a refactor, a migration, an integration or a milestone before you implement it. Writes a plan with the goal, the acceptance criteria, cohesive increments that put tests first, scoped verification, risks and approval gates. A plan does not authorize implementation. Not needed for a small change that one tested increment covers. Triggers: plan this, break this down, implementation plan."
 ---
 
 # Plan work

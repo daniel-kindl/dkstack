@@ -1,0 +1,33 @@
+{
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plain",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec"
+  ],
+  "source": "mission 2026-12-10: a trivial change gets no extra skills",
+  "prompt": "Use the dk skill. In src/words.mjs, rename the parameter text of countWords to input.",
+  "answer": "Do not do the task itself. Only select the skills. Say which skill you select, and why. End your answer with one fenced json block in this form: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "route",
+    "supportingExcludes": "spec|plan|grill|review|docs|delegate|architect|audit|pr\\b"
+  }
+}

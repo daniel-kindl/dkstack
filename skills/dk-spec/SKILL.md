@@ -1,6 +1,6 @@
 ---
 name: dk-spec
-description: "Use when asked to write, draft, revise, reconcile or assess a software specification for a feature, product, system, API, integration, migration or quality need before implementation. Produces a research-backed, testable Markdown specification that needs independent review and explicit owner approval. Approval does not authorize implementation. Triggers: write a spec, specification, product spec, feature requirements."
+description: "Use when asked to write, draft, revise, reconcile or assess a software specification for a feature, product, system, API, integration, migration or quality need before implementation. Produces a research-backed, testable Markdown specification that needs independent review and explicit owner approval. Approval does not authorize implementation. Not for a small change with clear behavior. Triggers: write a spec, specification, product spec, feature requirements."
 ---
 
 # Write a specification

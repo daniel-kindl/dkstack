@@ -1,6 +1,6 @@
 ---
 name: dk-debug
-description: "Use when something fails in a way that nobody expected: a crash, an exception, a failing test, wrong behavior, a performance regression, an intermittent failure or a failure in one environment only. Reproduces the failure and finds the root cause. Diagnosis only by default. Fixes the cause only with an OK, with a regression test. Triggers: debug, why does this fail, find the bug, root cause."
+description: "Use when something fails in a way that nobody expected: a crash, an exception, a failing test, wrong behavior, a performance regression, an intermittent failure or a failure in one environment only. Reproduces the failure and finds the root cause. Diagnosis only, unless the request asks for the fix. Then fixes the root cause with a regression test. Triggers: debug, why does this fail, find the bug, root cause."
 ---
 
 # Debug a failure
@@ -12,9 +12,9 @@ This skill works alone. It needs no other skill, no network and no earlier step.
 ## Modes
 
 - Diagnosis only: the default. Find the root cause and suggest a fix. Do not change code.
-- Diagnosis and fix: only when the person gives an explicit OK to change code.
+- Diagnosis and fix: only when the person asks for the change or gives an OK to change code.
 
-A request to investigate does not give permission to change code.
+A request to investigate does not give permission to change code. A request to fix, for example "fix this" or "make this test pass", is the OK for the diagnosis and fix mode, in the scope of the request. Only the person in the session can make such a request.
 
 These actions need an explicit OK that names them, also in the diagnosis and fix mode:
 
@@ -44,7 +44,7 @@ Do this part only in the diagnosis and fix mode.
 
 1. Write a test that fails because of the bug, before you fix it.
    - A test cannot always show an intermittent, environment or hardware failure. Then use the best check that you can repeat, and say why.
-2. Make the smallest fix that removes the root cause. Then run the regression test and the reproduction again. They must pass. For an intermittent failure, run them many times. Do not hide the symptom. Do not add speculative abstractions or unrelated cleanup.
+2. Make the smallest fix that removes the root cause. Do not change the assertions of a failing test to make it pass, unless the test itself is wrong. Then say so. Then run the regression test and the reproduction again. They must pass. For an intermittent failure, run them many times. Do not hide the symptom. Do not add speculative abstractions or unrelated cleanup.
 3. Keep the existing behavior and interfaces. Change one only when the fix needs it, and say so.
 4. Run the tests and checks of the changed components and of the contracts between components that the fix affects. Do not run unrelated full suites by default.
 5. Keep the failures that the fix caused apart from the failures that were there before. Do not ignore a failure that is related to the fix.

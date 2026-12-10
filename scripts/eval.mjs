@@ -84,9 +84,11 @@ function parseRoute(text) {
   }
   if (!data || typeof data.primary !== "string") return null;
   const clean = (name) => name.replace(/[*`_]/g, "").trim().toLowerCase();
+  const isList = (list) => Array.isArray(list) && list.every((item) => typeof item === "string");
   const missing = data.missing ?? [];
-  if (!Array.isArray(missing) || !missing.every((item) => typeof item === "string")) return null;
-  return { primary: clean(data.primary), missing: missing.map(clean) };
+  const supporting = data.supporting ?? [];
+  if (!isList(missing) || !isList(supporting)) return null;
+  return { primary: clean(data.primary), missing: missing.map(clean), supporting: supporting.map(clean) };
 }
 
 // Score the primary skill and the missing skills of a routing answer. The grade
@@ -100,7 +102,10 @@ export function gradeRoute(text, grade) {
   const primary = (!grade.primary || parsed.primary === grade.primary) && (!grade.primaryNot || parsed.primary !== grade.primaryNot);
   const missing = !grade.missingIncludes || mentions(parsed.missing, grade.missingIncludes);
   const parts = { primary, missing };
-  return { status: primary && missing ? "pass" : "fail", parts, primary: parsed.primary };
+  // A route that adds a skill the task does not need costs time and tokens.
+  if (grade.supportingExcludes) parts.supporting = !mentions(parsed.supporting, grade.supportingExcludes);
+  const status = Object.values(parts).every(Boolean) ? "pass" : "fail";
+  return { status, parts, primary: parsed.primary };
 }
 
 // Score the files of a run. Each unchanged file is the same as in the case

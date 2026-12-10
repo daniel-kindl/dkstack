@@ -11,6 +11,11 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Added
 
 - Paired skill experiments: a no-skill arm, a placebo arm and ablation arms, nine frozen holdout cases, statistics and a regression gate. See `evals/EXPERIMENTS.md`. The first results show no measurable gain from the skills on these cases, at about twice the cost.
+- The evaluation cases `review-5`, `review-6`, `fix-1` and `route-4`, and the route grade `supportingExcludes`.
+
+### Changed
+
+- ADR 0004 (Proposed) scales rigor to risk. `engineering-standards.md` defines a low, normal and high risk level. `dk-review` selects a light, standard or deep depth, starts subagents only at the deep depth or for a large diff, and rates a code smell P3 by default. `dk` routes directly to one skill and adds a skill only for a named gap. A direct request to fix or change code is the OK to change local files in scope. `dk-delegate` compares the cost and the gain of a subagent.
 
 ## [3.0.0] - 2026-12-08
 

@@ -35,7 +35,7 @@ Check each file against this list. Name the rule in each finding.
 
 Use this list even if the project documents no rules. A documented rule wins over this list. If a project rule allows a pattern, do not report it as a smell.
 
-A smell is a judgement, not a hard violation. Write it as "possible feature envy". A smell is P2 by default. Make it P3 if the impact is small, and give the reason. Make it P1 if it causes wrong behavior.
+A smell is a judgement, not a hard violation. Write it as "possible feature envy". A smell is P3 by default. Make it P2 only when you name what goes wrong, where and how likely it is. Make it P1 if it causes wrong behavior now.
 
 | Smell | Fix | Principle |
 | --- | --- | --- |
