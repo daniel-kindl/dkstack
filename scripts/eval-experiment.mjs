@@ -91,7 +91,37 @@ function runCommand(cwd, argv, timeoutMs) {
   return r.error ? null : r.status;
 }
 
-const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|node_modules|__pycache__)$/.test(src.slice(from.length)) });
+const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|node_modules|__pycache__|\.pytest_cache)$/.test(src.slice(from.length)) });
+
+// A glob of the scope: ** is any path, * is any part of a name.
+function globRe(glob) {
+  const body = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*");
+  return new RegExp(`^${body}$`);
+}
+
+// The files that the agent added, changed or removed, and the sum of the added
+// and removed lines, from git diff --numstat for each file.
+async function changes(original, result, ignore = []) {
+  const files = new Set([...(await listFiles(original)), ...(await listFiles(result))]);
+  const changed = [];
+  let lines = 0;
+  let counted = 0;
+  for (const file of [...files].sort()) {
+    const a = await readOrNull(join(original, file));
+    const b = await readOrNull(join(result, file));
+    if (a === b) continue;
+    changed.push(file);
+    const r = spawnSync("git", ["diff", "--no-index", "--numstat", "--", a === null ? "/dev/null" : join(original, file), b === null ? "/dev/null" : join(result, file)], { encoding: "utf8" });
+    for (const line of (r.stdout ?? "").split("\n")) {
+      const [add, del] = line.split("\t");
+      if (/^\d+$/.test(add) && /^\d+$/.test(del)) {
+        lines += Number(add) + Number(del);
+        if (!ignore.some((re) => re.test(file))) counted += Number(add) + Number(del);
+      }
+    }
+  }
+  return { changed, lines, counted };
+}
 
 const nonBlank = (text) => text.split("\n").filter((l) => l.trim() !== "").length;
 
@@ -101,11 +131,12 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
   const parts = {};
   const secondary = new Set();
   const metrics = {};
+  const data = lastJson(answer);
   if (g.answer) {
-    const data = lastJson(answer);
     if (!data) return { status: "ungraded", parts: {}, metrics };
     for (const { field, matches } of g.answer) {
-      const value = Array.isArray(data[field]) ? data[field].join("\n") : String(data[field] ?? "");
+      const raw = data[field];
+      const value = Array.isArray(raw) && raw.every((x) => typeof x === "string") ? raw.join("\n") : raw !== null && typeof raw === "object" ? JSON.stringify(raw) : String(raw ?? "");
       parts[`answer:${field}`] = new RegExp(matches, "i").test(value);
     }
   }
@@ -122,6 +153,15 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
   try {
     const result = join(scratch, "result");
     await copyResult(work, result);
+    const diff = await changes(original, result, (g.scope?.ignoreLines ?? []).map(globRe));
+    metrics.changedFiles = diff.changed.length;
+    metrics.changedLines = diff.lines;
+    if (g.scope) {
+      const allow = (g.scope.allow ?? []).map(globRe);
+      const inside = diff.changed.every((f) => allow.some((re) => re.test(f)));
+      metrics.scopeLines = diff.counted;
+      parts.scope = inside && (g.scope.maxChangedLines === undefined || diff.counted <= g.scope.maxChangedLines);
+    }
     const checks = g.checks ?? [];
     for (const c of checks) if (c.primary === false) secondary.add(c.name);
     for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
@@ -143,6 +183,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
     const hidden = checks.filter((x) => x.hidden);
     if (hidden.length) {
       await cp(join(root, "evals", testCase.id, "hidden"), join(result, "hidden-grade"), { recursive: true });
+      if (data) await writeFile(join(result, "hidden-grade", "answer.json"), JSON.stringify(data));
       for (const c of hidden) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
     }
   } finally {

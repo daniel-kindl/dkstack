@@ -242,6 +242,16 @@ export function report(exp, opts = {}) {
     return `- ${a}: ${k}/${all.length} runs pass (95% CI ${fmt(lo)} to ${fmt(hi)}, runs are not independent across cases)`;
   });
   lines.push("## Pass rate by arm", "", ...totals, "");
+  const lineRows = ids.map((id) => {
+    const cells = arms.map((a) => {
+      const xs = (exp.cases[id].arms?.[a]?.runs ?? []).map((r) => r.metrics?.changedLines).filter((x) => typeof x === "number");
+      return xs.length ? String(Math.round(mean(xs))) : "n/a";
+    });
+    return cells.some((c) => c !== "n/a") ? `| ${id} | ${cells.join(" | ")} |` : null;
+  }).filter(Boolean);
+  if (lineRows.length) {
+    lines.push("## Changed lines", "", "The mean of the added and removed lines of each run. A large number on a small task can show an unnecessary change.", "", `| case | ${arms.join(" | ")} |`, `| --- |${arms.map(() => " --- |").join("")}`, ...lineRows, "");
+  }
   const parts = partNames(exp);
   if (parts.length) {
     lines.push("## Grade parts", "", `| part | ${arms.join(" | ")} |`, `| --- |${arms.map(() => " --- |").join("")}`);

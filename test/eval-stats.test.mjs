@@ -301,3 +301,13 @@ test("blind writes packets in a seeded random order and unblind counts the prefe
     await removeTree(dir);
   }
 });
+
+test("report gives the mean changed lines of each arm, for unnecessary changes", () => {
+  const withLines = (statuses, lines) => ({ runs: statuses.map((s, i) => ({ ...run(s), metrics: { changedLines: lines[i] } })) });
+  const exp = { ...experiment({ a: { arms: { none: withLines(["pass", "pass"], [10, 20]), skill: withLines(["pass", "fail"], [40, null]) } } }), arms: ["none", "skill"] };
+  const text = report(exp, { iters: 10 });
+  assert.match(text, /## Changed lines/);
+  assert.match(text, /\| a \| 15 \| 40 \|/);
+  const noMetrics = report(experiment({ a: { arms: { none: arm(["pass"]), skill: arm(["pass"]) } } }), { iters: 10 });
+  assert.doesNotMatch(noMetrics, /## Changed lines/);
+});

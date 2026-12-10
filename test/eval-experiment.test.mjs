@@ -367,3 +367,90 @@ test("the holdout cases match their frozen hashes in evals/holdout.lock.json", a
   assert.deepEqual(Object.keys(lock.cases).sort(), holdout.sort());
   for (const id of holdout) assert.equal(await hashCase(join(repo, "evals", id)), lock.cases[id], `${id} changed. Update evals/holdout.lock.json only with a recorded reason.`);
 });
+
+test("gradeChecks fails a change outside the scope and measures the changed lines", async () => {
+  const { writeFile, mkdir } = await import("node:fs/promises");
+  const root = await fixture();
+  try {
+    const tc = { id: "c1", grade: { type: "checks", scope: { allow: ["src/**"], maxChangedLines: 3 } } };
+    let work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    await writeFile(join(work, "src/a.mjs"), "export const f = () => 2;\n\n");
+    let g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.parts.scope, true);
+    assert.equal(g.metrics.changedFiles, 1);
+    assert.equal(g.metrics.changedLines, 2);
+    // A tool cache that the test run makes is not a change.
+    await mkdir(join(work, ".pytest_cache/v"), { recursive: true });
+    await writeFile(join(work, ".pytest_cache/v/x"), "x\n");
+    g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.parts.scope, true);
+    assert.equal(g.metrics.changedFiles, 1);
+    // A new file outside the scope fails.
+    await mkdir(join(work, "lib"), { recursive: true });
+    await writeFile(join(work, "lib/x.mjs"), "x\n");
+    g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.parts.scope, false);
+    await removeTree(work);
+    // Too many changed lines fail. A deleted file counts.
+    work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    await writeFile(join(work, "src/a.mjs"), "1\n2\n3\n4\n");
+    g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.parts.scope, false);
+    await removeTree(work);
+    work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    await (await import("node:fs/promises")).rm(join(work, "test/a.test.mjs"));
+    g = await gradeChecks(root, { ...tc, grade: { type: "checks", scope: { allow: ["src/*.mjs"] } } }, work, "");
+    assert.equal(g.parts.scope, false);
+    assert.equal(g.metrics.changedFiles, 1);
+    // Lines in ignoreLines files do not count against the limit.
+    g = await gradeChecks(root, { ...tc, grade: { type: "checks", scope: { allow: ["test/**"], maxChangedLines: 1, ignoreLines: ["test/**"] } } }, work, "");
+    assert.equal(g.parts.scope, true);
+    assert.equal(g.metrics.scopeLines, 0);
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("gradeChecks gives the answer to the hidden checks and reads objects in the answer", async () => {
+  const root = await fixture({
+    "evals/c3/case.json": "{}",
+    "evals/c3/workdir/x.txt": "x\n",
+    "evals/c3/hidden/read.mjs": 'import { readFileSync } from "node:fs";\nconst a = JSON.parse(readFileSync("hidden-grade/answer.json", "utf8"));\nprocess.exit(a.key === "ip" ? 0 : 1);\n',
+  });
+  try {
+    const tc = { id: "c3", grade: { type: "checks", answer: [{ field: "decisions", matches: '"choice":"ip"' }], checks: [{ name: "declared", hidden: true, run: ["node", "hidden-grade/read.mjs"] }] } };
+    const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    let g = await gradeChecks(root, tc, work, '```json\n{"key": "ip", "decisions": [{"question": "key", "choice": "ip"}]}\n```');
+    assert.equal(g.status, "pass", JSON.stringify(g.parts));
+    g = await gradeChecks(root, tc, work, '```json\n{"key": "user", "decisions": []}\n```');
+    assert.deepEqual(g.parts, { "answer:decisions": false, declared: false });
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("each decoy of a checks case fails a primary check, and a code decoy passes the visible suite", { timeout: 900_000 }, async () => {
+  const { listCases, loadCase } = await import("../scripts/eval.mjs");
+  const { cp, rm, readdir: rd } = await import("node:fs/promises");
+  let count = 0;
+  for (const id of await listCases(repo)) {
+    const tc = await loadCase(repo, id);
+    const dir = join(repo, "evals", id, "decoys");
+    if (tc.grade.type !== "checks" || !existsSync(dir)) continue;
+    for (const name of await rd(dir)) {
+      const decoy = join(dir, name);
+      const answerFile = join(decoy, "answer.json");
+      const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
+      const work = await prepareArm(repo, tc, parseArm("none"));
+      await cp(decoy, work, { recursive: true, filter: (src) => !src.endsWith("answer.json") });
+      const g = await gradeChecks(repo, tc, work, answer || (tc.grade.answer ? "```json\n{}\n```" : ""));
+      await rm(work, { recursive: true, force: true });
+      assert.notEqual(g.status, "pass", `${id}/decoys/${name} must not pass: ${JSON.stringify(g.parts)}`);
+      if ("suite" in g.parts) assert.equal(g.parts.suite, true, `${id}/decoys/${name} must pass the visible suite`);
+      count++;
+    }
+  }
+  assert.ok(count >= 0);
+});
