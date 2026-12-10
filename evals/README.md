@@ -4,6 +4,8 @@ This folder holds the evaluation cases for the dkstack skills. A case gives an a
 
 The evaluations call a paid agent client. They are not part of `npm run check` or CI.
 
+The cases below run the skill only. To compare a skill with no skill, with a placebo or with a smaller skill, see the [paired experiments](EXPERIMENTS.md). That file also lists the holdout cases and the results.
+
 ## Layout
 
 - `<case>/case.json`: the skill, the prompt, the tools that the agent can use and the grade. A case gives `skill` for one skill, or `skills` for a set of installed skills. The agent gets one skill in `skill/`, or each skill of a set in `skills/<name>/`.

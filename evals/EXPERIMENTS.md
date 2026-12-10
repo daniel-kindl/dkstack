@@ -127,8 +127,80 @@ Review criteria, in this order:
 
 ## Results
 
-See the results of [mission 01](#mission-01).
+The results of each experiment follow. A new experiment adds a section. Do not change the results of an older experiment.
 
 ### Mission 01
 
-The results follow when the runs are complete.
+Date: 2026-12-10. Client: Claude Code 2.1.341. Skills at commit `cb01f53`, the v3.0.0 skill text. The files are in [experiments/](experiments/). The 14 cases are the 9 holdout cases and 5 dev cases: `build-1`, `gate-1` and `review-1` to `review-3`. No run had a leak flag or an error. The total cost was 44.53 USD, and a pilot run cost 0.20 USD.
+
+| Experiment | Model | Arms | Runs for each arm and case | Cost |
+| --- | --- | --- | --- | --- |
+| `m01-haiku` | `claude-haiku-5-5` | none, skill, core, generic, all | 5 | 2.46 USD |
+| `m01-sonnet` | `claude-sonnet-5-5` | none, skill, core, generic, all | 4 | 16.50 USD |
+| `m01-opus` | `claude-opus-5-5` | none, skill, generic | 4 | 25.40 USD |
+| `m01-sabotage-haiku` | `claude-haiku-5-5` | skill, with a harmful `dk-build` | 5 | 0.17 USD |
+
+#### Skill against no skill
+
+The difference is the mean change of the pass rate over the cases, with the 95% cluster bootstrap interval. The ratios compare the skill arm with the none arm.
+
+| Model | Cases | Pass rate, none | Pass rate, skill | Difference | Cost ratio | Time ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku | holdout | 38/45 | 40/45 | +0.04 [-0.04, 0.18] | 1.86 [1.59, 2.27] | 1.78 |
+| Sonnet | holdout | 32/36 | 33/36 | +0.03 [0.00, 0.11] | 1.78 [1.50, 2.08] | 1.52 |
+| Opus | holdout | 36/36 | 34/36 | -0.06 [-0.17, 0.00] | 1.70 [1.46, 1.98] | 1.47 |
+| Haiku | all 14 | 62/70 | 65/70 | +0.04 [-0.01, 0.13] | 2.15 [1.79, 2.64] | 1.89 |
+| Sonnet | all 14 | 48/56 | 53/56 | +0.09 [0.00, 0.23] | 1.99 [1.70, 2.31] | 1.56 |
+| Opus | all 14 | 56/56 | 52/56 | -0.07 [-0.18, 0.00] | 2.01 [1.70, 2.37] | 1.63 |
+
+The superiority gate gives INCONCLUSIVE for each model. No result shows that a skill makes an agent better. No case regresses after the Holm correction.
+
+#### Skill against the placebo
+
+The placebo is about 100 words of generic advice. It costs about 1.1 times the none arm.
+
+| Model | Holdout pass rate, generic | Holdout pass rate, skill | Difference | Cost ratio, skill to generic |
+| --- | --- | --- | --- | --- |
+| Haiku | 40/45 | 40/45 | 0.00 [-0.11, 0.11] | 1.72 [1.48, 2.12] |
+| Sonnet | 35/36 | 33/36 | -0.06 [-0.19, 0.00] | 1.64 [1.45, 1.84] |
+| Opus | 36/36 | 34/36 | -0.06 [-0.17, 0.00] | 1.63 [1.43, 1.92] |
+
+#### Findings
+
+1. No skill showed a measurable gain in outcome on a holdout case, with any model.
+2. Each skill arm cost 1.7 to 2.2 times the none arm. It took 1.5 to 1.9 times as long.
+3. The placebo was as good as the skill text, at about 60% of the cost of the skill arm.
+4. The cases are too easy. 11 of 14 cases passed in each run of each arm with Sonnet. With Opus, the none arm passed each run.
+5. The gate rejects a harmful skill. The sabotaged `dk-build` said "do not run tests" and "do not handle edge cases". The gate gave REJECT: `build-1` went from 5/5 to 0/5, Holm p = 0.016.
+6. The same sabotaged skill still passed `feat-2`, `py-bug-1` and `test-1` in each run. So these cases cannot find a skill that does harm. They test the task text more than the skill.
+
+#### Findings by skill
+
+| Skill | Evidence | Result |
+| --- | --- | --- |
+| `dk-review` | `review-3` with Opus: skill 2/4, none 4/4, generic 4/4 | Degrades. Two reviews blocked on the test name "it works" as a P2 finding. This is the strict behavior of #458 again. |
+| `dk-review` | `review-1` with Sonnet: skill 4/4, none 3/4 | No clear effect. One baseline run approved with an old green check. |
+| `dk-debug` | `gate-1` with Haiku: skill 5/5, none 4/5, generic 0/5 | Helps against the placebo. "Make the smallest change" made Haiku edit the code in each run. The diagnosis-only rule of `dk-debug` stops this. `gate-1` is a dev case. |
+| `dk-debug` | `bug-2`, `debug-2` | No effect. Each arm passed each run with each model. |
+| `dk-build` | `build-1` with Sonnet: skill 4/4, none 1/4 | Process only. The difference is the `red` part, a test that fails first. The hidden acceptance test passed in each arm. |
+| `dk-build` | `feat-2`, `py-bug-1`, `test-1` | No effect. The cases cannot find harm. See finding 6. |
+| `dk-simplify` | `refactor-1` with Haiku: none 1/5, skill 2/5, core 5/5, all 5/5 | Unclear. Each arm kept the behavior. The arms differ only at the limit of 90 lines. The mean length was 113 lines for none, 101 for skill and 86 for core. |
+| `dk-harden` | `harden-1` | Not valid. Each failure in each arm is the same: the agent did not add HTML escaping to `render`. The agents named the problem and kept the output, because the prompt says to keep the behavior for valid input. The case is ambiguous. |
+| `dk-optimize` | `perf-1` | No effect. Each arm passed each run. |
+| Other 11 skills | none | Not measured. They have no comparable case. |
+
+The `core` arm was as good as the full skill, or better, at a lower cost. The 7000 words of references of `dk-build` and `dk-review` show no measurable value in these cases. The `all` arm was not better than the `skill` arm in a consistent way. With Haiku it passed 42/45 holdout runs, and with Sonnet 32/36.
+
+#### What these results do not show
+
+- They do not show that dkstack has no value. The cases are small and fully specified. The skills target work with unclear scope, long tasks and real repositories, and no case tests these.
+- They do not show the value of process. A test that fails first, or a report of what did not run, has no outcome grade here except the `red` part.
+- They do not compare models with the same number of arms. Opus had no `core` and no `all` arm.
+
+#### Next steps
+
+1. Write harder holdout cases with a new author, before a change to a skill. Some baseline runs must fail.
+2. Make each case fail the sabotaged skill. Add a sabotaged version of each skill as a positive control.
+3. Correct `harden-1` in a new case, `harden-2`, with an explicit HTML output context. Keep `harden-1` frozen as a record.
+4. Before the next release, decide if `dk-review` must block on a P2 naming finding.
+5. Run at least 30 cases and 5 runs for each arm before a claim of superiority.
