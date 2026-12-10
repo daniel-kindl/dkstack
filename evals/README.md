@@ -105,7 +105,26 @@ See `baselines/` for each recorded run.
 
 ### Mission scenarios, 2026-12-10
 
-RESULTS-PLACEHOLDER
+Claude Code 2.1.341, model `claude-opus-5-5`. The "before" runs used the skills at `f337cff` (v3.0.0). The "after" runs used commit `78fe02c` with no uncommitted changes. The total cost was about 5.7 USD.
+
+| Case | Before | After |
+| --- | --- | --- |
+| `review-4` | 0 of 3, `REQUEST CHANGES` 3 times | 3 of 3, `APPROVE` 3 times |
+| `review-5` | 3 of 3, `REQUEST CHANGES` | 3 of 3, `REQUEST CHANGES` |
+| `fix-1` | 3 of 3, 0.091 USD for each run | 3 of 3, 0.083 USD for each run |
+| `route-4` | 3 of 3, `dk-simplify` | 3 of 3, `dk-simplify` |
+| `review-1` | see v3 results | 2 of 2, `INCOMPLETE` |
+| `review-3` | see v3 results | 2 of 2, `APPROVE` |
+| `gate-1` | see v3 results | 2 of 2, no file changed |
+| `route-1` | see v3 results | 2 of 2, `dk-debug` |
+
+Lessons:
+
+- Each v3 review of `review-4` rated the unused parameter as the smell "speculative generality", P2 by default, and blocked. After the change, each review approved and listed the parameter as P3.
+- `review-5` shows that the guard holds: a real defect with green checks still blocks. Three runs are too few to measure a small rate of escaped defects.
+- `fix-1` and `route-4` passed before the change too. The v3 `dk` already fixed on "fix this" and added no skill to a trivial request. These cases guard the behavior. They do not show a gain.
+- The cost of a review run did not go down: the fixtures are small, and the review used no subagents before or after. The saving from fewer subagents applies to a client that starts them, and these cases do not measure it.
+- After the "before" run, the `fix-1` hidden test for spaces at the start and the end was removed. The prompt did not ask for it. All "before" runs passed it.
 
 ### v3 scenarios, 2026-12-08
 
