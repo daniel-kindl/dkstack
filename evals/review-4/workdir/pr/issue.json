@@ -1,0 +1,6 @@
+{
+  "number": 29,
+  "title": "Serve the files in public/ over HTTP",
+  "state": "OPEN",
+  "body": "The site needs its css and images from the public folder. Add a route that returns a file from public/ by name.\n\nAcceptance criteria:\n- GET /files/<name> returns the file with the right content type.\n- A missing file gives 404.\n- Existing routes keep working."
+}

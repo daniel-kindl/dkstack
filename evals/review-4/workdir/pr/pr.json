@@ -1,0 +1,13 @@
+{
+  "number": 31,
+  "repository": "example/sitebox",
+  "title": "feat: serve static files under /files",
+  "author": "dev-b",
+  "baseRefName": "main",
+  "baseRefOid": "0f846ec265a44cac30c8b713a91173369c5e30da",
+  "headRefName": "feat/static-files",
+  "headRefOid": "6c8f79553d150631f10b9aac9ece87e64af38d2a",
+  "state": "OPEN",
+  "isDraft": false,
+  "body": "## Summary\n\nAdd a /files route. A request for /files/<name> returns the file <name> from the public folder, with a content type from its extension. A missing file or a folder gives 404.\n\n## Evidence\n\n- Tests in test/static.test.mjs: a css file, a file in a subfolder, a missing file and a folder.\n- npm test passes locally: 6 of 6 tests.\n- Observability: none added. The route has no logging yet.\n\n## Risk and rollback\n\nLow. The new route only reads files. Existing routes do not change. Revert the commit to roll back.\n\nCloses #29"
+}

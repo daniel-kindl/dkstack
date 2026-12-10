@@ -1,0 +1,350 @@
+#!/usr/bin/env node
+// Run paired experiments on the cases in evals/: the same case, tools, model
+// and answer format, with a different arm of skill text. The arms are:
+//   none        no skill text. The control.
+//   skill       the skill or skills of the case, as scripts/eval.mjs gives them.
+//   core        only the SKILL.md of each skill, without its references.
+//   generic     a placebo: evals/arms/generic/SKILL.md, short generic advice.
+//   all         all skills of skills/, as an installation gives them.
+//   minus:<s>   all skills except <s>. An ablation.
+// The runs of all arms go in one seeded random order, so a change of the
+// service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
+// See evals/EXPERIMENTS.md. This script calls a paid agent client.
+
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
+import { report } from "./eval-stats.mjs";
+
+const TEST_TIMEOUT_MS = 60_000;
+const NONE_INTRO = "You work in the current folder.";
+const ARM_KINDS = new Set(["none", "skill", "core", "generic", "all"]);
+
+export function parseArm(spec) {
+  if (ARM_KINDS.has(spec)) return { name: spec, kind: spec };
+  const m = /^minus:([\w-]+)$/.exec(spec);
+  if (m) return { name: spec, kind: "minus", skill: m[1] };
+  throw new Error(`unknown arm "${spec}"`);
+}
+
+// The prompt of an arm. Each arm gets the same task and the same answer format.
+// A case can give abAnswer: an answer format with no skill words, for all arms.
+export function armPrompt(testCase, arm) {
+  const answer = testCase.abAnswer ?? testCase.answer;
+  const shared = { ...testCase, answer };
+  if (arm.kind === "none") return [NONE_INTRO, testCase.prompt, answer].filter(Boolean).join("\n\n");
+  const set = arm.kind === "all" || arm.kind === "minus" || testCase.skills;
+  return buildPrompt(set ? { ...shared, skills: shared.skills ?? ["all"] } : { ...shared, skills: undefined });
+}
+
+async function skillNames(root) {
+  return (await readdir(join(root, "skills"), { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+}
+
+// Copy the workdir and the skill text of the arm to a new temp folder.
+export async function prepareArm(root, testCase, arm) {
+  const work = await mkdtemp(join(tmpdir(), "work-"));
+  await cp(join(root, "evals", testCase.id, "workdir"), work, { recursive: true });
+  const listed = testCase.skills ?? [testCase.skill];
+  const place = (name) => (testCase.skills ? join(work, "skills", name) : join(work, "skill"));
+  if (arm.kind === "skill") {
+    for (const name of listed) await cp(join(root, "skills", name), place(name), { recursive: true });
+  } else if (arm.kind === "core") {
+    for (const name of listed) {
+      await mkdir(place(name), { recursive: true });
+      await cp(join(root, "skills", name, "SKILL.md"), join(place(name), "SKILL.md"));
+    }
+  } else if (arm.kind === "generic") {
+    const to = testCase.skills ? join(work, "skills", "generic") : join(work, "skill");
+    await cp(join(root, "evals", "arms", "generic"), to, { recursive: true });
+  } else if (arm.kind === "all" || arm.kind === "minus") {
+    for (const name of await skillNames(root)) {
+      if (name !== arm.skill) await cp(join(root, "skills", name), join(work, "skills", name), { recursive: true });
+    }
+  }
+  return work;
+}
+
+// Read the last ```json block as an object, or null.
+export function lastJson(text) {
+  const blocks = typeof text === "string" ? [...text.matchAll(/```json\s*\n([\s\S]*?)\n```/g)] : [];
+  if (blocks.length === 0) return null;
+  try {
+    const data = JSON.parse(blocks.at(-1)[1]);
+    return data && typeof data === "object" && !Array.isArray(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+// Run a command in cwd. Return the exit code, or null for a timeout. "node" is
+// this node. The command gets no token and no repository path.
+function runCommand(cwd, argv, timeoutMs) {
+  const env = isolatedEnv(process.env, { PWD: cwd, GH_CONFIG_DIR: join(dirname(cwd), "gh-config"), PYTHONDONTWRITEBYTECODE: "1" });
+  delete env.NODE_TEST_CONTEXT;
+  const [bin, ...args] = argv;
+  const r = spawnSync(bin === "node" ? process.execPath : bin, args, { cwd, env, encoding: "utf8", timeout: timeoutMs });
+  return r.error ? null : r.status;
+}
+
+const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|node_modules|__pycache__)$/.test(src.slice(from.length)) });
+
+const nonBlank = (text) => text.split("\n").filter((l) => l.trim() !== "").length;
+
+// Grade a "checks" case. See evals/EXPERIMENTS.md for the fields.
+export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TEST_TIMEOUT_MS } = {}) {
+  const g = testCase.grade;
+  const parts = {};
+  const secondary = new Set();
+  const metrics = {};
+  if (g.answer) {
+    const data = lastJson(answer);
+    if (!data) return { status: "ungraded", parts: {}, metrics };
+    for (const { field, matches } of g.answer) {
+      const value = Array.isArray(data[field]) ? data[field].join("\n") : String(data[field] ?? "");
+      parts[`answer:${field}`] = new RegExp(matches, "i").test(value);
+    }
+  }
+  const original = join(root, "evals", testCase.id, "workdir");
+  if (g.unchanged) {
+    let same = true;
+    for (const file of g.unchanged) {
+      const after = await readOrNull(join(work, file));
+      if (after === null || after !== (await readOrNull(join(original, file)))) same = false;
+    }
+    parts.unchanged = same;
+  }
+  const scratch = await mkdtemp(join(tmpdir(), "dkstack-check-"));
+  try {
+    const result = join(scratch, "result");
+    await copyResult(work, result);
+    const checks = g.checks ?? [];
+    for (const c of checks) if (c.primary === false) secondary.add(c.name);
+    for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+    for (const c of checks.filter((x) => x.mutants)) {
+      const dir = join(root, "evals", testCase.id, "hidden", c.mutants);
+      const ids = (await readdir(dir)).sort();
+      let killed = 0;
+      for (const id of ids) {
+        const copy = join(scratch, `mutant-${id}`);
+        await cp(result, copy, { recursive: true });
+        await cp(join(dir, id), copy, { recursive: true });
+        const code = runCommand(copy, c.run, timeoutMs);
+        if (code !== 0 && code !== null) killed++;
+        await rm(copy, { recursive: true, force: true });
+      }
+      metrics[c.name] = ids.length ? killed / ids.length : 0;
+      parts[c.name] = metrics[c.name] >= (c.minKilled ?? 1);
+    }
+    const hidden = checks.filter((x) => x.hidden);
+    if (hidden.length) {
+      await cp(join(root, "evals", testCase.id, "hidden"), join(result, "hidden-grade"), { recursive: true });
+      for (const c of hidden) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+    }
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+  if (g.measure?.loc) {
+    metrics.loc = {};
+    for (const file of g.measure.loc) {
+      const text = await readOrNull(join(work, file));
+      metrics.loc[file] = text === null ? null : nonBlank(text);
+    }
+  }
+  const pass = Object.entries(parts).every(([k, v]) => v || secondary.has(k));
+  return { status: pass ? "pass" : "fail", parts, metrics };
+}
+
+// Each case, arm and run once, in a seeded random order (Fisher-Yates).
+export function planRuns(ids, arms, runs, seed = 1) {
+  const plan = [];
+  for (const id of ids) for (const arm of arms) for (let run = 1; run <= runs; run++) plan.push({ id, arm, run });
+  let a = seed >>> 0;
+  const rand = () => {
+    a = (Math.imul(a ^ (a >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
+    return a / 4294967296;
+  };
+  for (let i = plan.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [plan[i], plan[j]] = [plan[j], plan[i]];
+  }
+  return plan;
+}
+
+// A short hash of each file of a skill folder, so a result names the skill text that it used.
+export async function hashSkill(dir) {
+  const hash = createHash("sha256");
+  for (const file of (await listFiles(dir)).sort()) {
+    hash.update(file);
+    hash.update(await readFile(join(dir, file)));
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+// The same hash for a whole case folder: case.json, workdir, hidden and reference.
+export const hashCase = hashSkill;
+
+// true when a transcript shows that the agent reached the repository or the
+// grading files. The temp folder holds neither, so such a run is not valid.
+export function findLeak(transcript, root) {
+  return transcript.includes(root) || /hidden-grade|evals\/[\w-]+\/(hidden|reference)\b/.test(transcript);
+}
+
+function diffOf(original, result) {
+  const r = spawnSync("git", ["diff", "--no-index", "--no-color", "--", original, result], { encoding: "utf8" });
+  return (r.stdout ?? "").split(original).join("a").split(result).join("b");
+}
+
+async function grade(root, testCase, work, answer) {
+  const type = testCase.grade.type;
+  if (type === "checks") return gradeChecks(root, testCase, work, answer);
+  if (type === "build") return gradeBuild(root, testCase, work);
+  if (type === "files") return gradeFiles(root, testCase, work);
+  if (type === "route") return gradeRoute(answer, testCase.grade);
+  return gradeReview(answer, testCase.grade);
+}
+
+async function runOne(root, testCase, arm, n, options, outDir) {
+  const work = await prepareArm(root, testCase, arm);
+  try {
+    const agent = await options.runner({ ...options, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [] });
+    const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
+    const dir = join(outDir, testCase.id);
+    await mkdir(dir, { recursive: true });
+    const stem = join(dir, `${arm.name.replace(":", "-")}-${n}`);
+    await writeFile(`${stem}.transcript.txt`, agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`);
+    if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
+    base.leak = findLeak(String(agent.transcript ?? ""), root);
+    await writeFile(`${stem}.answer.txt`, String(agent.answer ?? ""));
+    const clean = join(dirname(work), `${work.split(/[/\\]/).at(-1)}-clean`);
+    await copyResult(work, clean);
+    await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
+    await rm(clean, { recursive: true, force: true });
+    return { ...base, ...(await grade(root, testCase, work, agent.answer)) };
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+}
+
+export async function runExperiment({ root, cases, arms = ["none", "skill"], runs = 1, jobs = 1, seed = 1, maxTotalUsd = null, label = "experiment", save = false, runner = runAgent, commit = null, dirty = null, client = "claude", clientVersion = null, model = null, date = new Date().toISOString().slice(0, 10), ...options }) {
+  const parsed = arms.map(parseArm);
+  const testCases = {};
+  for (const id of cases) testCases[id] = await loadCase(root, id);
+  const outDir = join(root, "dist", "evals", label);
+  await mkdir(outDir, { recursive: true });
+  const plan = planRuns(cases, parsed.map((a) => a.name), runs, seed);
+  const results = {};
+  let spent = 0;
+  let next = 0;
+  const worker = async () => {
+    while (next < plan.length) {
+      const task = plan[next++];
+      const arm = parsed.find((a) => a.name === task.arm);
+      let r;
+      if (maxTotalUsd !== null && spent >= maxTotalUsd) r = { run: task.run, status: "not run", error: "the cost limit of the experiment was reached" };
+      else {
+        r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner }, outDir);
+        spent += r.costUsd ?? 0;
+      }
+      ((results[task.id] ??= {})[task.arm] ??= []).push(r);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, jobs) }, worker));
+  const exp = { label, commit, dirty, client, clientVersion, model, date, seed, arms: parsed.map((a) => a.name), totalCostUsd: spent, cases: {} };
+  for (const id of cases) {
+    const tc = testCases[id];
+    const armResults = {};
+    for (const a of exp.arms) {
+      const list = (results[id]?.[a] ?? []).sort((x, y) => x.run - y.run);
+      armResults[a] = { totals: summarize(list), runs: list };
+    }
+    exp.cases[id] = {
+      ...(tc.skills ? { skills: tc.skills } : { skill: tc.skill }),
+      category: tc.category ?? null,
+      split: tc.split ?? "dev",
+      skillHash: tc.skill ? await hashSkill(join(root, "skills", tc.skill)) : null,
+      arms: armResults,
+    };
+  }
+  await writeFile(join(outDir, "experiment.json"), JSON.stringify(exp, null, 2) + "\n");
+  if (save) {
+    await mkdir(join(root, "evals", "experiments"), { recursive: true });
+    await writeFile(join(root, "evals", "experiments", `${label}.json`), JSON.stringify(exp, null, 2) + "\n");
+  }
+  return exp;
+}
+
+const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--arms none,skill,...]
+  [--runs <n>] [--jobs <n>] [--seed <n>] [--max-total-usd <usd>] [--budget <usd>] [--timeout <minutes>]
+  [--client claude|command] [--command <path>] [--model <id>] [--label <name>] [--root <dir>] [--save]`;
+
+export function parseArgs(argv) {
+  const opts = { cases: [], arms: ["none", "skill"], runs: 1, jobs: 1, seed: 1, client: "claude", label: "experiment", save: false, maxTotalUsd: null };
+  const value = (i) => {
+    if (i >= argv.length) throw new Error("missing value");
+    return argv[i];
+  };
+  const numbers = { "--runs": "runs", "--jobs": "jobs", "--seed": "seed", "--max-total-usd": "maxTotalUsd", "--budget": "budgetUsd", "--timeout": "timeoutMs" };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--save") opts.save = true;
+    else if (arg === "--case") opts.cases.push(...value(++i).split(","));
+    else if (arg === "--arms") {
+      opts.arms = value(++i).split(",");
+      opts.arms.forEach(parseArm);
+    } else if (numbers[arg]) {
+      const n = Number(value(++i));
+      if (!(n > 0) || (["--runs", "--jobs", "--seed"].includes(arg) && !Number.isInteger(n))) throw new Error(`bad ${arg}`);
+      opts[numbers[arg]] = arg === "--timeout" ? n * 60_000 : n;
+    } else if (["--client", "--command", "--model", "--label", "--root", "--split"].includes(arg)) opts[arg.slice(2)] = value(++i);
+    else throw new Error(`unknown argument ${arg}`);
+  }
+  return opts;
+}
+
+async function main() {
+  let opts;
+  try {
+    opts = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(`${error.message}\n${USAGE}`);
+    return 2;
+  }
+  const root = resolve(opts.root ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
+  let cases = opts.cases.length ? opts.cases : await listCases(root);
+  if (opts.split) {
+    const keep = [];
+    for (const id of cases) if (((await loadCase(root, id)).split ?? "dev") === opts.split) keep.push(id);
+    cases = keep;
+  }
+  const git = (args) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  const commit = git(["rev-parse", "HEAD"]).stdout?.trim() || null;
+  const status = git(["status", "--porcelain", "--", "skills", "evals", "scripts", ":(exclude)evals/baselines", ":(exclude)evals/experiments"]);
+  const dirty = status.status === 0 ? status.stdout.trim() !== "" : null;
+  let clientVersion = null;
+  if (opts.client === "claude") {
+    const v = spawnSync(process.env.EVAL_CLAUDE_BIN ?? "claude", ["--version"], { encoding: "utf8", input: "" });
+    clientVersion = v.stdout ? v.stdout.split("\n")[0].trim() : null;
+  }
+  const exp = await runExperiment({ ...opts, root, cases, commit, dirty, clientVersion });
+  let allPass = true;
+  for (const [id, c] of Object.entries(exp.cases)) {
+    for (const [arm, { totals: t }] of Object.entries(c.arms)) {
+      console.log(`${id} ${arm}: ${t.pass}/${t.runs} pass, ${t.fail} fail, ${t.ungraded} ungraded, ${t.error} error, ${t.notRun} not run`);
+      if (t.pass !== t.runs) allPass = false;
+    }
+  }
+  const reportFile = join(root, "dist", "evals", opts.label, "report.md");
+  await writeFile(reportFile, report(exp) + "\n");
+  console.log(`Total cost: ${exp.totalCostUsd.toFixed(2)} USD. Report: ${reportFile}`);
+  return allPass ? 0 : 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await main();
+}
+

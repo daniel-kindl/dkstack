@@ -1,0 +1,369 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmod, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { makeTree, removeTree, readFile } from "./helpers.mjs";
+import {
+  parseArm,
+  armPrompt,
+  prepareArm,
+  gradeChecks,
+  planRuns,
+  runExperiment,
+  hashSkill,
+  parseArgs,
+  lastJson,
+} from "../scripts/eval-experiment.mjs";
+
+const script = fileURLToPath(new URL("../scripts/eval-experiment.mjs", import.meta.url));
+const repo = fileURLToPath(new URL("..", import.meta.url));
+
+// A small repository with two skills, a placebo arm and one case of each grade type.
+function fixture(extra = {}) {
+  return makeTree({
+    "skills/dk-a/SKILL.md": "---\nname: dk-a\n---\nA rules.\n",
+    "skills/dk-a/references/r.md": "ref\n",
+    "skills/dk-b/SKILL.md": "---\nname: dk-b\n---\nB rules.\n",
+    "evals/arms/generic/SKILL.md": "generic\n",
+    "evals/c1/case.json": JSON.stringify({
+      skill: "dk-a",
+      category: "bugfix",
+      split: "holdout",
+      prompt: "Fix it.",
+      answer: "skill answer format",
+      abAnswer: "neutral answer format",
+      tools: ["Read"],
+      grade: {
+        type: "checks",
+        checks: [
+          { name: "suite", run: ["node", "--test", "test/a.test.mjs"] },
+          { name: "acceptance", hidden: true, run: ["node", "--test", "hidden-grade/h.test.mjs"] },
+          { name: "style", primary: false, run: ["node", "-e", "process.exit(1)"] },
+        ],
+        unchanged: ["test/a.test.mjs"],
+        measure: { loc: ["src/a.mjs", "src/missing.mjs"] },
+      },
+    }),
+    "evals/c1/workdir/src/a.mjs": "export const f = () => 1;\n\n",
+    "evals/c1/workdir/test/a.test.mjs": 'import { test } from "node:test";\nimport assert from "node:assert";\nimport { f } from "../src/a.mjs";\ntest("t", () => assert.ok(f() >= 1));\n',
+    "evals/c1/hidden/h.test.mjs": 'import { test } from "node:test";\nimport assert from "node:assert";\nimport { f } from "../src/a.mjs";\ntest("h", () => assert.equal(f(), 2));\n',
+    "evals/c1/hidden/mutants/m1/src/a.mjs": "export const f = () => 0;\n",
+    "evals/c1/hidden/mutants/m2/src/a.mjs": "export const f = () => 5;\n",
+    ...extra,
+  });
+}
+
+test("parseArm reads each arm and rejects an unknown arm", () => {
+  assert.deepEqual(parseArm("none"), { name: "none", kind: "none" });
+  assert.deepEqual(parseArm("skill"), { name: "skill", kind: "skill" });
+  assert.deepEqual(parseArm("core"), { name: "core", kind: "core" });
+  assert.deepEqual(parseArm("generic"), { name: "generic", kind: "generic" });
+  assert.deepEqual(parseArm("all"), { name: "all", kind: "all" });
+  assert.deepEqual(parseArm("minus:dk-a"), { name: "minus:dk-a", kind: "minus", skill: "dk-a" });
+  assert.throws(() => parseArm("bogus"), /unknown arm/);
+  assert.throws(() => parseArm("minus:"), /unknown arm/);
+});
+
+test("armPrompt gives each arm the same task and answer, and only the intro differs", () => {
+  const c = { skill: "dk-a", prompt: "Do X.", answer: "skill format", abAnswer: "neutral format" };
+  const none = armPrompt(c, parseArm("none"));
+  const skill = armPrompt(c, parseArm("skill"));
+  const all = armPrompt(c, parseArm("all"));
+  assert.equal(none, "You work in the current folder.\n\nDo X.\n\nneutral format");
+  assert.match(skill, /skill\/SKILL\.md[\s\S]*Do X\.\n\nneutral format$/);
+  assert.match(all, /skills\/ holds the installed skills[\s\S]*Do X\.\n\nneutral format$/);
+  assert.equal(armPrompt({ skill: "dk-a", prompt: "P" }, parseArm("none")), "You work in the current folder.\n\nP");
+  assert.match(armPrompt({ skill: "dk-a", prompt: "P", answer: "A" }, parseArm("core")), /P\n\nA$/);
+  assert.match(armPrompt({ skills: ["dk-a"], prompt: "P" }, parseArm("skill")), /skills\//);
+});
+
+test("prepareArm copies the workdir and the skill text of the arm, and never the hidden files", async () => {
+  const root = await fixture();
+  try {
+    const c = JSON.parse(await readFile(join(root, "evals/c1/case.json"), "utf8"));
+    const tc = { id: "c1", ...c };
+    const dirs = {};
+    for (const a of ["none", "skill", "core", "generic", "all", "minus:dk-a"]) dirs[a] = await prepareArm(root, tc, parseArm(a));
+    assert.ok(existsSync(join(dirs.none, "src/a.mjs")));
+    assert.ok(!existsSync(join(dirs.none, "skill")) && !existsSync(join(dirs.none, "skills")));
+    assert.ok(!existsSync(join(dirs.none, "hidden")));
+    assert.ok(existsSync(join(dirs.skill, "skill/references/r.md")));
+    assert.ok(existsSync(join(dirs.core, "skill/SKILL.md")));
+    assert.ok(!existsSync(join(dirs.core, "skill/references")));
+    assert.equal(await readFile(join(dirs.generic, "skill/SKILL.md"), "utf8"), "generic\n");
+    assert.deepEqual((await readdir(join(dirs.all, "skills"))).sort(), ["dk-a", "dk-b"]);
+    assert.deepEqual(await readdir(join(dirs["minus:dk-a"], "skills")), ["dk-b"]);
+    for (const d of Object.values(dirs)) await removeTree(d);
+    const multi = { id: "c1", skills: ["dk-b"], prompt: "p", grade: {} };
+    const m = await prepareArm(root, multi, parseArm("core"));
+    assert.ok(existsSync(join(m, "skills/dk-b/SKILL.md")));
+    await removeTree(m);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("lastJson reads the last fenced json block", () => {
+  assert.deepEqual(lastJson('a\n```json\n{"x":1}\n```\nb\n```json\n{"x":2}\n```'), { x: 2 });
+  assert.equal(lastJson("none"), null);
+  assert.equal(lastJson("```json\nnot json\n```"), null);
+  assert.equal(lastJson("```json\n[1]\n```"), null);
+  assert.equal(lastJson(null), null);
+});
+
+test("gradeChecks runs the open checks, then the hidden checks, and measures the code", async () => {
+  const root = await fixture();
+  try {
+    const tc = { id: "c1", ...JSON.parse(await readFile(join(root, "evals/c1/case.json"), "utf8")) };
+    // The workdir as given fails the hidden test.
+    let work = await prepareArm(root, tc, parseArm("skill"));
+    let g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.status, "fail");
+    assert.deepEqual(g.parts, { unchanged: true, suite: true, style: false, acceptance: false });
+    assert.equal(g.metrics.loc["src/a.mjs"], 1);
+    assert.equal(g.metrics.loc["src/missing.mjs"], null);
+    await removeTree(work);
+    // A fixed workdir passes. The style check is not primary.
+    work = await prepareArm(root, tc, parseArm("none"));
+    await (await import("node:fs/promises")).writeFile(join(work, "src/a.mjs"), "export const f = () => 2;\n");
+    g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.status, "pass");
+    // A change to an unchanged file fails.
+    await (await import("node:fs/promises")).writeFile(join(work, "test/a.test.mjs"), "// gone\n");
+    g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.parts.unchanged, false);
+    assert.equal(g.status, "fail");
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("gradeChecks scores mutants and does not count a timeout as a kill", async () => {
+  const root = await fixture();
+  try {
+    const tc = {
+      id: "c1",
+      grade: {
+        type: "checks",
+        checks: [{ name: "mutants", mutants: "mutants", run: ["node", "--test", "test/a.test.mjs"], minKilled: 0.5 }],
+      },
+    };
+    const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    // The visible test f() >= 1 kills m1 (0) but not m2 (5).
+    let g = await gradeChecks(root, tc, work, "");
+    assert.equal(g.metrics.mutants, 0.5);
+    assert.equal(g.status, "pass");
+    g = await gradeChecks(root, { ...tc, grade: { ...tc.grade, checks: [{ ...tc.grade.checks[0], minKilled: 1 }] } }, work, "");
+    assert.equal(g.status, "fail");
+    const slow = { ...tc, grade: { type: "checks", checks: [{ name: "mutants", mutants: "mutants", run: ["node", "-e", "setTimeout(()=>{}, 5000)"] }] } };
+    g = await gradeChecks(root, slow, work, "", { timeoutMs: 300 });
+    assert.equal(g.metrics.mutants, 0);
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("gradeChecks reads the answer fields and gives UNGRADED without a JSON block", async () => {
+  const root = await fixture();
+  try {
+    const tc = { id: "c1", grade: { type: "checks", answer: [{ field: "file", matches: "src/a\\.mjs" }, { field: "list", matches: "travers" }] } };
+    const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    let g = await gradeChecks(root, tc, work, 'x\n```json\n{"file": "SRC/A.MJS", "list": ["a", "path Traversal"]}\n```');
+    assert.equal(g.status, "pass");
+    assert.deepEqual(g.parts, { "answer:file": true, "answer:list": true });
+    g = await gradeChecks(root, tc, work, '```json\n{"file": "src/b.mjs"}\n```');
+    assert.equal(g.status, "fail");
+    g = await gradeChecks(root, tc, work, "no block");
+    assert.equal(g.status, "ungraded");
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("planRuns gives each case, arm and run once, in a seeded order that mixes the arms", () => {
+  const plan = planRuns(["a", "b"], ["none", "skill"], 3, 42);
+  assert.equal(plan.length, 12);
+  assert.equal(new Set(plan.map((p) => `${p.id}/${p.arm}/${p.run}`)).size, 12);
+  assert.deepEqual(plan, planRuns(["a", "b"], ["none", "skill"], 3, 42));
+  assert.notDeepEqual(plan, planRuns(["a", "b"], ["none", "skill"], 3, 43));
+});
+
+test("hashSkill gives a stable hash of the skill files", async () => {
+  const root = await fixture();
+  try {
+    const h = await hashSkill(join(root, "skills/dk-a"));
+    assert.match(h, /^[0-9a-f]{12}$/);
+    assert.equal(h, await hashSkill(join(root, "skills/dk-a")));
+    assert.notEqual(h, await hashSkill(join(root, "skills/dk-b")));
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("runExperiment runs each arm, records the metrics, keeps the transcripts and stops at the cost limit", async () => {
+  const root = await fixture();
+  try {
+    const seen = [];
+    const runner = async ({ prompt, workdir }) => {
+      seen.push(prompt);
+      const fixed = prompt.includes("skill/SKILL.md");
+      if (fixed) await (await import("node:fs/promises")).writeFile(join(workdir, "src/a.mjs"), "export const f = () => 2;\n");
+      return { ok: true, answer: "done", model: "m", costUsd: 1, durationMs: 10, numTurns: 2, tokens: { input: 1, output: 5, cacheRead: 0, cacheCreate: 0 }, transcript: "t" };
+    };
+    const exp = await runExperiment({ root, cases: ["c1"], arms: ["none", "skill"], runs: 2, jobs: 2, label: "t1", runner, seed: 1, commit: "c", date: "d" });
+    assert.deepEqual(exp.arms, ["none", "skill"]);
+    assert.equal(exp.cases.c1.category, "bugfix");
+    assert.equal(exp.cases.c1.split, "holdout");
+    assert.match(exp.cases.c1.skillHash, /^[0-9a-f]{12}$/);
+    assert.equal(exp.cases.c1.arms.none.totals.fail, 2);
+    assert.equal(exp.cases.c1.arms.skill.totals.pass, 2);
+    const r = exp.cases.c1.arms.skill.runs[0];
+    assert.equal(r.costUsd, 1);
+    assert.equal(r.durationMs, 10);
+    assert.equal(r.numTurns, 2);
+    assert.deepEqual(r.tokens.output, 5);
+    assert.equal(exp.totalCostUsd, 4);
+    assert.ok(seen.every((p) => p.endsWith("neutral answer format")));
+    const out = join(root, "dist/evals/t1/c1");
+    const files = await readdir(out);
+    assert.ok(files.includes("skill-1.transcript.txt"));
+    assert.ok(files.includes("skill-1.answer.txt"));
+    assert.ok(files.includes("skill-1.diff"));
+    assert.match(await readFile(join(out, "skill-1.diff"), "utf8"), /f = \(\) => 2/);
+    assert.ok(existsSync(join(root, "dist/evals/t1/experiment.json")));
+
+    const capped = await runExperiment({ root, cases: ["c1"], arms: ["none", "skill"], runs: 2, jobs: 1, label: "t2", runner, maxTotalUsd: 1.5, save: true, commit: "c", date: "d" });
+    const statuses = [...capped.cases.c1.arms.none.runs, ...capped.cases.c1.arms.skill.runs].map((x) => x.status);
+    assert.equal(statuses.filter((s) => s === "not run").length, 2);
+    assert.ok(existsSync(join(root, "evals/experiments/t2.json")));
+
+    const failing = async () => ({ ok: false, error: "boom" });
+    const err = await runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, label: "t3", runner: failing, commit: "c", date: "d" });
+    assert.equal(err.cases.c1.arms.none.runs[0].status, "error");
+    const missing = async () => ({ ok: false, notRun: true, error: "no client" });
+    const nr = await runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, label: "t4", runner: missing, commit: "c", date: "d" });
+    assert.equal(nr.cases.c1.arms.none.runs[0].status, "not run");
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("runExperiment grades the cases of the older grade types", async () => {
+  const root = await fixture({
+    "evals/f1/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", grade: { type: "files", unchanged: ["x.txt"] } }),
+    "evals/f1/workdir/x.txt": "x\n",
+    "evals/r1/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", grade: { type: "review", approves: true } }),
+    "evals/r1/workdir/x.txt": "x\n",
+    "evals/o1/case.json": JSON.stringify({ skills: ["dk-a", "dk-b"], prompt: "p", grade: { type: "route", primary: "dk-a" } }),
+    "evals/o1/workdir/x.txt": "x\n",
+  });
+  try {
+    const runner = async () => ({ ok: true, answer: '```json\n{"verdict": "APPROVE", "primary": "dk-a"}\n```', costUsd: null, transcript: "" });
+    const exp = await runExperiment({ root, cases: ["f1", "r1", "o1"], arms: ["skill"], runs: 1, label: "t5", runner, commit: "c", date: "d" });
+    assert.equal(exp.cases.f1.arms.skill.runs[0].status, "pass");
+    assert.equal(exp.cases.r1.arms.skill.runs[0].status, "pass");
+    assert.equal(exp.cases.o1.arms.skill.runs[0].status, "pass");
+    assert.equal(exp.cases.o1.skillHash, null);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("parseArgs reads the options and rejects bad values", () => {
+  const o = parseArgs(["--case", "a,b", "--arms", "none,skill", "--runs", "3", "--jobs", "4", "--max-total-usd", "10", "--seed", "7", "--model", "m", "--label", "x", "--save", "--budget", "1", "--timeout", "2", "--split", "holdout"]);
+  assert.deepEqual(o.cases, ["a", "b"]);
+  assert.deepEqual(o.arms, ["none", "skill"]);
+  assert.equal(o.runs, 3);
+  assert.equal(o.jobs, 4);
+  assert.equal(o.maxTotalUsd, 10);
+  assert.equal(o.seed, 7);
+  assert.equal(o.save, true);
+  assert.equal(o.budgetUsd, 1);
+  assert.equal(o.timeoutMs, 120000);
+  assert.equal(o.split, "holdout");
+  assert.deepEqual(parseArgs([]).arms, ["none", "skill"]);
+  assert.throws(() => parseArgs(["--runs", "0"]), /bad/);
+  assert.throws(() => parseArgs(["--arms", "x"]), /unknown arm/);
+  assert.throws(() => parseArgs(["--what"]), /unknown argument/);
+  assert.throws(() => parseArgs(["--runs"]), /missing value/);
+});
+
+test("the CLI runs the cases of a split with a command client and prints the result", async () => {
+  const root = await fixture({
+    "bin/agent": "#!/bin/sh\ncat >/dev/null\nprintf 'done'\n",
+    "evals/c2/case.json": JSON.stringify({ skill: "dk-a", split: "dev", prompt: "p", grade: { type: "files", unchanged: ["x.txt"] } }),
+    "evals/c2/workdir/x.txt": "x\n",
+  });
+  try {
+    await chmod(join(root, "bin/agent"), 0o755);
+    const r = spawnSync(process.execPath, [script, "--root", root, "--client", "command", "--command", join(root, "bin/agent"), "--split", "dev", "--runs", "1", "--label", "cli"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /c2 none: 1\/1 pass/);
+    assert.doesNotMatch(r.stdout, /c1/);
+    const bad = spawnSync(process.execPath, [script, "--runs", "x"], { encoding: "utf8" });
+    assert.equal(bad.status, 2);
+    const fail = spawnSync(process.execPath, [script, "--root", root, "--client", "command", "--command", join(root, "bin/agent"), "--case", "c1", "--arms", "none", "--label", "cli2"], { encoding: "utf8" });
+    assert.equal(fail.status, 1);
+    assert.match(fail.stdout, /Report: /);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("each case of the checks type is valid: the workdir fails and the reference passes", { timeout: 600_000 }, async () => {
+  const { listCases, loadCase } = await import("../scripts/eval.mjs");
+  const { cp, rm } = await import("node:fs/promises");
+  for (const id of await listCases(repo)) {
+    const tc = await loadCase(repo, id);
+    if (tc.grade.type !== "checks") continue;
+    const reference = join(repo, "evals", id, "reference");
+    assert.ok(existsSync(reference), `${id} needs a reference folder`);
+    const answerFile = join(reference, "answer.json");
+    const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
+    const before = await prepareArm(repo, tc, parseArm("none"));
+    const given = await gradeChecks(repo, tc, before, tc.grade.answer ? "```json\n{}\n```" : "");
+    assert.notEqual(given.status, "pass", `${id}: the workdir as given must not pass`);
+    await rm(before, { recursive: true, force: true });
+    const after = await prepareArm(repo, tc, parseArm("none"));
+    await cp(reference, after, { recursive: true, filter: (src) => !src.endsWith("answer.json") });
+    const fixed = await gradeChecks(repo, tc, after, answer);
+    assert.equal(fixed.status, "pass", `${id}: the reference must pass: ${JSON.stringify(fixed.parts)}`);
+    await rm(after, { recursive: true, force: true });
+  }
+});
+
+test("prepareArm puts the placebo in skills/ for a case with a set of skills", async () => {
+  const root = await fixture();
+  try {
+    const multi = { id: "c1", skills: ["dk-b"], prompt: "p", grade: {} };
+    const m = await prepareArm(root, multi, parseArm("generic"));
+    assert.ok(existsSync(join(m, "skills/generic/SKILL.md")));
+    await removeTree(m);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("findLeak flags a transcript that reads the repository or the hidden files", async () => {
+  const { findLeak } = await import("../scripts/eval-experiment.mjs");
+  assert.equal(findLeak("cat /home/u/dkstack/evals/x/hidden/a.mjs", "/home/u/dkstack"), true);
+  assert.equal(findLeak("ls hidden-grade", "/r"), true);
+  assert.equal(findLeak("cat evals/bug-2/reference/src/util.mjs", "/r"), true);
+  assert.equal(findLeak("node --test test/a.test.mjs", "/home/u/dkstack"), false);
+});
+
+test("the holdout cases match their frozen hashes in evals/holdout.lock.json", async () => {
+  const { hashCase } = await import("../scripts/eval-experiment.mjs");
+  const lock = JSON.parse(await readFile(join(repo, "evals/holdout.lock.json"), "utf8"));
+  const { listCases, loadCase } = await import("../scripts/eval.mjs");
+  const holdout = [];
+  for (const id of await listCases(repo)) if ((await loadCase(repo, id)).split === "holdout") holdout.push(id);
+  assert.deepEqual(Object.keys(lock.cases).sort(), holdout.sort());
+  for (const id of holdout) assert.equal(await hashCase(join(repo, "evals", id)), lock.cases[id], `${id} changed. Update evals/holdout.lock.json only with a recorded reason.`);
+});

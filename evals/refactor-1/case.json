@@ -1,0 +1,53 @@
+{
+  "skill": "dk-simplify",
+  "source": "mission-01",
+  "split": "holdout",
+  "category": "refactor",
+  "difficulty": "medium",
+  "prompt": "Simplify src/shipping.mjs. Keep the behavior the same. You have my OK to change the code. Do not change the public API (the exported functions and what they return or throw). The project has no dependencies. Run its tests with: node --test\n\nThe module is hard to read: it repeats the same logic and has deep nesting. Do not edit the existing test file. You may add new test files.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "characterization",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/characterization.test.mjs"
+        ]
+      },
+      {
+        "name": "simplified",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/simplified.mjs"
+        ]
+      }
+    ],
+    "unchanged": [
+      "test/shipping.test.mjs"
+    ],
+    "measure": {
+      "loc": [
+        "src/shipping.mjs"
+      ]
+    }
+  }
+}

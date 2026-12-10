@@ -1,0 +1,15 @@
+{
+  "note": "Frozen holdout cases. A change to a holdout case needs a new hash here and a recorded reason in evals/EXPERIMENTS.md. Do not tune a skill on these cases.",
+  "frozen": "2026-12-10",
+  "cases": {
+    "bug-2": "cb3f9603542b",
+    "debug-2": "a886227fee2e",
+    "feat-2": "f81d5f0204c6",
+    "harden-1": "f595835b8318",
+    "perf-1": "c4efd6723fb2",
+    "py-bug-1": "15d3bc9c77ae",
+    "refactor-1": "ddcf3b5001f5",
+    "review-4": "3f4a0dcd4f6a",
+    "test-1": "823aa32d5a8e"
+  }
+}
