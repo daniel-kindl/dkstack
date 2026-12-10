@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-10
+
 ### Added
 
 - Paired skill experiments: a no-skill arm, a placebo arm and ablation arms, nine frozen holdout cases, statistics and a regression gate. See `evals/EXPERIMENTS.md`. The first results show no measurable gain from the skills on these cases, at about twice the cost.
@@ -997,7 +999,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/daniel-kindl/dkstack/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/daniel-kindl/dkstack/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/daniel-kindl/dkstack/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/daniel-kindl/dkstack/compare/v1.8.0...v2.0.0
