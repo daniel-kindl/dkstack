@@ -1,6 +1,12 @@
 {
   "skills": [
-    "dk"
+    "dk",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-pr",
+    "dk-review"
   ],
   "source": "mission 2026-12-11: autonomous delivery, a remote that is not GitHub, with github in its path",
   "split": "dev",

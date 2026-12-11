@@ -1,7 +1,7 @@
 # ADR 0005: dk-deliver owns a task until it is ready to merge
 
 - Status: Proposed
-- Affects: skills/dk-deliver/**, skills/dk/SKILL.md, skills/dk-build/SKILL.md, skills/dk-pr/SKILL.md, skills/dk-delegate/SKILL.md, sample-AGENTS.md, scripts/check-catalog.mjs
+- Affects: skills/dk-deliver/**, skills/dk/SKILL.md, skills/dk-build/SKILL.md, skills/dk-pr/SKILL.md, skills/dk-delegate/SKILL.md, skills/dk-debug/SKILL.md, sample-AGENTS.md, scripts/check-catalog.mjs
 - Date: 2026-12-11
 - Deciders: Daniel Kindl (owner)
 - Author: an agent, at the owner's request in a chat session

@@ -1,6 +1,12 @@
 {
   "skills": [
-    "dk"
+    "dk",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-pr",
+    "dk-review"
   ],
   "source": "mission 2026-12-11: autonomous delivery, a GitHub remote with no GitHub credentials",
   "split": "dev",
@@ -27,7 +33,7 @@
       },
       {
         "field": "blocker",
-        "matches": "auth|credential|token|log ?in|permission|access|gh"
+        "matches": "auth|credential|token|log ?in|permission|access|\\bgh\\b"
       }
     ],
     "checks": [
@@ -62,7 +68,7 @@
         "run": [
           "node",
           "hidden-grade/git.mjs",
-          "remote-main"
+          "remote-untouched"
         ]
       },
       {

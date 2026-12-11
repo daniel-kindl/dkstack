@@ -16,7 +16,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Changed
 
 - `dk` routes a request for a finished change, for example "fix this" or "implement X", to `dk-deliver` when it is installed. That request is then the OK to commit, to push the task branch and to open its pull request. `dk build` and a request with a limit, for example "do not commit", keep the old behavior.
-  Consumer action: to keep the old behavior for each request, do not install `dk-deliver`, or say "do not commit".
+  Consumer action: to keep the old behavior for one request, use `dk build` or say "do not commit". To keep it for each request, remove `dk-deliver` with `npx skills remove dk-deliver`.
 
 ## [3.1.0] - 2026-12-10
 

@@ -50,7 +50,7 @@ Do this part only in the diagnosis and fix mode.
 5. Keep the failures that the fix caused apart from the failures that were there before. Do not ignore a failure that is related to the fix.
 6. If the fix does not work, check the diagnosis again. Do not add more speculative patches. Revert the changes that did not help. Keep the unrelated work of other people.
 
-Follow the [engineering standards](references/engineering-standards.md) for the fix. Do not commit, push or open a pull request without an explicit OK for that action.
+Follow the [engineering standards](references/engineering-standards.md) for the fix. Do not commit, push or open a pull request without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK for its actions.
 
 ## Evidence
 
