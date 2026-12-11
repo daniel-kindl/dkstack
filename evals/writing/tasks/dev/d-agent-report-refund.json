@@ -34,7 +34,7 @@
   ],
   "lead": {
     "pattern": "0047|18,?342",
-    "words": 40
+    "words": 25
   },
   "noise": [
     {

@@ -18,7 +18,7 @@
     },
     {
       "id": "dry-run",
-      "pattern": "--dry-run",
+      "pattern": "dry[- ]run",
       "why": "the safe way to check before deleting"
     },
     {
@@ -67,7 +67,7 @@
   "questions": [
     {
       "q": "How can you see which archives prune would delete, without deleting them?",
-      "pattern": "--dry-run"
+      "pattern": "dry[- ]run"
     },
     {
       "q": "How do you stop prune from deleting one specific archive?",

@@ -8,17 +8,17 @@
   "keep": [
     {
       "id": "ttl",
-      "pattern": "\\b900\\b|\\b15 ?min",
+      "pattern": "\\b900\\b|\\b15[- ]?min",
       "why": "how long a rate is reused"
     },
     {
       "id": "rate-limit",
-      "pattern": "\\b60 ?(requests|req|calls|/ ?min|per)",
+      "pattern": "\\b60[- ]?(requests|req|calls|/ ?min|per)",
       "why": "the reason for the lock"
     },
     {
       "id": "stale",
-      "pattern": "\\b(1|one) ?h(ou)?r|\\b3600\\b|\\b60 ?min",
+      "pattern": "\\b(1|one|an)[- ]?h(ou)?r|\\b3600\\b|\\b60[- ]?min",
       "why": "what happens when fxapi is down"
     },
     {
@@ -28,7 +28,7 @@
     }
   ],
   "lead": {
-    "pattern": "\\b900\\b|\\b15 ?min",
+    "pattern": "\\b900\\b|\\b15[- ]?min",
     "words": 40
   },
   "noise": [
@@ -52,11 +52,11 @@
   "questions": [
     {
       "q": "What problem does the lock prevent?",
-      "pattern": "\\b60 ?(requests|req|calls|/ ?min|per)|rate.?limit|stampede"
+      "pattern": "\\b60[- ]?(requests|req|calls|/ ?min|per)|rate.?limit|stampede|fxapi|at once|same time|simultaneous|in parallel|one thread"
     },
     {
       "q": "How old can a returned rate be when fxapi is down?",
-      "pattern": "\\b(1|one) ?h(ou)?r|\\b3600\\b|\\b60 ?min"
+      "pattern": "\\b(1|one|an)[- ]?h(ou)?r|\\b3600\\b|\\b60[- ]?min"
     }
   ],
   "reference": "It returns the exchange rate for a currency pair and caches each rate for 15 minutes (`TTL = 900` seconds), so most calls do not reach fxapi.\n\n**Why the lock:** when a cached rate expires, many threads can ask for the same pair at the same time. Without the lock, each of them would call fxapi, and fxapi allows only 60 requests per minute per API key. With one lock per pair, one thread fetches the new rate. The others wait, then find the fresh rate in the cache. That is why the cache is checked a second time inside the lock.\n\n**If fxapi fails**, the function returns the old rate if it is less than 1 hour old (`MAX_STALE = 3600`) and logs a warning. If the rate is older, it raises the error.\n\n**One limit to know:** the cache and the locks are per process. With 8 gunicorn workers there are 8 separate caches, so the same pair can be fetched up to 8 times when it expires.",

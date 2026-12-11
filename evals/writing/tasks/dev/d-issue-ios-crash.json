@@ -18,7 +18,7 @@
     },
     {
       "id": "cause",
-      "pattern": "trackingURL",
+      "pattern": "tracking ?url",
       "why": "the likely cause saves debugging time"
     },
     {
@@ -67,11 +67,11 @@
   "questions": [
     {
       "q": "What can affected users do to avoid the crash for now?",
-      "pattern": "icon"
+      "pattern": "icon|home ?screen"
     },
     {
       "q": "What does the code do wrong at the crash site?",
-      "pattern": "trackingURL"
+      "pattern": "tracking ?url"
     }
   ],
   "reference": "**Title:** iOS 16: app crashes when opening an order_shipped push without a tracking number (3.8.1)\n\n**What happens**\nOn app version 3.8.1, tapping an `order_shipped` push notification crashes the app on launch. Opening the app from the icon works.\n\n**Impact**\nCrashlytics group CR-5521: 212 users in the last 24 hours, all on 3.8.1, all on iOS 16 (16.4, 16.6, 16.7). No crashes on iOS 17.\n\n**Likely cause**\n`DeepLinkRouter.route(_:)` at `DeepLinkRouter.swift:88` force-unwraps `payload.trackingURL`. Order_shipped pushes for orders without a tracking number have no `trackingURL`.\n\n**Steps to reproduce**\n1. Install 3.8.1 on an iOS 16 device.\n2. Send an `order_shipped` push for an order with no tracking number.\n3. Tap the notification. The app crashes.\n\n**Open questions**\n- Why does iOS 17 not crash?\n- Does Android have the same problem? The Android router is separate code, and nobody has checked it.\n\n**Workaround for users:** open the app from the icon, not from the notification.",

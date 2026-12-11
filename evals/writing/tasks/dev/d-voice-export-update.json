@@ -13,7 +13,7 @@
     },
     {
       "id": "date",
-      "pattern": "jan(uary)?\\.? 15|15 jan",
+      "pattern": "jan(uary)?\\.? 15|15(th)? (of )?jan",
       "why": "the deadline"
     },
     {
@@ -33,7 +33,7 @@
     }
   ],
   "lead": {
-    "pattern": "jan(uary)?\\.? 15|15 jan",
+    "pattern": "jan(uary)?\\.? 15|15(th)? (of )?jan",
     "words": 30
   },
   "noise": [
@@ -52,7 +52,7 @@
   "questions": [
     {
       "q": "When does the old endpoint stop working?",
-      "pattern": "jan(uary)?\\.? 15|15 jan"
+      "pattern": "jan(uary)?\\.? 15|15(th)? (of )?jan"
     },
     {
       "q": "What must a script pass to get plain CSV from v2?",

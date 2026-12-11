@@ -38,7 +38,7 @@
   "questions": [
     {
       "q": "What must users do if their scripts pass --fast?",
-      "pattern": "remove (it|the flag|--fast)|(--fast|flag).{0,40}(remov|delet|drop|take (it )?out)"
+      "pattern": "remov|delet|drop|take (it )?out|get rid"
     },
     {
       "q": "What problem in older dumps does 0.9 fix?",

@@ -8,7 +8,7 @@
   "keep": [
     {
       "id": "exports",
-      "pattern": "INV-88130",
+      "pattern": "INV-881(23|24|30)|08:15|re-?r[au]n",
       "why": "tells her the failed exports are fixed and available"
     },
     {
@@ -28,12 +28,12 @@
     },
     {
       "id": "prevention",
-      "pattern": "\\b21 days",
+      "pattern": "\\b21[- ]days?",
       "why": "shows it will not happen again in the same way"
     }
   ],
   "lead": {
-    "pattern": "INV-881",
+    "pattern": "INV-881|08:15|re-?r[au]n",
     "words": 50
   },
   "noise": [

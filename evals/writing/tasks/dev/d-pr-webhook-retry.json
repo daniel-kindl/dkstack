@@ -23,7 +23,7 @@
     },
     {
       "id": "backoff",
-      "pattern": "\\b32 ?s",
+      "pattern": "\\b32[- ]?s",
       "why": "the full wait schedule tells reviewers how long a delivery can take"
     },
     {

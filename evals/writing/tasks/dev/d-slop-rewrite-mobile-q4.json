@@ -18,7 +18,7 @@
     },
     {
       "id": "dark-mode",
-      "pattern": "\\b6\\.0\\b",
+      "pattern": "\\b6\\.0\\b|nov(ember)?\\.? 3\\b|\\b3(rd)? nov",
       "why": "what shipped and when"
     },
     {
