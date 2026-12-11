@@ -264,8 +264,9 @@ export async function runBench({ tasks, arms, models, runs = 1, runner, concurre
 }
 
 // Add result.judge to each text. A verdict that is already there stays, so a
-// second pass fills only what a failed call left out. Each text gets: pref (against the base, for each judge),
-// invented (the number of unsupported claims) and comprehension (the part of
+// second pass fills only what a failed call left out. Each text gets:
+// pref[base][judge] (the vote against that base arm),
+// pref[base][judge] (the vote against that base arm), invented (the number of unsupported claims) and comprehension (the part of
 // the questions that the reader answers correctly).
 export async function judgeResults({ results, tasks, base = "none", judges = [], factJudge, reader, runner, seed = 1, concurrency = 4 }) {
   const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
@@ -277,12 +278,13 @@ export async function judgeResults({ results, tasks, base = "none", judges = [],
     const b = results.find((x) => x.ok && x.task === r.task && x.model === r.model && x.run === r.run && x.arm === base);
     if (r.arm !== base && b) {
       r.judge.pref ??= {};
-      for (const j of judges.filter((x) => !r.judge.pref[x])) {
+      const votes = (r.judge.pref[base] ??= {});
+      for (const j of judges.filter((x) => !votes[x])) {
         const swap = rand() < 0.5;
         jobs.push(async () => {
           const out = await runner({ prompt: preferencePrompt(task, swap ? b.text : r.text, swap ? r.text : b.text), model: j });
           const v = out.ok ? parsePreference(out.answer) : null;
-          r.judge.pref[j] = v === null ? null : v === "tie" ? "tie" : (v === "A") !== swap ? "win" : "loss";
+          votes[j] = v === null ? null : v === "tie" ? "tie" : (v === "A") !== swap ? "win" : "loss";
         });
       }
     }
@@ -392,9 +394,10 @@ export function summarize(results, tasks, { base = "none", split, seed = 1, iter
     const row = { model, arm, n: ok.length, failed: all.length - ok.length, tasks: new Set(ok.map((r) => r.task)).size };
     for (const m of [...METRICS, "invented", "comprehension", "words", "cost", "duration", "outputTokens"]) row[m] = mean(Object.values(taskMeans(ok, m)));
     row.pref = {};
-    const judges = [...new Set(ok.flatMap((r) => Object.keys(r.judge?.pref ?? {})))].sort();
+    const prefOf = (r) => r.judge?.pref?.[base] ?? {};
+    const judges = [...new Set(ok.flatMap((r) => Object.keys(prefOf(r))))].sort();
     for (const j of judges) {
-      const votes = ok.map((r) => r.judge.pref[j]).filter(Boolean);
+      const votes = ok.map((r) => prefOf(r)[j]).filter(Boolean);
       const win = votes.filter((v) => v === "win").length;
       const loss = votes.filter((v) => v === "loss").length;
       row.pref[j] = { win, loss, tie: votes.length - win - loss, p: binomTwoSided(win, win + loss) };
@@ -468,7 +471,7 @@ export function blindPackets(results, tasks, { a, b, seed = 1 }) {
 const USAGE = `Usage: node scripts/eval-write.mjs <command> [options]
   check  [--split dev|holdout]
   controls --judge <m> --reader <m> [--split <s>]
-  run    --arms <a,b> --models <m1,m2> --label <name> [--split <s>] [--task <id>] [--runs <n>] [--concurrency <n>]
+  run    --arms <a,b> --models <m1,m2> --label <name> [--tools <Read,Bash>] [--split <s>] [--task <id>] [--runs <n>] [--concurrency <n>]
   judge  --label <name> [--judges <m1,m2>] [--fact-judge <m>] [--reader <m>] [--base none] [--concurrency <n>]
   report --label <name> [--base none] [--split <s>] [--save]
   blind  --label <name> --a <arm> --b <arm>`;
@@ -478,7 +481,7 @@ function parseArgs(argv) {
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--save") opts.save = true;
-    else if (/^--[a-z-]+$/.test(arg) && ["--arms", "--models", "--label", "--split", "--task", "--runs", "--concurrency", "--judges", "--fact-judge", "--reader", "--judge", "--base", "--a", "--b"].includes(arg)) {
+    else if (/^--[a-z-]+$/.test(arg) && ["--arms", "--tools", "--models", "--label", "--split", "--task", "--runs", "--concurrency", "--judges", "--fact-judge", "--reader", "--judge", "--base", "--a", "--b"].includes(arg)) {
       if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
       const v = argv[++i];
       if (arg === "--task") opts.task.push(v);
@@ -507,7 +510,10 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
   const out = join(root, "dist/writing", opts.label ?? "");
   // Each arm gets the same line about tools. With no tools and a repository
   // folder, a model can write fake tool calls in place of the answer.
-  const write = runner ?? (async (o) => runAgent({ client: "claude", workdir: await mkdtemp(join(tmpdir(), "write-")), tools: [], ...o, system: [NO_TOOLS, o.system].filter(Boolean).join("\n\n") }));
+  // With --tools, the writer gets these tools in an empty folder and no line
+  // about tools, as in a real agent session.
+  const tools = list(opts.tools);
+  const write = runner ?? (async (o) => runAgent({ client: "claude", workdir: await mkdtemp(join(tmpdir(), "write-")), tools, ...o, system: [tools.length ? null : NO_TOOLS, o.system].filter(Boolean).join("\n\n") || undefined }));
   const allTasks = await loadTasks(join(bench, "tasks"));
   if (command === "check") {
     const tasks = allTasks.filter((t) => !opts.split || t.split === opts.split);
@@ -527,7 +533,7 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
     const arms = await loadArms(join(bench, "arms.json"), list(opts.arms));
     const results = await runBench({ tasks, arms, models: list(opts.models), runs: Number(opts.runs ?? 1), runner: write, concurrency: Number(opts.concurrency ?? 4) });
     await mkdir(out, { recursive: true });
-    await writeFile(join(out, "results.json"), JSON.stringify({ label: opts.label, date: new Date().toISOString(), results }, null, 2) + "\n");
+    await writeFile(join(out, "results.json"), JSON.stringify({ label: opts.label, date: new Date().toISOString(), tools, results }, null, 2) + "\n");
     log(`${results.length} text(s), ${results.filter((r) => !r.ok).length} failed. Wrote ${join(out, "results.json")}.`);
     return 0;
   }

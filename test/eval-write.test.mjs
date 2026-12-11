@@ -231,18 +231,23 @@ test("judgeResults scores preference, invention and comprehension, and summarize
   };
   await judgeResults({ results, tasks: [task], base: "none", judges: ["j1"], factJudge: "j1", reader: "r1", runner: judge, seed: 3, concurrency: 3 });
   const rules = results.find((r) => r.arm === "rules");
-  assert.equal(rules.judge.pref.j1, "win");
+  assert.equal(rules.judge.pref.none.j1, "win");
   assert.equal(rules.judge.invented, 0);
   assert.equal(rules.judge.comprehension, 1);
   assert.equal(results.find((r) => r.arm === "none").judge.invented, 1);
   assert.equal(results.find((r) => r.arm === "none").judge.pref, undefined);
 
   // A second pass fills only the missing verdicts.
-  rules.judge.pref.j1 = null;
+  rules.judge.pref.none.j1 = null;
   let calls = 0;
   await judgeResults({ results, tasks: [task], base: "none", judges: ["j1"], factJudge: "j1", reader: "r1", runner: async (o) => (calls++, judge(o)), seed: 3 });
   assert.equal(calls, 1);
-  assert.equal(rules.judge.pref.j1, "win");
+  assert.equal(rules.judge.pref.none.j1, "win");
+  // A second base keeps the verdicts of the first base.
+  await judgeResults({ results, tasks: [task], base: "rules", judges: ["j1"], runner: judge, seed: 3 });
+  assert.equal(rules.judge.pref.none.j1, "win");
+  assert.equal(results.find((r) => r.arm === "none").judge.pref.rules.j1, "loss");
+  assert.equal(summarize(results, [task], { base: "rules", iters: 10 }).rows.find((r) => r.arm === "none").pref.j1.loss, 2);
   const summary = summarize(results, [task], { base: "none", seed: 1, iters: 200 });
   const row = summary.rows.find((r) => r.arm === "rules" && r.model === "m1");
   assert.equal(row.n, 2);
