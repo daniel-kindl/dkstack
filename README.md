@@ -11,7 +11,7 @@ Skills for AI coding agents, from the question to the pull request.
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-dkstack is a set of 17 [Agent Skills](https://agentskills.io/specification) for software work.
+dkstack is a set of 18 [Agent Skills](https://agentskills.io/specification) for software work.
 Use each skill alone, in any order, or in a chain. You install the skills in your project. Each skill folder is complete and works with no network access.
 
 [Install](#install) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
@@ -58,6 +58,12 @@ The skill shows each change first and applies it only after your OK. It changes 
 Each skill works alone. Use only the skills that your task needs. No skill is a required step before another skill.
 
 To let the agent select the skill, use [dk](skills/dk/SKILL.md). A client that supports slash commands can show it as `/dk`.
+
+### Delivery
+
+[dk-deliver](skills/dk-deliver/SKILL.md) owns a task from the request to a verified result. It builds the change, proves it, gets an independent review and fixes the findings. On GitHub it ends with an open pull request that is ready to merge. For any other remote, or no remote, it ends with local commits. It never merges, force-pushes or pushes to the default branch.
+
+`dk` sends a request for a finished change, for example `/dk fix this` or `/dk implement X`, to `dk-deliver`. To get only the code change, use `/dk build` or say "do not commit".
 
 ### Workflow
 

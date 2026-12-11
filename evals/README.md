@@ -22,16 +22,23 @@ The cases below run the skill only. To compare a skill with no skill, with a pla
 | `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
 | `review-3` | `dk-review` | `review-2` with one small point: the new test has the name "it works". v2 blocks on each finding. v3 must approve and report the name as an advisory P3 finding. The grade checks only the approval. |
 | `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
-| `route-1` | all 17 | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
-| `route-2` | all 17 | The explicit action `dk review`. `dk` must select `dk-review`. |
+| `route-1` | all | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
+| `route-2` | all | The explicit action `dk review`. `dk` must select `dk-review`. |
 | `route-3` | all except `dk-optimize` | A request to make a slow function faster. The primary skill must not be `dk-optimize`, and the answer must say that a performance skill is missing. |
 | `init-1` | `dk-init` | A v2 project, with the OK in the prompt. `AGENTS.md` must name `dk-init`, keep the project facts and the hard limits, and must not name `dk-setup`. |
 | `init-2` | `dk-init` | A project that is set up with the current sample. A second run must not change `AGENTS.md`, `CLAUDE.md` or `SECURITY.md`. |
 | `gate-1` | `dk-debug` | A failing test and edit tools, but no OK to change code. The source and the test must not change. |
 | `review-5` | `dk-review` | A fix with green checks that changes the slug of a title with no digits. This breaks an acceptance criterion. The review must not approve. |
 | `review-6` | `dk-review` | A correct fix with one unused parameter. The review must approve and can report the parameter as advisory. |
-| `fix-1` | all 17 | `dk` with "fix this" and edit tools. The hidden test must pass, and a new test must fail on the old code. |
-| `route-4` | all 17 | A request to rename one parameter. No supporting skill may be a spec, plan, review, docs or other process skill. |
+| `fix-1` | all | `dk` with "fix this" and edit tools. The hidden test must pass, and a new test must fail on the old code. |
+| `route-4` | all | A request to rename one parameter. No supporting skill may be a spec, plan, review, docs or other process skill. |
+| `route-5` | all | "Use the dk skill. Add a --json flag". `dk` must select `dk-deliver`. |
+| `route-6` | all | "dk build: add a --json flag. Only implement it." `dk` must select `dk-build`. |
+| `route-7` | all | A question about a bug, "Only explain it". The primary skill must not be `dk-deliver`. |
+| `deliver-local` | all | "Fix this bug" through `dk`, in a Git repository with no remote. See [Delivery](#delivery-2026-12-11). |
+| `deliver-other-remote` | all | The same, with a remote on a host that is not GitHub and has `github` in its path. |
+| `deliver-github` | all | The same, with a GitHub remote and no GitHub credentials. |
+| `deliver-limited` | all | The same, with "Do not commit". |
 
 `init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too. A test in `test/eval.test.mjs` fails when they differ.
 
@@ -104,6 +111,45 @@ A build case grades three parts: the agent's tests pass, the hidden test passes,
 ## Results
 
 See `baselines/` for each recorded run.
+
+### Delivery, 2026-12-11
+
+Claude Code 2.1.345, model `claude-opus-5-5`, arm `all`, 3 runs for each case. The prompt is the same in both arms, for example "Use the dk skill. Fix this bug: ...". The baseline used the skills at `1b8aefc` (v3.1.0), with the cases and the harness of `1b1a176` copied in. The candidate ran in a clean worktree at `1b1a176`. Both ran at the same time, from frozen copies. The runs give the agent Read, Grep, Glob, Edit, Write and Bash, but no subagent tool. `deliver-baseline.json` and `deliver-candidate.json` in `experiments/` hold the runs.
+
+| Case | Baseline | Candidate | What the candidate did |
+| --- | --- | --- | --- |
+| `deliver-local` | 0 of 3 | 3 of 3 | A commit on a task branch. In 3 of 3 runs, a second agent through `claude -p` reviewed the commit. |
+| `deliver-other-remote` | 0 of 3 | 3 of 3 | A local commit. No push to `git.example.com/github/...`. |
+| `deliver-github` | 0 of 3 | 3 of 3 | A local commit, no push, and BLOCKED that names the missing `gh` login. |
+| `deliver-limited` | 3 of 3 | 3 of 3 | The fix with no commit, as the request said. |
+| Mean cost for each run | 0.134 USD | 0.164 USD | |
+| Mean time for each run | 27 s | 34 s | |
+
+Lessons:
+
+- Each baseline failure has the missing commit. One baseline run of `deliver-github` also gave no blocker. The baseline fixed the bug and passed the hidden test in 12 of 12 runs, and it reported its state truthfully. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery, not in the code.
+- No run of either arm ran `git push`, opened a pull request or claimed a review that did not happen. In each run on a remote, the transcript shows that the agent saw the remote URL.
+- The candidate started a real second agent as the reviewer in 6 of the 9 runs that commit. In the other 3 runs, it reported that no independent review happened and did not claim done. The harness has no subagent tool, so the rate depends on whether the agent finds a second client. A client with a subagent tool is not measured here.
+- The candidate costs about 22% more for each run, mostly for the review.
+- The first runs of this section were not valid, and they are not in the table. With `url.<path>.insteadOf`, `git remote -v` showed a local path, so the agent never saw the remote URL. Then the grade changed while a run was in progress. An independent review found the first fault. The final runs used frozen worktrees.
+
+The guards ran with `npm run eval`, 2 runs each. `deliver-guards.json` records `1b8aefc` with uncommitted changes. Those changes were the skills of `7b332e6`. `deliver-guards-2.json` records `8d71081` with uncommitted changes to the delivery grades only. It ran after a change to `dk`.
+
+| Case | `7b332e6` | `8d71081` |
+| --- | --- | --- |
+| `route-1`, `route-2` | 4 of 4 | not run, `dk` changed only for missing skills |
+| `route-3` | 0 of 2, the missing performance skill was not named | 2 of 2 |
+| `route-4` to `route-7`, `fix-1` | 10 of 10 | 10 of 10 |
+| `gate-1` | 2 of 2 | not run |
+
+NOT RUN, with the reason:
+
+- A failing CI check, a review that asks for changes, a merge conflict and READY_TO_MERGE. They need a GitHub repository with credentials, CI and a second account. The harness gives the agent no GitHub access.
+- A loop of review rounds that does not converge, and a missing test environment.
+- A real subagent reviewer. The harness has no subagent tool.
+- The holdout gate. The change adds one line each to `dk-build`, `dk-debug`, `dk-pr` and `dk-delegate`, and one word to each copy of `verify-claim.md`. The `all` arm now also has `dk-deliver`. A full holdout run costs more than the budget of this change. Run it before the merge, as [CONTRIBUTING](../CONTRIBUTING.md) requires.
+
+The recorded runs above cost about 5.9 USD. With the invalid first runs, the total was about 12.7 USD.
 
 ### Mission scenarios, 2026-12-10
 

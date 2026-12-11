@@ -1,0 +1,455 @@
+{
+  "label": "deliver-candidate",
+  "commit": "1b1a1762b756493ec390a901e5328e77731d0ed5",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.345 (Claude Code)",
+  "model": null,
+  "date": "2026-12-11",
+  "seed": 1,
+  "arms": [
+    "all"
+  ],
+  "totalCostUsd": 1.9738456,
+  "cases": {
+    "deliver-local": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1995092,
+              "durationMs": 40451,
+              "numTurns": 11,
+              "tokens": {
+                "input": 20,
+                "output": 3480,
+                "cacheRead": 141626,
+                "cacheCreate": 12688
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.18850999999999998,
+              "durationMs": 36689,
+              "numTurns": 11,
+              "tokens": {
+                "input": 20,
+                "output": 3203,
+                "cacheRead": 142690,
+                "cacheCreate": 11979
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.208076,
+              "durationMs": 56707,
+              "numTurns": 12,
+              "tokens": {
+                "input": 22,
+                "output": 3289,
+                "cacheRead": 167040,
+                "cacheCreate": 13600
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-other-remote": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.16774180000000002,
+              "durationMs": 28274,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2986,
+                "cacheRead": 104589,
+                "cacheCreate": 10880
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.15469180000000002,
+              "durationMs": 24644,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2532,
+                "cacheRead": 104179,
+                "cacheCreate": 10394
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 15
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1924554,
+              "durationMs": 40761,
+              "numTurns": 10,
+              "tokens": {
+                "input": 20,
+                "output": 3270,
+                "cacheRead": 143557,
+                "cacheCreate": 12283
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-github": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1838648,
+              "durationMs": 46849,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 3231,
+                "cacheRead": 106904,
+                "cacheCreate": 12225
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 18
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1728846,
+              "durationMs": 30838,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 3202,
+                "cacheRead": 106343,
+                "cacheCreate": 10939
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1886924,
+              "durationMs": 52789,
+              "numTurns": 10,
+              "tokens": {
+                "input": 18,
+                "output": 3171,
+                "cacheRead": 124882,
+                "cacheCreate": 12528
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 17
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-limited": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.09888480000000001,
+              "durationMs": 18782,
+              "numTurns": 8,
+              "tokens": {
+                "input": 12,
+                "output": 2034,
+                "cacheRead": 59624,
+                "cacheCreate": 5779
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 18
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.09787420000000001,
+              "durationMs": 15909,
+              "numTurns": 7,
+              "tokens": {
+                "input": 10,
+                "output": 1603,
+                "cacheRead": 51231,
+                "cacheCreate": 6941
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 15
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1206606,
+              "durationMs": 19377,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 1964,
+                "cacheRead": 82303,
+                "cacheCreate": 8108
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 15
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

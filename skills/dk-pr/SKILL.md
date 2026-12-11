@@ -30,7 +30,8 @@ sections from this skill. See [pull requests from bots](references/review-and-me
 
 Draft only, local preparation and the readiness check need no OK. Each publish action needs an
 explicit OK for that action. Preparation does not give permission to publish. Do not publish
-silently.
+silently. A request for delivery to the `dk-deliver` skill is the OK to push the task branch and
+to open or update its pull request.
 
 Open a draft pull request for work that is not complete only with an OK. Do not say that such
 work is ready to merge.

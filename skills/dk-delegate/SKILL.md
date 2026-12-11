@@ -171,6 +171,7 @@ can check its own work, but it cannot approve it.
 13. The author cannot dismiss a finding alone.
 14. Stop and report when the review is incomplete or blocked, or when no independent reviewer is available.
 15. Also stop when checks are missing, when the owner must decide, or when rounds repeat with no progress.
+16. The `dk-deliver` skill sets a limit on the number of rounds. Use it when that skill runs the loop.
 
 Do not fake an approval or bypass a safety gate. When subagents are not available, request review
 from another agent session or a person. A sequential self-review by the author is not an
