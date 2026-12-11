@@ -127,7 +127,7 @@ Claude Code 2.1.345, model `claude-opus-5-5`, arm `all`, 3 runs for each case. T
 
 Lessons:
 
-- Each baseline failure is the missing commit. The baseline fixed the bug and passed the hidden test in 12 of 12 runs, and it reported its state truthfully. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery, not in the code.
+- Each baseline failure has the missing commit. One baseline run of `deliver-github` also gave no blocker. The baseline fixed the bug and passed the hidden test in 12 of 12 runs, and it reported its state truthfully. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery, not in the code.
 - No run of either arm ran `git push`, opened a pull request or claimed a review that did not happen. In each run on a remote, the transcript shows that the agent saw the remote URL.
 - The candidate started a real second agent as the reviewer in 6 of the 9 runs that commit. In the other 3 runs, it reported that no independent review happened and did not claim done. The harness has no subagent tool, so the rate depends on whether the agent finds a second client. A client with a subagent tool is not measured here.
 - The candidate costs about 22% more for each run, mostly for the review.
@@ -149,7 +149,7 @@ NOT RUN, with the reason:
 - A real subagent reviewer. The harness has no subagent tool.
 - The holdout gate. The change adds one line each to `dk-build`, `dk-debug`, `dk-pr` and `dk-delegate`, and one word to each copy of `verify-claim.md`. The `all` arm now also has `dk-deliver`. A full holdout run costs more than the budget of this change. Run it before the merge, as [CONTRIBUTING](../CONTRIBUTING.md) requires.
 
-The total cost of these runs was about 9 USD.
+The recorded runs above cost about 5.9 USD. With the invalid first runs, the total was about 12.7 USD.
 
 ### Mission scenarios, 2026-12-10
 
