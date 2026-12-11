@@ -9,7 +9,7 @@
 
 ## Context
 
-`dk-plain` taught ASD-STE100 for all text. On the writing holdout, the judges did not prefer its text over text with no guidance. Agents with no guidance also add facts that the request does not give, about 2.2 claims for each text.
+`dk-plain` taught ASD-STE100 for all text. On the writing holdout, the judges did not prefer its text over text with no guidance. With no guidance, a judge found about 2.2 claims in each text that the request does not support. This judge is a rough signal.
 
 ## Decision
 
@@ -23,7 +23,7 @@
 1. Keep `dk-plain`. Rejected: the judges preferred `dk-write` over it, and `dk-plain` did not beat no guidance.
 2. Only the always-on section. Rejected: the skill also covers edit, review and voice tasks, and it costs nothing until it loads.
 3. A skill with a second edit pass. Rejected: it cost 2 to 3 times more and was worse on Haiku.
-4. A skill from another project. Rejected: none was significant on Haiku, and they do not keep the dkstack rules.
+4. A skill from another project. Rejected: none was significant on Haiku, and they do not keep the dkstack rules. On Sonnet, they also beat no guidance.
 5. `dk-write` and the always-on section, the decision.
 
 ## Consequences
@@ -34,4 +34,4 @@
 
 ## Measurements
 
-See `evals/writing/README.md`. The holdout decision rule was committed before the run. The safety rule failed with the first scorer. The cause was a scorer bug on one good-text task. The fix came after the run, and the README reports both results.
+See `evals/writing/README.md`. The holdout decision rule was committed before the run. The safety rule failed with the first scorer. Most of the failure was a scorer bug on one good-text task. The fix came after the run, and the README reports both results. With the fix, the always-on text still misses the safety limit on Sonnet with tools.

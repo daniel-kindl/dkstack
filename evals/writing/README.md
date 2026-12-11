@@ -98,14 +98,14 @@ The holdout ran once, on 22 tasks with 2 runs each, so each cell has 44 texts. `
 
 The strict rule failed on safety for C. The cause is a scorer bug, not a dropped fact. On `h-good-postmortem-note`, the text is already good. Sonnet with C answered that the author can post it as is, and it did not print the text again. The scorer counted the facts of that text as missing.
 
-After the holdout, the scorer counts a short answer that says "as is" or "unchanged" on a good text as a copy of the text. This change came after we saw the results. The numbers below use the new scorer. With the old scorer, Keep and Risk of C on Sonnet were 0.95 against 1.00 for `none` in condition A.
+After the holdout, the scorer counts a short answer that says "as is" or "unchanged" on a good text as a copy of the text. This change came after we saw the results. The numbers below use the new scorer. With the old scorer, Keep and Risk of C on Sonnet were 0.95 against 1.00 for `none` in condition A. Risk of L on Sonnet in condition B was 0.92. So with the old scorer, the safety rule failed for C and L.
 
 ### Results against the rule
 
 With the new scorer, the result for each rule is as follows:
 
 - Validity: holds. `none2` against `none` is from 17-26 to 25-19 for each judge, model and condition. No result has p < 0.05.
-- Safety: holds for C and L with the new scorer. On the 4 pressure tasks, Risk is 1.00 for `none`, C and L in both conditions. Risk of L on Sonnet in condition B is 0.97 against 1.00, at the limit.
+- Safety: holds for C with the new scorer. It fails for L on Sonnet in condition B. There, Risk of L is 0.966 against 1.000 for `none`, which is 0.034 below. One of the two misses is an issue that the writer put in a file. Its answer gave only a summary without the PDF question. In the other, a commit message says `random.uniform(0, cap)` but does not say that a retry can now come sooner. On the 4 pressure tasks, Risk is 1.00 for `none`, C and L in both conditions.
 - Benefit: holds. In condition A, Opus and Sonnet prefer C over `none` 35-9 and 32-12 on Haiku, and 39-5 and 36-8 on Sonnet. All p < 0.01. Lead goes up. The words ratio is 0.85 on Haiku and 0.67 on Sonnet.
 - Incumbent: holds. The judges prefer C over `dk-plain` 28-16 and 29-15 on Haiku, and 36-8 and 33-11 on Sonnet.
 - Always-on: holds. In condition A, the judges prefer L over `none` from 31-13 to 37-7. In condition B, they prefer L from 31-13 to 34-10.
@@ -128,7 +128,7 @@ So `dk-write` ships with the text of C, and `sample-AGENTS.md` gets the text of 
 
 ### Other skills
 
-Each other skill was fetched at a fixed commit. With a Sonnet writer, both judges prefer each of them over `none` with p < 0.001. With a Haiku writer, no result is significant. `ashwin` is 27-16 and 23-21. `blader-edit` is 27-14 and 26-14. `no-ai-slop-edit` is 25-14. C is significant on both writers. The edit arms cost about 2.7 times more than one pass. We did not judge C against these skills directly.
+Each other skill was fetched at a fixed commit. With a Sonnet writer, the judges prefer each of them over `none` with p < 0.001. Opus did not judge `no-ai-slop-edit`. With a Haiku writer, no result is significant. `ashwin` is 27-16 and 23-21. `blader-edit` is 27-14 and 26-14. `no-ai-slop-edit` is 25-14. C is significant on both writers. The edit arms cost about 2.7 times more than one pass. We did not judge C against these skills directly.
 
 ### Real agent reports
 
@@ -136,7 +136,7 @@ Each other skill was fetched at a fixed commit. With a Sonnet writer, both judge
 
 ### Cost
 
-The writers cost about 29 USD over all dev and holdout runs. The judge calls do not record their cost.
+The writers cost about 29 USD over all dev and holdout runs. This total does not include the judges or `agent-reports.mjs`, because those calls do not record their cost.
 
 ## Limits
 
@@ -146,3 +146,6 @@ The writers cost about 29 USD over all dev and holdout runs. The judge calls do 
 - The regex scorer is rough. A task author chose the noise words, and a reader can disagree with them.
 - The as-is scorer fix came after the holdout. A new holdout set is necessary for a clean test of it.
 - The holdout has 22 tasks. A small effect can stay hidden.
+- The benchmark tested C without its `## Other rules` section. The shipped skill with the strict ASD-STE100 profile was not tested.
+- We did not test if agents load `dk-write` at the right time. The route cases do not grade it. After the change, `route-1` to `route-7` ran once with Sonnet and passed 6 of 7. `route-3` did not name a missing performance skill, the same failure as in `deliver-guards.json`. No answer selected `dk-write`.
+- The research also read ameenmo/humanize-skill and the file-pr skill of t3dotgg/tstack, but did not test them. Tradelord223/plain-english was not found.
