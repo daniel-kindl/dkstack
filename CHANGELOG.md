@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-11
+
 ### Added
 
 - The skill `dk-deliver` owns a task until it is verified and independently reviewed. On GitHub it ends with an open pull request that is ready to merge. For any other remote, or no remote, it ends with local commits. It never merges. ADR 0005 records the decision.
@@ -1015,7 +1017,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/daniel-kindl/dkstack/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/daniel-kindl/dkstack/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/daniel-kindl/dkstack/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/daniel-kindl/dkstack/compare/v2.0.0...v2.1.0
