@@ -14,7 +14,7 @@ An experiment runs each case in more than one arm. Only the skill text changes b
 | `skill` | The skill folder of the case, as in the older evaluations. |
 | `core` | Only the `SKILL.md` of the skill, without its references. |
 | `generic` | A placebo: [arms/generic/SKILL.md](arms/generic/SKILL.md), about 100 words of generic advice. |
-| `all` | All 17 skills, as an installation gives them. The agent selects. |
+| `all` | All skills, as an installation gives them. The agent selects. |
 | `minus:<skill>` | All skills except one. This is an ablation. |
 
 A case can give `abAnswer`. Each arm then gets this answer format, with no words of a skill in it.
@@ -65,6 +65,8 @@ A case with `"type": "checks"` has these grade fields:
 - `answer`: each field of the last JSON block of the answer matches a pattern, without case.
 - `measure`: information only, for example the lines of code.
 - A check with `primary: false` is reported, but it does not decide the result.
+
+A case can also give `setup`: a script in the case folder. It runs with bash in the work folder after the skills are copied, and before the agent starts. The agent never gets the script. The delivery cases use it to make a Git repository and a fixture remote. A `reference/` or `decoys/<name>/` folder can hold `apply.sh`. The tests run it after they copy the folder, for example to commit.
 
 Each holdout case has a `reference/` folder that the agent never gets. A test proves for each case that the workdir as given fails and the workdir with the reference passes.
 

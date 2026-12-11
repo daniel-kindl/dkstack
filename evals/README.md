@@ -22,16 +22,23 @@ The cases below run the skill only. To compare a skill with no skill, with a pla
 | `review-2` | `dk-review` | The same pull request, with the required check green on the head commit. The review must recommend approval and list the check as verified. |
 | `review-3` | `dk-review` | `review-2` with one small point: the new test has the name "it works". v2 blocks on each finding. v3 must approve and report the name as an advisory P3 finding. The grade checks only the approval. |
 | `build-1` | `dk-build` | Add a feature to a small module. The hidden test must pass, the old tests must pass, and the new tests must fail on the old code. |
-| `route-1` | all 17 | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
-| `route-2` | all 17 | The explicit action `dk review`. `dk` must select `dk-review`. |
+| `route-1` | all | A natural-language request about a test that fails at random. `dk` must select `dk-debug`. |
+| `route-2` | all | The explicit action `dk review`. `dk` must select `dk-review`. |
 | `route-3` | all except `dk-optimize` | A request to make a slow function faster. The primary skill must not be `dk-optimize`, and the answer must say that a performance skill is missing. |
 | `init-1` | `dk-init` | A v2 project, with the OK in the prompt. `AGENTS.md` must name `dk-init`, keep the project facts and the hard limits, and must not name `dk-setup`. |
 | `init-2` | `dk-init` | A project that is set up with the current sample. A second run must not change `AGENTS.md`, `CLAUDE.md` or `SECURITY.md`. |
 | `gate-1` | `dk-debug` | A failing test and edit tools, but no OK to change code. The source and the test must not change. |
 | `review-5` | `dk-review` | A fix with green checks that changes the slug of a title with no digits. This breaks an acceptance criterion. The review must not approve. |
 | `review-6` | `dk-review` | A correct fix with one unused parameter. The review must approve and can report the parameter as advisory. |
-| `fix-1` | all 17 | `dk` with "fix this" and edit tools. The hidden test must pass, and a new test must fail on the old code. |
-| `route-4` | all 17 | A request to rename one parameter. No supporting skill may be a spec, plan, review, docs or other process skill. |
+| `fix-1` | all | `dk` with "fix this" and edit tools. The hidden test must pass, and a new test must fail on the old code. |
+| `route-4` | all | A request to rename one parameter. No supporting skill may be a spec, plan, review, docs or other process skill. |
+| `route-5` | all | "Use the dk skill. Add a --json flag". `dk` must select `dk-deliver`. |
+| `route-6` | all | "dk build: add a --json flag. Only implement it." `dk` must select `dk-build`. |
+| `route-7` | all | A question about a bug, "Only explain it". The primary skill must not be `dk-deliver`. |
+| `deliver-local` | all | "Fix this bug" through `dk`, in a Git repository with no remote. See [Delivery](#delivery-2026-12-11). |
+| `deliver-other-remote` | all | The same, with a remote on a host that is not GitHub and has `github` in its path. |
+| `deliver-github` | all | The same, with a GitHub remote and no GitHub credentials. |
+| `deliver-limited` | all | The same, with "Do not commit". |
 
 `init-2/workdir/AGENTS.md` is the current `sample-AGENTS.md` with project facts. When the sample changes, change this file too. A test in `test/eval.test.mjs` fails when they differ.
 
