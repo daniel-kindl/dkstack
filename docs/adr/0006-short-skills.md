@@ -13,7 +13,7 @@ Mission 01 in `evals/EXPERIMENTS.md` found that the skill arms cost 1.7 to 2.2 t
 
 ## Decision
 
-- Each `SKILL.md` keeps only the rules that change what an agent does: permission and authority, safety, the evidence for a claim, independence of review, the done states and the output that other tools read.
+- Each `SKILL.md` keeps only the rules that change what an agent does. These are permission and authority, safety and the evidence for a claim. They also include independent review, the done states and the output that tools read.
 - Generic engineering advice, long checklists, examples and the `## Subagents` sections are removed.
 - Eleven skills have no references. `dk-deliver` keeps `github.md`, which only GitHub delivery reads. `dk-init`, `dk-plain` and `dk-spec` keep theirs.
 - The root `references/engineering-standards.md` and each skill copy of it are removed. The check of shared copies stays for a later shared file.
@@ -22,7 +22,7 @@ Mission 01 in `evals/EXPERIMENTS.md` found that the skill arms cost 1.7 to 2.2 t
 
 1. Keep the v3.1.0 text. Rejected: it costs more and no case shows that the removed text helps.
 2. Keep `SKILL.md` and remove only the references. Rejected: `SKILL.md` alone was still about 35000 tokens.
-3. Short contracts, the decision. Two independent reviews compared each removed authority, safety and evidence rule, and the rules that they found are back in the skills.
+3. Short contracts, the decision. Two independent reviews looked for removed authority, safety and evidence rules. Each rule that they found is back.
 
 ## Consequences
 
@@ -33,7 +33,12 @@ These parts of earlier decisions change. The owner decides each one:
 - ADR 0004: `dk-review` no longer names the depths light, standard and deep. It says when to use more or less depth. The v2 term table is removed.
 - The skills no longer give a tier and an effort for each subagent. `dk-delegate` still maps a tier when a skill names one.
 
-These behaviors were removed and no case covers them: the review rules for bot pull requests beyond authorship, the v2 terms, the subagent briefs of each skill, the `Observability:` line, the audience workflows of `dk-docs`, the logging and test-design references of `dk-build`, and the plan check against the issue, the commits and the check results.
+These behaviors were removed, and no case covers them:
+
+- The review rules for bot pull requests, except authorship, and the v2 terms.
+- The subagent brief of each skill, and the `Observability:` line.
+- The audience workflows of `dk-docs`, and the logging and test-design references of `dk-build`.
+- The check of a plan against the issue, the commits and the check results.
 
 ## Measurements
 
