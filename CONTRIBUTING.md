@@ -15,10 +15,10 @@ Do not change dkstack from another project. Propose the change in an issue.
 ## Add or change a skill
 
 - Put the skill in `skills/<name>/SKILL.md`. The `name` in the frontmatter is the folder name.
-- Put the long rules of a skill in `skills/<name>/references/`.
+- Keep `SKILL.md` short. Put a long rule that only some tasks need in `skills/<name>/references/`, and say in `SKILL.md` when to read it.
 - Link only to files in the same skill folder. Name another skill in text.
 - When two skills need the same reference, put the same file in each `references/` folder. Change every copy in the same pull request.
-- A file in the root [references/](references/) folder is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
+- A file in a root `references/` folder, when one exists, is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
 - `dk-init` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-init/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
 - Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).

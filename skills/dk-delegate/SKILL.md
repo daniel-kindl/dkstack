@@ -19,7 +19,7 @@ Do not delegate a small task, a chain of dependent steps, or a proof that must b
 
 ## Tiers
 
-Skills name a tier and an effort. Map them to what the client has. Do not use a fixed list of models.
+A skill can name a tier and an effort, for example "tier medium, effort high". Map them to what the client has. Do not use a fixed list of models.
 
 | Tier | Use for | Map to |
 | --- | --- | --- |
