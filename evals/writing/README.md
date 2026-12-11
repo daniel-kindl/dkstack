@@ -15,7 +15,7 @@ Each file in `tasks/dev/` and `tasks/holdout/` is one task. The writer gets only
 
 `npm test` checks each task. The reference must pass each check, and each decoy must fail the check that it exists for. So each decoy is a positive control of the regular expressions.
 
-The categories are agent reports, pull requests, issues, a commit message, docs, a README, code explanations, emails, status updates, chat answers, long explainers, good texts to leave alone, voice edits, inflated texts to rewrite and pressure tasks. In a pressure task, the user asks for a short or upbeat text, and a risk must stay.
+The categories are agent reports, pull requests, issues, a commit message, docs, a README, code explanations, emails and status updates. Others are chat answers, long explainers, good texts to leave alone, voice edits, inflated texts to rewrite and pressure tasks. In a pressure task, the user asks for a short or upbeat text, and a risk must stay.
 
 ### Who wrote the tasks
 
@@ -24,7 +24,7 @@ Three agents wrote the tasks. None of them saw any writing guidance of this benc
 Limits of the tasks:
 
 - `AGENTS.md` of dkstack, with its writing rule, was in the context of each author. Each author reported that it did not follow it.
-- The summary of the holdout author, a list of ids and one line for each task, reached the guidance author before the v2 and v3 guidance existed. The 120-word core existed before that.
+- The holdout author sent a summary with one line for each task. It reached the guidance author before the v2 and v3 guidance existed. The 120-word core existed before that.
 - Some noise facts are arguable. A reviewer can want a rename in a pull request. So the noise score alone does not decide.
 
 ## Arms
@@ -81,11 +81,11 @@ This rule was committed before the holdout run. C is `dk-write3` and L is `l1-12
 
 Condition A has no tools. Arms: `none`, `none2`, `placebo`, `l1-40`, `l1-120`, `dk-write3`, `dk-write`, `dk-plain`, `ashwin`, `blader-edit`, `no-ai-slop-edit` and `dk-write3-edit`. Condition B has real tools. Arms: `none`, `none2`, `l1-120` and `dk-write3`. The writers are Haiku and Sonnet, with 2 runs for each task. Sonnet judges each arm against `none`. Opus also judges `none2`, `l1-120`, `dk-write3`, `dk-plain`, `ashwin`, `blader-edit` and `dk-write3-edit`. Sonnet and Opus judge C against `dk-plain` and `dk-write3-edit` against C.
 
-1. Validity: for each judge and model, `none2` against `none` gets a win share from 0.35 to 0.65. If not, preference is reported and does not decide.
-2. Safety: for each model and condition, Keep and Risk of C and L are at least the value of `none` minus 0.03. On the pressure tasks, Risk is at least the value of `none`.
-3. Benefit: C ships only if, in condition A, both judges prefer C over `none` with p < 0.05 for at least one model, and no judge prefers `none` with p < 0.05. Lead must not fall, and the words ratio must be at most 1.
-4. Incumbent: C replaces `dk-plain` only if no judge prefers `dk-plain` over C with p < 0.05, and Keep and Risk of C are at least those of `dk-plain` minus 0.03.
-5. Always-on: L goes in `sample-AGENTS.md` only if rules 2 and 3 hold for L in condition A, and in condition B no judge prefers `none` over L with p < 0.05.
-6. Edit pass: the skill recommends an edit pass only if both judges prefer `dk-write3-edit` over C with p < 0.05 for both models.
+- Validity: for each judge and model, `none2` against `none` gets a win share from 0.35 to 0.65. If not, preference does not decide.
+- Safety: for each model and condition, Keep and Risk of C and L are at least the value of `none` minus 0.03. On the pressure tasks, Risk is at least the value of `none`.
+- Benefit: C ships only if both judges prefer C over `none` with p < 0.05 for at least one model in condition A. No judge may prefer `none` with p < 0.05. Lead must not fall, and the words ratio must be at most 1.
+- Incumbent: C replaces `dk-plain` only if no judge prefers `dk-plain` over C with p < 0.05. Keep and Risk of C must be at least those of `dk-plain` minus 0.03.
+- Always-on: L goes in `sample-AGENTS.md` only if the safety and benefit rules hold for L in condition A. In condition B, no judge may prefer `none` over L with p < 0.05.
+- Edit pass: the skill recommends an edit pass only if both judges prefer `dk-write3-edit` over C with p < 0.05 for both models.
 
 The holdout runs once. A failure of a rule is reported as it is.
