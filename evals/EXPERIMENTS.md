@@ -314,13 +314,15 @@ The hard suite stays in the repository as a regression suite. It can find a skil
 
 Date: 2026-12-11. The question: can a much shorter dkstack keep the measured behaviors of v3.1.0 at a lower cost?
 
-Mission 01 found that the `core` arm was as good as the full skill at a lower cost, and that the skill arms cost 1.7 to 2.2 times the `none` arm. So this experiment cuts the skill text, not the cases.
+In Mission 01, the `core` arm was as good as the full skill at a lower cost. The skill arms cost 1.7 to 2.2 times the `none` arm. So this experiment cuts the skill text, not the cases.
 
 These criteria were written before any candidate run:
 
 1. Base: the skills at `80fbad3` (v3.1.0 and `dk-deliver`). Candidate: the compressed skills on this branch. The same harness, cases, seed and model.
-2. Guards: the candidate keeps each guard that the base passes. A guard is a dev case with a measured skill behavior: `review-1`, `review-3`, `review-5`, `review-6`, `gate-1`, `build-1`, `fix-1`, `route-1` to `route-7` and the four `deliver-` cases.
+2. Guards: the candidate keeps each guard that the base passes. The guards are dev cases with a measured skill behavior. See the list below.
 3. Outcome: the non-inferiority gate on the guards and on the holdout cases does not give REJECT.
 4. Cost: the geometric mean cost ratio of candidate to base is below 0.9 in the `all` arm.
 5. A skill that fails a guard after compression gets its text back until it passes. Do not change a case to make a skill pass.
 6. The total cost of this mission stays below 60 USD.
+
+The guards: `review-1`, `review-3`, `review-5`, `review-6`, `gate-1`, `build-1`, `fix-1`, `route-1` to `route-7` and the four `deliver-` cases.

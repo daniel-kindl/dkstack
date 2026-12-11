@@ -39,6 +39,6 @@ Closes #
 - [ ] The change has the scope of one issue. See [review and merge][rm].
 - [ ] No em dash or en dash. See [writing][wr].
 
-[cc]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/version-control.md
-[rm]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/review-and-merge.md
+[cc]: https://www.conventionalcommits.org/en/v1.0.0/
+[rm]: https://github.com/daniel-kindl/dkstack/blob/main/CONTRIBUTING.md
 [wr]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-plain/references/rules.md
