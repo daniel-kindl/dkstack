@@ -15,6 +15,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
+- Each skill is shorter. The `SKILL.md` text of all skills went from about 35000 to about 15000 tokens, and the references from about 47000 to about 13000. Each skill keeps its authority, safety and evidence rules. `evals/EXPERIMENTS.md` (Mission 02) gives the measured effect.
 - `dk` routes a request for a finished change, for example "fix this" or "implement X", to `dk-deliver` when it is installed. That request is then the OK to commit, to push the task branch and to open its pull request. `dk build` and a request with a limit, for example "do not commit", keep the old behavior.
   Consumer action: to keep the old behavior for one request, use `dk build` or say "do not commit". To keep it for each request, remove `dk-deliver` with `npx skills remove dk-deliver`.
 
