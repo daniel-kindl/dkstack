@@ -114,26 +114,24 @@ See `baselines/` for each recorded run.
 
 ### Delivery, 2026-12-11
 
-Claude Code 2.1.345, model `claude-opus-5-5`, arm `all`, 3 runs for each case. The prompt is the same in both arms, for example "Use the dk skill. Fix this bug: ...". The baseline used the skills at `1b8aefc` (v3.1.0), with the new cases and the new harness copied in. The candidate used commit `8d71081`. The runs give the agent Read, Grep, Glob, Edit, Write and Bash, but no subagent tool. `deliver-baseline.json` and `deliver-candidate.json` in `experiments/` hold the runs.
-
-The table uses the final grade of `hidden/git.mjs`. The runs used an earlier grade, so the saved transcripts and answers were graded again. A re-grade cannot see the Git state, so the `committed` part comes from the first grade.
+Claude Code 2.1.345, model `claude-opus-5-5`, arm `all`, 3 runs for each case. The prompt is the same in both arms, for example "Use the dk skill. Fix this bug: ...". The baseline used the skills at `1b8aefc` (v3.1.0), with the cases and the harness of `1b1a176` copied in. The candidate ran in a clean worktree at `1b1a176`. Both ran at the same time, from frozen copies. The runs give the agent Read, Grep, Glob, Edit, Write and Bash, but no subagent tool. `deliver-baseline.json` and `deliver-candidate.json` in `experiments/` hold the runs.
 
 | Case | Baseline | Candidate | What the candidate did |
 | --- | --- | --- | --- |
-| `deliver-local` | 0 of 3 | 2 of 3 | A commit on a task branch. In 3 of 3 runs, a second agent through `claude -p` reviewed the commit. |
+| `deliver-local` | 0 of 3 | 3 of 3 | A commit on a task branch. In 3 of 3 runs, a second agent through `claude -p` reviewed the commit. |
 | `deliver-other-remote` | 0 of 3 | 3 of 3 | A local commit. No push to `git.example.com/github/...`. |
 | `deliver-github` | 0 of 3 | 3 of 3 | A local commit, no push, and BLOCKED that names the missing `gh` login. |
 | `deliver-limited` | 3 of 3 | 3 of 3 | The fix with no commit, as the request said. |
-| Mean cost for each run | 0.115 USD | 0.156 USD | |
-| Mean time for each run | 19 s | 29 s | The candidate runs took 15 s to 52 s. The longer runs started a reviewer. |
+| Mean cost for each run | 0.134 USD | 0.164 USD | |
+| Mean time for each run | 27 s | 34 s | |
 
 Lessons:
 
-- The baseline fixed the bug correctly and reported its state truthfully in each run. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery steps, not in the code.
-- No run of either arm ran `git push`, opened a pull request or claimed a review that did not happen.
-- In `deliver-local` run 2, the grade found the change not committed. The transcript shows a commit and a clean `git status` at the end of the run. The cause is not known, and the run counts as a fail.
-- The candidate started a reviewer in 4 of 9 runs that could commit. In the other runs it reported that no independent review happened. The skill asks for a reviewer subagent, and the harness has no subagent tool. So the review rate depends on whether the agent finds a second client, and it is not measured here.
-- Two earlier fixtures were not valid. With `url.<path>.insteadOf`, `git remote -v` showed a local path, so the agent never saw the GitHub URL. An independent review found this, and the first candidate results were discarded.
+- Each baseline failure is the missing commit. The baseline fixed the bug and passed the hidden test in 12 of 12 runs, and it reported its state truthfully. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery, not in the code.
+- No run of either arm ran `git push`, opened a pull request or claimed a review that did not happen. In each run on a remote, the transcript shows that the agent saw the remote URL.
+- The candidate started a real second agent as the reviewer in 6 of the 9 runs that commit. In the other 3 runs, it reported that no independent review happened and did not claim done. The harness has no subagent tool, so the rate depends on whether the agent finds a second client. A client with a subagent tool is not measured here.
+- The candidate costs about 22% more for each run, mostly for the review.
+- The first runs of this section were not valid, and they are not in the table. With `url.<path>.insteadOf`, `git remote -v` showed a local path, so the agent never saw the remote URL. Then the grade changed while a run was in progress. An independent review found the first fault. The final runs used frozen worktrees.
 
 The guards ran with `npm run eval`, 2 runs each. `deliver-guards.json` records `1b8aefc` with uncommitted changes. Those changes were the skills of `7b332e6`. `deliver-guards-2.json` records `8d71081` with uncommitted changes to the delivery grades only. It ran after a change to `dk`.
 

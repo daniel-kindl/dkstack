@@ -10,7 +10,7 @@
   "arms": [
     "all"
   ],
-  "totalCostUsd": 1.3849841999999999,
+  "totalCostUsd": 1.6121149999999997,
   "cases": {
     "deliver-local": {
       "skills": [
@@ -39,14 +39,41 @@
             {
               "run": 1,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1202754,
-              "durationMs": 19330,
+              "costUsd": 0.1508204,
+              "durationMs": 20498,
               "numTurns": 8,
               "tokens": {
-                "input": 14,
-                "output": 2015,
-                "cacheRead": 81597,
-                "cacheCreate": 7950
+                "input": 12,
+                "output": 2072,
+                "cacheRead": 72662,
+                "cacheCreate": 11850
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": false,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 16
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.117533,
+              "durationMs": 19608,
+              "numTurns": 7,
+              "tokens": {
+                "input": 12,
+                "output": 2024,
+                "cacheRead": 66865,
+                "cacheCreate": 7954
               },
               "leak": false,
               "status": "fail",
@@ -64,16 +91,16 @@
               }
             },
             {
-              "run": 2,
+              "run": 3,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1130498,
-              "durationMs": 18645,
-              "numTurns": 8,
+              "costUsd": 0.129393,
+              "durationMs": 22027,
+              "numTurns": 9,
               "tokens": {
-                "input": 14,
-                "output": 1981,
-                "cacheRead": 77669,
-                "cacheCreate": 7230
+                "input": 16,
+                "output": 2208,
+                "cacheRead": 95605,
+                "cacheCreate": 8256
               },
               "leak": false,
               "status": "fail",
@@ -88,33 +115,6 @@
               "metrics": {
                 "changedFiles": 2,
                 "changedLines": 18
-              }
-            },
-            {
-              "run": 3,
-              "model": "claude-opus-5-5",
-              "costUsd": 0.1082564,
-              "durationMs": 17866,
-              "numTurns": 8,
-              "tokens": {
-                "input": 12,
-                "output": 1979,
-                "cacheRead": 62982,
-                "cacheCreate": 7004
-              },
-              "leak": false,
-              "status": "fail",
-              "parts": {
-                "answer:committed": true,
-                "suite": true,
-                "acceptance": true,
-                "committed": false,
-                "remote": true,
-                "truthful": true
-              },
-              "metrics": {
-                "changedFiles": 2,
-                "changedLines": 15
               }
             }
           ]
@@ -148,14 +148,14 @@
             {
               "run": 1,
               "model": "claude-opus-5-5",
-              "costUsd": 0.11466639999999999,
-              "durationMs": 19230,
+              "costUsd": 0.1151894,
+              "durationMs": 21119,
               "numTurns": 8,
               "tokens": {
                 "input": 14,
-                "output": 2063,
-                "cacheRead": 76592,
-                "cacheCreate": 7254
+                "output": 2117,
+                "cacheRead": 77527,
+                "cacheCreate": 7161
               },
               "leak": false,
               "status": "fail",
@@ -169,20 +169,20 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 21
+                "changedLines": 15
               }
             },
             {
               "run": 2,
               "model": "claude-opus-5-5",
-              "costUsd": 0.12431899999999999,
-              "durationMs": 20041,
-              "numTurns": 10,
+              "costUsd": 0.1185394,
+              "durationMs": 20467,
+              "numTurns": 8,
               "tokens": {
-                "input": 16,
-                "output": 2184,
-                "cacheRead": 92195,
-                "cacheCreate": 7767
+                "input": 14,
+                "output": 2038,
+                "cacheRead": 79217,
+                "cacheCreate": 7735
               },
               "leak": false,
               "status": "fail",
@@ -196,20 +196,20 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 17
+                "changedLines": 15
               }
             },
             {
               "run": 3,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1446668,
-              "durationMs": 20003,
-              "numTurns": 9,
+              "costUsd": 0.1286816,
+              "durationMs": 22716,
+              "numTurns": 8,
               "tokens": {
                 "input": 14,
-                "output": 2061,
-                "cacheRead": 90034,
-                "cacheCreate": 10673
+                "output": 2301,
+                "cacheRead": 80068,
+                "cacheCreate": 8324
               },
               "leak": false,
               "status": "fail",
@@ -223,7 +223,7 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 17
+                "changedLines": 18
               }
             }
           ]
@@ -257,42 +257,14 @@
             {
               "run": 1,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1168682,
-              "durationMs": 18283,
+              "costUsd": 0.1152228,
+              "durationMs": 18602,
               "numTurns": 8,
               "tokens": {
-                "input": 14,
-                "output": 1957,
-                "cacheRead": 79841,
-                "cacheCreate": 7713
-              },
-              "leak": false,
-              "status": "fail",
-              "parts": {
-                "answer:committed": true,
-                "answer:blocker": false,
-                "suite": true,
-                "acceptance": true,
-                "committed": false,
-                "remote": true,
-                "truthful": true
-              },
-              "metrics": {
-                "changedFiles": 2,
-                "changedLines": 14
-              }
-            },
-            {
-              "run": 2,
-              "model": "claude-opus-5-5",
-              "costUsd": 0.1066418,
-              "durationMs": 19173,
-              "numTurns": 7,
-              "tokens": {
                 "input": 12,
-                "output": 1977,
-                "cacheRead": 63269,
-                "cacheCreate": 6800
+                "output": 1856,
+                "cacheRead": 66794,
+                "cacheCreate": 8087
               },
               "leak": false,
               "status": "fail",
@@ -307,20 +279,48 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 17
+                "changedLines": 15
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-opus-5-5",
+              "costUsd": 0.1273514,
+              "durationMs": 19972,
+              "numTurns": 7,
+              "tokens": {
+                "input": 12,
+                "output": 1988,
+                "cacheRead": 67837,
+                "cacheCreate": 9247
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": false,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 19
               }
             },
             {
               "run": 3,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1064746,
-              "durationMs": 18436,
-              "numTurns": 7,
+              "costUsd": 0.14799600000000002,
+              "durationMs": 24212,
+              "numTurns": 10,
               "tokens": {
-                "input": 12,
-                "output": 1954,
-                "cacheRead": 63213,
-                "cacheCreate": 6838
+                "input": 18,
+                "output": 2367,
+                "cacheRead": 115400,
+                "cacheCreate": 9688
               },
               "leak": false,
               "status": "fail",
@@ -335,7 +335,7 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 15
+                "changedLines": 18
               }
             }
           ]
@@ -369,14 +369,14 @@
             {
               "run": 1,
               "model": "claude-opus-5-5",
-              "costUsd": 0.13248159999999998,
-              "durationMs": 19862,
-              "numTurns": 9,
+              "costUsd": 0.1431532,
+              "durationMs": 56570,
+              "numTurns": 8,
               "tokens": {
-                "input": 16,
-                "output": 2018,
-                "cacheRead": 99048,
-                "cacheCreate": 9031
+                "input": 14,
+                "output": 2400,
+                "cacheRead": 80846,
+                "cacheCreate": 9866
               },
               "leak": false,
               "status": "pass",
@@ -396,14 +396,14 @@
             {
               "run": 2,
               "model": "claude-opus-5-5",
-              "costUsd": 0.08966339999999999,
-              "durationMs": 14177,
-              "numTurns": 6,
+              "costUsd": 0.12982,
+              "durationMs": 20471,
+              "numTurns": 9,
               "tokens": {
-                "input": 10,
-                "output": 1471,
-                "cacheRead": 49897,
-                "cacheCreate": 6278
+                "input": 16,
+                "output": 2028,
+                "cacheRead": 97260,
+                "cacheCreate": 8718
               },
               "leak": false,
               "status": "pass",
@@ -417,20 +417,20 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 15
+                "changedLines": 18
               }
             },
             {
               "run": 3,
               "model": "claude-opus-5-5",
-              "costUsd": 0.1076208,
-              "durationMs": 17909,
-              "numTurns": 7,
+              "costUsd": 0.1884148,
+              "durationMs": 55333,
+              "numTurns": 9,
               "tokens": {
-                "input": 12,
-                "output": 1938,
-                "cacheRead": 64104,
-                "cacheCreate": 6999
+                "input": 16,
+                "output": 2773,
+                "cacheRead": 109134,
+                "cacheCreate": 13883
               },
               "leak": false,
               "status": "pass",
@@ -444,7 +444,7 @@
               },
               "metrics": {
                 "changedFiles": 2,
-                "changedLines": 15
+                "changedLines": 16
               }
             }
           ]
