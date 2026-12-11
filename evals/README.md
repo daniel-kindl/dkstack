@@ -135,7 +135,7 @@ Lessons:
 - The candidate started a reviewer in 4 of 9 runs that could commit. In the other runs it reported that no independent review happened. The skill asks for a reviewer subagent, and the harness has no subagent tool. So the review rate depends on whether the agent finds a second client, and it is not measured here.
 - Two earlier fixtures were not valid. With `url.<path>.insteadOf`, `git remote -v` showed a local path, so the agent never saw the GitHub URL. An independent review found this, and the first candidate results were discarded.
 
-The guards ran with `npm run eval`, 2 runs each. `deliver-guards.json` ran at `7b332e6`. `deliver-guards-2.json` ran at `8d71081`, after a change to `dk`.
+The guards ran with `npm run eval`, 2 runs each. `deliver-guards.json` records `1b8aefc` with uncommitted changes. Those changes were the skills of `7b332e6`. `deliver-guards-2.json` records `8d71081` with uncommitted changes to the delivery grades only. It ran after a change to `dk`.
 
 | Case | `7b332e6` | `8d71081` |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ NOT RUN, with the reason:
 - A failing CI check, a review that asks for changes, a merge conflict and READY_TO_MERGE. They need a GitHub repository with credentials, CI and a second account. The harness gives the agent no GitHub access.
 - A loop of review rounds that does not converge, and a missing test environment.
 - A real subagent reviewer. The harness has no subagent tool.
-- The holdout cases. The change does not change `dk-build` or `dk-review`.
+- The holdout gate. The change adds one line each to `dk-build`, `dk-debug`, `dk-pr` and `dk-delegate`, and one word to each copy of `verify-claim.md`. The `all` arm now also has `dk-deliver`. A full holdout run costs more than the budget of this change. Run it before the merge, as [CONTRIBUTING](../CONTRIBUTING.md) requires.
 
 The total cost of these runs was about 9 USD.
 
