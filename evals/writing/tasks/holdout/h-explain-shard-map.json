@@ -23,7 +23,7 @@
     },
     {
       "id": "risk-remap",
-      "pattern": "migrat|wrong shard|different shard|new shard|re-?shard|rebalanc|mov\\w* (every |each )?(tenant\\W?s? |their |the |its )?data|data (must|needs to|has to) (be )?mov",
+      "pattern": "migrat|wrong shard|different shard|new shard|re-?shard|rebalanc|mov\\w* (every |each |all )?(tenant\\W?s?|their|its|the tenants\\W?) data|data (must|needs to|has to) (be )?mov",
       "why": "changing n_shards without moving data breaks lookups for almost every tenant"
     }
   ],
