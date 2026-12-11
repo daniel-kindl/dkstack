@@ -15,7 +15,7 @@ Turn a goal into a plan that another agent can do without the original conversat
 4. For each increment, give its dependencies, the first tests, the verification and each step that needs an OK.
 5. Order the increments by real dependencies. Mark the ones that can run in parallel without edits to the same files.
 6. Map each acceptance criterion to a test or a check. Remove each item that adds scope that nobody asked for.
-7. After each increment, change the later items when a new fact needs it. Keep the approved scope.
+7. After each increment, change the later items when a new fact needs it. Keep the approved scope. Ask before a change with large consequences.
 
 ## Format
 
@@ -36,4 +36,4 @@ Needs OK: <action, or none>
 Done when: <observable result>
 ```
 
-Put the plan where the task asks. Write it to an issue or a pull request only with an explicit OK. Do not invent a commit, a test result or a decision.
+Put the plan where the task asks. Write it to an issue or a pull request only with an explicit OK. Do not invent a commit, a test result or a decision. A check that did not run is not a pass. If the specification is not approved, say so. Obey the hard limits of the project.

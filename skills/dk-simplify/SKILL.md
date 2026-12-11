@@ -25,7 +25,8 @@ The goal is code that is easier to read and change, with the same behavior. The 
 1. Keep the observable behavior, the APIs, the error semantics, validation and authorization.
 2. When no test checks a behavior that the change can affect, write a characterization test first.
 3. Make small steps. After each step, run the tests of the changed code and its consumers.
-4. Stay in scope. No unrelated formatting, upgrades or features.
+4. Do not make performance worse. If a step causes a failure, fix it or revert it. Never hide a regression.
+5. Stay in scope. No unrelated formatting, upgrades or features.
 
 ## Report
 

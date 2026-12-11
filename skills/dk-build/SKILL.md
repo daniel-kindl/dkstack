@@ -30,7 +30,10 @@ Some work cannot start with a failing test, for example generated code or infras
 ## Boundaries
 
 - Stay in scope. No unrelated refactors, upgrades or format changes. Keep changes of other people.
-- Do not commit, push, open a pull request, merge or deploy without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
+- Do not commit, push, open a pull request, merge, deploy or do a destructive action without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
+- Keep secrets and personal data out of code, logs and test data.
+- Ask the owner before a hard-to-reverse decision, a public API change that affects other consumers, or a change to an accepted ADR.
+- For a UI change, look at the rendered result. One screenshot of one state is not proof. Never invent a screenshot.
 - You cannot approve your own change. Use the `dk-review` skill for an independent review when the change needs one.
 
 ## Report

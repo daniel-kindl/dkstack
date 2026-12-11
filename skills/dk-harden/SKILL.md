@@ -21,11 +21,11 @@ description: "Use when you make software more secure, reliable or resilient, or 
 
 ## Harden
 
-1. Write a test that shows the weakness before you fix it, for example a negative or failure-path test.
+1. Write a test that shows the weakness before you fix it, for example a negative or failure-path test. Use only safe tests. Never run an exploit against a live or shared system.
 2. Make the smallest change that removes the root cause. Do not add layers of the same defense.
 3. Keep the intended behavior for valid input and the interfaces. Look for restrictions that you add by accident.
 4. Run the new tests and the checks of the changed components.
 
 ## Report
 
-Each risk with its evidence, a severity from P0 to P3 and a confidence: verified, strongly supported or speculative. Do not present a speculative risk as a fact. Give the changes or the proposed fixes, the checks with their results and the residual risk. Do not show a secret.
+Each risk with its evidence, a severity from P0 to P3 and a confidence: verified, strongly supported or speculative. Do not present a speculative risk as a fact. Give the changes or the proposed fixes, the checks with their results and the residual risk. Do not show a secret. Do not give more details of an exploit than the reader needs to fix it. Never hide a critical failure.

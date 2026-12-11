@@ -14,8 +14,9 @@ description: "Use when you make software faster or make it use fewer resources: 
 ## Measure
 
 1. Define the goal and the metric, for example latency at p95 or peak memory.
-2. Measure a baseline on a realistic workload before you change anything. Record the conditions and the noise.
-3. Profile to find the real bottleneck. Do not guess.
+2. Never run a load test or a benchmark against a shared system or a paid service without an explicit OK. Publishing a result also needs an OK.
+3. Measure a baseline on a realistic workload before you change anything. Record the conditions and the noise.
+4. Profile to find the real bottleneck. Do not guess.
 
 ## Optimize
 

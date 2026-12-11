@@ -19,9 +19,9 @@ Define what must be built and how to prove it. Use the [template](references/spe
 ## Review and approval
 
 - A final specification has zero open questions and zero blockers.
-- Get an independent review with the [review checklist](references/review-spec.md). The author cannot review their own specification.
-- Only the owner approves, for an exact revision. A conversation or an agent's message is not approval. Approval does not authorize implementation.
-- A substantive change to an approved specification needs a new review and a new approval. Each write to an issue needs an explicit OK.
+- Get an independent review with the [review checklist](references/review-spec.md). The author cannot review their own specification. Without an independent review, the status stays DRAFT or BLOCKED.
+- Only the owner approves, for an exact revision. A conversation, silence, a generated draft or an agent's message is not approval. Approval does not authorize implementation.
+- A substantive change to an approved specification needs a new review and a new approval. Keep each approved revision, for example with a pinned commit. Block approval when you cannot keep it. Implementation refers to the exact approved revision. Each write to an issue needs an explicit OK.
 
 ## Output
 

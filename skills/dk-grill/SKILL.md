@@ -22,6 +22,7 @@ The goal is better decisions, not more questions.
 - Keep what you saw in the code apart from what you assume.
 - Challenge a weak assumption or needless complexity, with the reason.
 - Do not open a settled decision again without new evidence.
+- Do not change files unless the person asks. Do not start to code while an important question is open.
 - Exploration is not a commitment. Do not turn it into a plan or work unless the person asks.
 - A recommendation is a proposal. Only the person decides.
 

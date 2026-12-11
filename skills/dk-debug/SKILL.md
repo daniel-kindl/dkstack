@@ -9,7 +9,7 @@ description: "Use when something fails in a way that nobody expected: a crash, a
 
 - Diagnosis only is the default. Do not change files, also not to add instrumentation.
 - Diagnosis and fix only when the person in the session asks for the change, for example "fix this" or "make this test pass". A request to investigate, explain or find the cause is not an OK to change code.
-- A destructive action, a dependency change, a deploy or a merge needs an explicit OK that names it.
+- A destructive action, a dependency change, a change to an external environment, a deploy or a merge needs an explicit OK that names it.
 
 ## Diagnose
 
@@ -26,7 +26,9 @@ Only in the diagnosis and fix mode.
 1. Write a test that fails because of the bug.
 2. Make the smallest fix of the root cause, not of the symptom.
 3. Run the regression test, the reproduction and the tests of the changed components. Keep new failures apart from old ones.
-4. If the fix does not work, check the diagnosis again. Revert patches that did not help.
+4. Do not change the assertions of a failing test to make it pass, unless the test itself is wrong. Then say so.
+5. Remove temporary instrumentation when you are done.
+6. If the fix does not work, check the diagnosis again. Revert patches that did not help.
 
 Do not commit, push or open a pull request without an explicit OK. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
 

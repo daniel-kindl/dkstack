@@ -23,7 +23,9 @@ These stay forbidden:
 - Merge the pull request, or enable auto-merge.
 - Push to the default branch or a protected branch. Push in local delivery.
 - Force-push, or rebase a pushed branch.
-- Change protection or settings. Close a pull request, delete a branch, release, deploy or delete data.
+- Bypass or change protection, a ruleset or settings. Close a pull request, delete a branch, release, deploy or delete data.
+
+Any other request to change code gives only the OK to change files. Then work as the `dk-build` skill says.
 
 A limit in the request wins, for example "do not commit". A stricter project rule also wins.
 
@@ -87,9 +89,9 @@ Report exactly one state. Check each fact again on the final head SHA just befor
 
 | State | Each of these is true |
 | --- | --- |
-| READY_TO_MERGE | GitHub delivery. The pull request is open, not a draft, not merged and mergeable. Each required check passed on the head. An independent review gave APPROVE for the head. |
-| LOCAL_COMPLETE | Local delivery. All work is committed on the task branch. The checks for the risk passed. An independent review gave APPROVE for the head. Nothing was pushed. |
-| AWAITING_REVIEW | All facts of one of the states above, except the independent approval. |
+| READY_TO_MERGE | GitHub delivery. The pull request is open, not a draft, not merged and mergeable. The proof covers each change. Each required check passed on the head. An independent review gave APPROVE for the head. No review asks for changes. |
+| LOCAL_COMPLETE | Local delivery. All work is committed on the task branch. The proof covers each change. The checks for the risk passed. An independent review gave APPROVE for the head. Nothing was pushed. |
+| AWAITING_REVIEW | All facts of one of the states above, except the independent approval. Only a person or an agent that you cannot start can give it. |
 | BLOCKED | Any other result. Never report BLOCKED work as done. |
 
 ## Escalation
@@ -98,6 +100,7 @@ Decide routine questions yourself and record each decision. Do not ask whether t
 
 - The requirements conflict, or a credential or a permission is missing.
 - You cannot prove a critical behavior, or the next step is outside your authority.
+- A product or architecture decision is necessary, and the context does not answer it.
 - The same failure returns after two different fixes.
 
 Then give the blocker, what you tried, what is done and the smallest action that you need.

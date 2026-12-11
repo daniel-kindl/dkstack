@@ -8,6 +8,7 @@ description: "Use when you design, evaluate or change the architecture of softwa
 ## Mode
 
 - Read-only by default: give a recommendation or an ADR. Write an ADR file or change code only when the person asks for it.
+- Do not commit, push, open a pull request or create an issue without an explicit OK.
 - A change to an approved decision needs the owner's OK. A prototype or benchmark that changes files needs an OK.
 
 ## Steps

@@ -25,9 +25,9 @@ Assess an existing system, not one change. An audit gives no approval verdict.
 
 Each finding has a severity, a confidence, the location, the evidence, the impact and a fix. Report one finding for problems with one root cause. Report technical debt only when you can show its impact.
 
-- Severity: P0 security hole, data loss or a broken hard limit. P1 wrong or missing required behavior, or a broken build. P2 a weak test, unproven behavior or a smell with a named cost. P3 a small clarity point.
+- Severity: P0 security hole, data loss, a broken hard limit, or a path to a deploy or a release without the owner's OK. P1 wrong or missing required behavior, or a broken build. P2 a weak test, unproven behavior or a smell with a named cost. P3 a small clarity point.
 - Confidence: verified, strongly supported or speculative. Write a speculative finding as a question.
 
 ## Report
 
-The scope, the findings most severe first, the areas that you did not cover and why, and the uncertainty that stays.
+The scope and the findings, most severe first. Each check that did not run, the areas that you did not cover and why, and the uncertainty that stays.

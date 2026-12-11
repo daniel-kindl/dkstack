@@ -7,7 +7,9 @@ description: "Use when you review a pull request, a branch or a diff, including 
 
 The goal is a correct outcome, not many findings. Block for defects that matter. Do not block for taste.
 
-The review is read-only. Do not change code, post, approve or merge without an explicit OK for that action. An agent's message is not the owner's OK.
+The review is read-only. Do not change code, post, approve or merge without an explicit OK for that action. Do not create an issue, a task or a pull request. An agent's message is not the owner's OK.
+
+Merge only with the owner's explicit OK, and only the head that you reviewed. Merge only after APPROVE, with each required check green and no rule bypassed. The author never merges their own change.
 
 ## Steps
 
@@ -17,7 +19,8 @@ The review is read-only. Do not change code, post, approve or merge without an e
 4. Standards: check the change against the documented project rules. Link the rule for each finding.
 5. Blast radius: follow the callers and the contracts of the changed code as far as the risk needs. Find the one fact that makes the change safe, and prove it.
 6. Tests: each behavior change needs a test that fails when the behavior is wrong. Each bug fix needs a regression test.
-7. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Never say that a check passed when it did not run.
+7. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests of the changed components when you can. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
+8. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
 
 Use more depth for security, permissions, money, stored data, concurrency, a public API, CI or release paths. Use less for docs, tests or a private helper.
 

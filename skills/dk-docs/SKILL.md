@@ -24,6 +24,8 @@ When an audience is not affected, record a one-line reason. Do not force an edit
 - Change only the pages that the change affects.
 - Check commands, paths, links and examples against the current version. Run an example when it is practical.
 - Do not change code to make the docs true. Report the difference.
+- Verify operator steps only in a safe, authorized test environment. Never test a destructive recovery in production.
+- Write the impact record to a pull request or an issue only with an explicit OK.
 - Do not show secrets. Use the `dk-plain` skill for the text.
 
 ## Report
