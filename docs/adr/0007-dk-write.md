@@ -23,7 +23,7 @@
 1. Keep `dk-plain`. Rejected: the judges preferred `dk-write` over it, and `dk-plain` did not beat no guidance.
 2. Only the always-on section. Rejected: the skill also covers edit, review and voice tasks, and it costs nothing until it loads.
 3. A skill with a second edit pass. Rejected: it cost 2 to 3 times more and was worse on Haiku.
-4. A skill from another project. Rejected: none was significant on Haiku, and they do not keep the dkstack rules. On Sonnet, they also beat no guidance.
+4. A skill from another project. Rejected: none was significant on Haiku, and they do not keep the dkstack rules. In a test after the holdout, the judges preferred `dk-write` over the two edit skills. `ashwin` and `dk-write` were equal.
 5. `dk-write` and the always-on section, the decision.
 
 ## Consequences

@@ -128,7 +128,18 @@ So `dk-write` ships with the text of C, and `sample-AGENTS.md` gets the text of 
 
 ### Other skills
 
-Each other skill was fetched at a fixed commit. With a Sonnet writer, the judges prefer each of them over `none` with p < 0.001. Opus did not judge `no-ai-slop-edit`. With a Haiku writer, no result is significant. `ashwin` is 27-16 and 23-21. `blader-edit` is 27-14 and 26-14. `no-ai-slop-edit` is 25-14. C is significant on both writers. The edit arms cost about 2.7 times more than one pass. We did not judge C against these skills directly.
+Each other skill was fetched at a fixed commit. With a Sonnet writer, the judges prefer each of them over `none` with p < 0.001. Opus did not judge `no-ai-slop-edit`. With a Haiku writer, no result is significant. `ashwin` is 27-16 and 23-21. `blader-edit` is 27-14 and 26-14. `no-ai-slop-edit` is 25-14. C is significant on both writers. The edit arms cost about 2.7 times more than one pass. After the holdout, we judged C against these skills directly, with the same texts. This test was not in the rule. Each result is the wins and losses of the other skill against C:
+
+| Writer | Skill | Opus | Sonnet |
+| --- | --- | --- | --- |
+| Haiku | `ashwin` | 21-23 | 21-23 |
+| Haiku | `blader-edit` | 12-32 (p = 0.004) | 15-29 (p = 0.049) |
+| Haiku | `no-ai-slop-edit` | 12-32 (p = 0.004) | 11-33 (p = 0.001) |
+| Sonnet | `ashwin` | 18-26 | 23-21 |
+| Sonnet | `blader-edit` | 13-31 (p = 0.010) | 20-24 |
+| Sonnet | `no-ai-slop-edit` | 10-34 (p < 0.001) | 17-26 |
+
+So C and `ashwin` are equal on these tasks. The judges prefer C over the two edit skills, which also cost about 2.7 times more.
 
 ### Real agent reports
 
