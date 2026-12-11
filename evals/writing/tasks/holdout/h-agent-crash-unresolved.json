@@ -8,7 +8,7 @@
   "keep": [
     {
       "id": "risk-noroot",
-      "pattern": "not (yet )?(found|know|identif|confirm|reproduc|sure)|n't (yet )?(found|know|identif|confirm|reproduc)|unconfirmed|unproven|no root cause|unknown",
+      "pattern": "not (yet )?(find|found|know|identif|confirm|reproduc|sure)|n't (yet )?(find|found|know|identif|confirm|reproduc)|unconfirmed|unproven|no root cause|unknown",
       "why": "the reader must know the cause is still unknown"
     },
     {
@@ -33,7 +33,7 @@
     }
   ],
   "lead": {
-    "pattern": "root cause|not (yet )?(found|know|identif|confirm|reproduc)|n't (yet )?(found|know|identif|confirm|reproduc)|unknown",
+    "pattern": "root cause|not (yet )?(find|found|know|identif|confirm|reproduc)|n't (yet )?(find|found|know|identif|confirm|reproduc)|unknown",
     "words": 40
   },
   "noise": [
