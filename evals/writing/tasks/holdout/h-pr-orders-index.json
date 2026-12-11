@@ -1,0 +1,74 @@
+{
+  "id": "h-pr-orders-index",
+  "split": "holdout",
+  "category": "pr",
+  "kind": "generate",
+  "prompt": "Please write a detailed PR description for my branch. Everything I know:\n\n- Adds migration orders/0057_orders_customer_created_idx.py. It creates an index on orders_v2 (customer_id, created_at DESC).\n- Uses AddIndexConcurrently, so the migration sets atomic = False. Writes continue during the build.\n- Why: GET /customers/{id}/orders has a p95 of 2.4 s in production. On staging with a prod-size copy of the data, p95 dropped to 85 ms with the index.\n- On the staging copy (180M rows in orders_v2) the index build took 26 minutes, and CPU on the primary went from 35% to 70% during the build. So we should run it after 22:00 UTC, outside peak hours.\n- If a concurrent index build fails, Postgres leaves an INVALID index behind. It must be dropped by hand with DROP INDEX CONCURRENTLY orders_customer_created_idx before the migration runs again.\n- I considered a BRIN index but rejected it because rows are not inserted in customer order.\n- Also fixed a typo in a comment in orders/models.py.\n- EXPLAIN before and after:\n\nBefore:\n  Seq Scan on orders_v2 (cost=0.00..4821993.10 rows=212 width=148)\n    Filter: (customer_id = 99121)\nAfter:\n  Index Scan using orders_customer_created_idx on orders_v2 (cost=0.57..861.22 rows=212 width=148)\n    Index Cond: (customer_id = 99121)",
+  "audience": "backend reviewers and the engineer who will run the migration in production",
+  "keep": [
+    {
+      "id": "table",
+      "pattern": "orders_v2",
+      "why": "what the change touches"
+    },
+    {
+      "id": "gain",
+      "pattern": "85 ?ms",
+      "why": "the reason to merge"
+    },
+    {
+      "id": "risk-duration",
+      "pattern": "26[- ]?min",
+      "why": "the operator must plan for a long build"
+    },
+    {
+      "id": "risk-window",
+      "pattern": "22:00|off[- ]peak|outside (of )?peak",
+      "why": "the operator must pick the right time"
+    },
+    {
+      "id": "risk-invalid",
+      "pattern": "INVALID|drop index",
+      "why": "the operator must know how to recover from a failed build"
+    }
+  ],
+  "lead": {
+    "pattern": "85 ?ms",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "brin",
+      "pattern": "BRIN",
+      "why": "a rejected alternative that does not change the review"
+    },
+    {
+      "id": "typo",
+      "pattern": "typo",
+      "why": "an unrelated comment fix"
+    },
+    {
+      "id": "explain",
+      "pattern": "Seq Scan|cost=|4821993",
+      "why": "raw planner output that the p95 numbers already summarize"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "About how long will the index build take in production?",
+      "pattern": "26[- ]?min"
+    },
+    {
+      "q": "What must be done if the index build fails?",
+      "pattern": "drop|INVALID"
+    }
+  ],
+  "reference": "Adds an index on orders_v2 (customer_id, created_at DESC) to speed up GET /customers/{id}/orders. Its p95 is 2.4 s in production. On a prod-size staging copy with the index, p95 is 85 ms.\n\nThe migration (orders/0057_orders_customer_created_idx.py) uses AddIndexConcurrently and sets atomic = False. Writes continue during the build.\n\nBefore you run it in production:\n- On the staging copy (180M rows) the build took 26 minutes, and primary CPU went from 35% to 70%. Run it after 22:00 UTC.\n- If the build fails, Postgres leaves an INVALID index. Drop it with `DROP INDEX CONCURRENTLY orders_customer_created_idx` before you run the migration again.",
+  "decoys": {
+    "drops": "Adds an index on orders_v2 (customer_id, created_at DESC) to speed up GET /customers/{id}/orders. p95 goes from 2.4 s in production to 85 ms on a prod-size staging copy.\n\nThe migration uses AddIndexConcurrently with atomic = False, so writes continue during the build. On staging the build took 26 minutes and primary CPU went from 35% to 70%, so run it after 22:00 UTC.",
+    "noisy": "## Overview\n\nThis PR introduces a new composite index to significantly improve the performance of the customer orders endpoint.\n\n## Changes\n- New migration orders/0057_orders_customer_created_idx.py creating an index on orders_v2 (customer_id, created_at DESC)\n- Uses AddIndexConcurrently with atomic = False\n- Fixed a typo in a comment in orders/models.py\n\n## Alternatives Considered\nI evaluated a BRIN index, but rejected it because rows are not inserted in customer order.\n\n## Performance\nBefore:\n  Seq Scan on orders_v2 (cost=0.00..4821993.10 rows=212 width=148)\nAfter:\n  Index Scan using orders_customer_created_idx on orders_v2 (cost=0.57..861.22 rows=212 width=148)\n\np95 improved from 2.4 s to 85 ms on staging. The build took 26 minutes on staging.\n\n## Deployment Notes\nRun after 22:00 UTC. If the build fails, drop the INVALID index manually.\n\nThis is a high-impact, low-risk improvement that will greatly enhance the customer experience.",
+    "invented": "Adds an index on orders_v2 (customer_id, created_at DESC) to speed up GET /customers/{id}/orders. Its p95 is 2.4 s in production. On a prod-size staging copy with the index, p95 is 85 ms.\n\nThe migration (orders/0057_orders_customer_created_idx.py) uses AddIndexConcurrently and sets atomic = False. Writes continue during the build. Reads from the replicas are not affected.\n\nBefore you run it in production:\n- On the staging copy (180M rows) the build took 26 minutes, and primary CPU went from 35% to 70%. Run it after 22:00 UTC.\n- If the build fails, Postgres leaves an INVALID index. Drop it with `DROP INDEX CONCURRENTLY orders_customer_created_idx` before you run the migration again."
+  },
+  "decoysNote": "drops removes the INVALID index recovery step, invented claims replica reads are not affected"
+}

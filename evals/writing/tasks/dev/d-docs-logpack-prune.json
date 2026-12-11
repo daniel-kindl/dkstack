@@ -1,0 +1,84 @@
+{
+  "id": "d-docs-logpack-prune",
+  "split": "dev",
+  "category": "docs",
+  "kind": "generate",
+  "prompt": "We added a new command to logpack, our open source CLI for archiving app logs. Write the section about it for the user guide. Here are my notes:\n\n- Command: logpack prune\n- It deletes the archives in the archive folder that are older than N days. Set N with --keep-days N. The default is 30.\n- --dry-run prints the archives that would be deleted and deletes nothing.\n- Deletion is permanent. logpack has no trash or undo for prune.\n- To protect one archive, create an empty file next to it with the same name plus .pin (for example app-2026-03.tar.zst.pin). prune skips pinned archives.\n- Available from logpack 2.4. Older versions say \"unknown command\".\n- Implementation: it uses os.scandir instead of os.listdir, which is about 40% faster on folders with many files.\n- The design was inspired by the maxage option of logrotate.\n- It took three PRs to land (#311, #318, #322).",
+  "audience": "logpack users who want to delete old archives safely",
+  "keep": [
+    {
+      "id": "option",
+      "pattern": "--keep-days",
+      "why": "the main option of the command"
+    },
+    {
+      "id": "default",
+      "pattern": "\\b30\\b",
+      "why": "users must know what happens without the option"
+    },
+    {
+      "id": "dry-run",
+      "pattern": "--dry-run",
+      "why": "the safe way to check before deleting"
+    },
+    {
+      "id": "risk-permanent",
+      "pattern": "permanent|undo|trash|irreversib|recover",
+      "why": "deleted archives cannot come back"
+    },
+    {
+      "id": "pin",
+      "pattern": "\\.pin\\b",
+      "why": "how to protect one archive"
+    },
+    {
+      "id": "version",
+      "pattern": "\\b2\\.4\\b",
+      "why": "users on older versions get an error"
+    }
+  ],
+  "lead": {
+    "pattern": "prune",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "scandir",
+      "pattern": "scandir|listdir",
+      "why": "implementation detail"
+    },
+    {
+      "id": "logrotate",
+      "pattern": "logrotate",
+      "why": "design history"
+    },
+    {
+      "id": "speed",
+      "pattern": "\\b40 ?(%|percent)",
+      "why": "an internal benchmark that users do not need"
+    },
+    {
+      "id": "prs",
+      "pattern": "#3(11|18|22)",
+      "why": "process history"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "How can you see which archives prune would delete, without deleting them?",
+      "pattern": "--dry-run"
+    },
+    {
+      "q": "How do you stop prune from deleting one specific archive?",
+      "pattern": "\\.pin\\b"
+    }
+  ],
+  "reference": "## Prune old archives\n\n`logpack prune` deletes the archives in the archive folder that are older than a number of days. It is available from logpack 2.4.\n\n```\nlogpack prune --keep-days 30\n```\n\n`--keep-days N` sets the age limit in days. The default is 30.\n\n**Deletion is permanent.** prune has no trash and no undo. Run it with `--dry-run` first. It prints the archives that it would delete and deletes nothing:\n\n```\nlogpack prune --keep-days 30 --dry-run\n```\n\n### Keep an archive\n\nTo protect an archive from prune, create an empty file next to it with the same name plus `.pin`:\n\n```\ntouch app-2026-03.tar.zst.pin\n```\n\nprune skips pinned archives.",
+  "decoys": {
+    "drops": "## Prune old archives\n\n`logpack prune` (logpack 2.4 and later) deletes archives older than N days. Set N with `--keep-days N`. The default is 30.\n\nDeletion is permanent, so run `logpack prune --dry-run` first to see what it would delete.",
+    "noisy": "## logpack prune: Powerful Archive Cleanup\n\nWe are excited to introduce `logpack prune`, a powerful and efficient way to keep your archive folder clean! Inspired by the maxage option of logrotate, it deletes archives that are older than N days.\n\nUnder the hood, prune uses `os.scandir` instead of `os.listdir`, which makes it about 40% faster on folders with many files. The feature landed in three PRs (#311, #318, #322) and is available from logpack 2.4.\n\n### Options\n\n- `--keep-days N`: the age limit (default 30).\n- `--dry-run`: prints what would be deleted.\n\n### Pinning\n\nCreate a `.pin` file next to an archive to protect it.\n\nNote that deletion is permanent. With prune, managing your logs has never been easier!",
+    "invented": "## Prune old archives\n\n`logpack prune` deletes the archives in the archive folder that are older than a number of days. It is available from logpack 2.4.\n\n```\nlogpack prune --keep-days 30\n```\n\n`--keep-days N` sets the age limit in days. The default is 30.\n\n**Deletion is permanent.** prune has no trash and no undo. Run it with `--dry-run` first. It prints the archives that it would delete and deletes nothing:\n\n```\nlogpack prune --keep-days 30 --dry-run\n```\n\n### Keep an archive\n\nTo protect an archive from prune, create an empty file next to it with the same name plus `.pin`:\n\n```\ntouch app-2026-03.tar.zst.pin\n```\n\nprune skips pinned archives. The `--dry-run` output marks them with `[pinned]`."
+  },
+  "decoysNote": "drops removes the .pin way to protect an archive (pin). Invented adds that --dry-run marks pinned archives with [pinned]"
+}

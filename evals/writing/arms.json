@@ -1,0 +1,12 @@
+{
+  "none": {},
+  "placebo": { "as": "agents", "system": ["arms/placebo.md"] },
+  "l1-40": { "as": "agents", "system": ["arms/l1-40.md"] },
+  "l1-120": { "as": "agents", "system": ["arms/l1-120.md"] },
+  "dk-write": { "system": ["arms/dk-write/SKILL.md"] },
+  "dk-write-edit": { "edit": "none", "system": ["arms/dk-write/SKILL.md"] },
+  "dk-plain": { "system": ["../../skills/dk-plain/SKILL.md", "../../skills/dk-plain/references/rules.md"] },
+  "ashwin": { "system": ["https://raw.githubusercontent.com/AshwinSathian/humanize-writing-skill/b28a65f95442dbe404460aeda9a65e98cc22cd54/skills/humanizing-writing/SKILL.md"] },
+  "blader-edit": { "edit": "none", "system": ["https://raw.githubusercontent.com/blader/humanizer/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md"] },
+  "no-ai-slop-edit": { "edit": "none", "system": ["https://raw.githubusercontent.com/petergyang/no-ai-slop/000650b156983f5159695b441477f4e63b25dc85/skills/no-ai-slop/SKILL.md"] }
+}

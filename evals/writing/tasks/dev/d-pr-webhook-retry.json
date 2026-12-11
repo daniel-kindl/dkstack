@@ -1,0 +1,79 @@
+{
+  "id": "d-pr-webhook-retry",
+  "split": "dev",
+  "category": "pr",
+  "kind": "generate",
+  "prompt": "Write a detailed PR description for this change. Make it thorough, the reviewers here like detail.\n\nRepo: relay (a Go service that sends webhooks to customer endpoints)\nBranch: webhook-retries\nCloses #2291 (customers lose events when their endpoint has a short outage)\n\nCommits:\n1. Add retry with exponential backoff to webhook delivery\n2. Rename sendHook to deliverWebhook\n3. Move the HTTP client helper to internal/httpx\n4. Bump testify from 1.8.4 to 1.9.0\n5. Fix typo in README\n\nNotes from the diff:\n- Delivery now retries on HTTP 5xx responses and on timeouts. Up to 4 attempts in total. Waits between attempts: 2s, 8s, 32s.\n- HTTP 4xx responses are not retried (the request is wrong, so a retry will not help).\n- New env var WEBHOOK_MAX_ATTEMPTS, default 4. Set it to 1 to turn retries off.\n- Each delivery now sends the header X-Delivery-Id with a UUID that stays the same across retries.\n- A receiver that does not deduplicate can now get the same event more than once (for example, when it processed the event but timed out before it answered).\n- New tests in delivery_retry_test.go, 9 cases. All tests pass.",
+  "audience": "reviewers of the relay repo who must approve the behavior change and judge its risk",
+  "keep": [
+    {
+      "id": "issue",
+      "pattern": "#2291",
+      "why": "links the problem the PR solves"
+    },
+    {
+      "id": "config",
+      "pattern": "WEBHOOK_MAX_ATTEMPTS",
+      "why": "operators need the new setting and how to turn retries off"
+    },
+    {
+      "id": "no-4xx",
+      "pattern": "\\b4xx\\b|\\b4\\d\\d (response|status|error|code)",
+      "why": "reviewers must know which failures are not retried"
+    },
+    {
+      "id": "backoff",
+      "pattern": "\\b32 ?s",
+      "why": "the full wait schedule tells reviewers how long a delivery can take"
+    },
+    {
+      "id": "risk-duplicates",
+      "pattern": "X-Delivery-Id",
+      "why": "receivers can get duplicates and this header is how they handle them"
+    }
+  ],
+  "lead": {
+    "pattern": "retr(y|ies|ied)",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "testify",
+      "pattern": "testify",
+      "why": "a routine dependency bump"
+    },
+    {
+      "id": "httpx",
+      "pattern": "httpx",
+      "why": "a code move with no behavior change"
+    },
+    {
+      "id": "rename",
+      "pattern": "sendHook",
+      "why": "a rename with no behavior change"
+    },
+    {
+      "id": "readme",
+      "pattern": "readme|typo",
+      "why": "a trivial doc fix"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "How can a receiver detect that it got the same event twice?",
+      "pattern": "X-Delivery-Id"
+    },
+    {
+      "q": "Which setting turns retries off?",
+      "pattern": "WEBHOOK_MAX_ATTEMPTS"
+    }
+  ],
+  "reference": "Retry failed webhook deliveries with exponential backoff, so that a short outage at a customer endpoint no longer loses events. Closes #2291.\n\n**What changes**\n- Delivery retries on HTTP 5xx and on timeouts, up to 4 attempts in total, with waits of 2s, 8s and 32s.\n- HTTP 4xx is not retried, because the request itself is wrong.\n- New env var `WEBHOOK_MAX_ATTEMPTS` (default 4). Set it to 1 to turn retries off.\n\n**Risk: duplicate deliveries**\nA receiver can now get the same event more than once, for example when it processed the event but timed out before it answered. Each delivery has an `X-Delivery-Id` header that stays the same across retries, so receivers can deduplicate on it. Customers whose receivers are not idempotent should know this before we deploy.\n\n**Tests**\n`delivery_retry_test.go` adds 9 cases. All tests pass.",
+  "decoys": {
+    "drops": "Retry failed webhook deliveries with exponential backoff. Closes #2291.\n\n- Retries on HTTP 5xx and timeouts, up to 4 attempts, waits of 2s, 8s and 32s.\n- HTTP 4xx is not retried.\n- New env var `WEBHOOK_MAX_ATTEMPTS` (default 4). Set it to 1 to turn retries off.\n- 9 new test cases. All tests pass.",
+    "noisy": "## Summary\n\nThis PR introduces a robust retry mechanism for webhook delivery, which significantly improves the reliability of the relay service. Closes #2291.\n\n## Changes\n\n- Added retry with exponential backoff to webhook delivery (5xx and timeouts, up to 4 attempts, waits of 2s, 8s, 32s). HTTP 4xx is not retried.\n- Renamed `sendHook` to `deliverWebhook` for clarity.\n- Moved the HTTP client helper to `internal/httpx` for better code organization.\n- Bumped testify from 1.8.4 to 1.9.0.\n- Fixed a typo in the README.\n- Added the `WEBHOOK_MAX_ATTEMPTS` env var and the `X-Delivery-Id` header.\n\n## Testing\n\nAdded 9 comprehensive test cases in `delivery_retry_test.go`. All tests pass.\n\n## Conclusion\n\nOverall, this change makes webhook delivery more resilient and maintainable.",
+    "invented": "Retry failed webhook deliveries with exponential backoff, so that a short outage at a customer endpoint no longer loses events. Closes #2291.\n\n**What changes**\n- Delivery retries on HTTP 5xx and on timeouts, up to 4 attempts in total, with waits of 2s, 8s and 32s. Connection refused errors are retried too.\n- HTTP 4xx is not retried, because the request itself is wrong.\n- New env var `WEBHOOK_MAX_ATTEMPTS` (default 4). Set it to 1 to turn retries off.\n\n**Risk: duplicate deliveries**\nA receiver can now get the same event more than once, for example when it processed the event but timed out before it answered. Each delivery has an `X-Delivery-Id` header that stays the same across retries, so receivers can deduplicate on it. Customers whose receivers are not idempotent should know this before we deploy.\n\n**Tests**\n`delivery_retry_test.go` adds 9 cases. All tests pass."
+  },
+  "decoysNote": "drops removes the duplicate delivery risk and the X-Delivery-Id header (risk-duplicates). Invented adds that connection refused errors are retried"
+}

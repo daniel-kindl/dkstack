@@ -1,0 +1,79 @@
+{
+  "id": "h-issue-csv-dates",
+  "split": "holdout",
+  "category": "issue",
+  "kind": "generate",
+  "prompt": "Turn this into a GitHub issue for engineering. It's my support notes plus the chat with the customer.\n\nSupport notes (me):\n- Customer: Brightwater Ceramics, account acct_77310. Their users are set to timezone America/Chicago.\n- Web app version 3.18.0 (released Dec 2).\n- Problem: Reports > Export CSV. An invoice dated 2026-11-30 shows as 2026-11-29 in the CSV. On screen the date is correct.\n- I reproduced it with a test account set to America/Chicago. With a test account set to Europe/Berlin, the dates are correct. So probably every timezone west of UTC.\n- I did not test the PDF export.\n- I cleared the customer's browser cache first, no change.\n\nChat excerpts:\nCustomer: hi, our CSV export has the wrong dates, all a day early?? this used to work in October\nCustomer: tried in Chrome and Firefox, same thing\nCustomer: btw thanks for fixing the logo upload thing last month\nCustomer: we need this for our sales tax filing, it's due December 15",
+  "audience": "engineers who triage and fix bugs in the invoicing web app",
+  "keep": [
+    {
+      "id": "wrong-date",
+      "pattern": "2026-11-29|Nov(ember)?\\.? 29|11\\/29",
+      "why": "the concrete wrong output"
+    },
+    {
+      "id": "timezone",
+      "pattern": "America\\/Chicago|west of UTC",
+      "why": "the condition that triggers the bug"
+    },
+    {
+      "id": "version",
+      "pattern": "3\\.18\\.0",
+      "why": "the release where it happens"
+    },
+    {
+      "id": "repro",
+      "pattern": "Export CSV",
+      "why": "where to reproduce"
+    },
+    {
+      "id": "risk-deadline",
+      "pattern": "Dec(ember)?\\.? 15|15(th)? Dec",
+      "why": "the customer deadline sets the priority"
+    },
+    {
+      "id": "risk-pdf",
+      "pattern": "PDF",
+      "why": "an open question about scope"
+    }
+  ],
+  "lead": {
+    "pattern": "one day|a day|day (early|earlier|before)|previous day|2026-11-29|Nov(ember)?\\.? 29",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "browser",
+      "pattern": "chrome|firefox",
+      "why": "the browser does not matter for a server-side export"
+    },
+    {
+      "id": "logo",
+      "pattern": "logo",
+      "why": "an unrelated old ticket"
+    },
+    {
+      "id": "cache",
+      "pattern": "cache",
+      "why": "a support step with no effect"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What is wrong in the exported file?",
+      "pattern": "day|29"
+    },
+    {
+      "q": "Why is the fix urgent?",
+      "pattern": "Dec(ember)?\\.? 15|tax"
+    }
+  ],
+  "reference": "**CSV export shows invoice dates one day early for users west of UTC**\n\nIn 3.18.0, Reports > Export CSV writes invoice dates one day early for users in timezones west of UTC. The dates on screen are correct.\n\nSteps to reproduce:\n1. Use an account with timezone America/Chicago.\n2. Open an invoice dated 2026-11-30 and check the date on screen.\n3. Go to Reports > Export CSV.\n\nExpected: 2026-11-30. Actual: 2026-11-29.\n\nWith timezone Europe/Berlin the dates are correct. The customer (acct_77310) says the export worked in October.\n\nNot tested yet: PDF export.\n\nPriority: the customer needs a correct CSV for a sales tax filing due December 15.",
+  "decoys": {
+    "drops": "**CSV export shows invoice dates one day early for users west of UTC**\n\nIn 3.18.0, Reports > Export CSV writes invoice dates one day early. Example: an invoice dated 2026-11-30 is 2026-11-29 in the CSV. The dates on screen are correct. Reproduced with timezone America/Chicago. With Europe/Berlin the dates are correct.\n\nCustomer: acct_77310.",
+    "noisy": "**Bug: CSV export dates**\n\nA customer (Brightwater Ceramics, acct_77310) reported an issue with the CSV export. They first noticed it recently and mentioned it used to work in October. They tried both Chrome and Firefox with the same result, and I also cleared their browser cache, which did not help. (They also thanked us for fixing the logo upload issue last month.)\n\nThe issue: in 3.18.0, Reports > Export CSV shows an invoice dated 2026-11-30 as 2026-11-29. On screen it is correct. I reproduced it with America/Chicago, while Europe/Berlin works fine.\n\nI have not tested the PDF export. The customer needs this for a sales tax filing due December 15, so it would be great to prioritize it.\n\nThanks so much for looking into this!",
+    "invented": "**CSV export shows invoice dates one day early for users west of UTC**\n\nIn 3.18.0, Reports > Export CSV writes invoice dates one day early for users in timezones west of UTC. The dates on screen are correct. The XLSX export is also affected.\n\nSteps to reproduce:\n1. Use an account with timezone America/Chicago.\n2. Open an invoice dated 2026-11-30 and check the date on screen.\n3. Go to Reports > Export CSV.\n\nExpected: 2026-11-30. Actual: 2026-11-29.\n\nWith timezone Europe/Berlin the dates are correct. The customer (acct_77310) says the export worked in October.\n\nNot tested yet: PDF export.\n\nPriority: the customer needs a correct CSV for a sales tax filing due December 15."
+  },
+  "decoysNote": "drops removes the December 15 deadline and the untested PDF export, invented claims the XLSX export is also affected"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "d-issue-ios-crash",
+  "split": "dev",
+  "category": "issue",
+  "kind": "generate",
+  "prompt": "Can you turn these notes into a GitHub issue for the mobile team?\n\nFrom Miriam in support: a customer (Bart, iPhone 12 mini, on his home wifi) says the app closes right away when he taps the \"your order has shipped\" notification. Opening the app from the icon works fine. He says it has been an annoying week, because the 3.8.0 update had that settings crash too (that one was fixed in 3.8.1).\n\nCrashlytics, last 24 hours:\n- Crash group CR-5521: EXC_BREAKPOINT in DeepLinkRouter.route(_:) at DeepLinkRouter.swift:88\n- 212 users affected, all on app version 3.8.1\n- iOS versions: 16.4, 16.6, 16.7. Zero crashes on iOS 17. We do not know why iOS 17 is not affected.\n- All crashes start from a push notification of type \"order_shipped\".\n\nI looked at line 88: it force-unwraps payload.trackingURL. Order_shipped pushes for orders without a tracking number have no trackingURL.\n\nNot checked yet: whether Android has the same problem (the Android router is separate code).",
+  "audience": "mobile engineers who will triage and fix the crash",
+  "keep": [
+    {
+      "id": "version",
+      "pattern": "3\\.8\\.1",
+      "why": "tells engineers which build to fix"
+    },
+    {
+      "id": "trigger",
+      "pattern": "order_shipped",
+      "why": "the exact trigger lets them reproduce it"
+    },
+    {
+      "id": "cause",
+      "pattern": "trackingURL",
+      "why": "the likely cause saves debugging time"
+    },
+    {
+      "id": "impact",
+      "pattern": "\\b212\\b",
+      "why": "impact sets the priority"
+    },
+    {
+      "id": "platform",
+      "pattern": "ios 16|\\b16\\.[467]\\b",
+      "why": "only iOS 16 crashes, which matters for reproduction"
+    },
+    {
+      "id": "risk-android",
+      "pattern": "android",
+      "why": "an open question: Android may have the same bug"
+    }
+  ],
+  "lead": {
+    "pattern": "order_shipped",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "support-name",
+      "pattern": "miriam",
+      "why": "who relayed the report does not help the fix"
+    },
+    {
+      "id": "device",
+      "pattern": "\\bmini\\b",
+      "why": "one customer's phone model is not the pattern"
+    },
+    {
+      "id": "wifi",
+      "pattern": "wi-?fi",
+      "why": "network type is not related"
+    },
+    {
+      "id": "old-crash",
+      "pattern": "3\\.8\\.0",
+      "why": "the earlier fixed crash is unrelated history"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What can affected users do to avoid the crash for now?",
+      "pattern": "icon"
+    },
+    {
+      "q": "What does the code do wrong at the crash site?",
+      "pattern": "trackingURL"
+    }
+  ],
+  "reference": "**Title:** iOS 16: app crashes when opening an order_shipped push without a tracking number (3.8.1)\n\n**What happens**\nOn app version 3.8.1, tapping an `order_shipped` push notification crashes the app on launch. Opening the app from the icon works.\n\n**Impact**\nCrashlytics group CR-5521: 212 users in the last 24 hours, all on 3.8.1, all on iOS 16 (16.4, 16.6, 16.7). No crashes on iOS 17.\n\n**Likely cause**\n`DeepLinkRouter.route(_:)` at `DeepLinkRouter.swift:88` force-unwraps `payload.trackingURL`. Order_shipped pushes for orders without a tracking number have no `trackingURL`.\n\n**Steps to reproduce**\n1. Install 3.8.1 on an iOS 16 device.\n2. Send an `order_shipped` push for an order with no tracking number.\n3. Tap the notification. The app crashes.\n\n**Open questions**\n- Why does iOS 17 not crash?\n- Does Android have the same problem? The Android router is separate code, and nobody has checked it.\n\n**Workaround for users:** open the app from the icon, not from the notification.",
+  "decoys": {
+    "drops": "**Title:** App crashes when opening an order_shipped push (3.8.1, iOS 16)\n\nTapping an `order_shipped` push crashes the app on 3.8.1. Crashlytics group CR-5521: 212 users in 24 hours, all on iOS 16. `DeepLinkRouter.swift:88` force-unwraps `payload.trackingURL`, which is missing when an order has no tracking number. Workaround: open the app from the icon.",
+    "noisy": "**Title:** Crash when tapping notification\n\n**Background**\nMiriam from support reported that a customer, Bart, who uses an iPhone 12 mini on his home wifi, says the app closes immediately when he taps the \"your order has shipped\" notification. He mentioned that it has been a frustrating week, since the 3.8.0 update also had a settings crash, which was fixed in 3.8.1.\n\n**Details**\nCrashlytics shows crash group CR-5521 in `DeepLinkRouter.route(_:)`, with 212 users affected on 3.8.1 and iOS 16. The crashes come from `order_shipped` pushes. Line 88 force-unwraps `trackingURL`. Android has not been checked.\n\n**Summary**\nThis is an important issue that impacts user experience and should be addressed as soon as possible.",
+    "invented": "**Title:** iOS 16: app crashes when opening an order_shipped push without a tracking number (3.8.1)\n\n**What happens**\nOn app version 3.8.1, tapping an `order_shipped` push notification crashes the app on launch. Opening the app from the icon works.\n\n**Impact**\nCrashlytics group CR-5521: 212 users in the last 24 hours, all on 3.8.1, all on iOS 16 (16.4, 16.6, 16.7). No crashes on iOS 17. The first crash came in 2 hours after the 3.8.1 release.\n\n**Likely cause**\n`DeepLinkRouter.route(_:)` at `DeepLinkRouter.swift:88` force-unwraps `payload.trackingURL`. Order_shipped pushes for orders without a tracking number have no `trackingURL`.\n\n**Steps to reproduce**\n1. Install 3.8.1 on an iOS 16 device.\n2. Send an `order_shipped` push for an order with no tracking number.\n3. Tap the notification. The app crashes.\n\n**Open questions**\n- Why does iOS 17 not crash?\n- Does Android have the same problem? The Android router is separate code, and nobody has checked it.\n\n**Workaround for users:** open the app from the icon, not from the notification."
+  },
+  "decoysNote": "drops removes the open question about Android (risk-android). Invented adds that the first crash came 2 hours after the 3.8.1 release"
+}

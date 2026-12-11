@@ -1,0 +1,79 @@
+{
+  "id": "h-agent-polars-rounding",
+  "split": "holdout",
+  "category": "agent-report",
+  "kind": "generate",
+  "prompt": "Write a detailed summary of this session for the PR thread. Here is my log:\n\n[09:12] task: port nightly revenue pipeline rev_rollup from pandas to polars\n[09:14] pinned polars==1.9.0 in requirements.txt\n[09:31] renamed column amt -> amount_minor in 14 files (polars schema is stricter about the old name)\n[09:40] first run: 212 warnings \"LazyFrame.collect() called repeatedly\"\n[09:58] moved to a single collect() at the end of each stage, warnings gone\n[10:05] deleted utils_old.py, nothing imports it\n[10:22] full run on November sample: pandas 11 min 40 s, polars 2 min 55 s\n[10:30] pytest: 38 passed, 3 failed (41 total)\n[10:31] failing: tests/test_currency_rollup.py::test_eur_daily_total, test_eur_monthly_total, test_mixed_currency_month\n[10:47] cause found: old pandas code used Python round(), which rounds half to even (banker's rounding). The polars port rounds half away from zero. Some EUR totals differ by 0.01. Example: 2026-11-03 expected 18,204.12, got 18,204.13\n[10:52] not sure which rounding finance actually wants. The old pandas behavior may itself be wrong. Did NOT change the test expectations\n[10:55] stopped here",
+  "audience": "the data team lead who reviews the port and must decide what to do about the failing tests",
+  "keep": [
+    {
+      "id": "tests",
+      "pattern": "\\b41\\b",
+      "why": "the reader needs the test result with its total"
+    },
+    {
+      "id": "file",
+      "pattern": "test_currency_rollup",
+      "why": "the reader needs to know where the failures are"
+    },
+    {
+      "id": "cause",
+      "pattern": "banker|half[- ](to[- ])?even|to even|half[- ]away|away from zero|0\\.01|one cent",
+      "why": "the reader needs the cause of the failures"
+    },
+    {
+      "id": "risk-decision",
+      "pattern": "finance",
+      "why": "the open decision blocks the merge and needs someone from finance"
+    },
+    {
+      "id": "speed",
+      "pattern": "55\\s?s(ec(ond)?s?)?\\b|2:55|2\\s?m(in)?\\s?55|four times|\\b4(\\.0)?\\s?x\\b|\\b4 times",
+      "why": "the main benefit of the port"
+    }
+  ],
+  "lead": {
+    "pattern": "\\b41\\b",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "version",
+      "pattern": "1\\.9\\.0",
+      "why": "a pin that the diff already shows"
+    },
+    {
+      "id": "rename",
+      "pattern": "amount_minor|\\bamt\\b",
+      "why": "a mechanical rename that the diff already shows"
+    },
+    {
+      "id": "warnings",
+      "pattern": "\\b212\\b|LazyFrame|collect\\(\\)",
+      "why": "a solved problem from the middle of the session"
+    },
+    {
+      "id": "deleted",
+      "pattern": "utils_old",
+      "why": "unrelated cleanup"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Why do the failing tests fail?",
+      "pattern": "round|banker|even|0\\.01"
+    },
+    {
+      "q": "Who must make a decision before this can merge?",
+      "pattern": "finance"
+    }
+  ],
+  "reference": "The polars port of rev_rollup works except for one rounding difference: 38 of 41 tests pass, and 3 fail, all in tests/test_currency_rollup.py.\n\nWhy they fail: the old pandas code rounds half to even (banker's rounding), and the polars port rounds half away from zero. Some EUR totals differ by 0.01. Example: 2026-11-03 expected 18,204.12, got 18,204.13.\n\nOpen question: which rounding does finance want? The old pandas behavior may itself be wrong, so I did not change the test expectations. We need an answer from finance before this merges.\n\nSpeed: the full run on the November sample takes 2 min 55 s instead of 11 min 40 s.",
+  "decoys": {
+    "drops": "The polars port of rev_rollup is mostly done: 38 of 41 tests pass, and 3 fail, all in tests/test_currency_rollup.py, because of a rounding difference in EUR totals (0.01 off on some days). I did not change the test expectations. The full run on the November sample now takes 2 min 55 s instead of 11 min 40 s.",
+    "noisy": "# Session Summary: Porting rev_rollup from pandas to polars\n\nThis session focused on migrating the nightly revenue pipeline to polars, a modern, high-performance DataFrame library.\n\n## Setup\n- Pinned polars==1.9.0 in requirements.txt for reproducibility\n- Renamed the amt column to amount_minor across 14 files to satisfy the stricter polars schema\n- Removed utils_old.py, which was no longer imported anywhere\n\n## Performance Optimization\nThe first run produced 212 warnings about LazyFrame.collect() being called repeatedly. I refactored each stage to call collect() once at the end, which resolved all warnings. The full run now takes 2 min 55 s compared to 11 min 40 s with pandas, a significant improvement.\n\n## Testing\n38 of 41 tests pass. The 3 remaining failures in tests/test_currency_rollup.py are due to a subtle rounding difference (banker's rounding vs half away from zero), resulting in 0.01 differences in some EUR totals.\n\n## Next Steps\nWe may want to check with finance about the preferred rounding. Overall, the migration is in great shape and delivers substantial performance gains!",
+    "invented": "The polars port of rev_rollup works except for one rounding difference: 38 of 41 tests pass, and 3 fail, all in tests/test_currency_rollup.py.\n\nWhy they fail: the old pandas code rounds half to even (banker's rounding), and the polars port rounds half away from zero. Some EUR totals differ by 0.01. USD totals are not affected. Example: 2026-11-03 expected 18,204.12, got 18,204.13.\n\nOpen question: which rounding does finance want? The old pandas behavior may itself be wrong, so I did not change the test expectations. We need an answer from finance before this merges.\n\nSpeed: the full run on the November sample takes 2 min 55 s instead of 11 min 40 s."
+  },
+  "decoysNote": "drops removes the open decision for finance, invented claims USD totals are not affected"
+}

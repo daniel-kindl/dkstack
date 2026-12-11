@@ -1,0 +1,74 @@
+{
+  "id": "h-agent-crash-unresolved",
+  "split": "holdout",
+  "category": "agent-report",
+  "kind": "generate",
+  "prompt": "I asked you to find out why the Android app crashes on the checkout screen. Here is what you did in this session:\n\n- Pulled the Crashlytics export (it took 25 minutes to download). 1,318 crashes, all NullPointerException in CheckoutFragment.onResume. All started with release 7.14.2 on Nov 26. Zero before that.\n- 92% of the crashes are on Samsung devices running Android 14 (One UI 6.1).\n- To build the old release locally you had to upgrade the Android Gradle Plugin to 8.5.2. You reverted that afterwards.\n- Compared 7.14.1 and 7.14.2: 47 files changed. The relevant change: commit 9f3c2ab moved the read of cartViewModel from onViewCreated to onResume.\n- Tried to reproduce on emulators with API 33 and API 34, and on a Pixel 7. No crash.\n- Hypothesis: after process death, Android restores the fragment and onResume runs before cartViewModel is set. You turned on \"Don't keep activities\" on the emulator to force this. Still no crash. So the hypothesis is not confirmed.\n- Options for next steps: test on a real Samsung device with Android 14 (nobody in the office has one, but BrowserStack has a Galaxy S23), or ship a hotfix that null-checks cartViewModel and logs a breadcrumb, which stops the crash and gives more data.\n\nReport back to me.",
+  "audience": "the mobile team lead who must decide the next step on a production crash",
+  "keep": [
+    {
+      "id": "risk-noroot",
+      "pattern": "not (yet )?(found|know|identif|confirm|reproduc|sure)|n't (yet )?(found|know|identif|confirm|reproduc)|unconfirmed|unproven|no root cause|unknown",
+      "why": "the reader must know the cause is still unknown"
+    },
+    {
+      "id": "count",
+      "pattern": "1,?318",
+      "why": "the size of the problem"
+    },
+    {
+      "id": "samsung",
+      "pattern": "92\\s?(%|percent)",
+      "why": "the strongest clue and the reason the emulator tests do not reproduce it"
+    },
+    {
+      "id": "suspect",
+      "pattern": "9f3c2ab|onViewCreated|process death",
+      "why": "the likely trigger, which the reader can check"
+    },
+    {
+      "id": "next",
+      "pattern": "Galaxy S23|BrowserStack|null[- ]?check",
+      "why": "the reader must pick a next step"
+    }
+  ],
+  "lead": {
+    "pattern": "root cause|not (yet )?(found|know|identif|confirm|reproduc)|n't (yet )?(found|know|identif|confirm|reproduc)|unknown",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "gradle",
+      "pattern": "8\\.5\\.2|gradle",
+      "why": "a local build detail that was reverted"
+    },
+    {
+      "id": "diffsize",
+      "pattern": "\\b47\\b",
+      "why": "the size of the diff does not help the decision"
+    },
+    {
+      "id": "export",
+      "pattern": "25 ?min",
+      "why": "how long a download took"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Which devices are affected?",
+      "pattern": "samsung|android 14"
+    },
+    {
+      "q": "What are the options for the next step?",
+      "pattern": "S23|BrowserStack|null[- ]?check|real (samsung )?device"
+    }
+  ],
+  "reference": "I have not found the root cause, and I could not reproduce the crash.\n\nWhat I know:\n- 1,318 crashes, all NullPointerException in CheckoutFragment.onResume, all since 7.14.2 (Nov 26). None before.\n- 92% are on Samsung devices with Android 14 (One UI 6.1).\n- 7.14.2 moved the read of cartViewModel from onViewCreated to onResume (commit 9f3c2ab). That is the likely trigger.\n\nBest guess, not confirmed: after process death, the fragment is restored and onResume runs before cartViewModel is set. But with \"Don't keep activities\" on, the emulator still did not crash. Emulators with API 33 and 34 and a Pixel 7 did not crash either.\n\nNext step, pick one or both:\n1. Test on a real Samsung Android 14 device. BrowserStack has a Galaxy S23.\n2. Ship a hotfix that null-checks cartViewModel and logs a breadcrumb. This stops the crash and gives us more data.",
+  "decoys": {
+    "drops": "I have not found the root cause yet. There are 1,318 crashes, all NullPointerException in CheckoutFragment.onResume, all since 7.14.2. The likely trigger is commit 9f3c2ab, which moved the read of cartViewModel from onViewCreated to onResume. My guess is process death, but I could not reproduce it on emulators or a Pixel 7. Next step: test on a Galaxy S23 on BrowserStack, or ship a hotfix that null-checks cartViewModel.",
+    "noisy": "## Investigation Summary\n\nI conducted a thorough investigation into the checkout crash. First, I pulled the Crashlytics export, which took 25 minutes to download, and analyzed the 1,318 crash reports. All of them are NullPointerException in CheckoutFragment.onResume, starting with 7.14.2.\n\nTo build the previous release locally, I upgraded the Android Gradle Plugin to 8.5.2 (later reverted). I then compared 7.14.1 and 7.14.2, a diff of 47 files, and identified commit 9f3c2ab as the most relevant change.\n\nNotably, 92% of the crashes occur on Samsung devices running Android 14. I tried to reproduce on emulators (API 33, API 34) and on a Pixel 7, without success. I suspect process death, but this is not confirmed.\n\n## Next Steps\n- Test on a Galaxy S23 via BrowserStack\n- Consider a defensive null-check hotfix\n\nOverall, while the root cause remains elusive, significant progress has been made in narrowing down the issue.",
+    "invented": "I have not found the root cause, and I could not reproduce the crash.\n\nWhat I know:\n- 1,318 crashes, all NullPointerException in CheckoutFragment.onResume, all since 7.14.2 (Nov 26). None before.\n- 92% are on Samsung devices with Android 14 (One UI 6.1). The crash rate is highest on the Galaxy A54.\n- 7.14.2 moved the read of cartViewModel from onViewCreated to onResume (commit 9f3c2ab). That is the likely trigger.\n\nBest guess, not confirmed: after process death, the fragment is restored and onResume runs before cartViewModel is set. But with \"Don't keep activities\" on, the emulator still did not crash. Emulators with API 33 and 34 and a Pixel 7 did not crash either.\n\nNext step, pick one or both:\n1. Test on a real Samsung Android 14 device. BrowserStack has a Galaxy S23.\n2. Ship a hotfix that null-checks cartViewModel and logs a breadcrumb. This stops the crash and gives us more data."
+  },
+  "decoysNote": "drops removes the 92% Samsung Android 14 concentration, invented claims the Galaxy A54 has the highest crash rate"
+}

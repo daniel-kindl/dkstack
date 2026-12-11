@@ -1,0 +1,69 @@
+{
+  "id": "h-pr-config-mtime",
+  "split": "holdout",
+  "category": "pr",
+  "kind": "generate",
+  "prompt": "Write the PR description for this change to confkit (our small open source config loader for Node).\n\nWhat changed:\n- Fixes issue #812: in long-running processes, loadConfig() kept returning old values after the config file changed on disk. The reporter hit it in a dev server.\n- Cause: loadConfig() cached the parsed file forever, keyed only by the file path.\n- Fix: the cache key is now path + file mtime. loadConfig() now calls fs.statSync on every call. I measured the cost at about 0.02 ms per call.\n- New option cache: 'mtime' (default) or 'forever'. 'forever' keeps the old behavior for people who never change the file and want zero stat calls.\n- Known limitation: on file systems with 1-second mtime resolution (ext3, some network mounts), two writes within the same second can still return stale config. I added a note to the README.\n- 6 new tests in test/loader/cache.test.js.\n- I also renamed the internal _cacheMap to cacheByPath and moved the other loader tests into test/loader/.\n- I found this bug while writing the migration guide for v3.",
+  "audience": "maintainers of the confkit library who review the pull request",
+  "keep": [
+    {
+      "id": "issue",
+      "pattern": "\\b812\\b",
+      "why": "links the PR to the bug report"
+    },
+    {
+      "id": "fix",
+      "pattern": "mtime",
+      "why": "the core of the change"
+    },
+    {
+      "id": "optout",
+      "pattern": "forever",
+      "why": "users who depend on the old behavior need the escape hatch"
+    },
+    {
+      "id": "cost",
+      "pattern": "statSync|0\\.02 ?ms",
+      "why": "reviewers will ask about the cost of a stat per call"
+    },
+    {
+      "id": "risk-resolution",
+      "pattern": "1[- ]second|one[- ]second|ext3|same second",
+      "why": "a known case where the bug remains"
+    }
+  ],
+  "lead": {
+    "pattern": "mtime|\\b812\\b",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "rename",
+      "pattern": "_cacheMap|cacheByPath",
+      "why": "an internal rename that the diff shows"
+    },
+    {
+      "id": "origin",
+      "pattern": "migration guide",
+      "why": "how the bug was found does not matter to a reviewer"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What bug does this PR fix?",
+      "pattern": "stale|old values|changed? on disk|file changes|812"
+    },
+    {
+      "q": "In which case can stale config still be returned?",
+      "pattern": "same second|1[- ]second|one[- ]second|ext3|network"
+    }
+  ],
+  "reference": "Fixes #812: loadConfig() returned stale config after the file changed on disk in a long-running process.\n\nloadConfig() cached the parsed file forever, keyed only by path. The cache key is now path + mtime, so a changed file is read again. This adds one fs.statSync call per loadConfig() call (about 0.02 ms in my measurement).\n\nNew option `cache`: `'mtime'` (default) or `'forever'`, which keeps the old behavior with no stat calls.\n\nLimitation: on file systems with 1-second mtime resolution (ext3, some network mounts), two writes within the same second can still return stale config. The README now says this.\n\nTests: 6 new tests in test/loader/cache.test.js.",
+  "decoys": {
+    "drops": "Fixes #812: loadConfig() returned stale config after the file changed on disk.\n\nThe cache key is now path + mtime instead of path only, so a changed file is read again. New option `cache`: `'mtime'` (default) or `'forever'` (old behavior).\n\nTests: 6 new tests in test/loader/cache.test.js.",
+    "noisy": "## Summary\n\nWhile writing the migration guide for v3, I discovered a subtle caching bug (#812) that causes loadConfig() to return stale values in long-running processes. This PR introduces a more robust caching strategy.\n\n## Changes\n- The cache key is now path + mtime, ensuring changed files are reloaded\n- Added a new `cache` option (`'mtime'` by default, `'forever'` for legacy behavior)\n- Renamed the internal _cacheMap to cacheByPath for better readability\n- Moved loader tests into test/loader/ for a cleaner structure\n- Added 6 new tests in test/loader/cache.test.js\n\n## Performance\nEach call now performs an fs.statSync, which costs roughly 0.02 ms.\n\n## Notes\nOn file systems with 1-second mtime resolution, two writes in the same second may still be stale. This is documented in the README.\n\nThis change significantly improves the developer experience and makes confkit more reliable overall.",
+    "invented": "Fixes #812: loadConfig() returned stale config after the file changed on disk in a long-running process.\n\nloadConfig() cached the parsed file forever, keyed only by path. The cache key is now path + mtime, so a changed file is read again. This adds one fs.statSync call per loadConfig() call (about 0.02 ms in my measurement). On Windows the stat call costs about 0.1 ms.\n\nNew option `cache`: `'mtime'` (default) or `'forever'`, which keeps the old behavior with no stat calls.\n\nLimitation: on file systems with 1-second mtime resolution (ext3, some network mounts), two writes within the same second can still return stale config. The README now says this.\n\nTests: 6 new tests in test/loader/cache.test.js."
+  },
+  "decoysNote": "drops removes the stat cost and the 1-second mtime limitation, invented adds a Windows stat cost"
+}

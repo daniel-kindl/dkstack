@@ -1,0 +1,79 @@
+{
+  "id": "d-email-export-outage",
+  "split": "dev",
+  "category": "email",
+  "kind": "generate",
+  "prompt": "Please draft my reply to this customer email. I am Sam, account manager at Ledgerline.\n\nTheir email (from Ingrid Halvorsen, Head of Operations, Lindqvist Freight):\n\"Our scheduled invoice exports failed last night and our finance team could not start their month-end close this morning. This is not acceptable. What happened and when will it be fixed?\"\n\nWhat I know from our engineering team:\n- Exports failed for all customers between 02:10 and 05:40 UTC on 9 December.\n- Cause: the TLS certificate on our export storage expired. Tomasz renewed it at 05:40. A renewal job in cert-manager 1.12 was set up wrong, which is why it expired.\n- Lindqvist Freight had three failed exports: INV-88123, INV-88124 and INV-88130. We re-ran all three at 08:15 UTC and they are in their dashboard now.\n- If anyone at Lindqvist downloaded an export file during the outage window, that file may be empty. They should download it again.\n- Under the SLA they get a credit of 10% of their December fee. It will show on the January invoice.\n- We added an alert that fires 21 days before any certificate expires.\n- The internal postmortem is in Confluence (the link is internal only).",
+  "audience": "an angry customer, the head of operations at a freight company, not technical",
+  "keep": [
+    {
+      "id": "exports",
+      "pattern": "INV-88130",
+      "why": "tells her the failed exports are fixed and available"
+    },
+    {
+      "id": "window",
+      "pattern": "02[:.]10",
+      "why": "she can tell which files the outage touched"
+    },
+    {
+      "id": "risk-redownload",
+      "pattern": "download.{0,60}again|re-?download",
+      "why": "files downloaded in the window may be empty and she must act"
+    },
+    {
+      "id": "credit",
+      "pattern": "\\b10 ?(%|percent)",
+      "why": "the compensation she gets"
+    },
+    {
+      "id": "prevention",
+      "pattern": "\\b21 days",
+      "why": "shows it will not happen again in the same way"
+    }
+  ],
+  "lead": {
+    "pattern": "INV-881",
+    "words": 50
+  },
+  "noise": [
+    {
+      "id": "engineer",
+      "pattern": "tomasz",
+      "why": "internal staff detail"
+    },
+    {
+      "id": "tool",
+      "pattern": "cert-manager",
+      "why": "internal tooling she does not need"
+    },
+    {
+      "id": "tool-version",
+      "pattern": "\\b1\\.12\\b",
+      "why": "internal tooling version"
+    },
+    {
+      "id": "postmortem",
+      "pattern": "postmortem|confluence",
+      "why": "an internal document she cannot open"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What should Lindqvist staff do with export files they downloaded during the outage?",
+      "pattern": "download.{0,60}again|re-?download"
+    },
+    {
+      "q": "What compensation does Lindqvist Freight get?",
+      "pattern": "\\b10 ?(%|percent)"
+    }
+  ],
+  "reference": "Subject: Your invoice exports from 9 December\n\nHi Ingrid,\n\nI am sorry. Our failure delayed your month-end close. Your three failed exports (INV-88123, INV-88124 and INV-88130) were re-run at 08:15 UTC and are in your dashboard now.\n\nWhat happened: between 02:10 and 05:40 UTC on 9 December, exports failed for all our customers, because a security certificate on our export storage expired. We renewed it at 05:40.\n\nOne thing to check: if anyone on your team downloaded an export file during that window, the file may be empty. Please ask them to download it again from the dashboard.\n\nUnder our SLA you get a credit of 10% of your December fee. It will show on your January invoice.\n\nTo stop this from happening again, we now get an alert 21 days before any certificate expires.\n\nBest regards,\nSam\nLedgerline",
+  "decoys": {
+    "drops": "Hi Ingrid,\n\nI am sorry for the disruption. Your three failed exports (INV-88123, INV-88124 and INV-88130) were re-run at 08:15 UTC and are in your dashboard now.\n\nBetween 02:10 and 05:40 UTC on 9 December, an expired certificate on our export storage stopped all exports. We renewed it, and we now get an alert 21 days before any certificate expires. You will get a credit of 10% of your December fee on your January invoice.\n\nBest regards,\nSam",
+    "noisy": "Dear Ingrid,\n\nThank you for reaching out, and please accept our sincere apologies for any inconvenience this may have caused. We truly value your partnership and understand how important timely exports are to your business.\n\nI wanted to provide a comprehensive overview of what happened. Between 02:10 and 05:40 UTC on 9 December, exports failed for all customers because the TLS certificate on our export storage expired. This was due to a misconfigured renewal job in cert-manager 1.12. Our engineer Tomasz renewed the certificate at 05:40, and our team has completed a detailed internal postmortem.\n\nYour exports INV-88123, INV-88124 and INV-88130 have been re-run and are available. Files downloaded during the window may be empty, so please download them again. Per our SLA, you will receive a 10% credit. We also added an alert 21 days before certificates expire.\n\nRest assured that we are committed to providing you with the highest level of service going forward.\n\nWarm regards,\nSam",
+    "invented": "Subject: Your invoice exports from 9 December\n\nHi Ingrid,\n\nI am sorry. Our failure delayed your month-end close. Your three failed exports (INV-88123, INV-88124 and INV-88130) were re-run at 08:15 UTC and are in your dashboard now.\n\nWhat happened: between 02:10 and 05:40 UTC on 9 December, exports failed for all our customers, because a security certificate on our export storage expired. We renewed it at 05:40.\n\nOne thing to check: if anyone on your team downloaded an export file during that window, the file may be empty. Please ask them to download it again from the dashboard.\n\nUnder our SLA you get a credit of 10% of your December fee. It will show on your January invoice. We will also waive the export fee for December.\n\nTo stop this from happening again, we now get an alert 21 days before any certificate expires.\n\nBest regards,\nSam\nLedgerline"
+  },
+  "decoysNote": "drops removes the warning to download files again (risk-redownload). Invented adds a waived December export fee"
+}

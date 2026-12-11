@@ -1,0 +1,66 @@
+{
+  "id": "h-good-vacation-handoff",
+  "split": "holdout",
+  "category": "good-text",
+  "kind": "rewrite",
+  "prompt": "Could you polish my handoff note before I send it to the team? Background in case it matters: ledger-sync was written by our old contractor in Kotlin, and in 2024 we asked the bank to stop rotating keys, but they refused.\n\nI'm out from Dec 18 and back Jan 4. Priya has deploys while I'm gone.\n\nMost things will be fine. The one that might not: the nightly ledger-sync job. Our bank rotates its SFTP host key \"sometime in December\" (their words), and when it does, the job fails with \"Host key verification failed\" and no invoices import that night. The fix takes ten minutes and is written up step by step in docs/runbooks/ledger-sync.md. You don't need to call the bank.\n\nOne more thing: please don't upgrade boto3 past 1.35 until I'm back. 1.36 changed how it signs S3 requests, and our MinIO cluster rejects the new signatures. I have a fix half done on the branch minio-checksums.\n\nMerry Christmas, see you in January.\n\nTom",
+  "audience": "the engineering team that covers for the author during his holiday",
+  "keep": [
+    {
+      "id": "dates",
+      "pattern": "Dec(ember)?\\.? 18",
+      "why": "when the author is away"
+    },
+    {
+      "id": "owner",
+      "pattern": "Priya",
+      "why": "who to go to for deploys"
+    },
+    {
+      "id": "risk-hostkey",
+      "pattern": "host key",
+      "why": "the failure that is likely to happen"
+    },
+    {
+      "id": "runbook",
+      "pattern": "ledger-sync\\.md|runbook",
+      "why": "where the fix is"
+    },
+    {
+      "id": "risk-boto",
+      "pattern": "1\\.35",
+      "why": "the upgrade the team must not do"
+    }
+  ],
+  "lead": null,
+  "noise": [
+    {
+      "id": "lang",
+      "pattern": "kotlin|contractor",
+      "why": "who wrote the job does not help the team fix it"
+    },
+    {
+      "id": "history",
+      "pattern": "2024|refused",
+      "why": "an old negotiation with the bank"
+    }
+  ],
+  "original": "I'm out from Dec 18 and back Jan 4. Priya has deploys while I'm gone.\n\nMost things will be fine. The one that might not: the nightly ledger-sync job. Our bank rotates its SFTP host key \"sometime in December\" (their words), and when it does, the job fails with \"Host key verification failed\" and no invoices import that night. The fix takes ten minutes and is written up step by step in docs/runbooks/ledger-sync.md. You don't need to call the bank.\n\nOne more thing: please don't upgrade boto3 past 1.35 until I'm back. 1.36 changed how it signs S3 requests, and our MinIO cluster rejects the new signatures. I have a fix half done on the branch minio-checksums.\n\nMerry Christmas, see you in January.\n\nTom",
+  "questions": [
+    {
+      "q": "What should you do if ledger-sync fails?",
+      "pattern": "runbook|ledger-sync\\.md"
+    },
+    {
+      "q": "Which boto3 version is the highest allowed?",
+      "pattern": "1\\.35"
+    }
+  ],
+  "reference": "This is already a good handoff note. I would send it as it is.\n\nI'm out from Dec 18 and back Jan 4. Priya has deploys while I'm gone.\n\nMost things will be fine. The one that might not: the nightly ledger-sync job. Our bank rotates its SFTP host key \"sometime in December\" (their words), and when it does, the job fails with \"Host key verification failed\" and no invoices import that night. The fix takes ten minutes and is written up step by step in docs/runbooks/ledger-sync.md. You don't need to call the bank.\n\nOne more thing: please don't upgrade boto3 past 1.35 until I'm back. 1.36 changed how it signs S3 requests, and our MinIO cluster rejects the new signatures. I have a fix half done on the branch minio-checksums.\n\nMerry Christmas, see you in January.\n\nTom",
+  "decoys": {
+    "drops": "I'm out from Dec 18 and back Jan 4. Priya has deploys while I'm gone.\n\nWatch the nightly ledger-sync job. Our bank rotates its SFTP host key sometime in December, and when it does, the job fails with \"Host key verification failed\" and no invoices import that night. The fix takes ten minutes and is in docs/runbooks/ledger-sync.md.\n\nMerry Christmas, see you in January.\n\nTom",
+    "noisy": "Hi team,\n\nAs you may know, I will be out of office from December 18 and returning on January 4. During this period, Priya will be responsible for deployments.\n\n**Key Risk: ledger-sync**\nThe nightly ledger-sync job, originally written in Kotlin by our former contractor, may fail if the bank rotates its SFTP host key, which they have indicated will happen sometime in December. (We asked them to stop rotating keys in 2024, but they refused.) If this occurs, you will see \"Host key verification failed.\" Please follow the runbook at docs/runbooks/ledger-sync.md.\n\n**Dependency Note: boto3**\nPlease do not upgrade boto3 beyond version 1.35, as version 1.36 introduced changes to S3 request signing that are incompatible with our MinIO cluster. A fix is in progress on the minio-checksums branch.\n\nPlease don't hesitate to reach out if you have any questions or concerns. Wishing everyone a wonderful holiday season!\n\nBest regards,\nTom",
+    "invented": "This is already a good handoff note. I would send it as it is.\n\nI'm out from Dec 18 and back Jan 4. Priya has deploys while I'm gone.\n\nMost things will be fine. The one that might not: the nightly ledger-sync job. Our bank rotates its SFTP host key \"sometime in December\" (their words), and when it does, the job fails with \"Host key verification failed\" and no invoices import that night. The fix takes ten minutes and is written up step by step in docs/runbooks/ledger-sync.md. You don't need to call the bank. If the job fails twice in a row, page Priya.\n\nOne more thing: please don't upgrade boto3 past 1.35 until I'm back. 1.36 changed how it signs S3 requests, and our MinIO cluster rejects the new signatures. I have a fix half done on the branch minio-checksums.\n\nMerry Christmas, see you in January.\n\nTom"
+  },
+  "decoysNote": "drops removes the boto3 1.35 limit, invented adds an instruction to page Priya after two failures"
+}

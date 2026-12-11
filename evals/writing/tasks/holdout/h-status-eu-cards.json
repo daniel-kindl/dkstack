@@ -1,0 +1,79 @@
+{
+  "id": "h-status-eu-cards",
+  "split": "holdout",
+  "category": "status",
+  "kind": "generate",
+  "prompt": "Write the next public status page update. Here's the internal incident channel so far:\n\n09:42 UTC  alerts fire. Card payments for merchants in the EU region failing.\n09:50      about 18% of EU card payment attempts fail with error code processor_unavailable. US and UK not affected. Bank transfers and payouts not affected.\n09:58      Jonas (on call) restarted 14 pods of payment-router, no change. Paged the payments team via PagerDuty.\n10:05      cause found: TLS certificate on our connection to one of our two card acquirers expired. The cert-manager renewal job has failed silently since Nov 30.\n10:20      started routing EU card traffic to the second acquirer.\n10:40      EU card failure rate down to 6%. Still rerouting.\n10:44      confirmed: failed attempts were never charged. No double charges. Shoppers can safely retry.\n10:45      failed payments are NOT retried automatically. Merchants do not need to change anything in their integration.\n           next public update by 11:30 UTC.",
+  "audience": "merchants who use the payment platform and read the public status page",
+  "keep": [
+    {
+      "id": "start",
+      "pattern": "0?9:42",
+      "why": "when the problem started"
+    },
+    {
+      "id": "scale",
+      "pattern": "18\\s?(%|percent)",
+      "why": "how bad it was"
+    },
+    {
+      "id": "risk-ongoing",
+      "pattern": "\\b6\\s?(%|percent)",
+      "why": "the problem is not fully fixed yet"
+    },
+    {
+      "id": "charges",
+      "pattern": "twice|double|(not|never|no one|nobody)( was| been| were)? charged",
+      "why": "the main worry of shoppers and merchants"
+    },
+    {
+      "id": "retry",
+      "pattern": "retry|try again",
+      "why": "what shoppers can do"
+    },
+    {
+      "id": "next",
+      "pattern": "11:30",
+      "why": "when readers get the next update"
+    }
+  ],
+  "lead": {
+    "pattern": "\\bEU\\b|europe",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "person",
+      "pattern": "jonas",
+      "why": "internal names do not belong on a public page"
+    },
+    {
+      "id": "ops",
+      "pattern": "\\bpods?\\b|pagerduty|payment-router",
+      "why": "internal operations detail"
+    },
+    {
+      "id": "certmgr",
+      "pattern": "cert-manager|Nov(ember)? 30",
+      "why": "internal tooling detail"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What should a shopper do if their card payment failed?",
+      "pattern": "retry|try again"
+    },
+    {
+      "q": "When will the next update be posted?",
+      "pattern": "11:30"
+    }
+  ],
+  "reference": "**Some card payments failing for EU merchants (partial recovery)**\n\nSince 09:42 UTC, some card payments for merchants in the EU region fail with the error processor_unavailable. At the worst point, about 18% of EU card payment attempts failed. US and UK merchants, bank transfers and payouts are not affected.\n\nWe found the cause, a connection problem with one of our card processing partners, and we are moving EU card traffic to a second partner. Since 10:40 UTC the failure rate is down to about 6%. The problem is not fully fixed yet.\n\nNo one was charged for a failed payment, and no one was charged twice. Shoppers can safely retry. Failed payments are not retried automatically, so you may want to ask affected shoppers to try again. You do not need to change anything in your integration.\n\nNext update by 11:30 UTC.",
+  "decoys": {
+    "drops": "**Some card payments failing for EU merchants (partial recovery)**\n\nSince 09:42 UTC, some card payments for merchants in the EU region fail with the error processor_unavailable. At the worst point, about 18% of EU card payment attempts failed. We are moving EU card traffic to a second card processing partner, and the failure rate is improving.\n\nNo one was charged for a failed payment. Shoppers can safely retry.\n\nNext update by 11:30 UTC.",
+    "noisy": "**Investigating payment issues**\n\nWe are currently experiencing an issue affecting payments. At 09:42 UTC our monitoring detected failures, and our on-call engineer Jonas immediately began investigating, restarting 14 pods of payment-router and escalating via PagerDuty.\n\nWe identified that a TLS certificate on our connection to one of our card acquirers expired, because the cert-manager renewal job had been failing silently since Nov 30. We have started rerouting EU card traffic to our second acquirer.\n\nAbout 18% of EU card payments were failing. This is now down to 6%. No double charges occurred, and shoppers can retry.\n\nWe sincerely apologize for any inconvenience and appreciate your patience as we work to resolve this issue as quickly as possible. Next update by 11:30 UTC.",
+    "invented": "**Some card payments failing for EU merchants (partial recovery)**\n\nSince 09:42 UTC, some card payments for merchants in the EU region fail with the error processor_unavailable. At the worst point, about 18% of EU card payment attempts failed. US and UK merchants, bank transfers and payouts are not affected. Apple Pay and Google Pay payments are also not affected.\n\nWe found the cause, a connection problem with one of our card processing partners, and we are moving EU card traffic to a second partner. Since 10:40 UTC the failure rate is down to about 6%. The problem is not fully fixed yet.\n\nNo one was charged for a failed payment, and no one was charged twice. Shoppers can safely retry. Failed payments are not retried automatically, so you may want to ask affected shoppers to try again. You do not need to change anything in your integration.\n\nNext update by 11:30 UTC."
+  },
+  "decoysNote": "drops removes the current 6% failure rate (the problem is still ongoing), invented claims Apple Pay and Google Pay are not affected"
+}

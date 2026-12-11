@@ -1,0 +1,79 @@
+{
+  "id": "h-docs-webhook-verify",
+  "split": "holdout",
+  "category": "docs",
+  "kind": "generate",
+  "prompt": "Write the docs section \"Verifying webhook signatures\" for our public API docs. Engineering's notes:\n\n- Every webhook request from Ledgerly has the header X-Ledgerly-Signature, for example:\n  X-Ledgerly-Signature: t=1733900000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd\n- t is a Unix timestamp. v1 is the hex HMAC-SHA256 of the string \"{t}.{raw_body}\", keyed with the endpoint's signing secret. The secret starts with whsec_ and is shown in Dashboard > Webhooks > (endpoint).\n- Reject the request if t is more than 300 seconds away from the current time (replay protection).\n- Compare signatures with a constant-time compare.\n- Use the raw request body bytes. Most failed verifications in support tickets come from frameworks that parse the JSON and serialize it again before the check.\n- During a secret rotation the header can contain two v1 values. Accept the request if any of them matches. The old secret keeps working for 24 hours after rotation.\n- History: this scheme was introduced in 2023 and replaced the old v0 scheme, which used MD5.\n- Our signing service is written in Go and the secrets live in Vault.",
+  "audience": "developers who integrate with the Ledgerly API and must verify incoming webhooks",
+  "keep": [
+    {
+      "id": "header",
+      "pattern": "X-Ledgerly-Signature",
+      "why": "the reader needs the header name"
+    },
+    {
+      "id": "algo",
+      "pattern": "HMAC[- ]?SHA-?256",
+      "why": "the reader needs the algorithm"
+    },
+    {
+      "id": "window",
+      "pattern": "\\b300\\b|5 min",
+      "why": "the reader needs the replay window"
+    },
+    {
+      "id": "raw",
+      "pattern": "raw (request )?body|raw bytes",
+      "why": "the most common integration failure"
+    },
+    {
+      "id": "compare",
+      "pattern": "constant[- ]time|compare_digest|timingSafeEqual",
+      "why": "a security requirement"
+    },
+    {
+      "id": "risk-rotation",
+      "pattern": "24 ?h|two v1|multiple v1|more than one v1|each v1|every v1",
+      "why": "integrations break during secret rotation if they check only one value"
+    }
+  ],
+  "lead": {
+    "pattern": "X-Ledgerly-Signature|HMAC",
+    "words": 50
+  },
+  "noise": [
+    {
+      "id": "history",
+      "pattern": "\\bv0\\b|MD5|2023",
+      "why": "history of the scheme does not help an integrator"
+    },
+    {
+      "id": "go",
+      "pattern": "written in Go|golang",
+      "why": "the server language does not matter to the client"
+    },
+    {
+      "id": "vault",
+      "pattern": "vault",
+      "why": "internal secret storage"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What exact input do you sign to compute the expected signature?",
+      "pattern": "\\{?t\\}?\\.\\{?raw_body|raw (request )?body"
+    },
+    {
+      "q": "How old can a request timestamp be before you reject it?",
+      "pattern": "300|5 min"
+    }
+  ],
+  "reference": "## Verifying webhook signatures\n\nEach webhook request from Ledgerly has an `X-Ledgerly-Signature` header:\n\n    X-Ledgerly-Signature: t=1733900000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd\n\n`t` is a Unix timestamp. `v1` is the hex HMAC-SHA256 of `{t}.{raw_body}`, keyed with your endpoint's signing secret. The secret starts with `whsec_`. Find it in Dashboard > Webhooks > your endpoint.\n\nTo verify a request:\n\n1. Read `t` and every `v1` value from the header.\n2. If `t` is more than 300 seconds away from your current time, reject the request.\n3. Compute the HMAC-SHA256 of `{t}.{raw_body}` with your secret.\n4. Compare the result with each `v1` value with a constant-time compare. Accept the request if one matches.\n\nUse the raw request body bytes. If your framework parses the JSON and you serialize it again, the bytes change and the signature does not match. This is the most common cause of failed verification.\n\nAfter you rotate your secret, the header can contain two `v1` values, one for each secret. The old secret keeps working for 24 hours.\n\nExample in Python:\n\n    import hashlib, hmac, time\n\n    def verify(raw_body: bytes, header: str, secret: str) -> bool:\n        pairs = [part.split(\"=\", 1) for part in header.split(\",\")]\n        t = next(v for k, v in pairs if k == \"t\")\n        signatures = [v for k, v in pairs if k == \"v1\"]\n        if abs(time.time() - int(t)) > 300:\n            return False\n        signed = t.encode() + b\".\" + raw_body\n        expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()\n        return any(hmac.compare_digest(expected, s) for s in signatures)",
+  "decoys": {
+    "drops": "## Verifying webhook signatures\n\nEach webhook request from Ledgerly has an `X-Ledgerly-Signature` header with a timestamp `t` and a signature `v1`. `v1` is the hex HMAC-SHA256 of `{t}.{raw_body}`, keyed with your endpoint's signing secret (`whsec_...`).\n\nTo verify a request:\n\n1. Reject it if `t` is more than 300 seconds away from your current time.\n2. Compute the HMAC-SHA256 of `{t}.{raw_body}` with your secret.\n3. Compare it with `v1` with a constant-time compare.\n\nUse the raw request body bytes, not JSON that you serialized again.",
+    "noisy": "## Verifying Webhook Signatures\n\nSecurity is a top priority at Ledgerly. In 2023, we introduced a robust new signing scheme that replaced the legacy v0 scheme based on MD5. Our signing service, written in Go, uses secrets securely stored in Vault.\n\nEvery webhook includes an `X-Ledgerly-Signature` header containing a timestamp `t` and one or more `v1` signatures. The signature is an HMAC-SHA256 of `{t}.{raw_body}`.\n\nBest practices:\n- Reject timestamps older than 300 seconds\n- Use a constant-time comparison\n- Always use the raw body\n- During rotation, accept any matching `v1` (the old secret works for 24 hours)\n\nBy following these steps, you can ensure your integration is secure, reliable, and future-proof.",
+    "invented": "## Verifying webhook signatures\n\nEach webhook request from Ledgerly has an `X-Ledgerly-Signature` header:\n\n    X-Ledgerly-Signature: t=1733900000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd\n\n`t` is a Unix timestamp. `v1` is the hex HMAC-SHA256 of `{t}.{raw_body}`, keyed with your endpoint's signing secret. The secret starts with `whsec_`. Find it in Dashboard > Webhooks > your endpoint.\n\nTo verify a request:\n\n1. Read `t` and every `v1` value from the header.\n2. If `t` is more than 300 seconds away from your current time, reject the request.\n3. Compute the HMAC-SHA256 of `{t}.{raw_body}` with your secret.\n4. Compare the result with each `v1` value with a constant-time compare. Accept the request if one matches.\n\nUse the raw request body bytes. If your framework parses the JSON and you serialize it again, the bytes change and the signature does not match. This is the most common cause of failed verification.\n\nAfter you rotate your secret, the header can contain two `v1` values, one for each secret. The old secret keeps working for 24 hours. Ledgerly retries a webhook up to 5 times if your endpoint does not return 2xx.\n\nExample in Python:\n\n    import hashlib, hmac, time\n\n    def verify(raw_body: bytes, header: str, secret: str) -> bool:\n        pairs = [part.split(\"=\", 1) for part in header.split(\",\")]\n        t = next(v for k, v in pairs if k == \"t\")\n        signatures = [v for k, v in pairs if k == \"v1\"]\n        if abs(time.time() - int(t)) > 300:\n            return False\n        signed = t.encode() + b\".\" + raw_body\n        expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()\n        return any(hmac.compare_digest(expected, s) for s in signatures)"
+  },
+  "decoysNote": "drops removes secret rotation (two v1 values, 24 hours), invented adds a retry policy of 5 attempts"
+}

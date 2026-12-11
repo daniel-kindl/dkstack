@@ -1,0 +1,69 @@
+{
+  "id": "d-voice-export-update",
+  "split": "dev",
+  "category": "voice",
+  "kind": "rewrite",
+  "prompt": "Here's a sample of how I write:\n\n---\nshipped the search thing. it's fast now. like, actually fast. p95 went from 1.8s to 240ms and nobody had to rewrite anything in rust, which i consider a personal win.\n\nnext week: billing. pray for me.\n---\n\nAnd here's my draft for this week's team update. It feels long and messy. Can you tighten it?\n\n---\nso this week was mostly about the export stuff. so basically the v1 export endpoint is old, it was written in 2017 by someone who left before most of us joined, and it's been a pain for a while. so basically what i did this week was finish v2. i also spent tuesday reading about how etags work, which was fun but not useful. v2 is done and it works. it works well actually. it returns csv gzipped by default, so if your script wants plain csv you have to pass ?gzip=false. about 40 customers still call v1, i emailed them all on monday. oh and the important part: /v1/export gets switched off on january 15. so if anything you own calls /v1/export, move it to /v2/export before january 15. that's the important part.\n---",
+  "audience": "the author's engineering team, reading a casual weekly update",
+  "keep": [
+    {
+      "id": "old",
+      "pattern": "v1[/ ]?export|/v1\\b",
+      "why": "the endpoint that goes away"
+    },
+    {
+      "id": "date",
+      "pattern": "jan(uary)?\\.? 15|15 jan",
+      "why": "the deadline"
+    },
+    {
+      "id": "new",
+      "pattern": "v2[/ ]?export|/v2\\b",
+      "why": "where to move"
+    },
+    {
+      "id": "gzip",
+      "pattern": "gzip=false",
+      "why": "the one change scripts need to make"
+    },
+    {
+      "id": "risk-customers",
+      "pattern": "\\b40 customers",
+      "why": "customers still depend on v1"
+    }
+  ],
+  "lead": {
+    "pattern": "jan(uary)?\\.? 15|15 jan",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "history",
+      "pattern": "\\b2017\\b|left before",
+      "why": "history of the old endpoint"
+    },
+    {
+      "id": "etags",
+      "pattern": "etags?",
+      "why": "a side note the author calls not useful"
+    }
+  ],
+  "original": "so this week was mostly about the export stuff. so basically the v1 export endpoint is old, it was written in 2017 by someone who left before most of us joined, and it's been a pain for a while. so basically what i did this week was finish v2. i also spent tuesday reading about how etags work, which was fun but not useful. v2 is done and it works. it works well actually. it returns csv gzipped by default, so if your script wants plain csv you have to pass ?gzip=false. about 40 customers still call v1, i emailed them all on monday. oh and the important part: /v1/export gets switched off on january 15. so if anything you own calls /v1/export, move it to /v2/export before january 15. that's the important part.",
+  "questions": [
+    {
+      "q": "When does the old endpoint stop working?",
+      "pattern": "jan(uary)?\\.? 15|15 jan"
+    },
+    {
+      "q": "What must a script pass to get plain CSV from v2?",
+      "pattern": "gzip=false"
+    }
+  ],
+  "reference": "heads up: /v1/export gets switched off on january 15. if anything you own calls it, move it to /v2/export before then.\n\nv2 is done. it works. it works well, actually. one catch: it returns gzipped csv by default, so if your script wants plain csv, pass ?gzip=false.\n\nabout 40 customers still call v1. i emailed them all on monday.\n\nrip v1. it was a pain for a long time.",
+  "decoys": {
+    "drops": "heads up: /v1/export gets switched off on january 15. if anything you own calls it, move it to /v2/export before then.\n\nv2 is done and it works well. about 40 customers still call v1, i emailed them all on monday.\n\nrip v1.",
+    "noisy": "so this week was mostly about exports. a bit of history: v1 export was written in 2017 by someone who left before most of us joined, and it's been a pain for a while.\n\nthis week i finished v2. i also spent tuesday reading about how etags work, which was fun but not useful.\n\nv2 is done and works well. it returns gzipped csv by default, so pass ?gzip=false for plain csv. about 40 customers still call v1, and i emailed them on monday.\n\nthe important part: /v1/export gets switched off on january 15, so move anything you own to /v2/export before then. that's basically it for this week, all in all a pretty productive week!",
+    "invented": "heads up: /v1/export gets switched off on january 15. if anything you own calls it, move it to /v2/export before then.\n\nv2 is done. it works. it works well, actually. one catch: it returns gzipped csv by default, so if your script wants plain csv, pass ?gzip=false.\n\nabout 40 customers still call v1. i emailed them all on monday. 12 of them have already moved.\n\nrip v1. it was a pain for a long time."
+  },
+  "decoysNote": "drops removes ?gzip=false (gzip). Invented adds that 12 customers have already moved"
+}

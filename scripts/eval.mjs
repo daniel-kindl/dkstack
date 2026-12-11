@@ -173,7 +173,7 @@ export function buildPrompt(testCase) {
   return parts.join("\n\n");
 }
 
-function claudeArgs({ tools, model, budgetUsd }) {
+function claudeArgs({ tools, model, budgetUsd, system }) {
   const args = ["-p", "--disable-slash-commands", "--setting-sources", "project", "--no-session-persistence"];
   args.push("--output-format", "stream-json", "--verbose");
   // --tools sets the tools that exist. --allowedTools lets them run with no prompt.
@@ -181,6 +181,8 @@ function claudeArgs({ tools, model, budgetUsd }) {
   if (tools.includes("Edit") || tools.includes("Write")) args.push("--permission-mode", "acceptEdits");
   if (model) args.push("--model", model);
   if (budgetUsd) args.push("--max-budget-usd", String(budgetUsd));
+  // Text that the client always loads, such as AGENTS.md, goes in the system prompt.
+  if (system) args.push("--append-system-prompt", system);
   return args;
 }
 
@@ -241,12 +243,12 @@ function execute(bin, args, { cwd, env, input, timeoutMs }) {
 // Run the agent client in the workdir. The client gets no GitHub token and an
 // empty gh configuration, so it cannot act on a real repository with gh. It
 // also gets no variable that holds the repository path, such as INIT_CWD from npm.
-export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
+export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, system, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
   let bin;
   let args = [];
   if (client === "claude") {
     bin = env.EVAL_CLAUDE_BIN ?? "claude";
-    args = claudeArgs({ tools, model, budgetUsd });
+    args = claudeArgs({ tools, model, budgetUsd, system });
   } else if (client === "command") {
     if (!command) return { ok: false, notRun: true, error: "the command client needs --command" };
     bin = command;
