@@ -22,7 +22,7 @@ Mission 01 in `evals/EXPERIMENTS.md` found that the skill arms cost 1.7 to 2.2 t
 
 1. Keep the v3.1.0 text. Rejected: it costs more and no case shows that the removed text helps.
 2. Keep `SKILL.md` and remove only the references. Rejected: `SKILL.md` alone was still about 35000 tokens.
-3. Short contracts, the decision. Two independent reviews looked for removed authority, safety and evidence rules. Each rule that they found is back.
+3. Short contracts, the decision. Two independent reviews looked for removed authority, safety and evidence rules. The rules that they found are back, except the behaviors that Consequences lists.
 
 ## Consequences
 

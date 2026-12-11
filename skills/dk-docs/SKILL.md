@@ -26,6 +26,7 @@ When an audience is not affected, record a one-line reason. Do not force an edit
 - Do not change code to make the docs true. Report the difference.
 - Verify operator steps only in a safe, authorized test environment. Never test a destructive recovery in production.
 - Write the impact record to a pull request or an issue only with an explicit OK.
+- Give a dangerous example only when the reader needs it, and add a warning.
 - Do not show secrets. Use the `dk-plain` skill for the text.
 
 ## Report
