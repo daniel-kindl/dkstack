@@ -237,6 +237,12 @@ test("judgeResults scores preference, invention and comprehension, and summarize
   assert.equal(results.find((r) => r.arm === "none").judge.invented, 1);
   assert.equal(results.find((r) => r.arm === "none").judge.pref, undefined);
 
+  // A second pass fills only the missing verdicts.
+  rules.judge.pref.j1 = null;
+  let calls = 0;
+  await judgeResults({ results, tasks: [task], base: "none", judges: ["j1"], factJudge: "j1", reader: "r1", runner: async (o) => (calls++, judge(o)), seed: 3 });
+  assert.equal(calls, 1);
+  assert.equal(rules.judge.pref.j1, "win");
   const summary = summarize(results, [task], { base: "none", seed: 1, iters: 200 });
   const row = summary.rows.find((r) => r.arm === "rules" && r.model === "m1");
   assert.equal(row.n, 2);

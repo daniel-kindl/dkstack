@@ -263,7 +263,8 @@ export async function runBench({ tasks, arms, models, runs = 1, runner, concurre
   return results;
 }
 
-// Add result.judge to each text: pref (against the base, for each judge),
+// Add result.judge to each text. A verdict that is already there stays, so a
+// second pass fills only what a failed call left out. Each text gets: pref (against the base, for each judge),
 // invented (the number of unsupported claims) and comprehension (the part of
 // the questions that the reader answers correctly).
 export async function judgeResults({ results, tasks, base = "none", judges = [], factJudge, reader, runner, seed = 1, concurrency = 4 }) {
@@ -272,11 +273,11 @@ export async function judgeResults({ results, tasks, base = "none", judges = [],
   const jobs = [];
   for (const r of results.filter((x) => x.ok && byId[x.task])) {
     const task = byId[r.task];
-    r.judge = {};
+    r.judge ??= {};
     const b = results.find((x) => x.ok && x.task === r.task && x.model === r.model && x.run === r.run && x.arm === base);
     if (r.arm !== base && b) {
-      r.judge.pref = {};
-      for (const j of judges) {
+      r.judge.pref ??= {};
+      for (const j of judges.filter((x) => !r.judge.pref[x])) {
         const swap = rand() < 0.5;
         jobs.push(async () => {
           const out = await runner({ prompt: preferencePrompt(task, swap ? b.text : r.text, swap ? r.text : b.text), model: j });
@@ -285,7 +286,7 @@ export async function judgeResults({ results, tasks, base = "none", judges = [],
         });
       }
     }
-    if (factJudge) {
+    if (factJudge && typeof r.judge.invented !== "number") {
       jobs.push(async () => {
         const out = await runner({ prompt: inventionPrompt(task, r.text), model: factJudge });
         const list = out.ok ? parseList(out.answer) : null;
@@ -293,7 +294,7 @@ export async function judgeResults({ results, tasks, base = "none", judges = [],
         r.judge.unsupported = list;
       });
     }
-    if (reader) {
+    if (reader && typeof r.judge.comprehension !== "number") {
       jobs.push(async () => {
         const out = await runner({ prompt: readerPrompt(task, r.text), model: reader });
         const answers = out.ok ? parseAnswers(out.answer) : null;

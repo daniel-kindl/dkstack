@@ -81,5 +81,16 @@
     "system": [
       "arms/l1-120.md"
     ]
+  },
+  "dk-write3": {
+    "system": [
+      "arms/dk-write3/SKILL.md"
+    ]
+  },
+  "dk-write3-edit": {
+    "edit": "none",
+    "system": [
+      "arms/dk-write3/SKILL.md"
+    ]
   }
 }
