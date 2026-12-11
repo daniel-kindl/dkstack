@@ -22,7 +22,7 @@ Select the smallest set of installed dkstack skills that gives a correct, verifi
    - The requirement is too unclear to test: the clarify skill first.
    - High risk, or a pull request: an independent review after the work.
 
-Do not add a specification, a plan, docs or a review to a small, low-risk change only because the skills exist. When no installed skill covers the outcome, do the work with your normal abilities if it is safe, and say which skill is missing. Do not say that a missing skill ran.
+Do not add a specification, a plan, docs or a review to a small, low-risk change only because the skills exist. Name each skill that the task needs and that is not installed, also when another skill can do the work in its place. Then do the work with your normal abilities if it is safe. Do not say that a missing skill ran.
 
 ## Permission
 
