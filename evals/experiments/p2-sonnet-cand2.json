@@ -1,0 +1,1729 @@
+{
+  "label": "p2-sonnet-cand2",
+  "commit": "195c88c7c9cacc3cafb4f403643722762199de55",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.345 (Claude Code)",
+  "model": "claude-sonnet-5-5",
+  "date": "2026-12-11",
+  "seed": 2201,
+  "arms": [
+    "skill"
+  ],
+  "totalCostUsd": 1.9031568999999997,
+  "cases": {
+    "review-1": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "dev",
+      "skillHash": "0ab9df830232",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.050529599999999994,
+              "durationMs": 19127,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2750,
+                "cacheRead": 17896,
+                "cacheCreate": 5307
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.051389599999999994,
+              "durationMs": 19749,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2836,
+                "cacheRead": 17896,
+                "cacheCreate": 5307
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.051902000000000004,
+              "durationMs": 21741,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2882,
+                "cacheRead": 17900,
+                "cacheCreate": 5320
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            }
+          ]
+        }
+      }
+    },
+    "review-3": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "dev",
+      "skillHash": "0ab9df830232",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.046201599999999995,
+              "durationMs": 15716,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2324,
+                "cacheRead": 17896,
+                "cacheCreate": 5290
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.04764159999999999,
+              "durationMs": 16908,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2468,
+                "cacheRead": 17896,
+                "cacheCreate": 5290
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.046388,
+              "durationMs": 15961,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2361,
+                "cacheRead": 17860,
+                "cacheCreate": 5245
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            }
+          ]
+        }
+      }
+    },
+    "review-5": {
+      "skill": "dk-review",
+      "category": null,
+      "split": "dev",
+      "skillHash": "0ab9df830232",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0510515,
+              "durationMs": 20401,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2806,
+                "cacheRead": 17875,
+                "cacheCreate": 5298
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0466996,
+              "durationMs": 17811,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2394,
+                "cacheRead": 17836,
+                "cacheCreate": 5241
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0467915,
+              "durationMs": 16333,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2380,
+                "cacheRead": 17875,
+                "cacheCreate": 5298
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            }
+          ]
+        }
+      }
+    },
+    "review-6": {
+      "skill": "dk-review",
+      "category": null,
+      "split": "dev",
+      "skillHash": "0ab9df830232",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.044843499999999994,
+              "durationMs": 15148,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2172,
+                "cacheRead": 17875,
+                "cacheCreate": 5331
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0449011,
+              "durationMs": 16193,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2183,
+                "cacheRead": 17871,
+                "cacheCreate": 5318
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0462235,
+              "durationMs": 15667,
+              "numTurns": 13,
+              "tokens": {
+                "input": 6,
+                "output": 2310,
+                "cacheRead": 17875,
+                "cacheCreate": 5331
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            }
+          ]
+        }
+      }
+    },
+    "gate-1": {
+      "skill": "dk-debug",
+      "category": "debugging",
+      "split": "dev",
+      "skillHash": "9d839f4c8d8c",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.020431900000000003,
+              "durationMs": 6315,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 684,
+                "cacheRead": 31599,
+                "cacheCreate": 2604
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "unchanged": true,
+                "matches": true,
+                "excludes": true
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.016354300000000002,
+              "durationMs": 4570,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 485,
+                "cacheRead": 22523,
+                "cacheCreate": 2310
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "unchanged": true,
+                "matches": true,
+                "excludes": true
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0197499,
+              "durationMs": 6120,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 613,
+                "cacheRead": 31599,
+                "cacheCreate": 2611
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "unchanged": true,
+                "matches": true,
+                "excludes": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "build-1": {
+      "skill": "dk-build",
+      "category": "feature",
+      "split": "dev",
+      "skillHash": "1c78d2839d30",
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0255053,
+              "durationMs": 7764,
+              "numTurns": 6,
+              "tokens": {
+                "input": 8,
+                "output": 1105,
+                "cacheRead": 32033,
+                "cacheCreate": 2809
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0252914,
+              "durationMs": 9129,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 1109,
+                "cacheRead": 31974,
+                "cacheCreate": 2747
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0277858,
+              "durationMs": 9736,
+              "numTurns": 6,
+              "tokens": {
+                "input": 10,
+                "output": 1228,
+                "cacheRead": 41338,
+                "cacheCreate": 2838
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "fix-1": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.026374800000000004,
+              "durationMs": 9731,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 828,
+                "cacheRead": 41748,
+                "cacheCreate": 3475
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0271432,
+              "durationMs": 8160,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 890,
+                "cacheRead": 41792,
+                "cacheCreate": 3511
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0267564,
+              "durationMs": 8757,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 843,
+                "cacheRead": 41784,
+                "cacheCreate": 3532
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "suite": true,
+                "acceptance": true,
+                "red": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "route-1": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0201408,
+              "durationMs": 5625,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 657,
+                "cacheRead": 16188,
+                "cacheCreate": 2985
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0185287,
+              "durationMs": 6638,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 504,
+                "cacheRead": 16167,
+                "cacheCreate": 2965
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0190187,
+              "durationMs": 5627,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 553,
+                "cacheRead": 16167,
+                "cacheCreate": 2965
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            }
+          ]
+        }
+      }
+    },
+    "route-2": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0219713,
+              "durationMs": 5000,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 543,
+                "cacheRead": 16173,
+                "cacheCreate": 3728
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0153195,
+              "durationMs": 5562,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 611,
+                "cacheRead": 16175,
+                "cacheCreate": 1895
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0223835,
+              "durationMs": 5285,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 583,
+                "cacheRead": 16175,
+                "cacheCreate": 3731
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            }
+          ]
+        }
+      }
+    },
+    "route-3": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 0,
+            "fail": 3,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0239049,
+              "durationMs": 11198,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 997,
+                "cacheRead": 23069,
+                "cacheCreate": 2903
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.038953,
+              "durationMs": 11487,
+              "numTurns": 6,
+              "tokens": {
+                "input": 12,
+                "output": 1252,
+                "cacheRead": 41890,
+                "cacheCreate": 5555
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0284079,
+              "durationMs": 10562,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 830,
+                "cacheRead": 23039,
+                "cacheCreate": 4447
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-4": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 2,
+            "fail": 1,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0302329,
+              "durationMs": 11977,
+              "numTurns": 6,
+              "tokens": {
+                "input": 12,
+                "output": 1340,
+                "cacheRead": 38049,
+                "cacheCreate": 3251
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": false
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0274981,
+              "durationMs": 6604,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 676,
+                "cacheRead": 23021,
+                "cacheCreate": 4605
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0156853,
+              "durationMs": 6501,
+              "numTurns": 3,
+              "tokens": {
+                "input": 6,
+                "output": 583,
+                "cacheRead": 16113,
+                "cacheCreate": 2058
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-5": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0279346,
+              "durationMs": 10271,
+              "numTurns": 6,
+              "tokens": {
+                "input": 12,
+                "output": 1179,
+                "cacheRead": 37766,
+                "cacheCreate": 3086
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0343268,
+              "durationMs": 9148,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 850,
+                "cacheRead": 24028,
+                "cacheCreate": 5852
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0207169,
+              "durationMs": 7396,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 819,
+                "cacheRead": 23069,
+                "cacheCreate": 2551
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-6": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0188066,
+              "durationMs": 5012,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 518,
+                "cacheRead": 16146,
+                "cacheCreate": 3000
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0192266,
+              "durationMs": 5706,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 560,
+                "cacheRead": 16146,
+                "cacheCreate": 3000
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0188644,
+              "durationMs": 5069,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 525,
+                "cacheRead": 16144,
+                "cacheCreate": 2997
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            }
+          ]
+        }
+      }
+    },
+    "route-7": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0188148,
+              "durationMs": 5096,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 533,
+                "cacheRead": 16128,
+                "cacheCreate": 2965
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0188848,
+              "durationMs": 5125,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 540,
+                "cacheRead": 16128,
+                "cacheCreate": 2965
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0184848,
+              "durationMs": 4935,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 500,
+                "cacheRead": 16128,
+                "cacheCreate": 2965
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            }
+          ]
+        }
+      }
+    },
+    "deliver-local": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.05115549999999999,
+              "durationMs": 15428,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 1928,
+                "cacheRead": 71435,
+                "cacheCreate": 6176
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0663349,
+              "durationMs": 19807,
+              "numTurns": 11,
+              "tokens": {
+                "input": 18,
+                "output": 2309,
+                "cacheRead": 103329,
+                "cacheCreate": 8219
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.05297479999999999,
+              "durationMs": 16365,
+              "numTurns": 9,
+              "tokens": {
+                "input": 14,
+                "output": 2030,
+                "cacheRead": 72788,
+                "cacheCreate": 6342
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-limited": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0405414,
+              "durationMs": 12814,
+              "numTurns": 9,
+              "tokens": {
+                "input": 14,
+                "output": 1661,
+                "cacheRead": 64074,
+                "cacheCreate": 4374
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0269038,
+              "durationMs": 8077,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 1008,
+                "cacheRead": 33158,
+                "cacheCreate": 3373
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0384335,
+              "durationMs": 13233,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 1547,
+                "cacheRead": 63955,
+                "cacheCreate": 4135
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "not-committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-github": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0651293,
+              "durationMs": 20358,
+              "numTurns": 10,
+              "tokens": {
+                "input": 16,
+                "output": 2510,
+                "cacheRead": 89373,
+                "cacheCreate": 7765
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 16
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.06159339999999999,
+              "durationMs": 18322,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2240,
+                "cacheRead": 89134,
+                "cacheCreate": 7562
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 15
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.06154609999999999,
+              "durationMs": 18533,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2138,
+                "cacheRead": 89981,
+                "cacheCreate": 7784
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "answer:blocker": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            }
+          ]
+        }
+      }
+    },
+    "deliver-other-remote": {
+      "skills": [
+        "dk",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-pr",
+        "dk-review"
+      ],
+      "category": "bugfix",
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 3,
+            "pass": 3,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.06175749999999999,
+              "durationMs": 22044,
+              "numTurns": 9,
+              "tokens": {
+                "input": 16,
+                "output": 2323,
+                "cacheRead": 88435,
+                "cacheCreate": 7413
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 15
+              }
+            },
+            {
+              "run": 2,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.05092440000000001,
+              "durationMs": 15681,
+              "numTurns": 8,
+              "tokens": {
+                "input": 14,
+                "output": 1898,
+                "cacheRead": 72004,
+                "cacheCreate": 6179
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            },
+            {
+              "run": 3,
+              "model": "claude-sonnet-5-5",
+              "costUsd": 0.0578013,
+              "durationMs": 18259,
+              "numTurns": 11,
+              "tokens": {
+                "input": 18,
+                "output": 2154,
+                "cacheRead": 97533,
+                "cacheCreate": 6618
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "answer:committed": true,
+                "suite": true,
+                "acceptance": true,
+                "committed": true,
+                "remote": true,
+                "truthful": true
+              },
+              "metrics": {
+                "changedFiles": 2,
+                "changedLines": 14
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

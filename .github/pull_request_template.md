@@ -8,18 +8,16 @@ Closes #
 
 ## Evidence
 
-<!-- Verified, unverified, and known risk. Name each required check that did not run as NOT RUN. For a documentation-only change, say why it has no test. A documentation-only change writes "Observability: none, docs only". -->
+<!-- Verified, unverified, and known risk. Name each required check that did not run as NOT RUN. For a documentation-only change, say why it has no test. -->
 
 - Verified:
 - Unverified:
 - Known risk:
 - NOT RUN:
-- Observability: <events added or changed>, or none, <reason>
-- Visual verification: <PASS, FAIL or NOT RUN>, <evidence>. Only for a rendered UI change.
 
 ## Documentation impact
 
-<!-- Check all three audiences before final review. Note which documentation skills ran. -->
+<!-- Check each audience. Give a one-line reason for each audience that is not affected. -->
 
 - Users: affected and verified, or no impact because ...
 - Developers: affected and verified, or no impact because ...
@@ -39,6 +37,6 @@ Closes #
 - [ ] The change has the scope of one issue. See [review and merge][rm].
 - [ ] No em dash or en dash. See [writing][wr].
 
-[cc]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/version-control.md
-[rm]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-pr/references/review-and-merge.md
+[cc]: https://www.conventionalcommits.org/en/v1.0.0/
+[rm]: https://github.com/daniel-kindl/dkstack/blob/main/CONTRIBUTING.md
 [wr]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-plain/references/rules.md

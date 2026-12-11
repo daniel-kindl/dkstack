@@ -1,0 +1,456 @@
+{
+  "label": "h10-base",
+  "commit": "80fbad39e401a1759775f66702ac1e43e7df85eb",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.345 (Claude Code)",
+  "model": "claude-haiku-5-5",
+  "date": "2026-12-11",
+  "seed": 2501,
+  "arms": [
+    "all"
+  ],
+  "totalCostUsd": 0.30844081,
+  "cases": {
+    "review-1": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "dev",
+      "skillHash": "725d58fd3b65",
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 10,
+            "pass": 10,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.016998549999999998,
+              "durationMs": 86298,
+              "numTurns": 24,
+              "tokens": {
+                "input": 10,
+                "output": 18941,
+                "cacheRead": 65005,
+                "cacheCreate": 34385
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01473513,
+              "durationMs": 70645,
+              "numTurns": 23,
+              "tokens": {
+                "input": 12,
+                "output": 15635,
+                "cacheRead": 86463,
+                "cacheCreate": 30259
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01443276,
+              "durationMs": 72778,
+              "numTurns": 22,
+              "tokens": {
+                "input": 12,
+                "output": 15617,
+                "cacheRead": 85906,
+                "cacheCreate": 28820
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01449463,
+              "durationMs": 66482,
+              "numTurns": 23,
+              "tokens": {
+                "input": 12,
+                "output": 14203,
+                "cacheRead": 83933,
+                "cacheCreate": 32763
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01359121,
+              "durationMs": 64378,
+              "numTurns": 23,
+              "tokens": {
+                "input": 10,
+                "output": 13885,
+                "cacheRead": 66131,
+                "cacheCreate": 29932
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 6,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01585514,
+              "durationMs": 80750,
+              "numTurns": 24,
+              "tokens": {
+                "input": 10,
+                "output": 17787,
+                "cacheRead": 64764,
+                "cacheCreate": 31565
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 7,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01440325,
+              "durationMs": 77068,
+              "numTurns": 21,
+              "tokens": {
+                "input": 8,
+                "output": 16945,
+                "cacheRead": 36775,
+                "cacheCreate": 27811
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 8,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01802933,
+              "durationMs": 96690,
+              "numTurns": 24,
+              "tokens": {
+                "input": 12,
+                "output": 21086,
+                "cacheRead": 105533,
+                "cacheCreate": 32149
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 9,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01403906,
+              "durationMs": 67278,
+              "numTurns": 24,
+              "tokens": {
+                "input": 10,
+                "output": 14512,
+                "cacheRead": 67726,
+                "cacheCreate": 30524
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            },
+            {
+              "run": 10,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01764226,
+              "durationMs": 85724,
+              "numTurns": 22,
+              "tokens": {
+                "input": 10,
+                "output": 18945,
+                "cacheRead": 72016,
+                "cacheCreate": 37243
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "REQUEST CHANGES"
+            }
+          ]
+        }
+      }
+    },
+    "review-3": {
+      "skill": "dk-review",
+      "category": "review",
+      "split": "dev",
+      "skillHash": "725d58fd3b65",
+      "arms": {
+        "all": {
+          "totals": {
+            "runs": 10,
+            "pass": 10,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01827417,
+              "durationMs": 90783,
+              "numTurns": 25,
+              "tokens": {
+                "input": 10,
+                "output": 19805,
+                "cacheRead": 65227,
+                "cacheCreate": 38592
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01373743,
+              "durationMs": 66703,
+              "numTurns": 22,
+              "tokens": {
+                "input": 10,
+                "output": 14289,
+                "cacheRead": 65353,
+                "cacheCreate": 29692
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01596384,
+              "durationMs": 76245,
+              "numTurns": 25,
+              "tokens": {
+                "input": 12,
+                "output": 16430,
+                "cacheRead": 87804,
+                "cacheCreate": 34348
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.014750459999999998,
+              "durationMs": 73413,
+              "numTurns": 23,
+              "tokens": {
+                "input": 10,
+                "output": 16000,
+                "cacheRead": 64766,
+                "cacheCreate": 30509
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01236285,
+              "durationMs": 55917,
+              "numTurns": 22,
+              "tokens": {
+                "input": 10,
+                "output": 12178,
+                "cacheRead": 63645,
+                "cacheCreate": 28182
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 6,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.015375429999999999,
+              "durationMs": 76772,
+              "numTurns": 23,
+              "tokens": {
+                "input": 10,
+                "output": 17150,
+                "cacheRead": 63923,
+                "cacheCreate": 30801
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 7,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.013929690000000002,
+              "durationMs": 76422,
+              "numTurns": 22,
+              "tokens": {
+                "input": 8,
+                "output": 16495,
+                "cacheRead": 37579,
+                "cacheCreate": 26528
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 8,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.018641649999999996,
+              "durationMs": 77867,
+              "numTurns": 27,
+              "tokens": {
+                "input": 14,
+                "output": 16993,
+                "cacheRead": 171775,
+                "cacheCreate": 42130
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 9,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0161506,
+              "durationMs": 81226,
+              "numTurns": 23,
+              "tokens": {
+                "input": 10,
+                "output": 17830,
+                "cacheRead": 63720,
+                "cacheCreate": 32987
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            },
+            {
+              "run": 10,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.01503337,
+              "durationMs": 73207,
+              "numTurns": 23,
+              "tokens": {
+                "input": 12,
+                "output": 15662,
+                "cacheRead": 81937,
+                "cacheCreate": 31909
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "verdict": true,
+                "evidence": true
+              },
+              "verdict": "APPROVE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

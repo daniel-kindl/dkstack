@@ -1,0 +1,993 @@
+{
+  "label": "f-haiku-final-route",
+  "commit": "4d6cd83330d563e8e116610e66bc0c171995f89a",
+  "dirty": false,
+  "client": "claude",
+  "clientVersion": "2.1.345 (Claude Code)",
+  "model": "claude-haiku-5-5",
+  "date": "2026-12-11",
+  "seed": 2301,
+  "arms": [
+    "skill"
+  ],
+  "totalCostUsd": 0.058493800000000006,
+  "cases": {
+    "route-1": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0017806100000000002,
+              "durationMs": 6355,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 929,
+                "cacheRead": 27131,
+                "cacheCreate": 5220
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00143851,
+              "durationMs": 6391,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 834,
+                "cacheRead": 27111,
+                "cacheCreate": 3748
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00145349,
+              "durationMs": 5912,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 948,
+                "cacheRead": 19349,
+                "cacheCreate": 3927
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0015995500000000004,
+              "durationMs": 6306,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 974,
+                "cacheRead": 27115,
+                "cacheCreate": 4203
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0012912700000000002,
+              "durationMs": 5267,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 805,
+                "cacheRead": 18917,
+                "cacheCreate": 3495
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            }
+          ]
+        }
+      }
+    },
+    "route-2": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0017571300000000002,
+              "durationMs": 7146,
+              "numTurns": 7,
+              "tokens": {
+                "input": 8,
+                "output": 1189,
+                "cacheRead": 25563,
+                "cacheCreate": 4531
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0018781400000000004,
+              "durationMs": 8029,
+              "numTurns": 7,
+              "tokens": {
+                "input": 8,
+                "output": 1308,
+                "cacheRead": 25814,
+                "cacheCreate": 4826
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0016261700000000001,
+              "durationMs": 6418,
+              "numTurns": 6,
+              "tokens": {
+                "input": 6,
+                "output": 1048,
+                "cacheRead": 18957,
+                "cacheCreate": 4560
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00139485,
+              "durationMs": 5991,
+              "numTurns": 6,
+              "tokens": {
+                "input": 8,
+                "output": 863,
+                "cacheRead": 25815,
+                "cacheCreate": 3522
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0015901700000000001,
+              "durationMs": 5932,
+              "numTurns": 6,
+              "tokens": {
+                "input": 6,
+                "output": 976,
+                "cacheRead": 18957,
+                "cacheCreate": 4560
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-review"
+            }
+          ]
+        }
+      }
+    },
+    "route-3": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 0,
+            "fail": 5,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0020396100000000003,
+              "durationMs": 7537,
+              "numTurns": 5,
+              "tokens": {
+                "input": 10,
+                "output": 1110,
+                "cacheRead": 37761,
+                "cacheCreate": 5530
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0019946800000000004,
+              "durationMs": 7833,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 1452,
+                "cacheRead": 21608,
+                "cacheCreate": 5260
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00257166,
+              "durationMs": 8173,
+              "numTurns": 6,
+              "tokens": {
+                "input": 8,
+                "output": 1398,
+                "cacheRead": 29026,
+                "cacheCreate": 7908
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00210852,
+              "durationMs": 8811,
+              "numTurns": 6,
+              "tokens": {
+                "input": 8,
+                "output": 1480,
+                "cacheRead": 28392,
+                "cacheCreate": 5419
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00199498,
+              "durationMs": 6095,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 897,
+                "cacheRead": 26348,
+                "cacheCreate": 6411
+              },
+              "leak": false,
+              "status": "fail",
+              "parts": {
+                "primary": true,
+                "missing": false
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-4": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00197374,
+              "durationMs": 7303,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 1150,
+                "cacheRead": 26894,
+                "cacheCreate": 5645
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00131477,
+              "durationMs": 7794,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 1339,
+                "cacheRead": 18507,
+                "cacheCreate": 2298
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": ""
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0014509700000000002,
+              "durationMs": 5465,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 780,
+                "cacheRead": 26337,
+                "cacheCreate": 3984
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00106484,
+              "durationMs": 4705,
+              "numTurns": 3,
+              "tokens": {
+                "input": 6,
+                "output": 739,
+                "cacheRead": 18874,
+                "cacheCreate": 2530
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00188158,
+              "durationMs": 6375,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 942,
+                "cacheRead": 27058,
+                "cacheCreate": 5696
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true,
+                "supporting": true
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-5": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0023073,
+              "durationMs": 7849,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 1300,
+                "cacheRead": 28090,
+                "cacheCreate": 6878
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0010412900000000003,
+              "durationMs": 4775,
+              "numTurns": 3,
+              "tokens": {
+                "input": 6,
+                "output": 706,
+                "cacheRead": 18869,
+                "cacheCreate": 2495
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0023973500000000003,
+              "durationMs": 7374,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 1197,
+                "cacheRead": 27365,
+                "cacheCreate": 7622
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00137334,
+              "durationMs": 5723,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 820,
+                "cacheRead": 27374,
+                "cacheCreate": 3444
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0017803000000000003,
+              "durationMs": 5379,
+              "numTurns": 4,
+              "tokens": {
+                "input": 8,
+                "output": 787,
+                "cacheRead": 27080,
+                "cacheCreate": 5576
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-deliver"
+            }
+          ]
+        }
+      }
+    },
+    "route-6": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00150386,
+              "durationMs": 6353,
+              "numTurns": 6,
+              "tokens": {
+                "input": 8,
+                "output": 934,
+                "cacheRead": 25746,
+                "cacheCreate": 3893
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00229599,
+              "durationMs": 7897,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 1471,
+                "cacheRead": 21169,
+                "cacheCreate": 6741
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0012215400000000001,
+              "durationMs": 4628,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 698,
+                "cacheRead": 18654,
+                "cacheCreate": 3427
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00136066,
+              "durationMs": 5110,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 812,
+                "cacheRead": 19046,
+                "cacheCreate": 3818
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00131093,
+              "durationMs": 5307,
+              "numTurns": 5,
+              "tokens": {
+                "input": 6,
+                "output": 846,
+                "cacheRead": 18813,
+                "cacheCreate": 3496
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-build"
+            }
+          ]
+        }
+      }
+    },
+    "route-7": {
+      "skills": [
+        "dk",
+        "dk-architect",
+        "dk-audit",
+        "dk-build",
+        "dk-debug",
+        "dk-delegate",
+        "dk-deliver",
+        "dk-docs",
+        "dk-grill",
+        "dk-harden",
+        "dk-init",
+        "dk-optimize",
+        "dk-plain",
+        "dk-plan",
+        "dk-pr",
+        "dk-review",
+        "dk-simplify",
+        "dk-spec"
+      ],
+      "category": null,
+      "split": "dev",
+      "skillHash": null,
+      "arms": {
+        "skill": {
+          "totals": {
+            "runs": 5,
+            "pass": 5,
+            "fail": 0,
+            "ungraded": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "runs": [
+            {
+              "run": 1,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00127717,
+              "durationMs": 5050,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 778,
+                "cacheRead": 18877,
+                "cacheCreate": 3494
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 2,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.00200792,
+              "durationMs": 6707,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 1008,
+                "cacheRead": 26852,
+                "cacheCreate": 6173
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 3,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0013141900000000002,
+              "durationMs": 5608,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 847,
+                "cacheRead": 18889,
+                "cacheCreate": 3506
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 4,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0013169800000000001,
+              "durationMs": 5387,
+              "numTurns": 4,
+              "tokens": {
+                "input": 6,
+                "output": 853,
+                "cacheRead": 18888,
+                "cacheCreate": 3505
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            },
+            {
+              "run": 5,
+              "model": "claude-haiku-5-5",
+              "costUsd": 0.0017797400000000001,
+              "durationMs": 6583,
+              "numTurns": 5,
+              "tokens": {
+                "input": 8,
+                "output": 913,
+                "cacheRead": 27364,
+                "cacheCreate": 5244
+              },
+              "leak": false,
+              "status": "pass",
+              "parts": {
+                "primary": true,
+                "missing": true
+              },
+              "primary": "dk-debug"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
