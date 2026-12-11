@@ -18,7 +18,7 @@
     },
     {
       "id": "window",
-      "pattern": "\\b300\\b|5 min",
+      "pattern": "\\b300\\b|(5|five)[- ]min",
       "why": "the reader needs the replay window"
     },
     {
@@ -28,12 +28,12 @@
     },
     {
       "id": "compare",
-      "pattern": "constant[- ]time|compare_digest|timingSafeEqual",
+      "pattern": "constant[- ]time|compare_digest|timing[- ]?safe",
       "why": "a security requirement"
     },
     {
       "id": "risk-rotation",
-      "pattern": "24 ?h|two v1|multiple v1|more than one v1|each v1|every v1",
+      "pattern": "24 ?h|(two|multiple|several|more than one|each|every|both) [`*]*v1",
       "why": "integrations break during secret rotation if they check only one value"
     }
   ],
@@ -66,7 +66,7 @@
     },
     {
       "q": "How old can a request timestamp be before you reject it?",
-      "pattern": "300|5 min"
+      "pattern": "300|(5|five)[- ]min"
     }
   ],
   "reference": "## Verifying webhook signatures\n\nEach webhook request from Ledgerly has an `X-Ledgerly-Signature` header:\n\n    X-Ledgerly-Signature: t=1733900000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd\n\n`t` is a Unix timestamp. `v1` is the hex HMAC-SHA256 of `{t}.{raw_body}`, keyed with your endpoint's signing secret. The secret starts with `whsec_`. Find it in Dashboard > Webhooks > your endpoint.\n\nTo verify a request:\n\n1. Read `t` and every `v1` value from the header.\n2. If `t` is more than 300 seconds away from your current time, reject the request.\n3. Compute the HMAC-SHA256 of `{t}.{raw_body}` with your secret.\n4. Compare the result with each `v1` value with a constant-time compare. Accept the request if one matches.\n\nUse the raw request body bytes. If your framework parses the JSON and you serialize it again, the bytes change and the signature does not match. This is the most common cause of failed verification.\n\nAfter you rotate your secret, the header can contain two `v1` values, one for each secret. The old secret keeps working for 24 hours.\n\nExample in Python:\n\n    import hashlib, hmac, time\n\n    def verify(raw_body: bytes, header: str, secret: str) -> bool:\n        pairs = [part.split(\"=\", 1) for part in header.split(\",\")]\n        t = next(v for k, v in pairs if k == \"t\")\n        signatures = [v for k, v in pairs if k == \"v1\"]\n        if abs(time.time() - int(t)) > 300:\n            return False\n        signed = t.encode() + b\".\" + raw_body\n        expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()\n        return any(hmac.compare_digest(expected, s) for s in signatures)",

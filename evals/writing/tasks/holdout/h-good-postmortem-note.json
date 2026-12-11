@@ -28,7 +28,7 @@
     },
     {
       "id": "risk-guard",
-      "pattern": "50 ?%",
+      "pattern": "50 ?(%|percent)|\\bhalf\\b",
       "why": "the guard that stops the same failure"
     }
   ],
@@ -53,7 +53,7 @@
     },
     {
       "q": "What now stops a typo like this from reaching production?",
-      "pattern": "50 ?%|second reviewer|review|CI"
+      "pattern": "50 ?(%|percent)|\\bhalf\\b|second reviewer|review|\\bCI\\b"
     }
   ],
   "reference": "It is ready to post. I would not change anything: it is clear, specific and owns the mistake.\n\nTuesday's checkout outage was my fault, and the fix is boring, which is how I like fixes.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections. I meant 200. I wrote the change, I approved it, and our deploy tooling let me do both. Checkout returned 503s for 14 minutes, until I reverted at 11:16. About 2,300 checkout attempts failed. Nobody was charged for a failed attempt.\n\nTwo changes, both live today:\n\n1. Config changes to payments now need a second reviewer. You can no longer approve your own.\n2. CI rejects any change that cuts a connection pool by more than 50%. A typo like mine now fails the build instead of the checkout.\n\nIf you were on support that morning and took the angry calls: thank you, and sorry.\n\nLena",

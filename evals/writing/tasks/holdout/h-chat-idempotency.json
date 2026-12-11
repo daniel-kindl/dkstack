@@ -23,7 +23,7 @@
     },
     {
       "id": "risk-rebuild",
-      "pattern": "same key|new key|fresh key|reus\\w* (the |that )?key|store (it|the key) with",
+      "pattern": "same key|new key|fresh key|reus\\w* (the |that )?key|store (it|the key) with|key once|once[\\s\\S]{0,40}every retry",
       "why": "the trap: a key created inside the retry code fails the same way"
     }
   ],
@@ -47,11 +47,11 @@
   "questions": [
     {
       "q": "Why would hashing the body fail to catch the duplicate retries?",
-      "pattern": "client_sent_at|timestamp|time"
+      "pattern": "client_sent_at|timestamp|\\btime\\b"
     },
     {
       "q": "Where and when must the key be created?",
-      "pattern": "once|tap|before|app|client"
+      "pattern": "\\bonce\\b|\\btap|\\bbefore\\b|\\bapp\\b|\\bclient\\b"
     }
   ],
   "reference": "Use an idempotency key. A body hash cannot tell a retry from a new transfer, and in your setup it fails in both directions:\n\n- It misses real retries. Your retry code builds the request again, so client_sent_at changes and the hash changes. The double transfers still go through.\n- It blocks real transfers. A user who sends the same amount to the same person twice on purpose, for example to split rent, gets the second transfer rejected for 24 hours.\n\nAn idempotency key says exactly what you mean: \"this is the same action\". The app creates a random key (a UUID) once, when the user taps Send, and sends it in a header such as Idempotency-Key. Every retry of that tap sends the same key. The server stores the key with the result. When it sees the key again, it returns the stored result instead of making a new transfer.\n\nOne trap: because your retry code builds the request again from scratch, create the key before that step and store it with the pending transfer. If each retry generates a new key, you have the same bug as now.",

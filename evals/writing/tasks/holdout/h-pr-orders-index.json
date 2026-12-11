@@ -13,7 +13,7 @@
     },
     {
       "id": "gain",
-      "pattern": "85 ?ms",
+      "pattern": "85 ?(ms|millisecond)",
       "why": "the reason to merge"
     },
     {
@@ -33,7 +33,7 @@
     }
   ],
   "lead": {
-    "pattern": "85 ?ms",
+    "pattern": "85 ?(ms|millisecond)|p95|2\\.4 ?s",
     "words": 40
   },
   "noise": [

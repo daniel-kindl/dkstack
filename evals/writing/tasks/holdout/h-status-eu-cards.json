@@ -23,7 +23,7 @@
     },
     {
       "id": "charges",
-      "pattern": "twice|double|(not|never|no one|nobody)( was| been| were)? charged",
+      "pattern": "twice|double|(not|never|no one|nobody)( be| was| been| were)? charged",
       "why": "the main worry of shoppers and merchants"
     },
     {

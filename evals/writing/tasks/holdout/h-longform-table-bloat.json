@@ -13,7 +13,7 @@
     },
     {
       "id": "threshold",
-      "pattern": "20 ?%|0\\.2\\b",
+      "pattern": "20 ?(%|percent)|0\\.2\\b",
       "why": "why autovacuum runs too late"
     },
     {
@@ -23,7 +23,7 @@
     },
     {
       "id": "fix",
-      "pattern": "0\\.01|1 ?%",
+      "pattern": "0\\.01|\\b1 ?(%|percent)",
       "why": "the main config change"
     },
     {

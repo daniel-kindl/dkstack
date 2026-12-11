@@ -39,7 +39,7 @@
     },
     {
       "id": "cloud",
-      "pattern": "cloud cache|nx cloud|paid",
+      "pattern": "cloud cache|nx cloud|paid cloud",
       "why": "the author said this is not for the post"
     }
   ],

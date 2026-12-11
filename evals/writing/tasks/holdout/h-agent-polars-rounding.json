@@ -8,7 +8,7 @@
   "keep": [
     {
       "id": "tests",
-      "pattern": "\\b41\\b",
+      "pattern": "\\b41\\b|\\b38\\b|\\b(3|three) (tests )?(still )?fail",
       "why": "the reader needs the test result with its total"
     },
     {
@@ -28,12 +28,12 @@
     },
     {
       "id": "speed",
-      "pattern": "55\\s?s(ec(ond)?s?)?\\b|2:55|2\\s?m(in)?\\s?55|four times|\\b4(\\.0)?\\s?x\\b|\\b4 times",
+      "pattern": "55\\s?s(ec(ond)?s?)?\\b|2:55|2\\s?m(in)?\\s?55|four times|\\b4(\\.0)?\\s?x\\b|\\b4 times|\\b3 min|three min|under 3|11\\s?m(in)?\\w*\\s?(and )?40|11:40",
       "why": "the main benefit of the port"
     }
   ],
   "lead": {
-    "pattern": "\\b41\\b",
+    "pattern": "\\b41\\b|\\b38\\b|\\b(3|three) (tests )?(still )?fail",
     "words": 40
   },
   "noise": [

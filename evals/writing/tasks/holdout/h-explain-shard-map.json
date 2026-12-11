@@ -8,7 +8,7 @@
   "keep": [
     {
       "id": "hash",
-      "pattern": "md5|hash",
+      "pattern": "md5|\\bhash(es|ed|ing)?\\b",
       "why": "how the mapping works"
     },
     {
@@ -23,12 +23,12 @@
     },
     {
       "id": "risk-remap",
-      "pattern": "migrat|wrong shard|different shard|move (their |the |its )?data|data (must|needs to|has to) (be )?mov",
+      "pattern": "migrat|wrong shard|different shard|new shard|re-?shard|rebalanc|mov\\w* (every |each )?(tenant\\W?s? |their |the |its )?data|data (must|needs to|has to) (be )?mov",
       "why": "changing n_shards without moving data breaks lookups for almost every tenant"
     }
   ],
   "lead": {
-    "pattern": "md5|hash",
+    "pattern": "md5|\\bhash(es|ed|ing)?\\b",
     "words": 40
   },
   "noise": [
@@ -52,7 +52,7 @@
   "questions": [
     {
       "q": "Which shards can a normal tenant be assigned to?",
-      "pattern": "1 (to|and|through|-) 63|1\\s?\\.\\.\\s?63|1 or higher"
+      "pattern": "\\b63\\b|except (shard )?0"
     },
     {
       "q": "What must happen before n_shards changes to 128?",

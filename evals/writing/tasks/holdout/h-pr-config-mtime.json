@@ -18,7 +18,7 @@
     },
     {
       "id": "optout",
-      "pattern": "forever",
+      "pattern": "['\"`]forever|forever['\"`]",
       "why": "users who depend on the old behavior need the escape hatch"
     },
     {

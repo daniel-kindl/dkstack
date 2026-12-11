@@ -15,7 +15,8 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runAgent } from "./eval.mjs";
@@ -166,6 +167,8 @@ export function writerPrompt(task, draft) {
   if (draft === undefined) return task.prompt;
   return `${task.prompt}\n\n---\n\nA first draft of your answer follows. Edit it with the writing skill before the user sees it. Return only the final answer, with nothing before or after it.\n\n<draft>\n${draft}\n</draft>`;
 }
+
+export const NO_TOOLS = "You have no tools and no files in this task. Write your answer as text only.";
 
 const JSON_END = "End your answer with one fenced json block.";
 
@@ -328,6 +331,8 @@ function taskMeans(runs, key) {
   for (const r of runs) {
     const v = key === "words" ? r.metrics.words : key === "cost" ? r.costUsd : key === "duration" ? r.durationMs : key === "outputTokens" ? r.outputTokens : value(r, key);
     if (v === null || v === undefined) continue;
+    // A voice task must change its draft. Only a good-text task should stay the same.
+    if (key === "similarity" && r.category !== "good-text") continue;
     (per[r.task] ??= []).push(v);
   }
   return Object.fromEntries(Object.entries(per).map(([t, xs]) => [t, mean(xs)]));
@@ -457,7 +462,9 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
   }
   const bench = join(root, "evals/writing");
   const out = join(root, "dist/writing", opts.label ?? "");
-  const write = runner ?? ((o) => runAgent({ client: "claude", workdir: root, tools: [], ...o }));
+  // Each arm gets the same line about tools. With no tools and a repository
+  // folder, a model can write fake tool calls in place of the answer.
+  const write = runner ?? (async (o) => runAgent({ client: "claude", workdir: await mkdtemp(join(tmpdir(), "write-")), tools: [], ...o, system: [NO_TOOLS, o.system].filter(Boolean).join("\n\n") }));
   const allTasks = await loadTasks(join(bench, "tasks"));
   if (command === "check") {
     const tasks = allTasks.filter((t) => !opts.split || t.split === opts.split);
