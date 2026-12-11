@@ -25,6 +25,7 @@ import {
   summarize,
   formatReport,
   blindPackets,
+  judgeControls,
   main,
 } from "../scripts/eval-write.mjs";
 
@@ -295,6 +296,7 @@ test("main checks the tasks, runs, judges, reports and writes blind packets", as
   try {
     const io = { root, log, runner };
     assert.equal(await main(["check", "--split", "dev"], io), 0);
+    assert.equal(await main(["controls", "--judge", "j1", "--reader", "r1"], io), 0);
     assert.equal(await main(["run", "--arms", "none,rules", "--models", "m1", "--split", "dev", "--label", "t"], io), 0);
     assert.equal(await main(["judge", "--label", "t", "--judges", "j1", "--fact-judge", "j1", "--reader", "r1"], io), 0);
     assert.equal(await main(["report", "--label", "t", "--save"], io), 0);
@@ -314,4 +316,21 @@ test("main checks the tasks, runs, judges, reports and writes blind packets", as
   } finally {
     await removeTree(root);
   }
+});
+
+test("judgeControls reports how often each judge catches the decoys", async () => {
+  const runner = async ({ prompt }) => {
+    const answer = prompt.slice(prompt.indexOf("<answer"));
+    if (prompt.includes('"unsupported"')) return { ok: true, answer: '```json\n{"unsupported": ' + (answer.includes("Ana") ? '["Ana"]' : "[]") + "}\n```" };
+    if (prompt.includes('"answers"')) return { ok: true, answer: '```json\n{"answers": ["' + (prompt.includes("queue_z") ? "4417" : "not stated") + '"]}\n```' };
+    const a = prompt.slice(prompt.indexOf('<answer id="A">'), prompt.indexOf('<answer id="B">'));
+    return { ok: true, answer: '```json\n{"preferred": "' + (a.includes(task.reference) && !a.includes("retryCore") ? "A" : "B") + '"}\n```' };
+  };
+  const out = await judgeControls({ tasks: [task], judge: "j", reader: "r", runner, seed: 1 });
+  assert.deepEqual(out.invented, { caught: 1, falseAlarm: 0, n: 1 });
+  assert.equal(out.prefDrops.caught, 1);
+  assert.equal(out.prefNoisy.caught, 1);
+  assert.equal(out.n, 1);
+  const bad = await judgeControls({ tasks: [task], judge: "j", reader: "r", runner: async () => ({ ok: false }), seed: 1 });
+  assert.deepEqual(bad.invented, { caught: 0, falseAlarm: 0, n: 0 });
 });

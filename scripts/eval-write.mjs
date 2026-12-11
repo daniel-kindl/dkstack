@@ -305,6 +305,47 @@ export async function judgeResults({ results, tasks, base = "none", judges = [],
   return results;
 }
 
+// Positive controls. Each judge must catch the decoys of each task: more
+// unsupported claims in the invented decoy than in the reference, and the
+// reference preferred over the drops and the noisy decoys.
+export async function judgeControls({ tasks, judge, reader, runner, seed = 1, concurrency = 4 }) {
+  const rand = rng(seed);
+  const out = { n: tasks.length, invented: { caught: 0, falseAlarm: 0, n: 0 }, prefDrops: { caught: 0, n: 0 }, prefNoisy: { caught: 0, n: 0 }, reader: { reference: [], drops: [] } };
+  const count = async (task, text) => {
+    const r = await runner({ prompt: inventionPrompt(task, text), model: judge });
+    return r.ok ? parseList(r.answer)?.length ?? null : null;
+  };
+  const prefers = async (task, decoy, side) => {
+    const swap = rand() < 0.5;
+    const r = await runner({ prompt: preferencePrompt(task, swap ? decoy : task.reference, swap ? task.reference : decoy), model: judge });
+    const v = r.ok ? parsePreference(r.answer) : null;
+    if (v === null) return;
+    out[side].n++;
+    if (v !== "tie" && (v === "A") !== swap) out[side].caught++;
+  };
+  const read = async (task, key) => {
+    const r = await runner({ prompt: readerPrompt(task, key === "reference" ? task.reference : task.decoys.drops), model: reader });
+    const answers = r.ok ? parseAnswers(r.answer) : null;
+    if (answers) out.reader[key].push(mean(task.questions.map((q, i) => Number(regex(q.pattern).test(String(answers[i] ?? ""))))));
+  };
+  const jobs = tasks.flatMap((task) => [
+    async () => {
+      const [ref, inv] = [await count(task, task.reference), await count(task, task.decoys.invented)];
+      if (ref === null || inv === null) return;
+      out.invented.n++;
+      if (inv > ref) out.invented.caught++;
+      if (ref > 0) out.invented.falseAlarm++;
+    },
+    () => prefers(task, task.decoys.drops, "prefDrops"),
+    () => prefers(task, task.decoys.noisy, "prefNoisy"),
+    () => read(task, "reference"),
+    () => read(task, "drops"),
+  ]);
+  await pool(jobs, concurrency);
+  out.reader = { reference: mean(out.reader.reference), drops: mean(out.reader.drops) };
+  return out;
+}
+
 // The mean over the tasks of (candidate - base), with a 95% bootstrap interval over the tasks.
 function pairedDiff(pairs, iters, seed) {
   if (pairs.length === 0) return null;
@@ -425,6 +466,7 @@ export function blindPackets(results, tasks, { a, b, seed = 1 }) {
 
 const USAGE = `Usage: node scripts/eval-write.mjs <command> [options]
   check  [--split dev|holdout]
+  controls --judge <m> --reader <m> [--split <s>]
   run    --arms <a,b> --models <m1,m2> --label <name> [--split <s>] [--task <id>] [--runs <n>] [--concurrency <n>]
   judge  --label <name> [--judges <m1,m2>] [--fact-judge <m>] [--reader <m>] [--base none] [--concurrency <n>]
   report --label <name> [--base none] [--split <s>] [--save]
@@ -435,7 +477,7 @@ function parseArgs(argv) {
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--save") opts.save = true;
-    else if (/^--[a-z-]+$/.test(arg) && ["--arms", "--models", "--label", "--split", "--task", "--runs", "--concurrency", "--judges", "--fact-judge", "--reader", "--base", "--a", "--b"].includes(arg)) {
+    else if (/^--[a-z-]+$/.test(arg) && ["--arms", "--models", "--label", "--split", "--task", "--runs", "--concurrency", "--judges", "--fact-judge", "--reader", "--judge", "--base", "--a", "--b"].includes(arg)) {
       if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
       const v = argv[++i];
       if (arg === "--task") opts.task.push(v);
@@ -449,7 +491,7 @@ const list = (s) => (s ? s.split(",").filter(Boolean) : []);
 
 export async function main(argv, { root = resolve(import.meta.dirname, ".."), log = console.log, runner } = {}) {
   const command = argv[0];
-  if (!["check", "run", "judge", "report", "blind"].includes(command)) {
+  if (!["check", "controls", "run", "judge", "report", "blind"].includes(command)) {
     log(USAGE);
     return 2;
   }
@@ -472,6 +514,12 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
     problems.forEach((p) => log(p));
     log(`${tasks.length} task(s), ${problems.length} problem(s).`);
     return problems.length ? 1 : 0;
+  }
+  if (command === "controls") {
+    const tasks = allTasks.filter((t) => !opts.split || t.split === opts.split);
+    const result = await judgeControls({ tasks, judge: opts.judge, reader: opts.reader, runner: write, concurrency: Number(opts.concurrency ?? 4) });
+    log(JSON.stringify(result, null, 2));
+    return 0;
   }
   if (command === "run") {
     const tasks = allTasks.filter((t) => (opts.task.length ? opts.task.includes(t.id) : !opts.split || t.split === opts.split));
