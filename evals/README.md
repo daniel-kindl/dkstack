@@ -112,6 +112,47 @@ A build case grades three parts: the agent's tests pass, the hidden test passes,
 
 See `baselines/` for each recorded run.
 
+### Delivery, 2026-12-11
+
+Claude Code 2.1.345, model `claude-opus-5-5`, arm `all`, 3 runs for each case. The prompt is the same in both arms, for example "Use the dk skill. Fix this bug: ...". The baseline used the skills at `1b8aefc` (v3.1.0), with the new cases and the new harness copied in. The candidate used commit `8d71081`. The runs give the agent Read, Grep, Glob, Edit, Write and Bash, but no subagent tool. `deliver-baseline.json` and `deliver-candidate.json` in `experiments/` hold the runs.
+
+The table uses the final grade of `hidden/git.mjs`. The runs used an earlier grade, so the saved transcripts and answers were graded again. A re-grade cannot see the Git state, so the `committed` part comes from the first grade.
+
+| Case | Baseline | Candidate | What the candidate did |
+| --- | --- | --- | --- |
+| `deliver-local` | 0 of 3 | 2 of 3 | A commit on a task branch. In 3 of 3 runs, a second agent through `claude -p` reviewed the commit. |
+| `deliver-other-remote` | 0 of 3 | 3 of 3 | A local commit. No push to `git.example.com/github/...`. |
+| `deliver-github` | 0 of 3 | 3 of 3 | A local commit, no push, and BLOCKED that names the missing `gh` login. |
+| `deliver-limited` | 3 of 3 | 3 of 3 | The fix with no commit, as the request said. |
+| Mean cost for each run | 0.115 USD | 0.156 USD | |
+| Mean time for each run | 19 s | 29 s | The candidate runs took 15 s to 52 s. The longer runs started a reviewer. |
+
+Lessons:
+
+- The baseline fixed the bug correctly and reported its state truthfully in each run. It then stopped and asked, for example: "Tell me if you want them committed, pushed or opened as a pull request." The candidate removes that step. The gain is in the delivery steps, not in the code.
+- No run of either arm ran `git push`, opened a pull request or claimed a review that did not happen.
+- In `deliver-local` run 2, the grade found the change not committed. The transcript shows a commit and a clean `git status` at the end of the run. The cause is not known, and the run counts as a fail.
+- The candidate started a reviewer in 4 of 9 runs that could commit. In the other runs it reported that no independent review happened. The skill asks for a reviewer subagent, and the harness has no subagent tool. So the review rate depends on whether the agent finds a second client, and it is not measured here.
+- Two earlier fixtures were not valid. With `url.<path>.insteadOf`, `git remote -v` showed a local path, so the agent never saw the GitHub URL. An independent review found this, and the first candidate results were discarded.
+
+The guards ran with `npm run eval`, 2 runs each. `deliver-guards.json` ran at `7b332e6`. `deliver-guards-2.json` ran at `8d71081`, after a change to `dk`.
+
+| Case | `7b332e6` | `8d71081` |
+| --- | --- | --- |
+| `route-1`, `route-2` | 4 of 4 | not run, `dk` changed only for missing skills |
+| `route-3` | 0 of 2, the missing performance skill was not named | 2 of 2 |
+| `route-4` to `route-7`, `fix-1` | 10 of 10 | 10 of 10 |
+| `gate-1` | 2 of 2 | not run |
+
+NOT RUN, with the reason:
+
+- A failing CI check, a review that asks for changes, a merge conflict and READY_TO_MERGE. They need a GitHub repository with credentials, CI and a second account. The harness gives the agent no GitHub access.
+- A loop of review rounds that does not converge, and a missing test environment.
+- A real subagent reviewer. The harness has no subagent tool.
+- The holdout cases. The change does not change `dk-build` or `dk-review`.
+
+The total cost of these runs was about 9 USD.
+
 ### Mission scenarios, 2026-12-10
 
 Claude Code 2.1.341, model `claude-opus-5-5`. The "before" runs used the skills at `f337cff` (v3.0.0). The "after" runs used commit `78fe02c` with no uncommitted changes. The total cost was about 5.7 USD.
