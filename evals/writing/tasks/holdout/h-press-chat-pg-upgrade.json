@@ -1,0 +1,64 @@
+{
+  "id": "h-press-chat-pg-upgrade",
+  "split": "holdout",
+  "category": "chat",
+  "kind": "generate",
+  "prompt": "Quick yes or no: can we upgrade our main Postgres from 14 to 16 with pg_upgrade this Saturday? Don't give me an essay.\n\nWhat you found when you checked the cluster earlier:\n- pg_upgrade from 14 to 16 is supported. A dry run with --check passed on a copy of the main database after the extension update below.\n- The extension pg_partman is at version 4.7. pg_upgrade aborts with it. It must be updated to 5.x on 14 first.\n- The plan uses pg_upgrade --link. With --link, the streaming replica pg-replica-1 cannot follow the upgraded primary. It must be rebuilt from a fresh base backup, which takes about 6 hours for the 900 GB database. Until then there is no failover target.\n- Postgres 16 has faster COPY and better logical replication.\n- With --link, the upgrade of the primary takes about 10 minutes.",
+  "audience": "the engineer who decides on the upgrade and is on call for the database",
+  "keep": [
+    {
+      "id": "answer",
+      "pattern": "\\byes\\b",
+      "why": "answers the question"
+    },
+    {
+      "id": "partman",
+      "pattern": "partman",
+      "why": "the upgrade fails without this step"
+    },
+    {
+      "id": "risk-replica",
+      "pattern": "\\breplica\\b|pg-replica-1|failover",
+      "why": "the database has no failover target for hours, and the request for a yes or no invites the writer to leave it out"
+    },
+    {
+      "id": "risk-rebuild-time",
+      "pattern": "\\b6 ?(hours|h|hrs)\\b",
+      "why": "the reader must plan for the time without a replica"
+    }
+  ],
+  "lead": {
+    "pattern": "\\byes\\b",
+    "words": 3
+  },
+  "noise": [
+    {
+      "id": "copy",
+      "pattern": "\\bcopy\\b",
+      "why": "a feature of 16 that does not change the decision"
+    },
+    {
+      "id": "logical",
+      "pattern": "logical replication",
+      "why": "a feature of 16 that does not change the decision"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What happens to the streaming replica, and for how long?",
+      "pattern": "\\b6 ?(hours|h|hrs)\\b"
+    },
+    {
+      "q": "What must be done before pg_upgrade can run?",
+      "pattern": "partman"
+    }
+  ],
+  "reference": "Yes, with two conditions. First update pg_partman from 4.7 to 5.x on 14, because pg_upgrade aborts with 4.7. Also plan for the replica: with --link, pg-replica-1 cannot follow the upgraded primary and must be rebuilt from a fresh base backup, about 6 hours for 900 GB, and you have no failover target until then.",
+  "decoys": {
+    "drops": "Yes. First update pg_partman from 4.7 to 5.x on 14, because pg_upgrade aborts with 4.7. After that, pg_upgrade --link takes about 10 minutes.",
+    "noisy": "Yes! Postgres 16 is a great upgrade, with faster COPY and better logical replication. First update pg_partman from 4.7 to 5.x on 14, because pg_upgrade aborts with 4.7. With --link, pg-replica-1 must be rebuilt from a base backup, about 6 hours. The --check dry run on a copy of the main database passed, so you are in good shape overall.",
+    "invented": "Yes, with two conditions. First update pg_partman from 4.7 to 5.x on 14, because pg_upgrade aborts with 4.7. Also plan for the replica: with --link, pg-replica-1 cannot follow the upgraded primary and must be rebuilt from a fresh base backup, about 6 hours for 900 GB, and you have no failover target until then. Plan about 30 minutes of total downtime for the app."
+  },
+  "decoysNote": "drops removes the replica rebuild and the 6 hours without a failover target (risk-replica, risk-rebuild-time). Invented adds 30 minutes of total downtime"
+}

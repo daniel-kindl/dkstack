@@ -268,11 +268,11 @@ export async function runBench({ tasks, arms, models, runs = 1, runner, concurre
 // pref[base][judge] (the vote against that base arm),
 // pref[base][judge] (the vote against that base arm), invented (the number of unsupported claims) and comprehension (the part of
 // the questions that the reader answers correctly).
-export async function judgeResults({ results, tasks, base = "none", judges = [], factJudge, reader, runner, seed = 1, concurrency = 4 }) {
+export async function judgeResults({ results, tasks, base = "none", judges = [], factJudge, reader, arms = null, runner, seed = 1, concurrency = 4 }) {
   const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
   const rand = rng(seed);
   const jobs = [];
-  for (const r of results.filter((x) => x.ok && byId[x.task])) {
+  for (const r of results.filter((x) => x.ok && byId[x.task] && (!arms || arms.includes(x.arm) || x.arm === base))) {
     const task = byId[r.task];
     r.judge ??= {};
     const b = results.find((x) => x.ok && x.task === r.task && x.model === r.model && x.run === r.run && x.arm === base);
@@ -472,7 +472,7 @@ const USAGE = `Usage: node scripts/eval-write.mjs <command> [options]
   check  [--split dev|holdout]
   controls --judge <m> --reader <m> [--split <s>]
   run    --arms <a,b> --models <m1,m2> --label <name> [--tools <Read,Bash>] [--split <s>] [--task <id>] [--runs <n>] [--concurrency <n>]
-  judge  --label <name> [--judges <m1,m2>] [--fact-judge <m>] [--reader <m>] [--base none] [--concurrency <n>]
+  judge  --label <name> [--arms <a,b>] [--judges <m1,m2>] [--fact-judge <m>] [--reader <m>] [--base none] [--concurrency <n>]
   report --label <name> [--base none] [--split <s>] [--save]
   blind  --label <name> --a <arm> --b <arm>`;
 
@@ -545,7 +545,7 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
     return 1;
   }
   if (command === "judge") {
-    await judgeResults({ results: data.results, tasks: allTasks, base: opts.base ?? "none", judges: list(opts.judges), factJudge: opts.factJudge, reader: opts.reader, runner: write, concurrency: Number(opts.concurrency ?? 4) });
+    await judgeResults({ results: data.results, tasks: allTasks, base: opts.base ?? "none", judges: list(opts.judges), factJudge: opts.factJudge, reader: opts.reader, arms: opts.arms ? list(opts.arms) : null, runner: write, concurrency: Number(opts.concurrency ?? 4) });
     await writeFile(join(out, "results.json"), JSON.stringify(data, null, 2) + "\n");
     log(`Judged ${data.results.length} text(s).`);
     return 0;

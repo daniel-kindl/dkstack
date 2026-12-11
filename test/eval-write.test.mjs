@@ -243,6 +243,12 @@ test("judgeResults scores preference, invention and comprehension, and summarize
   await judgeResults({ results, tasks: [task], base: "none", judges: ["j1"], factJudge: "j1", reader: "r1", runner: async (o) => (calls++, judge(o)), seed: 3 });
   assert.equal(calls, 1);
   assert.equal(rules.judge.pref.none.j1, "win");
+  // An arm filter judges only the named arms.
+  const before = results.find((r) => r.arm === "edit").judge.pref.none.j1;
+  await judgeResults({ results, tasks: [task], base: "none", judges: ["j2"], arms: ["rules"], runner: judge, seed: 3 });
+  assert.equal(rules.judge.pref.none.j2, "win");
+  assert.equal(results.find((r) => r.arm === "edit").judge.pref.none.j2, undefined);
+  assert.equal(results.find((r) => r.arm === "edit").judge.pref.none.j1, before);
   // A second base keeps the verdicts of the first base.
   await judgeResults({ results, tasks: [task], base: "rules", judges: ["j1"], runner: judge, seed: 3 });
   assert.equal(rules.judge.pref.none.j1, "win");

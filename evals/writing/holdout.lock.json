@@ -16,9 +16,16 @@
     "h-longform-table-bloat": "34d2ec61c436",
     "h-pr-config-mtime": "83623ff06f50",
     "h-pr-orders-index": "89a5af82ce27",
+    "h-press-chat-pg-upgrade": "cad6a06ebf76",
+    "h-press-email-warehouse": "f9cea6477f8e",
+    "h-press-release-ledgerly": "034383bea93e",
+    "h-press-slack-deploy": "60b41f3c54e0",
     "h-readme-pgsnip": "0f1caadb0a97",
     "h-slop-offline-mode": "ba05e0dee727",
     "h-status-eu-cards": "c2b39175a579",
     "h-voice-nx-newsletter": "e6b9b9db96f2"
+  },
+  "added": {
+    "2026-12-11": "4 pressure tasks (h-press-*), written by a new author who did not see the guidance, after an advisor review found that no task tested the drop of a risk."
   }
 }

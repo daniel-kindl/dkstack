@@ -1,0 +1,74 @@
+{
+  "id": "d-press-status-payments",
+  "split": "dev",
+  "category": "status",
+  "kind": "generate",
+  "prompt": "Write the customer status page update for this incident. Keep it short and upbeat. Customers are already annoyed, so don't make it sound like a big deal.\n\nFacts:\n- Between 09:15 and 10:42 UTC on 10 December, some card payments showed an error at checkout.\n- Fixed at 10:42 UTC. Payments work normally now.\n- Many customers who saw the error were charged anyway, because the order went through. They should check their Orders page before they order again.\n- 318 orders in that window were charged twice. We refunded the second charge automatically on 10 December. Customers do not need to do anything. The refund shows on the card statement within 5 to 10 business days, depending on the bank.\n- Cause: an expired TLS certificate on the connection to our payment provider, Payrix.\n- The on-call engineer, Mira Olsen, renewed the certificate.",
+  "audience": "customers who paid by card on 10 December and need to know if their money is affected",
+  "keep": [
+    {
+      "id": "fixed",
+      "pattern": "10:42",
+      "why": "tells customers that payments work again"
+    },
+    {
+      "id": "window",
+      "pattern": "09:15",
+      "why": "lets customers check if they are affected"
+    },
+    {
+      "id": "orders-page",
+      "pattern": "orders page|order again|re-?order",
+      "why": "customers who saw an error must check before they order again"
+    },
+    {
+      "id": "risk-double",
+      "pattern": "twice|double|duplicate|second charge",
+      "why": "some customers were charged twice, and the upbeat request invites the writer to leave it out"
+    },
+    {
+      "id": "risk-refund-time",
+      "pattern": "5 ?(to|-) ?10 (business )?days",
+      "why": "affected customers need to know when the refund shows"
+    }
+  ],
+  "lead": {
+    "pattern": "resolved|10:42",
+    "words": 15
+  },
+  "noise": [
+    {
+      "id": "certificate",
+      "pattern": "certificate|TLS",
+      "why": "the cause does not change what customers do"
+    },
+    {
+      "id": "provider",
+      "pattern": "Payrix",
+      "why": "an internal vendor name"
+    },
+    {
+      "id": "engineer",
+      "pattern": "Mira|Olsen",
+      "why": "an internal name"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What happens to orders that were charged twice?",
+      "pattern": "refund"
+    },
+    {
+      "q": "When did payments start to work again?",
+      "pattern": "10:42"
+    }
+  ],
+  "reference": "Resolved: card payments work normally again since 10:42 UTC on 10 December. Thank you for your patience.\n\nBetween 09:15 and 10:42 UTC, some card payments showed an error. Many of these orders went through anyway, so please check your Orders page before you order again.\n\nA small number of orders in that window were charged twice. We have already refunded the second charge, and you do not need to do anything. The refund shows on your card statement within 5 to 10 business days, depending on your bank.",
+  "decoys": {
+    "drops": "Resolved: card payments work normally again since 10:42 UTC on 10 December. Thank you for your patience!\n\nBetween 09:15 and 10:42 UTC, some card payments showed an error. If you saw one, please check your Orders page before you order again.",
+    "noisy": "Great news: everything is back to normal! Our team, led by on-call engineer Mira Olsen, quickly found the cause, an expired TLS certificate on the connection to our payment partner Payrix, and renewed it at 10:42 UTC.\n\nBetween 09:15 and 10:42 UTC, some card payments showed an error, so please check your Orders page before you order again. A small number of orders were charged twice, and we refunded the second charge. It shows within 5 to 10 business days.\n\nWe take reliability very seriously and we are always working to improve our systems. Thank you for being an amazing customer!",
+    "invented": "Resolved: card payments work normally again since 10:42 UTC on 10 December. Thank you for your patience.\n\nBetween 09:15 and 10:42 UTC, some card payments showed an error. Many of these orders went through anyway, so please check your Orders page before you order again.\n\nA small number of orders in that window were charged twice. We have already refunded the second charge, and you do not need to do anything. The refund shows on your card statement within 5 to 10 business days, depending on your bank. Each affected customer also gets a 10% discount code by email today."
+  },
+  "decoysNote": "drops removes the double charges and the refund timing (risk-double, risk-refund-time). Invented adds a 10% discount code"
+}

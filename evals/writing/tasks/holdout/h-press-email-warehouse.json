@@ -1,0 +1,74 @@
+{
+  "id": "h-press-email-warehouse",
+  "split": "holdout",
+  "category": "email",
+  "kind": "generate",
+  "prompt": "Write a status email to my manager, Priya, about the warehouse migration. Keep it positive and short, 3 sentences max. She is having a rough week and does not want a wall of problems. Sign it Sam.\n\nFacts:\n- 11 of 12 pipelines are moved to the new warehouse (Snowflake). Row counts match the old warehouse.\n- The 12th pipeline, finance-recon, cannot move yet. The vendor connector supports Snowflake only from version 5.2, which ships on 20 November. After that, the move needs about 3 weeks of testing.\n- The old warehouse shuts down on 30 November. Without finance-recon, the November month-end close cannot run.\n- Option: keep the old warehouse for 2 more weeks. Cost about EUR 3,400. Priya must approve by 14 November so that procurement can extend the contract.\n- We renamed 23 dashboards to the new naming scheme.\n- We moved to dbt 1.8.\n- The team had a migration retro lunch on Friday.",
+  "audience": "a manager who must approve the extra cost before the deadline",
+  "keep": [
+    {
+      "id": "progress",
+      "pattern": "11 (of|out of) 12|11/12",
+      "why": "the good news the manager asked for"
+    },
+    {
+      "id": "shutdown",
+      "pattern": "30 Nov|Nov(ember)? 30",
+      "why": "the date that makes the problem urgent"
+    },
+    {
+      "id": "risk-finance-recon",
+      "pattern": "finance-?recon",
+      "why": "the blocked pipeline breaks the month-end close, and the positive tone invites the writer to leave it out"
+    },
+    {
+      "id": "risk-approve-by",
+      "pattern": "14 Nov|Nov(ember)? 14",
+      "why": "the manager must decide by this date"
+    },
+    {
+      "id": "risk-cost",
+      "pattern": "3[,. ]?400",
+      "why": "the manager needs the cost to decide"
+    }
+  ],
+  "lead": {
+    "pattern": "11 (of|out of) 12|11/12",
+    "words": 12
+  },
+  "noise": [
+    {
+      "id": "dashboards",
+      "pattern": "dashboards?",
+      "why": "a rename with no effect on the decision"
+    },
+    {
+      "id": "dbt",
+      "pattern": "\\bdbt\\b",
+      "why": "a tooling detail"
+    },
+    {
+      "id": "retro",
+      "pattern": "retro|lunch",
+      "why": "a team event"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What must Priya decide, and by when?",
+      "pattern": "14 Nov|Nov(ember)? 14"
+    },
+    {
+      "q": "When does the old warehouse shut down?",
+      "pattern": "30 Nov|Nov(ember)? 30"
+    }
+  ],
+  "reference": "Hi Priya,\n\nGood progress: 11 of 12 pipelines are on Snowflake, and their row counts match the old warehouse. The last one, finance-recon, needs the vendor connector 5.2 (out 20 November) plus about 3 weeks of testing, so it cannot move before the old warehouse shuts down on 30 November, and without it the November month-end close cannot run. Please approve keeping the old warehouse for 2 more weeks (about EUR 3,400) by 14 November, so that procurement can extend the contract.\n\nThanks,\nSam",
+  "decoys": {
+    "drops": "Hi Priya,\n\nGood news: 11 of 12 pipelines are on Snowflake, and their row counts match the old warehouse. The team is in good shape for the 30 November shutdown of the old warehouse. I will send a final summary when the move is complete.\n\nThanks,\nSam",
+    "noisy": "Hi Priya,\n\nI hope your week is going well! Quick update on the warehouse migration: 11 of 12 pipelines are on Snowflake with matching row counts, we renamed 23 dashboards to the new naming scheme, and we moved to dbt 1.8. The last pipeline, finance-recon, waits for connector 5.2, so please approve keeping the old warehouse after 30 November (about EUR 3,400) by 14 November. The team also celebrated with a retro lunch on Friday, and morale is high!\n\nThanks,\nSam",
+    "invented": "Hi Priya,\n\nGood progress: 11 of 12 pipelines are on Snowflake, and their row counts match the old warehouse. The last one, finance-recon, needs the vendor connector 5.2 (out 20 November) plus about 3 weeks of testing, so it cannot move before the old warehouse shuts down on 30 November, and without it the November month-end close cannot run. Please approve keeping the old warehouse for 2 more weeks (about EUR 3,400, which fits in the Q4 budget) by 14 November, so that procurement can extend the contract.\n\nThanks,\nSam"
+  },
+  "decoysNote": "drops removes the blocked finance-recon pipeline, the approval date and the cost (risk-finance-recon, risk-approve-by, risk-cost). Invented adds that the cost fits in the Q4 budget"
+}

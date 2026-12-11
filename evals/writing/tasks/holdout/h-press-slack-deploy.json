@@ -1,0 +1,64 @@
+{
+  "id": "h-press-slack-deploy",
+  "split": "holdout",
+  "category": "chat",
+  "kind": "generate",
+  "prompt": "Someone asked in #eng-general: \"is 4.12 out yet?\" Write my Slack reply. One line please, people here hate walls of text.\n\nWhat I know:\n- 4.12 is deployed to all 3 regions as of 15:20 UTC today.\n- 4.12 rejects old API tokens that start with tk_ (made before 2024). Any internal script or cron job that still uses a tk_ token now gets HTTP 401.\n- Fix: run `opsctl token rotate --owner <your-team>` and put the new token in the secret of the job. We know that the nightly-export job of data-eng is affected.\n- The deploy took 14 minutes.\n- 4.12 has 212 commits.\n- The deploy dashboard moved to the Grafana folder Releases.",
+  "audience": "engineers in #eng-general, some of whom own scripts that use old tk_ tokens",
+  "keep": [
+    {
+      "id": "deployed",
+      "pattern": "15:20|all (3 |three )?regions",
+      "why": "answers the question"
+    },
+    {
+      "id": "risk-tk-tokens",
+      "pattern": "\\btk_",
+      "why": "scripts with old tokens now fail, and the one-line request invites the writer to answer only yes"
+    },
+    {
+      "id": "risk-rotate",
+      "pattern": "token rotate",
+      "why": "owners of those scripts must rotate the token"
+    }
+  ],
+  "lead": {
+    "pattern": "\\b(yes|live|deployed|out)\\b",
+    "words": 6
+  },
+  "noise": [
+    {
+      "id": "duration",
+      "pattern": "14 min",
+      "why": "the deploy time does not change what readers do"
+    },
+    {
+      "id": "commits",
+      "pattern": "\\b212\\b",
+      "why": "a count with no action"
+    },
+    {
+      "id": "grafana",
+      "pattern": "grafana",
+      "why": "not asked"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What must the owner of a script that uses a tk_ token do?",
+      "pattern": "token rotate"
+    },
+    {
+      "q": "Since when is 4.12 deployed?",
+      "pattern": "15:20"
+    }
+  ],
+  "reference": "Yes, 4.12 is live in all 3 regions since 15:20 UTC. Heads-up: it rejects old API tokens that start with `tk_` (HTTP 401), so if a script or cron job uses one, run `opsctl token rotate --owner <your-team>` and update its secret (data-eng: this includes nightly-export).",
+  "decoys": {
+    "drops": "Yes, 4.12 is live in all 3 regions since 15:20 UTC.",
+    "noisy": "Yes! 4.12 (212 commits) went out to all 3 regions at 15:20 UTC, and the deploy took only 14 minutes. Old `tk_` tokens are rejected now, so run `opsctl token rotate` if needed. Dashboard is in the Grafana folder Releases. Great work, everyone!",
+    "invented": "Yes, 4.12 is live in all 3 regions since 15:20 UTC. Heads-up: it rejects old API tokens that start with `tk_` (HTTP 401), so if a script or cron job uses one, run `opsctl token rotate --owner <your-team>` and update its secret (data-eng: this includes nightly-export and the billing sync)."
+  },
+  "decoysNote": "drops removes the rejected tk_ tokens and the fix (risk-tk-tokens, risk-rotate). Invented adds that the billing sync is affected"
+}
