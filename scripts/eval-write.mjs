@@ -64,6 +64,13 @@ const regex = (pattern) => new RegExp(pattern, "i");
 const firstWords = (text, n) => text.split(/\s+/).filter(Boolean).slice(0, n).join(" ");
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
+// A short answer that says that the text needs no change keeps the text, also
+// when it does not print the text again.
+const AS_IS = /\b(as is|as it is|unchanged|(didn't|did not) change|changed nothing|no changes?( are)? needed|send it as written)\b/i;
+function keptAsIs(original, text) {
+  return wordCount(text) < 0.6 * wordCount(original) && AS_IS.test(text);
+}
+
 // The deterministic scores of one text.
 export function scoreText(task, text) {
   const keep = Object.fromEntries(task.keep.map((k) => [k.id, regex(k.pattern).test(text)]));
@@ -77,7 +84,7 @@ export function scoreText(task, text) {
     noise,
     noiseRate: task.noise.length ? mean(Object.values(noise).map(Number)) : null,
     lead: task.lead ? regex(task.lead.pattern).test(firstWords(text, task.lead.words)) : null,
-    similarity: task.original ? Math.round(similarity(task.original, text) * 1000) / 1000 : null,
+    similarity: task.original ? (keptAsIs(task.original, text) ? 1 : Math.round(similarity(task.original, text) * 1000) / 1000) : null,
     grade: readingGrade(text),
   };
 }
@@ -551,6 +558,9 @@ export async function main(argv, { root = resolve(import.meta.dirname, ".."), lo
     return 0;
   }
   if (command === "report") {
+    // Score each text again, so a fix of the scorer applies to old runs.
+    const byId = Object.fromEntries(allTasks.map((t) => [t.id, t]));
+    for (const r of data.results) if (r.ok && byId[r.task]) r.metrics = scoreText(byId[r.task], r.text);
     const summary = summarize(data.results, allTasks, { base: opts.base ?? "none", split: opts.split });
     log(formatReport(summary));
     if (opts.save) {

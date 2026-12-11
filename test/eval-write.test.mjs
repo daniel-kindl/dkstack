@@ -90,6 +90,12 @@ test("scoreText checks the keep, risk, noise and lead patterns", () => {
   assert.equal(plain.noiseRate, null);
   assert.equal(plain.lead, null);
   assert.equal(plain.similarity, 1);
+  // A short verdict that the text needs no change counts as no change.
+  const original = "word ".repeat(60) + "Fixes PAY-4417.";
+  const asIs = scoreText({ ...task, original }, "It is already clear, so send it as is. Fixes PAY-4417.");
+  assert.equal(asIs.similarity, 1);
+  const rewrite = scoreText({ ...task, original }, "A new and different text that changes the note. Fixes PAY-4417.");
+  assert.ok(rewrite.similarity < 0.5);
 });
 
 test("checkTask accepts a valid task and names each problem of a broken one", () => {
