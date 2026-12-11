@@ -15,7 +15,7 @@ The goal is better decisions, not more questions.
 4. Ask in rounds. Start each round with "Settled so far" in about two lines. Ask the questions with the largest effect first.
 5. For an important decision, give a recommended answer with its reason and trade-off, and a credible alternative.
 6. Wait for the answers. Check each answer against earlier decisions, and report a conflict.
-7. Stop when the important choices are clear enough to continue.
+7. Stop when the important choices are clear enough to continue. Ask the person to confirm the summary before you continue.
 
 ## Rules
 

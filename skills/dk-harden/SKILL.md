@@ -25,6 +25,7 @@ description: "Use when you make software more secure, reliable or resilient, or 
 2. Make the smallest change that removes the root cause. Do not add layers of the same defense.
 3. Keep the intended behavior for valid input and the interfaces. Look for restrictions that you add by accident.
 4. Run the new tests and the checks of the changed components.
+5. If the change causes a failure, fix the change or revert it.
 
 ## Report
 

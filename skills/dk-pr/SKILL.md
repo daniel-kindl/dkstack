@@ -29,6 +29,7 @@ Keep each section as short as the change allows. Remove an empty section. A pull
 
 - Summary: what changed, why, and who is affected. Name the places that need the most attention.
 - Evidence: the tests that prove the behavior, and the real state of each check: passed, failed, pending or NOT RUN. Keep verified, unverified and known risks apart. Verified means that you ran the check or read its result for this change. Never say that a check passed when it did not run. Do not invent a state.
+- For a rendered UI change, add a line to Evidence: `Visual verification: <PASS, FAIL or NOT RUN>, <evidence>`.
 - Docs: the affected docs, or one line on why none change.
 - Risk and rollback: for a low risk, one sentence and how to undo it. For a higher risk, the blast radius, compatibility, migration and rollback.
 - References: the issue links, for example `Closes #12`.

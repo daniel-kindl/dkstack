@@ -10,7 +10,8 @@ Assess an existing system, not one change. An audit gives no approval verdict.
 ## Rules
 
 - Read-only. Do not fix code, commit, push or open a pull request. Create an issue only when the person asks.
-- You can run checks that change nothing, for example tests or a dependency report. Ask before an expensive or invasive scan.
+- You can run checks that change nothing, for example tests or a dependency report. Ask before an expensive or invasive scan, or a change to the environment.
+- A finding from a subagent is a claim. Check each P0 to P2 finding at its source before you report it.
 - Keep what you saw apart from what you deduce. Never say that a check passed when it did not run.
 
 ## Steps

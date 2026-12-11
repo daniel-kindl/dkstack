@@ -20,7 +20,7 @@ A request for delivery is the person naming this skill, asking to deliver or shi
 
 These stay forbidden:
 
-- Merge the pull request, or enable auto-merge.
+- Merge the pull request, enable auto-merge, or add it to a merge queue.
 - Push to the default branch or a protected branch. Push in local delivery.
 - Force-push, or rebase a pushed branch.
 - Bypass or change protection, a ruleset or settings. Close a pull request, delete a branch, release, deploy or delete data.
@@ -48,11 +48,11 @@ Parse the host from the URL. A URL such as `https://git.example.com/github/app.g
 
 1. If the cause of a failure is not known, find it first.
 2. Start with a failing test for testable behavior. For a fix, see the test fail before the fix and pass after it.
-3. Make the smallest correct change. For runtime or UI behavior, run the application and look at the result.
+3. Make the smallest correct change. For runtime or UI behavior, run the application and look at the result. Green mocked tests are not sufficient.
 4. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full project checks.
 5. Commit with the conventions of the project, or a conventional commit title.
 
-Claim only what you saw in this session. Never weaken, skip or disable a check. Write NOT RUN, with the reason, for each check that did not run.
+A temporary proof, such as a script, cannot replace a regression test. Claim only what you saw in this session. Never weaken, skip or disable a check. Write NOT RUN, with the reason, for each check that did not run.
 
 ## 3. Independent review
 
@@ -63,7 +63,7 @@ If no other agent can review, do a self-review with the `dk-review` steps. Then 
 1. Check each P0 to P2 finding against the code. Fix the real ones, prove the fix and commit.
 2. For a disputed finding, give your evidence to the next reviewer. Do not dismiss it alone.
 3. Get a review of the new head, with the earlier findings. An approval covers only the head SHA that the reviewer read.
-4. Stop after 3 rounds, or 5 for high risk. Stop when a finding stays open for two rounds with no new evidence.
+4. Stop after 3 rounds, or 5 for high risk. Stop when a finding stays open for two rounds with no new evidence. The end of the budget is not an approval.
 5. Fix a P3 finding only when it is small and in scope.
 
 Do not grow the change to satisfy a reviewer.

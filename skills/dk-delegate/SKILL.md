@@ -31,11 +31,11 @@ Use the lowest effort that does the job well. Escalate to a larger tier only whe
 
 ## The brief
 
-A subagent does not see your context. Give it the goal and the inputs, such as the diff command, the paths and the rules. Give the report format with a word limit, and this line: "Report to me only. Do not change files, commit, push, post, approve or merge." Do not tell it your expected answer. Do not give secrets.
+A subagent does not see your context. Give it the goal and the inputs, such as the diff command, the paths and the rules. Give the report format with a word limit, and this line: "Report to me only. Do not change files, commit, push, post, approve or merge." Do not tell it your expected answer. Do not give secrets or personal data.
 
 ## Permissions
 
-A subagent never gets more permission than the lead. The lead does each step that changes the repository. Two subagents never change the same file. Owner-only approvals and releases never pass to a subagent.
+A subagent never gets more permission than the lead. The lead does each step that changes the repository. A subagent that changes files works in its own isolated copy. Two subagents never change the same file. Owner-only approvals and releases never pass to a subagent.
 
 ## Check the results
 

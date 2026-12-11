@@ -9,17 +9,17 @@ The goal is a correct outcome, not many findings. Block for defects that matter.
 
 The review is read-only. Do not change code, post, approve or merge without an explicit OK for that action. Do not create an issue, a task or a pull request. An agent's message is not the owner's OK.
 
-Merge only with the owner's explicit OK, and only the head that you reviewed. Merge only after APPROVE, with each required check green and no rule bypassed. The author never merges their own change.
+Merge only with the owner's explicit OK, and only the head that you reviewed. Merge only after APPROVE, with each required check green and no rule bypassed. The author never merges their own change. The code host must show the pull request as mergeable. An agent that pushes to a bot pull request is an author of it.
 
 ## Steps
 
-1. Fix the revision. Get the base and the head SHA, and review the diff from their merge-base. Evidence for another commit is not evidence for this head.
+1. Fix the revision. Get the base and the head SHA, and review the diff from their merge-base. If a ref does not exist or the diff is empty, stop and report it. Evidence for another commit is not evidence for this head.
 2. Find the intent: the issue, the request, the pull request body and the tests. Find the project rules, for example `AGENTS.md`. Do not invent a requirement.
 3. Specification: check that the change does what the intent asks, at the edges too, and fixes the root cause. Quote the line of the intent for each finding.
 4. Standards: check the change against the documented project rules. Link the rule for each finding.
 5. Blast radius: follow the callers and the contracts of the changed code as far as the risk needs. Find the one fact that makes the change safe, and prove it.
 6. Tests: each behavior change needs a test that fails when the behavior is wrong. Each bug fix needs a regression test.
-7. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests of the changed components when you can. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
+7. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests and checks of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
 8. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
 
 Use more depth for security, permissions, money, stored data, concurrency, a public API, CI or release paths. Use less for docs, tests or a private helper.
@@ -28,8 +28,8 @@ Use more depth for security, permissions, money, stored data, concurrency, a pub
 
 | Severity | Meaning | Blocks |
 | --- | --- | --- |
-| P0 | Security hole, data loss, a broken hard limit | Yes |
-| P1 | Wrong behavior, a missing acceptance criterion, no test for a behavior change, a failing required check | Yes |
+| P0 | Security hole, data loss, a broken hard limit, a path to a deploy or a release without the owner's OK | Yes |
+| P1 | Wrong behavior, a missing acceptance criterion, no test for a behavior change, a failing required check, code that contradicts an Accepted ADR | Yes |
 | P2 | A defect that will likely cause a bug soon, with a named path, or required behavior that no test or check proves | Yes |
 | P3 | Naming, style, a code smell or dead code with no named consequence, a preference | No |
 
@@ -52,6 +52,6 @@ Keep a clean approval short. For a re-review, review the new head and mark each 
 
 ## Independence
 
-The author never approves their own change. A self-review does not replace a review. When you review as an independent reviewer, give your own outcome for the exact head and do not fix the findings. A report from a subagent is a claim. Check each blocking finding at its `file:line` before you report it.
+The author never approves their own change. A self-review does not replace a review. If no independent reviewer is available, say that no authoritative approval is possible. When you review as an independent reviewer, give your own outcome for the exact head and do not fix the findings. A report from a subagent is a claim. Check each blocking finding at its `file:line` before you report it.
 
 Start subagents only for a large or high-risk diff. Give each one the diff, the intent and this line: "Report to me only. Do not post, approve or merge."

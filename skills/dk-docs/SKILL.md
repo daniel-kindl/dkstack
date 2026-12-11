@@ -22,7 +22,7 @@ When an audience is not affected, record a one-line reason. Do not force an edit
 - Describe only verified behavior. Use the code, the tests and the approved decisions as the source. Mark a planned feature as planned.
 - Keep one authoritative source for each fact. Link to it. Do not copy it.
 - Change only the pages that the change affects.
-- Check commands, paths, links and examples against the current version. Run an example when it is practical.
+- Check commands, paths, links and examples against the current version. Run an example when it is practical. Do not call an example verified if it did not run.
 - Do not change code to make the docs true. Report the difference.
 - Verify operator steps only in a safe, authorized test environment. Never test a destructive recovery in production.
 - Write the impact record to a pull request or an issue only with an explicit OK.
