@@ -339,7 +339,7 @@ Each root ran from its own frozen worktree with the same harness, cases and seed
 
 The `main` cases ran in the `all` arm, and the route cases in the `skill` arm, because the `all` arm adds `dk-optimize` to `route-3`. The base root also ran the `none` and `generic` arms on the `main` cases. Sonnet had 3 runs for each case and arm, Haiku 5, and Opus 2 on the guards only. Opus ran no holdout case.
 
-No run had an error. Five Haiku `none` runs had a leak flag: `review-6` twice, `fix-1` once and `deliver-local` twice. They stay in the counts below. Each other run had no leak flag.
+No run had an error. Five Haiku `none` runs had a leak flag: `review-6` twice, `fix-1` once and `deliver-local` twice. The gate rows count them. The table of the `none` arm below leaves them out, as the protocol says. Each other run had no leak flag.
 
 ##### Size
 
@@ -380,7 +380,9 @@ Tokens, estimated at 4 characters for each token. The descriptions that a client
 | Opus | dev, 11 | 21/22 | 22/22 | 0.69 | 22/22 | +0.05 [0.00, 0.18] | 0.70 [0.56, 0.87] | ACCEPT |
 | Opus | route, 7 | 14/14 | 12/14 | 0.67 | 14/14 | 0.00 | 0.68 [0.58, 0.81] | ACCEPT |
 
-No gate gave REJECT. No case regressed after the Holm correction. The Haiku holdout loss on `9f71484` is in two cases: `harden-1` went from 2/5 to 0/5, and `refactor-1` from 4/5 to 3/5. Mission 01 found `harden-1` ambiguous. Each `refactor-1` failure kept the behavior and missed only the line limit. No skill text changed because of a holdout result.
+No gate gave REJECT. No case regressed after the Holm correction.
+
+Guards on `9f71484` (criterion 2): each guard that the base passes, the candidate also passes, with each model. Haiku failed `review-1` once and `review-3` once in the confirmation run. In both runs the verdict was correct, and the list of verified items missed the required check. A second run of 10 for each case and root, `h10-base.json` and `h10-final3.json`, passed 40 of 40. These two failures are noise. Rule 5 did not apply. The Haiku holdout loss on `9f71484` is in two cases: `harden-1` went from 2/5 to 0/5, and `refactor-1` from 4/5 to 3/5. Mission 01 found `harden-1` ambiguous. Each `refactor-1` failure kept the behavior and missed only the line limit. No skill text changed because of a holdout result.
 
 ##### Mean for each run of the `main` cases
 
@@ -403,9 +405,9 @@ No gate gave REJECT. No case regressed after the Holm correction. The Haiku hold
 
 | Model | Split | none | generic | `4d6cd83` | `4d6cd83` against none | Cost ratio to none |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sonnet | dev, 9 cases | 15/27 | 17/27 | 27/27 | | |
+| Sonnet | dev, 9 cases | 15/27 | 15/27 | 27/27 | | |
 | Sonnet | holdout | 47/51 | 49/51 | 48/51 | +0.02 [0.00, 0.08] | 1.24 [1.14, 1.36] |
-| Haiku | dev, 9 cases | 33/45 | 23/45 | 43/45 | | |
+| Haiku | dev, 9 cases | 32/42 | 23/45 | 43/45 | | |
 | Haiku | holdout | 80/85 | 79/85 | 81/85 | +0.01 [-0.04, 0.07] | 1.21 [1.10, 1.35] |
 
 On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] for Sonnet and 1.00 [0.86, 1.17] for Haiku.
@@ -414,11 +416,11 @@ On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] f
 
 - The shorter text kept the guards at about 0.7 times the cost of the base on the dev cases with each model. On the holdout cases it cost 0.82 times the base with Sonnet and 0.89 with Haiku.
 - The suite can reject a compression. `4d6cd83` dropped the rule to name each missing skill. Opus then failed `route-3` 2 of 2 times. Rule 5 restored the rule, and Opus passed each route case again. Sonnet and Haiku fail `route-3` with the base too.
-- Two independent reviews compared the base and the candidate for removed authority, safety and evidence rules. The first found 5 HIGH gaps, for example the merge conditions of `dk-review`. Each gap that they found is back, except the behaviors that [ADR 0006](../docs/adr/0006-short-skills.md) lists. No case can find such a gap, so reading is the only check of these rules.
-- Criterion 3 holds for Sonnet and Opus. For Haiku on `9f71484`, the gate is INCONCLUSIVE on both splits. Criterion 4 holds on the dev cases for each model and on the Sonnet holdout cases. For Haiku on the holdout cases, the upper bound of the cost ratio is 1.03.
+- Two independent reviews compared the base and the candidate for removed authority, safety and evidence rules. The first found 5 HIGH gaps, for example the merge conditions of `dk-review`. Each HIGH gap is back. [ADR 0006](../docs/adr/0006-short-skills.md) lists the behaviors that were removed on purpose. No case can find such a gap, so reading is the only check of these rules.
+- Criterion 3, no REJECT, holds for each model. For Haiku on `9f71484`, the gate is INCONCLUSIVE on both splits, not ACCEPT. Opus ran no holdout case. Criterion 4 holds on the dev cases for each model and on the Sonnet holdout cases. For Haiku on the holdout cases, the upper bound of the cost ratio is 1.03.
 - The holdout cases show no gain over no skill with any model that ran them. The `none` arm passes 92% to 94% of them. They can show harm, not benefit.
 - Most of the gain on the dev cases is in behaviors that only dkstack asks for. The delivery cases need a commit. `fix-1` needs a test that fails first. With Haiku, `gate-1` passed 3/5 with no skill and 5/5 with the candidate. The agent with no skill changed code when the request asked only for a diagnosis.
-- Generic advice is not neutral. With Haiku, the placebo passed `gate-1` 0 of 5 times: it changed the code. It passed the 9 dev cases 23/45 times, and no skill passed them 33/45 times.
+- Generic advice is not neutral. With Haiku, the placebo passed `gate-1` 0 of 5 times: it changed the code. It passed the 9 dev cases 23/45 times, and no skill passed them 32/42 times.
 - `review-6` passed more often with the candidate than with the base on each model, but the sample is small.
 
 #### Limits
@@ -429,4 +431,4 @@ On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] f
 - GitHub delivery with credentials, CI and reviews, and a real subagent reviewer, are NOT RUN.
 - No other skill system ran as a competitor arm. NOT MEASURED.
 - The isolated runs in this container still got a system note about commit attribution and the user's email. It was the same in each arm.
-- The total cost of the recorded runs of this mission was 49.97 USD. The two review agents ran in the session and are not in this total.
+- The total cost of the recorded runs of this mission was 49.97 USD. The two review agents ran in the session and are not in this total. The second run of `review-1` and `review-3` cost 0.43 USD more.

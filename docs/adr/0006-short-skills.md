@@ -15,14 +15,14 @@ Mission 01 in `evals/EXPERIMENTS.md` found that the skill arms cost 1.7 to 2.2 t
 
 - Each `SKILL.md` keeps only the rules that change what an agent does. These are permission and authority, safety and the evidence for a claim. They also include independent review, the done states and the output that tools read.
 - Generic engineering advice, long checklists, examples and the `## Subagents` sections are removed.
-- Eleven skills have no references. `dk-deliver` keeps `github.md`, which only GitHub delivery reads. `dk-init`, `dk-plain` and `dk-spec` keep theirs.
+- Fourteen skills have no references. Eleven of them lost theirs in this change. `dk-deliver` keeps `github.md`, which only GitHub delivery reads. `dk-init`, `dk-plain` and `dk-spec` keep theirs.
 - The root `references/engineering-standards.md` and each skill copy of it are removed. The check of shared copies stays for a later shared file.
 
 ## Options
 
 1. Keep the v3.1.0 text. Rejected: it costs more and no case shows that the removed text helps.
 2. Keep `SKILL.md` and remove only the references. Rejected: `SKILL.md` alone was still about 35000 tokens.
-3. Short contracts, the decision. Two independent reviews looked for removed authority, safety and evidence rules. The rules that they found are back, except the behaviors that Consequences lists.
+3. Short contracts, the decision. Two independent reviews looked for removed authority, safety and evidence rules. Each HIGH gap that they found is back. Consequences lists the behaviors that were removed on purpose.
 
 ## Consequences
 
@@ -38,7 +38,10 @@ These behaviors were removed, and no case covers them:
 - The review rules for bot pull requests, except authorship, and the v2 terms.
 - The subagent brief of each skill, and the `Observability:` line.
 - The audience workflows of `dk-docs`, and the logging and test-design references of `dk-build`.
-- The check of a plan against the issue, the commits and the check results.
+- The check of a plan against the issue, the commits and the check results, and its docs impact assessment.
+- In `dk-review`, the ADR quote rule and `--match-head-commit` for a merge.
+- In `dk-spec`, the rules for a failed snapshot and for work that waits on a new approval.
+- In `dk-build`, the detailed visual verification steps.
 
 ## Measurements
 
