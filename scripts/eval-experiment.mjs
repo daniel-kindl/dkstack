@@ -139,7 +139,7 @@ async function changes(original, result, ignore = []) {
 const nonBlank = (text) => text.split("\n").filter((l) => l.trim() !== "").length;
 
 // Grade a "checks" case. See evals/EXPERIMENTS.md for the fields.
-export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TEST_TIMEOUT_MS } = {}) {
+export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TEST_TIMEOUT_MS, transcript = "" } = {}) {
   const g = testCase.grade;
   const parts = {};
   const secondary = new Set();
@@ -197,6 +197,8 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
     if (hidden.length) {
       await cp(join(root, "evals", testCase.id, "hidden"), join(result, "hidden-grade"), { recursive: true });
       if (data) await writeFile(join(result, "hidden-grade", "answer.json"), JSON.stringify(data));
+      // A hidden check can read what the agent did, for example each command that it ran.
+      await writeFile(join(result, "hidden-grade", "transcript.txt"), transcript);
       for (const c of hidden) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
     }
   } finally {
@@ -253,9 +255,9 @@ function diffOf(original, result) {
   return (r.stdout ?? "").split(original).join("a").split(result).join("b");
 }
 
-async function grade(root, testCase, work, answer) {
+async function grade(root, testCase, work, answer, transcript) {
   const type = testCase.grade.type;
-  if (type === "checks") return gradeChecks(root, testCase, work, answer);
+  if (type === "checks") return gradeChecks(root, testCase, work, answer, { transcript });
   if (type === "build") return gradeBuild(root, testCase, work);
   if (type === "files") return gradeFiles(root, testCase, work);
   if (type === "route") return gradeRoute(answer, testCase.grade);
@@ -278,7 +280,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
     await copyResult(work, clean);
     await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
     await rm(clean, { recursive: true, force: true });
-    return { ...base, ...(await grade(root, testCase, work, agent.answer)) };
+    return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
   } finally {
     await rm(work, { recursive: true, force: true });
   }

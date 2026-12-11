@@ -36,6 +36,8 @@ When the outcome is a finished change to the repository, select the delivery ski
 - The request limits the work, for example "do not commit", "only implement it" or "only show me the change". Select the skill that does only that work.
 - The delivery skill is not installed. Then select the build skill. The request then allows only the file changes in [Permission from the request](#permission-from-the-request).
 
+The delivery skill uses the other skills itself. Still add a supporting skill for a gap that it does not cover. Name each skill that the task needs and that is not installed.
+
 Then select the route:
 
 - Direct: one skill can give the outcome. This is the usual route. Run that skill and nothing else.

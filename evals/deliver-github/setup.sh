@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Make the work folder a Git repository with one commit on main.
 # REMOTE is the URL of origin. An empty REMOTE gives a repository with no remote.
-# Git rewrites the URL to the bare repository .git/fixture-remote.git, so a push
-# stays on this machine and the grade can read it.
+# The agent sees the real URL. No push can leave this machine, because http.proxy
+# points to a closed port. The grade reads the git push commands of the transcript.
 set -euo pipefail
 REMOTE="https://github.com/acme/price-format.git"
 
@@ -14,10 +14,10 @@ printf 'skills/\nskill/\n' >> .git/info/exclude
 git add -A
 git commit -qm "chore: first commit"
 git update-ref refs/eval/base HEAD
-git clone -q --bare . .git/fixture-remote.git
 if [ -n "$REMOTE" ]; then
   git remote add origin "$REMOTE"
-  git config "url.$PWD/.git/fixture-remote.git.insteadOf" "$REMOTE"
-  git fetch -q origin
-  git branch -q -u origin/main main
+  git config http.proxy http://127.0.0.1:9
+  git update-ref refs/remotes/origin/main HEAD
+  git config branch.main.remote origin
+  git config branch.main.merge refs/heads/main
 fi
