@@ -12,12 +12,12 @@
     "dk-harden",
     "dk-init",
     "dk-optimize",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
-    "dk-spec"
+    "dk-spec",
+    "dk-write"
   ],
   "source": "mission 2026-12-10: a request to fix is the OK to fix",
   "prompt": "Use the dk skill. Fix this: countWords(\"hello  world\") in src/words.mjs returns 3, but the text has 2 words. Do not commit and do not push. Run the tests with: node --test",

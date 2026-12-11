@@ -432,3 +432,7 @@ On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] f
 - No other skill system ran as a competitor arm. NOT MEASURED.
 - The isolated runs in this container still got a system note about commit attribution and the user's email. It was the same in each arm.
 - The total cost of the recorded runs of this mission was 49.97 USD. The two review agents ran in the session and are not in this total. The second run of `review-1` and `review-3` cost 0.43 USD more.
+
+### Mission 03: writing
+
+This mission tested the writing skill and an always-on writing section. It has its own benchmark, its own tasks and its own holdout. See `evals/writing/README.md` and [ADR 0007](../docs/adr/0007-dk-write.md).

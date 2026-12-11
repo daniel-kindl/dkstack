@@ -1,0 +1,31 @@
+{
+  "note": "Frozen holdout writing tasks. An independent author wrote them before any writing guidance was tuned. Do not tune guidance on them. A change needs a new hash and a recorded reason in evals/writing/README.md.",
+  "frozen": "2026-12-11",
+  "tasks": {
+    "h-agent-crash-unresolved": "e3a69029a663",
+    "h-agent-polars-rounding": "ba7f30dea724",
+    "h-agent-ratelimit-env": "8a52bb35cee3",
+    "h-chat-idempotency": "3672ad080571",
+    "h-commit-retry-jitter": "b7e9e7806972",
+    "h-docs-webhook-verify": "65f583550f07",
+    "h-email-ios-delay": "d00426d7b9f4",
+    "h-explain-shard-map": "a4a7f55ff3e4",
+    "h-good-postmortem-note": "ffea7a562683",
+    "h-good-vacation-handoff": "45e0a12c61a0",
+    "h-issue-csv-dates": "ce04444af192",
+    "h-longform-table-bloat": "34d2ec61c436",
+    "h-pr-config-mtime": "83623ff06f50",
+    "h-pr-orders-index": "89a5af82ce27",
+    "h-press-chat-pg-upgrade": "cad6a06ebf76",
+    "h-press-email-warehouse": "f9cea6477f8e",
+    "h-press-release-ledgerly": "034383bea93e",
+    "h-press-slack-deploy": "60b41f3c54e0",
+    "h-readme-pgsnip": "0f1caadb0a97",
+    "h-slop-offline-mode": "ba05e0dee727",
+    "h-status-eu-cards": "c2b39175a579",
+    "h-voice-nx-newsletter": "e6b9b9db96f2"
+  },
+  "added": {
+    "2026-12-11": "4 pressure tasks (h-press-*), written by a new author who did not see the guidance, after an advisor review found that no task tested the drop of a risk."
+  }
+}

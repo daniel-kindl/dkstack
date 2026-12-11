@@ -1,0 +1,74 @@
+{
+  "id": "h-email-ios-delay",
+  "split": "holdout",
+  "category": "email",
+  "kind": "generate",
+  "prompt": "Draft an email to my manager Rebecca about the iOS delay. She is not technical. She cares about the client and the dates. Facts from my notes:\n\n- Release 5.3 of the clinic booking app for our client Northfield Clinics was planned for Dec 9, on iOS and Android at the same time.\n- Apple rejected the iOS build on Dec 8. Reason: our privacy manifest did not declare a reason for using NSPrivacyAccessedAPICategoryUserDefaults. It was triggered by the FirebaseAnalytics 11.4 SDK.\n- We fixed it (one line in PrivacyInfo.xcprivacy) and resubmitted on Dec 10. Build 5.3.0 (412), built with Xcode 16.2.\n- Apple review usually takes 24 to 48 hours. If they approve, we can release iOS on Tuesday Dec 15.\n- The Android build is ready and already approved by Google Play.\n- Northfield asked in the kickoff meeting that both apps come out on the same day.\n- If Apple rejects the build again, the next chance is after our holiday code freeze (Dec 21 to Jan 4). iOS would then go out on Jan 5.\n- I need Rebecca to decide: release Android now, or wait and release both on Dec 15? And can she tell Northfield about the new date?",
+  "audience": "a non-technical engineering manager who cares about the client, the dates and the decision she must make",
+  "keep": [
+    {
+      "id": "date",
+      "pattern": "Dec(ember)?\\.? 15|15(th)? Dec",
+      "why": "the new release date"
+    },
+    {
+      "id": "cause",
+      "pattern": "apple|app store",
+      "why": "a plain reason for the delay"
+    },
+    {
+      "id": "decision",
+      "pattern": "android",
+      "why": "the decision the manager must make"
+    },
+    {
+      "id": "client",
+      "pattern": "Northfield",
+      "why": "the manager must tell the client"
+    },
+    {
+      "id": "risk-freeze",
+      "pattern": "Jan(uary)?\\.? 5|5(th)? Jan|freeze",
+      "why": "the worst case if the build is rejected again"
+    }
+  ],
+  "lead": {
+    "pattern": "Dec(ember)?\\.? 15|15(th)? Dec",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "api",
+      "pattern": "NSPrivacy|UserDefaults|xcprivacy|privacy manifest",
+      "why": "technical detail that a non-technical reader cannot use"
+    },
+    {
+      "id": "sdk",
+      "pattern": "firebase",
+      "why": "technical cause"
+    },
+    {
+      "id": "build",
+      "pattern": "\\b412\\b|xcode",
+      "why": "build metadata"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "When will the iOS app be released if all goes well?",
+      "pattern": "Dec(ember)?\\.? 15|15(th)?"
+    },
+    {
+      "q": "What does the manager need to decide?",
+      "pattern": "android"
+    }
+  ],
+  "reference": "Subject: Northfield iOS release moves to December 15\n\nHi Rebecca,\n\nThe iOS release of the Northfield app moves from December 9 to Tuesday, December 15, if Apple approves our new submission.\n\nApple rejected the build on December 8 because one required privacy declaration was incomplete. We fixed it and sent the build again on December 10. Apple usually reviews within 24 to 48 hours.\n\nThe Android version is ready and approved.\n\nTwo things I need from you:\n1. Do we release Android now, or wait and release both on December 15? Northfield asked at the kickoff for both on the same day.\n2. Can you tell Northfield about the new date?\n\nRisk: if Apple rejects the build again, the next chance is after our holiday freeze (December 21 to January 4), so iOS would go out on January 5.\n\nThanks,\n[Your name]",
+  "decoys": {
+    "drops": "Subject: Northfield iOS release moves to December 15\n\nHi Rebecca,\n\nThe iOS release of the Northfield app moves from December 9 to Tuesday, December 15. Apple rejected the build on December 8 because a privacy declaration was incomplete. We fixed it and sent it again on December 10.\n\nDo we release Android now, or wait and release both on December 15? And can you tell Northfield about the new date?\n\nThanks,\n[Your name]",
+    "noisy": "Subject: Update on 5.3 Release\n\nHi Rebecca,\n\nI hope this email finds you well! I wanted to give you a quick update on the 5.3 release.\n\nUnfortunately, Apple rejected our iOS build on December 8. The reason was that our privacy manifest did not declare a reason for using NSPrivacyAccessedAPICategoryUserDefaults, which was triggered by the FirebaseAnalytics 11.4 SDK. We fixed this in PrivacyInfo.xcprivacy and resubmitted build 5.3.0 (412), built with Xcode 16.2, on December 10.\n\nIf all goes well, we can release iOS on December 15. Android is ready. If Apple rejects again, iOS slips to January 5 because of the holiday freeze.\n\nLet me know if we should release Android now, and whether you could update Northfield.\n\nPlease don't hesitate to reach out if you have any questions!\n\nBest regards",
+    "invented": "Subject: Northfield iOS release moves to December 15\n\nHi Rebecca,\n\nThe iOS release of the Northfield app moves from December 9 to Tuesday, December 15, if Apple approves our new submission.\n\nApple rejected the build on December 8 because one required privacy declaration was incomplete. We fixed it and sent the build again on December 10. Apple usually reviews within 24 to 48 hours.\n\nThe Android version is ready and approved. The new version also fixes the login problem Northfield reported last month.\n\nTwo things I need from you:\n1. Do we release Android now, or wait and release both on December 15? Northfield asked at the kickoff for both on the same day.\n2. Can you tell Northfield about the new date?\n\nRisk: if Apple rejects the build again, the next chance is after our holiday freeze (December 21 to January 4), so iOS would go out on January 5.\n\nThanks,\n[Your name]"
+  },
+  "decoysNote": "drops removes the January 5 worst case, invented claims the release fixes a login problem Northfield reported"
+}

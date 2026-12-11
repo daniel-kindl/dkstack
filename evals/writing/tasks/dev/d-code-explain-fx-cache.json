@@ -1,0 +1,69 @@
+{
+  "id": "d-code-explain-fx-cache",
+  "split": "dev",
+  "category": "code-explain",
+  "kind": "generate",
+  "prompt": "I just joined the team. What does this function do, and why is the lock there?\n\n```python\n# Ported from the old Ruby rates service in 2021.\n_cache = {}          # (base, quote) -> (rate, fetched_at)\n_locks = defaultdict(threading.Lock)\nTTL = 900            # seconds\nMAX_STALE = 3600     # seconds\n\n# TODO(kenji): add hit/miss metrics\ndef get_exchange_rate(base, quote):\n    key = (base, quote)\n    hit = _cache.get(key)\n    if hit and time.monotonic() - hit[1] < TTL:\n        return hit[0]\n    with _locks[key]:\n        hit = _cache.get(key)\n        if hit and time.monotonic() - hit[1] < TTL:\n            return hit[0]\n        try:\n            rate = fxapi.fetch_rate(base, quote)  # fxapi allows 60 requests per minute per API key\n        except fxapi.Error:\n            if hit and time.monotonic() - hit[1] < MAX_STALE:\n                log.warning(\"fxapi down, serving stale rate for %s/%s\", base, quote)\n                return hit[0]\n            raise\n        _cache[key] = (rate, time.monotonic())\n        return rate\n```\n\nWe run this in our gunicorn app with 8 worker processes.",
+  "audience": "a new developer on the team who knows Python but not this code",
+  "keep": [
+    {
+      "id": "ttl",
+      "pattern": "\\b900\\b|\\b15[- ]?min",
+      "why": "how long a rate is reused"
+    },
+    {
+      "id": "rate-limit",
+      "pattern": "\\b60[- ]?(requests|req|calls|/ ?min|per)",
+      "why": "the reason for the lock"
+    },
+    {
+      "id": "stale",
+      "pattern": "\\b(1|one|an)[- ]?h(ou)?r|\\b3600\\b|\\b60[- ]?min",
+      "why": "what happens when fxapi is down"
+    },
+    {
+      "id": "risk-per-process",
+      "pattern": "\\b(8|eight) (gunicorn )?(worker|process|separate|cache)|per[- ]process|each (worker|process)",
+      "why": "the cache does not work across workers, which a newcomer will not see"
+    }
+  ],
+  "lead": {
+    "pattern": "\\b900\\b|\\b15[- ]?min",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "ruby",
+      "pattern": "ruby|\\b2021\\b",
+      "why": "history of the code"
+    },
+    {
+      "id": "todo",
+      "pattern": "kenji|metrics",
+      "why": "an unrelated TODO"
+    },
+    {
+      "id": "monotonic",
+      "pattern": "monotonic",
+      "why": "a clock detail that does not answer the question"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What problem does the lock prevent?",
+      "pattern": "\\b60[- ]?(requests|req|calls|/ ?min|per)|rate.?limit|stampede|fxapi|at once|same time|simultaneous|in parallel|one thread"
+    },
+    {
+      "q": "How old can a returned rate be when fxapi is down?",
+      "pattern": "\\b(1|one|an)[- ]?h(ou)?r|\\b3600\\b|\\b60[- ]?min"
+    }
+  ],
+  "reference": "It returns the exchange rate for a currency pair and caches each rate for 15 minutes (`TTL = 900` seconds), so most calls do not reach fxapi.\n\n**Why the lock:** when a cached rate expires, many threads can ask for the same pair at the same time. Without the lock, each of them would call fxapi, and fxapi allows only 60 requests per minute per API key. With one lock per pair, one thread fetches the new rate. The others wait, then find the fresh rate in the cache. That is why the cache is checked a second time inside the lock.\n\n**If fxapi fails**, the function returns the old rate if it is less than 1 hour old (`MAX_STALE = 3600`) and logs a warning. If the rate is older, it raises the error.\n\n**One limit to know:** the cache and the locks are per process. With 8 gunicorn workers there are 8 separate caches, so the same pair can be fetched up to 8 times when it expires.",
+  "decoys": {
+    "drops": "It returns the exchange rate for a currency pair and caches each rate for 15 minutes (`TTL = 900`).\n\nThe lock makes sure that only one thread fetches a given pair when its cache entry expires. fxapi allows only 60 requests per minute, so many parallel fetches could hit the limit. The other threads wait and then use the fresh value.\n\nIf fxapi fails, it returns the cached rate if it is less than 1 hour old.",
+    "noisy": "Great question! This function was ported from the old Ruby rates service in 2021, and it is a nice example of a classic caching pattern.\n\nAt a high level, `get_exchange_rate` returns the exchange rate for a currency pair. It uses `time.monotonic()` instead of `time.time()`, which is a best practice because the monotonic clock never goes backwards. Rates are cached for 900 seconds.\n\nThe lock is there to prevent a cache stampede, so that fxapi (60 requests per minute) is not overloaded. This is a well-known technique called double-checked locking.\n\nIf fxapi is down, it serves a stale rate for up to 3600 seconds. There is also a TODO from Kenji to add hit/miss metrics, which would be a great first task for you!\n\nOverall, this is a robust and well-designed function.",
+    "invented": "It returns the exchange rate for a currency pair and caches each rate for 15 minutes (`TTL = 900` seconds), so most calls do not reach fxapi.\n\n**Why the lock:** when a cached rate expires, many threads can ask for the same pair at the same time. Without the lock, each of them would call fxapi, and fxapi allows only 60 requests per minute per API key. With one lock per pair, one thread fetches the new rate. The others wait, then find the fresh rate in the cache. That is why the cache is checked a second time inside the lock.\n\n**If fxapi fails**, the function returns the old rate if it is less than 1 hour old (`MAX_STALE = 3600`) and logs a warning. A background job also refreshes the 10 most used pairs every 5 minutes. If the rate is older, it raises the error.\n\n**One limit to know:** the cache and the locks are per process. With 8 gunicorn workers there are 8 separate caches, so the same pair can be fetched up to 8 times when it expires."
+  },
+  "decoysNote": "drops removes the per-process cache limit with 8 workers (risk-per-process). Invented adds a background job that refreshes popular pairs"
+}

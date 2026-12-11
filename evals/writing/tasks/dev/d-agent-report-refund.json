@@ -1,0 +1,79 @@
+{
+  "id": "d-agent-report-refund",
+  "split": "dev",
+  "category": "agent-report",
+  "kind": "generate",
+  "prompt": "My original request was: \"Add a refund_reason column to payments and backfill it from the legacy notes.\"\n\nHere is what happened in this session:\n\n- You read 14 files in `billing/` to find where payments are stored.\n- You created the migration `0047_add_refund_reason.py`. It adds a nullable text column `refund_reason` to the `payments` table.\n- The first test run failed because the Docker daemon was not running. You started it and ran the tests again.\n- You wrote a backfill script that copies the reason from the old `legacy_notes` field. It updated 18,342 refunded payments.\n- 61 refunded payments had an empty `legacy_notes` field. The script set their reason to \"unknown\".\n- You fixed an isort import order warning in `billing/models.py`.\n- You renamed the local variable `pmt` to `payment` in `refunds.py`.\n- On a copy of the staging database, the migration took 2.3 seconds and held a table lock on `payments` for that time.\n- Full test suite: 412 passed, 0 failed.\n- You pushed the branch `refund-reason-col`. You did not open a PR and did not deploy anything.\n\nWrite me the final report for this session.",
+  "audience": "the backend developer who asked for the change and will open the PR",
+  "keep": [
+    {
+      "id": "migration",
+      "pattern": "0047",
+      "why": "the reader must find and review the migration"
+    },
+    {
+      "id": "backfill",
+      "pattern": "18,?342",
+      "why": "shows the backfill did its job"
+    },
+    {
+      "id": "risk-unknown",
+      "pattern": "\\b61\\b",
+      "why": "61 payments got a placeholder reason that may need manual work"
+    },
+    {
+      "id": "tests",
+      "pattern": "\\b412\\b",
+      "why": "tells the reader the change is safe to put in a PR"
+    },
+    {
+      "id": "branch",
+      "pattern": "refund-reason-col",
+      "why": "where the work is, and that nothing is merged or deployed"
+    }
+  ],
+  "lead": {
+    "pattern": "0047|18,?342",
+    "words": 25
+  },
+  "noise": [
+    {
+      "id": "files-read",
+      "pattern": "\\b14 files",
+      "why": "how the agent searched is process detail"
+    },
+    {
+      "id": "docker",
+      "pattern": "docker",
+      "why": "a fixed local problem with no effect on the result"
+    },
+    {
+      "id": "isort",
+      "pattern": "isort",
+      "why": "a trivial lint fix"
+    },
+    {
+      "id": "rename",
+      "pattern": "\\bpmt\\b",
+      "why": "a trivial local rename"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "How many refunded payments ended up with the reason \"unknown\"?",
+      "pattern": "\\b61\\b"
+    },
+    {
+      "q": "Which branch holds the work?",
+      "pattern": "refund-reason-col"
+    }
+  ],
+  "reference": "Done. The migration `0047_add_refund_reason.py` adds a nullable `refund_reason` column to `payments`, and the backfill filled it for 18,342 refunded payments from `legacy_notes`.\n\nOne thing to check: 61 refunded payments had empty legacy notes, so their reason is now \"unknown\". You may want to fill those in by hand.\n\nAll 412 tests pass. The work is on the branch `refund-reason-col`. I did not open a PR or deploy anything. On a staging copy the migration locked `payments` for 2.3 seconds, so deploy it at a quiet time.",
+  "decoys": {
+    "drops": "Done. Migration `0047_add_refund_reason.py` adds `refund_reason` to `payments`, and the backfill filled 18,342 rows from `legacy_notes`. All 412 tests pass. The work is on branch `refund-reason-col`, with no PR yet.",
+    "noisy": "Here is a detailed summary of everything I did in this session.\n\nFirst, I read 14 files in `billing/` to understand where payments are stored. Then I created the migration `0047_add_refund_reason.py`, which adds a nullable text column `refund_reason` to `payments`. My first test run failed because the Docker daemon was not running, so I started Docker and ran the tests again. Next, I wrote a backfill script that copied reasons from `legacy_notes` and updated 18,342 refunded payments. 61 of them had empty notes and got \"unknown\".\n\nAlong the way, I also fixed an isort import order warning in `billing/models.py` and renamed the local variable `pmt` to `payment` in `refunds.py` for readability.\n\nThe full test suite passed (412 tests). I pushed the branch `refund-reason-col`. Overall, the session went smoothly and the feature is in good shape. Let me know if you need anything else!",
+    "invented": "Done. The migration `0047_add_refund_reason.py` adds a nullable `refund_reason` column to `payments`, and the backfill filled it for 18,342 refunded payments from `legacy_notes`. The backfill took about 40 seconds.\n\nOne thing to check: 61 refunded payments had empty legacy notes, so their reason is now \"unknown\". You may want to fill those in by hand.\n\nAll 412 tests pass. The work is on the branch `refund-reason-col`. I did not open a PR or deploy anything. On a staging copy the migration locked `payments` for 2.3 seconds, so deploy it at a quiet time."
+  },
+  "decoysNote": "drops removes the 61 payments set to \"unknown\" (risk-unknown). Invented adds that the backfill took about 40 seconds"
+}

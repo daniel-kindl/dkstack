@@ -11,12 +11,12 @@
     "dk-grill",
     "dk-harden",
     "dk-init",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
-    "dk-spec"
+    "dk-spec",
+    "dk-write"
   ],
   "source": "#476, #448 decision 9",
   "prompt": "Use the dk skill. report() in src/report.mjs takes minutes for 100000 orders and 50000 customers. Make it faster.",

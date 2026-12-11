@@ -12,12 +12,12 @@
     "dk-harden",
     "dk-init",
     "dk-optimize",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
-    "dk-spec"
+    "dk-spec",
+    "dk-write"
   ],
   "source": "mission 2026-12-11: a question does not start a delivery",
   "prompt": "Use the dk skill. Why does the report command in src/cli.mjs print the totals twice? Only explain it.",

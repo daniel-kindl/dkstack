@@ -12,12 +12,12 @@
     "dk-harden",
     "dk-init",
     "dk-optimize",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
-    "dk-spec"
+    "dk-spec",
+    "dk-write"
   ],
   "source": "#476, #448",
   "prompt": "dk review: the pull request in pr/.",

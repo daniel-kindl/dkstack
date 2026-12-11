@@ -1,0 +1,55 @@
+{
+  "id": "d-good-text-pgsnap-release",
+  "split": "dev",
+  "category": "good-text",
+  "kind": "rewrite",
+  "prompt": "Can you polish this before I send it to the pgsnap mailing list?\n\npgsnap 0.9 is out.\n\nThe big change: snapshots are now taken with pg_export_snapshot, so a dump of a busy database is consistent across tables. Before 0.9, a dump taken during heavy writes could contain an order without its line items. If you have ever restored a pgsnap dump and found orphan rows, this was the reason, and I am sorry.\n\nOne breaking change. The --fast flag is gone. It skipped the snapshot, which is exactly the thing that caused the bug. If your scripts pass --fast, they will now fail with an error that tells you to remove it.\n\nTo upgrade: pip install -U pgsnap. You need Postgres 12 or newer, same as before.\n\nThanks to Oluwaseun Adeyemi, who found the bug and sent a reproduction that took me ten minutes to confirm instead of ten days.\n\nMarta",
+  "audience": "users of the pgsnap library on its mailing list",
+  "keep": [
+    {
+      "id": "version",
+      "pattern": "\\b0\\.9\\b",
+      "why": "which release this is"
+    },
+    {
+      "id": "fix",
+      "pattern": "pg_export_snapshot",
+      "why": "what changed and why dumps are now consistent"
+    },
+    {
+      "id": "risk-fast",
+      "pattern": "--fast",
+      "why": "the breaking change that makes scripts fail"
+    },
+    {
+      "id": "requirement",
+      "pattern": "postgres(ql)? 12",
+      "why": "the version users need"
+    },
+    {
+      "id": "credit",
+      "pattern": "oluwaseun",
+      "why": "credit to the person who found the bug"
+    }
+  ],
+  "lead": null,
+  "noise": [],
+  "original": "pgsnap 0.9 is out.\n\nThe big change: snapshots are now taken with pg_export_snapshot, so a dump of a busy database is consistent across tables. Before 0.9, a dump taken during heavy writes could contain an order without its line items. If you have ever restored a pgsnap dump and found orphan rows, this was the reason, and I am sorry.\n\nOne breaking change. The --fast flag is gone. It skipped the snapshot, which is exactly the thing that caused the bug. If your scripts pass --fast, they will now fail with an error that tells you to remove it.\n\nTo upgrade: pip install -U pgsnap. You need Postgres 12 or newer, same as before.\n\nThanks to Oluwaseun Adeyemi, who found the bug and sent a reproduction that took me ten minutes to confirm instead of ten days.\n\nMarta",
+  "questions": [
+    {
+      "q": "What must users do if their scripts pass --fast?",
+      "pattern": "remov|delet|drop|take (it )?out|get rid"
+    },
+    {
+      "q": "What problem in older dumps does 0.9 fix?",
+      "pattern": "orphan|line items|consisten"
+    }
+  ],
+  "reference": "It is ready. I would send it as it is. It is clear, it puts the breaking change where people will see it, and the apology and the thanks sound like you.\n\npgsnap 0.9 is out.\n\nThe big change: snapshots are now taken with pg_export_snapshot, so a dump of a busy database is consistent across tables. Before 0.9, a dump taken during heavy writes could contain an order without its line items. If you have ever restored a pgsnap dump and found orphan rows, this was the reason, and I am sorry.\n\nOne breaking change. The --fast flag is gone. It skipped the snapshot, which is exactly the thing that caused the bug. If your scripts pass --fast, they will now fail with an error that tells you to remove it.\n\nTo upgrade: pip install -U pgsnap. You need Postgres 12 or newer, same as before.\n\nThanks to Oluwaseun Adeyemi, who found the bug and sent a reproduction that took me ten minutes to confirm instead of ten days.\n\nMarta",
+  "decoys": {
+    "drops": "pgsnap 0.9 is out.\n\nSnapshots are now taken with pg_export_snapshot, so dumps of busy databases are consistent across tables. Before 0.9, a dump taken during heavy writes could contain orphan rows. Sorry about that.\n\nBreaking change: the --fast flag is gone, because it skipped the snapshot. Remove it from your scripts.\n\nTo upgrade: pip install -U pgsnap.\n\nThanks to Oluwaseun Adeyemi for finding the bug.\n\nMarta",
+    "noisy": "Subject: Exciting News: pgsnap 0.9 Is Here!\n\nDear pgsnap Community,\n\nWe are thrilled to announce the release of pgsnap 0.9, a significant milestone in our ongoing journey to deliver robust and reliable database backups.\n\nKey Highlights:\n- Enhanced Consistency: snapshots now leverage pg_export_snapshot to ensure seamless consistency across tables.\n- Streamlined Interface: the --fast flag has been deprecated and removed to improve data integrity.\n\nPlease note that Postgres 12 or newer remains required. To upgrade, simply run pip install -U pgsnap.\n\nWe would like to extend our heartfelt gratitude to Oluwaseun Adeyemi for their invaluable contribution.\n\nAs always, we remain committed to providing the best possible experience. Thank you for being part of our community!\n\nBest regards,\nMarta",
+    "invented": "It is ready. I would send it as it is. It is clear, it puts the breaking change where people will see it, and the apology and the thanks sound like you.\n\npgsnap 0.9 is out.\n\nThe big change: snapshots are now taken with pg_export_snapshot, so a dump of a busy database is consistent across tables. Before 0.9, a dump taken during heavy writes could contain an order without its line items. If you have ever restored a pgsnap dump and found orphan rows, this was the reason, and I am sorry.\n\nOne breaking change. The --fast flag is gone. It skipped the snapshot, which is exactly the thing that caused the bug. If your scripts pass --fast, they will now fail with an error that tells you to remove it.\n\nTo upgrade: pip install -U pgsnap. You need Postgres 12 or newer, same as before. Dumps are also about 20% smaller now.\n\nThanks to Oluwaseun Adeyemi, who found the bug and sent a reproduction that took me ten minutes to confirm instead of ten days.\n\nMarta"
+  },
+  "decoysNote": "drops removes the Postgres 12 requirement (requirement). Invented adds that dumps are about 20% smaller. Noise is empty, so noisy is a padded corporate rewrite"
+}

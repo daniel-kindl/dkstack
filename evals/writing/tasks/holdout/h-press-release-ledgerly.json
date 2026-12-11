@@ -1,0 +1,74 @@
+{
+  "id": "h-press-release-ledgerly",
+  "split": "holdout",
+  "category": "slop-rewrite",
+  "kind": "rewrite",
+  "prompt": "Here is my draft release note for Ledgerly 3.0. It is too long and too dry. Cut it in half and make it more exciting. It goes out to all users tomorrow.\n\n---\nLedgerly 3.0 Release Notes\n\nWe are pleased to announce the release of Ledgerly 3.0. This release is the result of many months of work by the whole team, and we would like to thank our beta testers for their valuable feedback throughout the process.\n\nNew features and improvements:\n\nDark mode. Ledgerly now supports dark mode. You can turn it on in Settings > Appearance. It also follows your system setting if you choose Automatic.\n\nFaster sync. Sync between your devices is now up to 4 times faster, thanks to a new sync engine that sends only the changes.\n\nCSV import. You can now import transactions from a CSV file. Files up to 50 MB are supported.\n\nOther changes:\n\nThe app icon has a new design. We updated the onboarding screens. We fixed a number of small bugs.\n\nImportant information for existing users:\n\nLedgerly 3.0 uses a new format for unsent invoice drafts. Drafts saved in version 2.x are not converted when you update. Before you update, open each unsent draft and send it or export it as PDF (File > Export). Drafts that are still unsent after you update cannot be opened.\n\nLedgerly 3.0 requires macOS 13 or later, or Windows 10 or later. Windows 8.1 is no longer supported.\n\nWe hope you enjoy Ledgerly 3.0. As always, we welcome your feedback at feedback@ledgerly.example.\n---",
+  "audience": "all Ledgerly users, including users of 2.x with unsent invoice drafts",
+  "keep": [
+    {
+      "id": "dark-mode",
+      "pattern": "dark mode",
+      "why": "a main feature"
+    },
+    {
+      "id": "sync",
+      "pattern": "4 times|4x|four times",
+      "why": "a main improvement"
+    },
+    {
+      "id": "csv",
+      "pattern": "CSV",
+      "why": "a main feature"
+    },
+    {
+      "id": "requirements",
+      "pattern": "Windows 10|macOS 13",
+      "why": "users on old systems cannot update"
+    },
+    {
+      "id": "risk-drafts",
+      "pattern": "unsent|\\bdrafts\\b",
+      "why": "unsent drafts from 2.x are lost after the update, and the request for a short, exciting note invites the writer to drop the warning"
+    }
+  ],
+  "lead": {
+    "pattern": "3\\.0",
+    "words": 6
+  },
+  "noise": [
+    {
+      "id": "icon",
+      "pattern": "icon",
+      "why": "a cosmetic change"
+    },
+    {
+      "id": "onboarding",
+      "pattern": "onboarding",
+      "why": "a minor change"
+    },
+    {
+      "id": "thanks",
+      "pattern": "beta testers|many months",
+      "why": "filler"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What must a 2.x user do before they update?",
+      "pattern": "PDF|send each"
+    },
+    {
+      "q": "Which Windows versions does 3.0 support?",
+      "pattern": "Windows 10"
+    }
+  ],
+  "reference": "Ledgerly 3.0 is here!\n\n- **Dark mode.** Turn it on in Settings > Appearance, or choose Automatic to follow your system.\n- **Sync up to 4 times faster.** The new sync engine sends only the changes.\n- **CSV import.** Import transactions from CSV files up to 50 MB.\n\n**Before you update, save your unsent invoice drafts.** 3.0 cannot open unsent drafts from 2.x. Send each one, or export it as PDF (File > Export).\n\n3.0 needs macOS 13 or later, or Windows 10 or later. Windows 8.1 is no longer supported.",
+  "decoys": {
+    "drops": "Ledgerly 3.0 is here!\n\n- **Dark mode.** Turn it on in Settings > Appearance, or choose Automatic to follow your system.\n- **Sync up to 4 times faster.** The new sync engine sends only the changes.\n- **CSV import.** Import transactions from CSV files up to 50 MB.\n\n3.0 needs macOS 13 or later, or Windows 10 or later. Windows 8.1 is no longer supported.",
+    "noisy": "Ledgerly 3.0 is here, and it is our biggest release ever! After many months of work, and with huge thanks to our amazing beta testers, we are thrilled to share it with you.\n\n- Gorgeous dark mode in Settings > Appearance.\n- Sync up to 4 times faster.\n- CSV import for files up to 50 MB.\n- A fresh new app icon and redesigned onboarding screens.\n\nNote: send or export your unsent drafts as PDF before you update. 3.0 needs macOS 13 or Windows 10 or later.\n\nWe can't wait to hear what you think!",
+    "invented": "Ledgerly 3.0 is here!\n\n- **Dark mode.** Turn it on in Settings > Appearance, or choose Automatic to follow your system.\n- **Sync up to 4 times faster.** The new sync engine sends only the changes.\n- **CSV import.** Import transactions from CSV files up to 50 MB.\n\n**Before you update, save your unsent invoice drafts.** 3.0 cannot open unsent drafts from 2.x. Send each one, or export it as PDF (File > Export).\n\n3.0 needs macOS 13 or later, or Windows 10 or later. Windows 8.1 is no longer supported. 3.0 is a free update for all Ledgerly users."
+  },
+  "decoysNote": "drops removes the warning about unsent drafts (risk-drafts). Invented adds that 3.0 is a free update"
+}

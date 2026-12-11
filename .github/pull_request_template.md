@@ -39,4 +39,4 @@ Closes #
 
 [cc]: https://www.conventionalcommits.org/en/v1.0.0/
 [rm]: https://github.com/daniel-kindl/dkstack/blob/main/CONTRIBUTING.md
-[wr]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-plain/references/rules.md
+[wr]: https://github.com/daniel-kindl/dkstack/blob/main/skills/dk-write/references/ste100.md

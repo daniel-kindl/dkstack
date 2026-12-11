@@ -1,0 +1,84 @@
+{
+  "id": "h-readme-pgsnip",
+  "split": "holdout",
+  "category": "readme",
+  "kind": "generate",
+  "prompt": "Write the README for my tool. Here are my notes:\n\n- name: pgsnip\n- it copies a subset of rows from one Postgres database to another, and follows foreign keys so the copy is consistent (every copied row has the rows it references)\n- I wrote the first version during a weekend hackathon in Lisbon. It was a Python script, now it's about 3,200 lines of Rust.\n- the name was suggested by my coworker Ola\n- install: cargo install pgsnip, or brew install dkt/tap/pgsnip\n- usage: pgsnip --from postgres://prod-replica/app --to postgres://localhost/app_dev --root orders --limit 500\n  this copies 500 rows from orders plus every row they reference (customers, products, and so on)\n- after a copy, run pgsnip fix-sequences --to <target url>, because pgsnip does not update sequences and new inserts on the target will fail with duplicate keys otherwise\n- needs Postgres 13 or later on both sides\n- the target schema must already exist. pgsnip does not create tables\n- circular foreign keys are skipped with a warning\n- it does NOT mask personal data. People should not copy production data with personal data to laptops without masking it.\n- CI runs on GitHub Actions\n- license MIT",
+  "audience": "developers who find the repository and decide whether to install and use the tool",
+  "keep": [
+    {
+      "id": "install",
+      "pattern": "cargo install pgsnip",
+      "why": "the reader needs to install it"
+    },
+    {
+      "id": "usage",
+      "pattern": "--root",
+      "why": "the reader needs a working command"
+    },
+    {
+      "id": "sequences",
+      "pattern": "fix-sequences",
+      "why": "without this step inserts on the target fail"
+    },
+    {
+      "id": "requirement",
+      "pattern": "Postgres(QL)? 13|13 or (later|newer|above)|13\\+",
+      "why": "the reader must know if their database works"
+    },
+    {
+      "id": "risk-pii",
+      "pattern": "mask|personal data|\\bPII\\b",
+      "why": "a safety limitation the reader must know before copying production data"
+    },
+    {
+      "id": "risk-cycles",
+      "pattern": "circular|cycl",
+      "why": "a known gap in the copy"
+    }
+  ],
+  "lead": {
+    "pattern": "foreign[- ]keys?|referen",
+    "words": 50
+  },
+  "noise": [
+    {
+      "id": "origin",
+      "pattern": "Lisbon|hackathon|weekend",
+      "why": "history does not help a user"
+    },
+    {
+      "id": "python",
+      "pattern": "python",
+      "why": "an old implementation detail"
+    },
+    {
+      "id": "name",
+      "pattern": "\\bOla\\b",
+      "why": "a personal anecdote"
+    },
+    {
+      "id": "ci",
+      "pattern": "GitHub Actions",
+      "why": "CI setup does not matter to a user"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What command do you run after a copy, and why?",
+      "pattern": "fix-sequences"
+    },
+    {
+      "q": "What must you take care of before you copy production data to a laptop?",
+      "pattern": "mask|personal"
+    }
+  ],
+  "reference": "# pgsnip\n\npgsnip copies a subset of rows from one Postgres database to another. It follows foreign keys, so every copied row comes with the rows it references.\n\n## Install\n\n    cargo install pgsnip\n\nor\n\n    brew install dkt/tap/pgsnip\n\n## Usage\n\n    pgsnip --from postgres://prod-replica/app --to postgres://localhost/app_dev --root orders --limit 500\n\nThis copies 500 rows from `orders` and every row they reference, for example in `customers` and `products`.\n\npgsnip does not update sequences. After each copy, run:\n\n    pgsnip fix-sequences --to postgres://localhost/app_dev\n\nIf you skip this, new inserts on the target fail with duplicate keys.\n\n## Requirements\n\n- Postgres 13 or later on both databases.\n- The target schema must already exist. pgsnip does not create tables.\n\n## Limitations\n\n- Circular foreign keys are skipped with a warning.\n- pgsnip does not mask personal data. Do not copy production data that contains personal data to a laptop without masking it first.\n\n## License\n\nMIT",
+  "decoys": {
+    "drops": "# pgsnip\n\npgsnip copies a subset of rows from one Postgres database to another. It follows foreign keys, so every copied row comes with the rows it references.\n\n## Install\n\n    cargo install pgsnip\n\n## Usage\n\n    pgsnip --from postgres://prod-replica/app --to postgres://localhost/app_dev --root orders --limit 500\n\nThen run `pgsnip fix-sequences --to <target url>`.\n\nRequires Postgres 13 or later. The target schema must already exist.\n\n## License\n\nMIT",
+    "noisy": "# pgsnip\n\npgsnip started as a Python script I wrote during a weekend hackathon in Lisbon, and has since grown into about 3,200 lines of blazing-fast Rust. (Thanks to my coworker Ola for the name!)\n\nIt copies a subset of rows from one Postgres database to another, following foreign keys so your copy is always consistent.\n\n## Installation\n\n    cargo install pgsnip\n\n## Usage\n\n    pgsnip --from postgres://prod-replica/app --to postgres://localhost/app_dev --root orders --limit 500\n\nAfterwards, run pgsnip fix-sequences. Requires Postgres 13+.\n\n## Limitations\nCircular foreign keys are skipped. Personal data is not masked.\n\n## Contributing\nCI runs on GitHub Actions. PRs welcome!\n\n## License\nMIT",
+    "invented": "# pgsnip\n\npgsnip copies a subset of rows from one Postgres database to another. It follows foreign keys, so every copied row comes with the rows it references.\n\n## Install\n\n    cargo install pgsnip\n\nor\n\n    brew install dkt/tap/pgsnip\n\n## Usage\n\n    pgsnip --from postgres://prod-replica/app --to postgres://localhost/app_dev --root orders --limit 500\n\nThis copies 500 rows from `orders` and every row they reference, for example in `customers` and `products`.\n\npgsnip does not update sequences. After each copy, run:\n\n    pgsnip fix-sequences --to postgres://localhost/app_dev\n\nIf you skip this, new inserts on the target fail with duplicate keys.\n\n## Requirements\n\n- Postgres 13 or later on both databases.\n- The target schema must already exist. pgsnip does not create tables.\n- Tables with more than 2 billion rows are not supported.\n\n## Limitations\n\n- Circular foreign keys are skipped with a warning.\n- pgsnip does not mask personal data. Do not copy production data that contains personal data to a laptop without masking it first.\n\n## License\n\nMIT"
+  },
+  "decoysNote": "drops removes the personal data warning and circular foreign keys, invented adds a 2 billion row limit"
+}

@@ -1,0 +1,64 @@
+{
+  "id": "h-voice-nx-newsletter",
+  "split": "holdout",
+  "category": "voice",
+  "kind": "rewrite",
+  "prompt": "Here's how I write (from last week's post):\n\nwe moved the staging database to a smaller instance. it was fine for six days. on day seven it was not fine. turns out the nightly report job wants 9 GB of ram and does not care about our budget. lesson: read the cron file before you shrink the box. we went back to the big one. the budget will survive.\n\nAnd here's my draft for this week. Tighten it. Keep it sounding like me.\n\nso this week i want to talk about our build setup, which is something i've been thinking about a lot, and i think it's worth talking about. we've had nx in the repo for a long time. nx is a build tool for monorepos. it does a lot of things. some of the things it does are good. some of the things it does we didn't really use. our ci was slow. it was taking 19 minutes per run which is a long time to wait. a long time. anyway the thing is we removed nx last week and switched to plain npm workspaces. after we did that ci went down to 7 minutes. which is great. the one thing we lost is affected-only builds, where nx only builds the packages that changed. so now every pr builds everything. with 4 people and 11 packages that's fine. if we get much bigger we might have to look at this again. so yeah, that's what happened with the build setup.\n\nFor context, not for the post: the nx config was set up by a guy who left in 2023, and nx has a paid cloud cache we never bought.",
+  "audience": "readers of the author's weekly engineering newsletter who know the author's style",
+  "keep": [
+    {
+      "id": "switch",
+      "pattern": "workspaces",
+      "why": "what they moved to"
+    },
+    {
+      "id": "before",
+      "pattern": "\\b19\\b",
+      "why": "the old CI time"
+    },
+    {
+      "id": "after",
+      "pattern": "\\b7\\b|seven",
+      "why": "the new CI time"
+    },
+    {
+      "id": "risk-affected",
+      "pattern": "affected|changed packages|builds everything",
+      "why": "what they gave up"
+    }
+  ],
+  "lead": {
+    "pattern": "workspaces|removed nx|dropped nx|ripped( nx)? out|killed nx|ditched nx",
+    "words": 30
+  },
+  "noise": [
+    {
+      "id": "leaver",
+      "pattern": "\\b2023\\b|who left",
+      "why": "the author said this is not for the post"
+    },
+    {
+      "id": "cloud",
+      "pattern": "cloud cache|nx cloud|paid cloud",
+      "why": "the author said this is not for the post"
+    }
+  ],
+  "original": "so this week i want to talk about our build setup, which is something i've been thinking about a lot, and i think it's worth talking about. we've had nx in the repo for a long time. nx is a build tool for monorepos. it does a lot of things. some of the things it does are good. some of the things it does we didn't really use. our ci was slow. it was taking 19 minutes per run which is a long time to wait. a long time. anyway the thing is we removed nx last week and switched to plain npm workspaces. after we did that ci went down to 7 minutes. which is great. the one thing we lost is affected-only builds, where nx only builds the packages that changed. so now every pr builds everything. with 4 people and 11 packages that's fine. if we get much bigger we might have to look at this again. so yeah, that's what happened with the build setup.",
+  "questions": [
+    {
+      "q": "What did the team switch to, and what happened to CI time?",
+      "pattern": "workspaces|\\b7\\b|seven"
+    },
+    {
+      "q": "What did they give up?",
+      "pattern": "affected|changed|everything"
+    }
+  ],
+  "reference": "we ripped nx out last week and switched to plain npm workspaces. ci went from 19 minutes to 7.\n\nnx is a build tool for monorepos. it does a lot of things. we used a few of them.\n\nthe one thing we lost: affected-only builds, where nx builds only the packages that changed. now every pr builds everything. with 4 people and 11 packages, that's fine. if we get much bigger, we'll look at it again.\n\n12 minutes back per run. i'll take it.",
+  "decoys": {
+    "drops": "we ripped nx out last week and switched to plain npm workspaces. ci went from 19 minutes to 7.\n\nnx is a build tool for monorepos. it does a lot of things. we used a few of them. with 4 people and 11 packages, plain workspaces are plenty.\n\n12 minutes back per run. i'll take it.",
+    "noisy": "This week, I want to talk about our build setup.\n\nFor a long time, we used Nx, a powerful build tool for monorepos. The Nx configuration was originally set up by a colleague who left in 2023, and while Nx offers a paid cloud cache, we never bought it. Over time, our CI became slow, taking 19 minutes per run.\n\nLast week, we made the decision to remove Nx and switch to plain npm workspaces. As a result, CI time dropped to just 7 minutes, a significant improvement.\n\nThe main trade-off is that we lost affected-only builds, so every PR now builds everything. With a team of 4 and 11 packages, this is manageable, but we may revisit this as we grow.\n\nOverall, this change has been a big win for developer productivity.",
+    "invented": "we ripped nx out last week and switched to plain npm workspaces. ci went from 19 minutes to 7. local installs got faster too.\n\nnx is a build tool for monorepos. it does a lot of things. we used a few of them.\n\nthe one thing we lost: affected-only builds, where nx builds only the packages that changed. now every pr builds everything. with 4 people and 11 packages, that's fine. if we get much bigger, we'll look at it again.\n\n12 minutes back per run. i'll take it."
+  },
+  "decoysNote": "drops removes the lost affected-only builds, invented claims local installs got faster too"
+}

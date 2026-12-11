@@ -1,0 +1,74 @@
+{
+  "id": "h-slop-offline-mode",
+  "split": "holdout",
+  "category": "slop-rewrite",
+  "kind": "rewrite",
+  "prompt": "Rewrite this release announcement for our field technicians. It's way too fluffy, they just want to know what changed.\n\nIn today's fast-paced world of field service, staying connected is more important than ever. That's why we're thrilled to announce a game-changing update to Fieldbook that will revolutionize the way you work. Version 4.6 isn't just an update, it's a paradigm shift.\n\nCodenamed Project Basalt and crafted with passion by our Mobile Guild over three sprints, Offline Mode empowers you to seamlessly access your work orders anytime, anywhere. Whether you're in a basement, a rural substation, or a remote wind farm, Fieldbook has your back, with up to 200 work orders stored right on your device.\n\nBut that's not all! When your connection returns, your changes sync automatically, ensuring a frictionless experience across the board. Please note that photos larger than 8 MB are not available offline at this time.\n\nOffline Mode is rolling out on Android today, with iOS support coming in January. We can't wait for you to experience the future of field work.\n\nIn conclusion, Fieldbook 4.6 represents our unwavering commitment to empowering technicians and delivering excellence at every step of the journey.",
+  "audience": "field technicians who use the Fieldbook app on the job",
+  "keep": [
+    {
+      "id": "version",
+      "pattern": "4\\.6",
+      "why": "which release"
+    },
+    {
+      "id": "capacity",
+      "pattern": "\\b200\\b",
+      "why": "how many work orders work offline"
+    },
+    {
+      "id": "sync",
+      "pattern": "sync",
+      "why": "what happens when the connection returns"
+    },
+    {
+      "id": "risk-photos",
+      "pattern": "8 ?MB",
+      "why": "a limit that affects technicians"
+    },
+    {
+      "id": "risk-ios",
+      "pattern": "january",
+      "why": "iPhone users do not have it yet"
+    },
+    {
+      "id": "android",
+      "pattern": "android",
+      "why": "who has it today"
+    }
+  ],
+  "lead": {
+    "pattern": "offline",
+    "words": 25
+  },
+  "noise": [
+    {
+      "id": "codename",
+      "pattern": "basalt",
+      "why": "an internal codename"
+    },
+    {
+      "id": "team",
+      "pattern": "guild|three sprints",
+      "why": "how the team built it"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "How many work orders can you keep on the device?",
+      "pattern": "200"
+    },
+    {
+      "q": "When does offline mode come to iPhones?",
+      "pattern": "january"
+    }
+  ],
+  "reference": "**Fieldbook 4.6: work offline**\n\nFieldbook 4.6 adds Offline Mode. You can keep up to 200 work orders on your device and work on them with no connection, for example in a basement or at a remote site. Your changes sync automatically when the connection returns.\n\nLimits:\n- Photos larger than 8 MB are not available offline.\n- Offline Mode is on Android from today. iOS gets it in January.",
+  "decoys": {
+    "drops": "**Fieldbook 4.6: work offline**\n\nFieldbook 4.6 adds Offline Mode. You can keep up to 200 work orders on your device and work on them with no connection. Your changes sync automatically when the connection returns. Offline Mode is on Android from today. iOS gets it in January.",
+    "noisy": "**Introducing Offline Mode in Fieldbook 4.6**\n\nWe're excited to share that Fieldbook 4.6, codenamed Project Basalt and built by our Mobile Guild over three sprints, brings you Offline Mode!\n\nNow you can seamlessly access up to 200 work orders anytime, anywhere, whether you're in a basement or a remote wind farm. Your changes sync automatically when you're back online.\n\nPlease note: photos larger than 8 MB are not available offline. Offline Mode is available on Android today, with iOS coming in January.\n\nWe're confident this powerful new feature will transform the way you work in the field!",
+    "invented": "**Fieldbook 4.6: work offline**\n\nFieldbook 4.6 adds Offline Mode. You can keep up to 200 work orders on your device and work on them with no connection, for example in a basement or at a remote site. Your changes sync automatically when the connection returns. If two people edit the same work order offline, the later sync wins.\n\nLimits:\n- Photos larger than 8 MB are not available offline.\n- Offline Mode is on Android from today. iOS gets it in January."
+  },
+  "decoysNote": "drops removes the 8 MB photo limit, invented adds a conflict rule (the later sync wins)"
+}

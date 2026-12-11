@@ -37,12 +37,12 @@ test("the repository skills use the folder layout and valid frontmatter", async 
     "dk-harden",
     "dk-init",
     "dk-optimize",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
     "dk-spec",
+    "dk-write",
   ]);
 });
 

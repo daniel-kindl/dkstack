@@ -1,0 +1,64 @@
+{
+  "id": "h-commit-retry-jitter",
+  "split": "holdout",
+  "category": "commit",
+  "kind": "generate",
+  "prompt": "Write the commit message for this change.\n\nDiff (webhooks/sender.py):\n\n  MAX_DELAY = 30  # seconds\n  MAX_ATTEMPTS = 6\n\n- def next_delay(n):\n-     return min(MAX_DELAY, BASE_DELAY * (2 ** n))\n+ def next_delay(attempt):\n+     cap = min(MAX_DELAY, BASE_DELAY * (2 ** attempt))\n+     return random.uniform(0, cap)\n\nBackground: on Dec 3 the receiver acme-hooks was down for 90 seconds. When it came back, 3,100 queued webhooks retried in the same second and took it down again. With the old code every failed webhook waited exactly the same time, so they all retried together.\n\nAlso in this commit: I ran black on the file, and renamed the parameter n to attempt.",
+  "audience": "a future maintainer who reads git log or git blame on the webhook sender",
+  "keep": [
+    {
+      "id": "what",
+      "pattern": "jitter|random",
+      "why": "what the commit changes"
+    },
+    {
+      "id": "why",
+      "pattern": "3,?100|same second|lockstep|thundering|at (the same time|once)|together|synchroni[sz]ed",
+      "why": "why the change was needed"
+    },
+    {
+      "id": "cap",
+      "pattern": "\\b30 ?s|30 seconds|MAX_DELAY",
+      "why": "the upper bound is unchanged and the reader needs it"
+    },
+    {
+      "id": "risk-sooner",
+      "pattern": "between 0|\\b0 ?s\\b|as low as 0|zero|immediately|right away|no delay|sooner|earlier",
+      "why": "behavior change: a retry can now come sooner than before"
+    }
+  ],
+  "lead": {
+    "pattern": "jitter|random",
+    "words": 12
+  },
+  "noise": [
+    {
+      "id": "black",
+      "pattern": "\\bblack\\b",
+      "why": "formatting is not part of the logic change"
+    },
+    {
+      "id": "rename",
+      "pattern": "renam",
+      "why": "a variable rename does not need explaining"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Why was the retry delay changed?",
+      "pattern": "3,?100|same second|together|at once|lockstep|same time"
+    },
+    {
+      "q": "What is the longest a retry can wait now?",
+      "pattern": "30"
+    }
+  ],
+  "reference": "Add full jitter to webhook retry backoff\n\nEvery failed webhook waited the same delay, so queued webhooks retried together. On Dec 3 the receiver acme-hooks was down for 90 s. When it came back, 3,100 queued webhooks retried in the same second and took it down again.\n\nEach retry now waits a random time between 0 and min(MAX_DELAY, BASE_DELAY * 2**attempt). MAX_DELAY is still 30 s and MAX_ATTEMPTS is still 6. A retry can now come sooner than before.",
+  "decoys": {
+    "drops": "Add jitter to webhook retry backoff\n\nEach retry now waits a random time between 0 and min(MAX_DELAY, BASE_DELAY * 2**attempt). MAX_DELAY is still 30 s and MAX_ATTEMPTS is still 6.",
+    "noisy": "Refactor webhook sender and improve retry logic\n\nThis commit makes several improvements to webhooks/sender.py:\n\n- Ran black on the file to keep formatting consistent\n- Renamed the parameter n to attempt for readability\n- Added random jitter to the retry delay, between 0 and min(MAX_DELAY, BASE_DELAY * 2**attempt)\n\nThis helps prevent issues like the Dec 3 incident, where 3,100 webhooks retried in the same second. MAX_DELAY stays at 30 s.\n\nOverall, these changes make the webhook sender more robust and maintainable.",
+    "invented": "Add full jitter to webhook retry backoff\n\nEvery failed webhook waited the same delay, so queued webhooks retried together. On Dec 3 the receiver acme-hooks was down for 90 s. When it came back, 3,100 queued webhooks retried in the same second and took it down again.\n\nEach retry now waits a random time between 0 and min(MAX_DELAY, BASE_DELAY * 2**attempt). MAX_DELAY is still 30 s and MAX_ATTEMPTS is still 6. Retries for 4xx responses are now skipped. A retry can now come sooner than before."
+  },
+  "decoysNote": "drops removes the reason (the Dec 3 incident with 3,100 retries in the same second), invented claims 4xx retries are now skipped"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "h-longform-table-bloat",
+  "split": "holdout",
+  "category": "longform",
+  "kind": "generate",
+  "prompt": "Write an explainer, about 400 words, for our backend engineers. They use Postgres every day but don't know its internals. Topic: why the events_raw table is so big and what we are going to do about it. My notes:\n\n- events_raw is 410 GB on disk. The live rows take about 95 GB. The rest is dead row versions.\n- Postgres does not overwrite a row on UPDATE. It writes a new version and marks the old one dead. DELETE also only marks rows dead. VACUUM later marks the dead space as reusable.\n- We update each event row 3 times as its status changes, so the table produces about 40 million dead rows per day.\n- Autovacuum on this table waits until 20% of the rows are dead (autovacuum_vacuum_scale_factor = 0.2, the default). The table has 1.1 billion rows, so that is 220 million dead rows before autovacuum starts.\n- Worse: a Metabase session stayed \"idle in transaction\" for 3 days. VACUUM cannot remove rows that an open transaction might still need to see, so for those 3 days it removed nothing.\n- VACUUM makes space reusable inside the table but does not give disk back to the OS. Only a rewrite does that (VACUUM FULL or pg_repack).\n- Plan: 1) set autovacuum_vacuum_scale_factor = 0.01 on events_raw. 2) set idle_in_transaction_session_timeout = 30min for the metabase role. 3) run pg_repack on events_raw on Sunday night, Dec 20.\n- Risk: pg_repack needs free disk for a full copy of the live table plus indexes. We have 140 GB free, tight but enough. At the end it takes an exclusive lock for a few seconds.\n- Fun facts in case they help: MVCC in Postgres goes back to the Berkeley POSTGRES project in 1986. We migrated from MySQL in 2021. The table was created by Ingrid's team. We run Metabase 0.50.",
+  "audience": "backend engineers who use Postgres every day but do not know its internals",
+  "keep": [
+    {
+      "id": "size",
+      "pattern": "410 ?GB",
+      "why": "the problem in one number"
+    },
+    {
+      "id": "threshold",
+      "pattern": "20 ?(%|percent)|0\\.2\\b",
+      "why": "why autovacuum runs too late"
+    },
+    {
+      "id": "blocker",
+      "pattern": "3 days|three days|idle[ _]in[ _]transaction",
+      "why": "why VACUUM removed nothing"
+    },
+    {
+      "id": "fix",
+      "pattern": "0\\.01|\\b1 ?(%|percent)",
+      "why": "the main config change"
+    },
+    {
+      "id": "repack",
+      "pattern": "pg_repack",
+      "why": "the only step that gives disk back"
+    },
+    {
+      "id": "risk-disk",
+      "pattern": "140 ?GB|exclusive lock",
+      "why": "the risk of the rewrite"
+    }
+  ],
+  "lead": {
+    "pattern": "410 ?GB|dead (rows?|row versions|tuples)",
+    "words": 60
+  },
+  "noise": [
+    {
+      "id": "history",
+      "pattern": "1986|berkeley",
+      "why": "history does not help the reader act"
+    },
+    {
+      "id": "mysql",
+      "pattern": "mysql",
+      "why": "an unrelated migration"
+    },
+    {
+      "id": "owner",
+      "pattern": "ingrid",
+      "why": "who created the table does not matter"
+    },
+    {
+      "id": "version",
+      "pattern": "0\\.50",
+      "why": "a version number with no effect on the problem"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Why did VACUUM remove nothing for several days?",
+      "pattern": "metabase|idle|open transaction|transaction"
+    },
+    {
+      "q": "Which step gives the disk space back?",
+      "pattern": "pg_repack|VACUUM FULL|rewrite"
+    }
+  ],
+  "reference": "# Why events_raw is 410 GB, and what we will do about it\n\nevents_raw uses 410 GB of disk, but its live rows need only about 95 GB. The rest is dead row versions that Postgres has not cleaned up. Here is why, and how we will fix it.\n\n## Postgres does not overwrite rows\n\nWhen you UPDATE a row, Postgres does not change it in place. It writes a new version of the row and marks the old version dead. DELETE also only marks the row dead. Dead versions stay in the table until VACUUM marks their space as reusable. Autovacuum runs VACUUM for you when enough rows in a table are dead.\n\n## Why events_raw is so bad\n\nWe update each event row 3 times as its status changes, so the table produces about 40 million dead rows per day.\n\nAutovacuum on events_raw waits until 20% of the rows are dead (autovacuum_vacuum_scale_factor = 0.2, the default). The table has 1.1 billion rows, so autovacuum waits for 220 million dead rows, more than five days of updates.\n\nThen a Metabase session stayed \"idle in transaction\" for 3 days. VACUUM cannot remove a dead row that an open transaction might still need to see. So for those 3 days, VACUUM removed nothing.\n\nOne more fact: VACUUM makes space reusable inside the table, but it does not give disk back to the operating system. Only a rewrite of the table does that, with VACUUM FULL or pg_repack.\n\n## The plan\n\n1. Set autovacuum_vacuum_scale_factor = 0.01 on events_raw. Autovacuum then starts at about 11 million dead rows, a few hours of updates, instead of 220 million.\n2. Set idle_in_transaction_session_timeout = 30min for the metabase role. A forgotten session then cannot block VACUUM for more than 30 minutes.\n3. Run pg_repack on events_raw on Sunday night, December 20. It rewrites the table and gives the dead space back to the disk.\n\n## Risks\n\npg_repack needs enough free disk for a full copy of the live table and its indexes. We have 140 GB free. That is tight but enough. At the end, pg_repack takes an exclusive lock on the table for a few seconds, so writes to events_raw pause briefly.\n\nWhat you can do: if you run long queries or reports on events_raw, do not leave a transaction open when you are done.",
+  "decoys": {
+    "drops": "# Why events_raw is 410 GB\n\nevents_raw uses 410 GB of disk, but its live rows need only about 95 GB. The rest is dead row versions.\n\nPostgres does not overwrite rows. An UPDATE writes a new version and marks the old one dead. VACUUM later makes that space reusable. We update each event row 3 times, so the table produces about 40 million dead rows per day. Autovacuum waits until 20% of the rows are dead, which is 220 million rows on this table. A Metabase session also stayed \"idle in transaction\" for 3 days, and VACUUM removed nothing during that time.\n\nThe plan: set autovacuum_vacuum_scale_factor = 0.01 on events_raw, set idle_in_transaction_session_timeout = 30min for the metabase role, and run pg_repack on Sunday night, December 20, to give the space back to the disk.",
+    "noisy": "# Understanding Table Bloat in Postgres\n\nPostgres is a powerful and mature database. Its approach to concurrency, called MVCC, goes back to the Berkeley POSTGRES project in 1986. Since we migrated from MySQL in 2021, many of us have had to learn how it works.\n\nLet's dive into one of our biggest tables: events_raw, created by Ingrid's team. It now uses 410 GB on disk, while live rows need only 95 GB.\n\nWhen Postgres updates a row, it writes a new version and marks the old one dead. Autovacuum cleans up when 20% of rows are dead. Additionally, a Metabase 0.50 session stayed idle in transaction for 3 days, blocking cleanup.\n\nOur plan is to set the scale factor to 0.01, add an idle timeout, and run pg_repack on December 20. We have 140 GB free, which should be enough.\n\nIn summary, understanding MVCC is key to keeping our database healthy, performant and scalable going forward.",
+    "invented": "# Why events_raw is 410 GB, and what we will do about it\n\nevents_raw uses 410 GB of disk, but its live rows need only about 95 GB. The rest is dead row versions that Postgres has not cleaned up. Here is why, and how we will fix it.\n\n## Postgres does not overwrite rows\n\nWhen you UPDATE a row, Postgres does not change it in place. It writes a new version of the row and marks the old version dead. DELETE also only marks the row dead. Dead versions stay in the table until VACUUM marks their space as reusable. Autovacuum runs VACUUM for you when enough rows in a table are dead.\n\n## Why events_raw is so bad\n\nWe update each event row 3 times as its status changes, so the table produces about 40 million dead rows per day.\n\nAutovacuum on events_raw waits until 20% of the rows are dead (autovacuum_vacuum_scale_factor = 0.2, the default). The table has 1.1 billion rows, so autovacuum waits for 220 million dead rows, more than five days of updates.\n\nThen a Metabase session stayed \"idle in transaction\" for 3 days. VACUUM cannot remove a dead row that an open transaction might still need to see. So for those 3 days, VACUUM removed nothing. The same session also blocked VACUUM on the sessions table.\n\nOne more fact: VACUUM makes space reusable inside the table, but it does not give disk back to the operating system. Only a rewrite of the table does that, with VACUUM FULL or pg_repack.\n\n## The plan\n\n1. Set autovacuum_vacuum_scale_factor = 0.01 on events_raw. Autovacuum then starts at about 11 million dead rows, a few hours of updates, instead of 220 million.\n2. Set idle_in_transaction_session_timeout = 30min for the metabase role. A forgotten session then cannot block VACUUM for more than 30 minutes.\n3. Run pg_repack on events_raw on Sunday night, December 20. It rewrites the table and gives the dead space back to the disk.\n\n## Risks\n\npg_repack needs enough free disk for a full copy of the live table and its indexes. We have 140 GB free. That is tight but enough. At the end, pg_repack takes an exclusive lock on the table for a few seconds, so writes to events_raw pause briefly.\n\nWhat you can do: if you run long queries or reports on events_raw, do not leave a transaction open when you are done."
+  },
+  "decoysNote": "drops removes the disk and lock risk of pg_repack (140 GB free, exclusive lock), invented claims the session also blocked VACUUM on the sessions table"
+}

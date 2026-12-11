@@ -251,6 +251,9 @@ test("runAgent with the claude client parses the JSON output and isolates the ru
     assert.deepEqual(args.slice(args.indexOf("--model"), args.indexOf("--model") + 2), ["--model", "m1"]);
     assert.deepEqual(args.slice(args.indexOf("--max-budget-usd"), args.indexOf("--max-budget-usd") + 2), ["--max-budget-usd", "2"]);
     assert.ok(!args.includes("--permission-mode"));
+    assert.ok(!args.includes("--append-system-prompt"));
+    const sys = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: [], system: "RULES", env: { ...env, FAKE_MODE: "args" } })).answer);
+    assert.deepEqual(sys.slice(sys.indexOf("--append-system-prompt"), sys.indexOf("--append-system-prompt") + 2), ["--append-system-prompt", "RULES"]);
     const edit = JSON.parse((await runAgent({ client: "claude", workdir: bin, prompt: "p", tools: ["Edit"], env: { ...env, FAKE_MODE: "args" } })).answer);
     assert.deepEqual(edit.slice(edit.indexOf("--permission-mode"), edit.indexOf("--permission-mode") + 2), ["--permission-mode", "acceptEdits"]);
 

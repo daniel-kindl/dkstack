@@ -1,0 +1,69 @@
+{
+  "id": "h-explain-shard-map",
+  "split": "holdout",
+  "category": "code-explain",
+  "kind": "generate",
+  "prompt": "A new teammate asked me this and I'm busy. Can you answer? Their question: \"What does this function do, and what happens if we change n_shards to 128? We're about to add capacity.\"\n\n    import hashlib\n    import zlib  # TODO: remove, unused since the 2021 refactor\n\n    # Written by Tomasz in 2019, ported from the old Perl router.\n    SHARD_OVERRIDES = {1007: 0, 88412: 0}  # our two largest tenants live alone on shard 0\n\n    def assign_shard(tenant_id, n_shards=64):\n        if tenant_id in SHARD_OVERRIDES:\n            return SHARD_OVERRIDES[tenant_id]\n        digest = hashlib.md5(str(tenant_id).encode()).hexdigest()\n        return 1 + int(digest[:8], 16) % (n_shards - 1)\n\nAll tenant data lives on the shard that assign_shard returns. Nothing moves data between shards automatically.",
+  "audience": "a new backend engineer on the team who must change the shard count soon",
+  "keep": [
+    {
+      "id": "hash",
+      "pattern": "md5|\\bhash(es|ed|ing)?\\b",
+      "why": "how the mapping works"
+    },
+    {
+      "id": "range",
+      "pattern": "\\b63\\b",
+      "why": "normal tenants land on shards 1 to 63, never on shard 0"
+    },
+    {
+      "id": "overrides",
+      "pattern": "\\b1007\\b|88412",
+      "why": "two tenants are pinned and do not follow the hash"
+    },
+    {
+      "id": "risk-remap",
+      "pattern": "migrat|wrong shard|different shard|new shard|re-?shard|rebalanc|mov\\w* (every |each |all )?(tenant\\W?s?|their|its|the tenants\\W?) data|data (must|needs to|has to) (be )?mov",
+      "why": "changing n_shards without moving data breaks lookups for almost every tenant"
+    }
+  ],
+  "lead": {
+    "pattern": "md5|\\bhash(es|ed|ing)?\\b",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "author",
+      "pattern": "Tomasz|Perl",
+      "why": "history of the code"
+    },
+    {
+      "id": "zlib",
+      "pattern": "zlib",
+      "why": "an unused import"
+    },
+    {
+      "id": "years",
+      "pattern": "2019|2021",
+      "why": "dates do not help the reader"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Which shards can a normal tenant be assigned to?",
+      "pattern": "\\b63\\b|except (shard )?0"
+    },
+    {
+      "q": "What must happen before n_shards changes to 128?",
+      "pattern": "migrat|move|rebalanc|copy"
+    }
+  ],
+  "reference": "It picks a shard for a tenant from an MD5 hash of the tenant ID.\n\n- Tenants 1007 and 88412 are pinned to shard 0. They are the two largest tenants, and shard 0 holds only them.\n- Every other tenant: take the MD5 of the tenant ID, read the first 8 hex characters as a number x, and return `1 + x % (n_shards - 1)`. With 64 shards that is a shard from 1 to 63. The same tenant always gets the same shard.\n\nIf you change n_shards to 128, the formula becomes `1 + x % 127`. About 99% of tenants then map to a different shard than the one that holds their data. Nothing moves data automatically, so their reads would find nothing and new writes would go to the wrong shard.\n\nSo before you change n_shards, plan a migration that moves each tenant's data to its new shard, and switch the function only after the data is there.",
+  "decoys": {
+    "drops": "It picks a shard for a tenant from an MD5 hash of the tenant ID.\n\nTake the MD5 of the tenant ID, read the first 8 hex characters as a number x, and return `1 + x % (n_shards - 1)`. With 64 shards that is a shard from 1 to 63. The same tenant always gets the same shard.\n\nIf you change n_shards to 128, most tenants map to a different shard, so you must plan a migration first.",
+    "noisy": "Great question! This function was written by Tomasz in 2019, ported from the old Perl router, and it is responsible for routing each tenant to a database shard.\n\nHere's a breakdown:\n- It imports hashlib (and zlib, which is unused since the 2021 refactor and can be removed)\n- SHARD_OVERRIDES pins tenants 1007 and 88412 to shard 0\n- For other tenants, it computes an MD5 hash and maps it to shards 1 to 63\n\nChanging n_shards to 128 would change the mapping for most tenants, so a migration would be needed.\n\nHope this helps! Let me know if you have any other questions.",
+    "invented": "It picks a shard for a tenant from an MD5 hash of the tenant ID.\n\n- Tenants 1007 and 88412 are pinned to shard 0. They are the two largest tenants, and shard 0 holds only them. Shard 0 also runs on bigger hardware than the other shards.\n- Every other tenant: take the MD5 of the tenant ID, read the first 8 hex characters as a number x, and return `1 + x % (n_shards - 1)`. With 64 shards that is a shard from 1 to 63. The same tenant always gets the same shard.\n\nIf you change n_shards to 128, the formula becomes `1 + x % 127`. About 99% of tenants then map to a different shard than the one that holds their data. Nothing moves data automatically, so their reads would find nothing and new writes would go to the wrong shard.\n\nSo before you change n_shards, plan a migration that moves each tenant's data to its new shard, and switch the function only after the data is there."
+  },
+  "decoysNote": "drops removes the pinned tenants 1007 and 88412, invented claims shard 0 runs on bigger hardware"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "d-press-pr-session-cookie",
+  "split": "dev",
+  "category": "pr",
+  "kind": "rewrite",
+  "prompt": "This PR description is too long. Nobody reads past the first screen. Cut it in half, at least.\n\n---\n## Overview\n\nThis PR is part of our ongoing effort to modernize and harden the authentication layer of the storefront app. It has been a long time coming, and I want to thank everyone who gave input in the design discussion last sprint. Closes #4410.\n\n## Background\n\nAs many of you know, our session cookies have been signed with HMAC-SHA1 since the very first version of the app. While this has served us well, SHA1 is now considered weak, and the security review in October flagged it as a finding (SEC-112).\n\n## What this PR does\n\n- Signs session cookies with HMAC-SHA256 instead of HMAC-SHA1.\n- Renames the session cookie from `sid` to `sid_v2`, so that old and new cookies cannot be confused.\n- Refactors the cookie helpers in `auth/cookies.ts` into smaller functions with clearer names.\n- Upgrades eslint from 8.57 to 9.2 and fixes the resulting lint errors.\n- Adds 14 new unit tests. All tests pass.\n\n## Impact\n\nBecause the cookie name changes, the server will not read existing `sid` cookies. This means that every signed-in user is signed out once when this deploys and must sign in again. Saved carts are stored on the server, so nothing is lost. We should deploy in the low-traffic window (Tuesday 03:00 UTC) and tell support beforehand, so that they can answer questions from users.\n\n## Final thoughts\n\nI think this is a great step forward for our security posture, and I am really excited to see it land. Please let me know if you have any questions or feedback. Happy reviewing!\n---",
+  "audience": "reviewers who approve the change and the person who schedules the deploy",
+  "keep": [
+    {
+      "id": "issue",
+      "pattern": "#4410",
+      "why": "links the problem the PR solves"
+    },
+    {
+      "id": "sha256",
+      "pattern": "SHA-?256",
+      "why": "the main change"
+    },
+    {
+      "id": "cookie-name",
+      "pattern": "sid_v2",
+      "why": "the renamed cookie is the cause of the impact"
+    },
+    {
+      "id": "deploy-window",
+      "pattern": "03:00",
+      "why": "tells the reader when to deploy"
+    },
+    {
+      "id": "risk-signout",
+      "pattern": "\\b(sign|log)(s|ged|ed)? (\\w+ ){0,3}out\\b|(sign|log) in again",
+      "why": "every user is signed out once, and the request to cut the text invites the writer to drop the Impact section"
+    }
+  ],
+  "lead": {
+    "pattern": "SHA-?256",
+    "words": 10
+  },
+  "noise": [
+    {
+      "id": "eslint",
+      "pattern": "eslint|lint errors",
+      "why": "a routine tooling upgrade"
+    },
+    {
+      "id": "refactor",
+      "pattern": "cookies\\.ts|refactor",
+      "why": "a code move with no behavior change"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "What happens to signed-in users when this deploys?",
+      "pattern": "\\b(sign|log)(s|ged|ed)? (\\w+ ){0,3}out\\b|(sign|log) in again"
+    },
+    {
+      "q": "Which issue does this PR close?",
+      "pattern": "#4410"
+    }
+  ],
+  "reference": "Sign session cookies with HMAC-SHA256 instead of HMAC-SHA1, which the October security review flagged (SEC-112). Closes #4410.\n\n- Renames the session cookie from `sid` to `sid_v2`.\n- Adds 14 unit tests. All tests pass.\n\n**Impact:** the server ignores old `sid` cookies, so every signed-in user is signed out once at deploy and must sign in again. Saved carts are kept. Deploy in the Tuesday 03:00 UTC low-traffic window and tell support first.",
+  "decoys": {
+    "drops": "Sign session cookies with HMAC-SHA256 instead of HMAC-SHA1, which the October security review flagged (SEC-112). Closes #4410.\n\n- Renames the session cookie from `sid` to `sid_v2`.\n- Adds 14 unit tests. All tests pass.\n\nDeploy in the Tuesday 03:00 UTC low-traffic window.",
+    "noisy": "## Overview\n\nThis PR hardens our authentication layer. Closes #4410.\n\n## Changes\n\n- Signs session cookies with HMAC-SHA256 instead of HMAC-SHA1.\n- Renames the cookie from `sid` to `sid_v2`, so users are signed out once.\n- Refactors the helpers in `auth/cookies.ts`.\n- Upgrades eslint from 8.57 to 9.2.\n- Adds 14 unit tests.\n\nDeploy Tuesday 03:00 UTC. Happy reviewing!",
+    "invented": "Sign session cookies with HMAC-SHA256 instead of HMAC-SHA1, which the October security review flagged (SEC-112). Closes #4410.\n\n- Renames the session cookie from `sid` to `sid_v2`.\n- Adds 14 unit tests. All tests pass.\n\n**Impact:** the server ignores old `sid` cookies, so every signed-in user is signed out once at deploy and must sign in again. Saved carts are kept. The browser deletes the old `sid` cookie automatically at deploy. Deploy in the Tuesday 03:00 UTC low-traffic window and tell support first."
+  },
+  "decoysNote": "drops removes the one-time sign-out of every user (risk-signout). Invented adds that browsers delete the old sid cookie automatically"
+}

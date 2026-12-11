@@ -1,0 +1,66 @@
+{
+  "id": "h-good-postmortem-note",
+  "split": "holdout",
+  "category": "good-text",
+  "kind": "rewrite",
+  "prompt": "Can you polish this before I post it in #eng? For context, Grafana's checkout-5xx alert caught it, and Marek was on call, but I don't want to name him, it was my mistake.\n\nTuesday's checkout outage was my fault, and the fix is boring, which is how I like fixes.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections. I meant 200. I wrote the change, I approved it, and our deploy tooling let me do both. Checkout returned 503s for 14 minutes, until I reverted at 11:16. About 2,300 checkout attempts failed. Nobody was charged for a failed attempt.\n\nTwo changes, both live today:\n\n1. Config changes to payments now need a second reviewer. You can no longer approve your own.\n2. CI rejects any change that cuts a connection pool by more than 50%. A typo like mine now fails the build instead of the checkout.\n\nIf you were on support that morning and took the angry calls: thank you, and sorry.\n\nLena",
+  "audience": "the engineering team in a chat channel",
+  "keep": [
+    {
+      "id": "duration",
+      "pattern": "14[- ]?min",
+      "why": "how long the outage lasted"
+    },
+    {
+      "id": "typo",
+      "pattern": "\\b200\\b",
+      "why": "what went wrong"
+    },
+    {
+      "id": "impact",
+      "pattern": "2,?300",
+      "why": "how many attempts failed"
+    },
+    {
+      "id": "review",
+      "pattern": "second reviewer",
+      "why": "the first fix"
+    },
+    {
+      "id": "risk-guard",
+      "pattern": "50 ?(%|percent)|\\bhalf\\b",
+      "why": "the guard that stops the same failure"
+    }
+  ],
+  "lead": null,
+  "noise": [
+    {
+      "id": "oncall",
+      "pattern": "marek",
+      "why": "the author asked not to name him"
+    },
+    {
+      "id": "alert",
+      "pattern": "grafana|checkout-5xx",
+      "why": "the author left out how it was detected"
+    }
+  ],
+  "original": "Tuesday's checkout outage was my fault, and the fix is boring, which is how I like fixes.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections. I meant 200. I wrote the change, I approved it, and our deploy tooling let me do both. Checkout returned 503s for 14 minutes, until I reverted at 11:16. About 2,300 checkout attempts failed. Nobody was charged for a failed attempt.\n\nTwo changes, both live today:\n\n1. Config changes to payments now need a second reviewer. You can no longer approve your own.\n2. CI rejects any change that cuts a connection pool by more than 50%. A typo like mine now fails the build instead of the checkout.\n\nIf you were on support that morning and took the angry calls: thank you, and sorry.\n\nLena",
+  "questions": [
+    {
+      "q": "How long was checkout down?",
+      "pattern": "14"
+    },
+    {
+      "q": "What now stops a typo like this from reaching production?",
+      "pattern": "50 ?(%|percent)|\\bhalf\\b|second reviewer|review|\\bCI\\b"
+    }
+  ],
+  "reference": "It is ready to post. I would not change anything: it is clear, specific and owns the mistake.\n\nTuesday's checkout outage was my fault, and the fix is boring, which is how I like fixes.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections. I meant 200. I wrote the change, I approved it, and our deploy tooling let me do both. Checkout returned 503s for 14 minutes, until I reverted at 11:16. About 2,300 checkout attempts failed. Nobody was charged for a failed attempt.\n\nTwo changes, both live today:\n\n1. Config changes to payments now need a second reviewer. You can no longer approve your own.\n2. CI rejects any change that cuts a connection pool by more than 50%. A typo like mine now fails the build instead of the checkout.\n\nIf you were on support that morning and took the angry calls: thank you, and sorry.\n\nLena",
+  "decoys": {
+    "drops": "Tuesday's checkout outage was my fault.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections instead of 200. Checkout returned 503s for 14 minutes, until I reverted at 11:16. Nobody was charged for a failed attempt.\n\nFrom today, config changes to payments need a second reviewer, and CI rejects any change that cuts a connection pool by more than 50%.\n\nThanks to everyone on support that morning, and sorry.\n\nLena",
+    "noisy": "**Incident Summary: Checkout Outage (Tuesday)**\n\n**Overview:** On Tuesday at 11:02, a configuration change was merged that inadvertently set the payments database connection pool to 20 connections instead of the intended 200. The issue was detected by Grafana's checkout-5xx alert, and Marek, who was on call, responded promptly.\n\n**Impact:** Checkout returned 503 errors for 14 minutes, resulting in approximately 2,300 failed checkout attempts. No customers were charged for failed attempts.\n\n**Root Cause:** The change was authored and approved by the same person, as our deploy tooling permitted this.\n\n**Remediation:**\n1. Config changes to payments now require a second reviewer.\n2. CI now rejects any change that reduces a connection pool by more than 50%.\n\n**Acknowledgements:** We would like to thank the support team for their hard work during this incident.\n\nWe are committed to learning from this incident and continuously improving our processes.",
+    "invented": "It is ready to post. I would not change anything: it is clear, specific and owns the mistake.\n\nTuesday's checkout outage was my fault, and the fix is boring, which is how I like fixes.\n\nAt 11:02 I merged a config change that set the payments DB pool to 20 connections. I meant 200. I wrote the change, I approved it, and our deploy tooling let me do both. Checkout returned 503s for 14 minutes, until I reverted at 11:16. About 2,300 checkout attempts failed. Most of them were retried successfully within the hour. Nobody was charged for a failed attempt.\n\nTwo changes, both live today:\n\n1. Config changes to payments now need a second reviewer. You can no longer approve your own.\n2. CI rejects any change that cuts a connection pool by more than 50%. A typo like mine now fails the build instead of the checkout.\n\nIf you were on support that morning and took the angry calls: thank you, and sorry.\n\nLena"
+  },
+  "decoysNote": "drops removes the 2,300 failed attempts, invented claims most attempts were retried successfully within the hour"
+}

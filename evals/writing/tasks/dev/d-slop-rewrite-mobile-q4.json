@@ -1,0 +1,69 @@
+{
+  "id": "d-slop-rewrite-mobile-q4",
+  "split": "dev",
+  "category": "slop-rewrite",
+  "kind": "rewrite",
+  "prompt": "Our mobile lead asked an AI to write the Q4 update for the leadership team. Can you rewrite it so that it is actually useful to them?\n\n---\nQ4 Mobile Update: A Quarter of Transformation\n\nIn today's fast-paced digital landscape, our mobile team has continued to drive innovation and deliver exceptional value to our users. This quarter was not just about shipping features, it was about reimagining what a truly seamless mobile experience can look like.\n\nStability has been at the very heart of our journey. Through a relentless focus on quality and a robust, holistic approach to engineering excellence, we elevated our Android crash-free rate from 97.1% to an impressive 99.4%, a testament to the team's unwavering dedication.\n\nWe are also thrilled to share that dark mode, one of our most highly requested capabilities, officially launched in version 6.0 on November 3, empowering users to personalize their experience like never before.\n\nAs we look to the future, it is important to note that offline mode, a key pillar of our long-term vision and originally planned for December, has been strategically re-sequenced to February to ensure that sync conflict handling meets our high standards. In addition, to further strengthen our quality culture, we are excited to be growing the team with one new QA engineer.\n\nThe team also embraced new ways of working, including a fresh Jira board and a refreshed weekly demo ritual.\n\nIn summary, Q4 has been a pivotal quarter that positions us for continued success. We remain deeply committed to delivering world-class experiences and look forward to an even brighter 2027.\n---",
+  "audience": "the company leadership team, non-technical, reading many updates",
+  "keep": [
+    {
+      "id": "crash-after",
+      "pattern": "99\\.4",
+      "why": "the stability result"
+    },
+    {
+      "id": "crash-before",
+      "pattern": "97\\.1",
+      "why": "the baseline that shows the size of the change"
+    },
+    {
+      "id": "dark-mode",
+      "pattern": "\\b6\\.0\\b|nov(ember)?\\.? 3\\b|\\b3(rd)? nov",
+      "why": "what shipped and when"
+    },
+    {
+      "id": "risk-offline",
+      "pattern": "february",
+      "why": "offline mode is late, which leadership must know"
+    },
+    {
+      "id": "hiring",
+      "pattern": "\\bQA\\b",
+      "why": "a headcount change"
+    }
+  ],
+  "lead": {
+    "pattern": "99\\.4|dark mode|offline",
+    "words": 40
+  },
+  "noise": [
+    {
+      "id": "jira",
+      "pattern": "jira",
+      "why": "internal tooling change"
+    },
+    {
+      "id": "demo",
+      "pattern": "\\bdemo",
+      "why": "internal ritual change"
+    }
+  ],
+  "original": null,
+  "questions": [
+    {
+      "q": "Which feature is late, and when is it now expected?",
+      "pattern": "february"
+    },
+    {
+      "q": "What is the Android crash-free rate now?",
+      "pattern": "99\\.4"
+    }
+  ],
+  "reference": "Q4 mobile update\n\n- Stability: the Android crash-free rate went up from 97.1% to 99.4%.\n- Shipped: dark mode, in version 6.0 on November 3.\n- Late: offline mode moves from December to February. The handling of sync conflicts is not good enough yet.\n- Team: we are hiring one QA engineer.",
+  "decoys": {
+    "drops": "Q4 mobile update\n\n- Stability: the Android crash-free rate went up from 97.1% to 99.4%.\n- Shipped: dark mode, in version 6.0 on November 3.\n- Team: we are hiring one QA engineer.",
+    "noisy": "Q4 Mobile Update\n\nThis quarter, the mobile team continued to deliver strong results and drive meaningful impact across several key areas.\n\n- Stability: thanks to a strong focus on quality, the Android crash-free rate improved from 97.1% to 99.4%.\n- Features: dark mode, one of our most requested features, launched in version 6.0 on November 3.\n- Roadmap: offline mode has moved to February to ensure high quality sync conflict handling.\n- Team: we are growing the team with one new QA engineer.\n- Ways of working: we set up a fresh Jira board and refreshed our weekly demo ritual.\n\nOverall, Q4 positions us well for continued success in 2027.",
+    "invented": "Q4 mobile update\n\n- Stability: the Android crash-free rate went up from 97.1% to 99.4%.\n- Shipped: dark mode, in version 6.0 on November 3. It is now used by 35% of users.\n- Late: offline mode moves from December to February. The handling of sync conflicts is not good enough yet.\n- Team: we are hiring one QA engineer."
+  },
+  "decoysNote": "drops removes the offline mode delay to February (risk-offline). Invented adds that 35% of users use dark mode"
+}
