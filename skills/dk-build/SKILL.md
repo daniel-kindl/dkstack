@@ -57,7 +57,7 @@ If you cannot start subagents, do the work in the order of this skill.
 - Stay inside the task scope. Do not do unrelated refactors, dependency upgrades or format changes.
 - In the refactor step, keep every existing test green. Do not limit the refactor to code that a test already executes. When no test checks a behavior that this refactor can change, write a test for that behavior first. That test must pass before you change the code. See [stewardship](references/stewardship.md).
 - Do not disable, skip or lower a quality gate to make a check pass. Fix the cause.
-- Follow the Git conventions of the project. Do not push, create or update a pull request, merge, deploy or do a destructive action without an explicit OK for that action.
+- Follow the Git conventions of the project. Do not push, create or update a pull request, merge, deploy or do a destructive action without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK for its actions.
 - You cannot approve your own change. Get an independent review when the change needs it. Use the `dk-review` skill.
 - For a change that does not change behavior, follow the boundaries in the [TDD guidelines](references/tdd.md).
 - Do not restate the detailed testing standards here.

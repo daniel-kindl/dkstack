@@ -42,7 +42,7 @@ The [validate workflow](.github/workflows/validate.yml) runs the same checks on 
 
 - The pull request title, or each commit title of a push, is a conventional commit.
 - Each skill has the correct folder and frontmatter. Each shared reference is the same in each skill.
-- `skills/` has exactly the 17 skills of the catalog.
+- `skills/` has exactly the 18 skills of the catalog.
 - Each skill passes the pinned Agent Skills reference validator. pip-audit finds no known vulnerability in the pinned Python packages.
 - Each link resolves, with its anchor. A link in a skill stays in the skill folder.
 - Markdown has no em dash or en dash.

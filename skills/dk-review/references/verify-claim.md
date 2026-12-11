@@ -1,6 +1,6 @@
 # Verify a claim
 
-A building block of the `dk-build`, `dk-review` and `dk-pr` skills. Use it before you report a claim as true.
+A building block of the `dk-build`, `dk-deliver`, `dk-review` and `dk-pr` skills. Use it before you report a claim as true.
 
 ## Steps
 

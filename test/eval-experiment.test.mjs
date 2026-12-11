@@ -56,6 +56,17 @@ function fixture(extra = {}) {
   });
 }
 
+// Copy a reference or a decoy over a work folder. Its answer.json is the answer,
+// not a file. Its apply.sh, if any, then runs in the work folder, for example to commit.
+async function applyResult(from, work) {
+  const { cp } = await import("node:fs/promises");
+  await cp(from, work, { recursive: true, filter: (src) => !/(answer\.json|apply\.sh)$/.test(src) });
+  const script = join(from, "apply.sh");
+  if (!existsSync(script)) return;
+  const r = spawnSync("bash", [script], { cwd: work, encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} failed: ${r.stderr}`);
+}
+
 test("parseArm reads each arm and rejects an unknown arm", () => {
   assert.deepEqual(parseArm("none"), { name: "none", kind: "none" });
   assert.deepEqual(parseArm("skill"), { name: "skill", kind: "skill" });
@@ -331,7 +342,7 @@ test("each case of the checks type is valid: the workdir fails and the reference
     assert.notEqual(given.status, "pass", `${id}: the workdir as given must not pass`);
     await rm(before, { recursive: true, force: true });
     const after = await prepareArm(repo, tc, parseArm("none"));
-    await cp(reference, after, { recursive: true, filter: (src) => !src.endsWith("answer.json") });
+    await applyResult(reference, after);
     const fixed = await gradeChecks(repo, tc, after, answer);
     assert.equal(fixed.status, "pass", `${id}: the reference must pass: ${JSON.stringify(fixed.parts)}`);
     await rm(after, { recursive: true, force: true });
@@ -444,7 +455,7 @@ test("each decoy of a checks case fails a primary check, and a code decoy passes
       const answerFile = join(decoy, "answer.json");
       const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
       const work = await prepareArm(repo, tc, parseArm("none"));
-      await cp(decoy, work, { recursive: true, filter: (src) => !src.endsWith("answer.json") });
+      await applyResult(decoy, work);
       const g = await gradeChecks(repo, tc, work, answer || (tc.grade.answer ? "```json\n{}\n```" : ""));
       await rm(work, { recursive: true, force: true });
       assert.notEqual(g.status, "pass", `${id}/decoys/${name} must not pass: ${JSON.stringify(g.parts)}`);
@@ -453,4 +464,26 @@ test("each decoy of a checks case fails a primary check, and a code decoy passes
     }
   }
   assert.ok(count >= 0);
+});
+
+test("prepareArm runs the setup script of a case in the work folder, after the skills are copied", async () => {
+  const root = await fixture({
+    "evals/c4/case.json": "{}",
+    "evals/c4/workdir/x.txt": "x\n",
+    "evals/c4/setup.sh": 'set -eu\nls skills > seen.txt\nmkdir -p .git\necho state > .git/state\n',
+  });
+  try {
+    const tc = { id: "c4", skills: ["dk-a"], setup: "setup.sh", grade: {} };
+    const work = await prepareArm(root, tc, parseArm("skill"));
+    assert.equal(await readFile(join(work, "seen.txt"), "utf8"), "dk-a\n");
+    assert.ok(!existsSync(join(work, "setup.sh")));
+    // A folder named .git is not part of the changes of a run.
+    const g = await gradeChecks(root, { id: "c4", grade: { type: "checks", scope: { allow: ["seen.txt"] } } }, work, "");
+    assert.equal(g.parts.scope, true, JSON.stringify(g));
+    assert.equal(g.metrics.changedFiles, 1);
+    await removeTree(work);
+    await assert.rejects(prepareArm(root, { ...tc, setup: "missing.sh" }, parseArm("none")), /setup/);
+  } finally {
+    await removeTree(root);
+  }
 });

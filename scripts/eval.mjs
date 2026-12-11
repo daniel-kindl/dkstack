@@ -286,7 +286,7 @@ export async function listFiles(dir, prefix = "") {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const rel = prefix + entry.name;
     if (entry.isDirectory()) {
-      if (entry.name !== "node_modules") out.push(...(await listFiles(join(dir, entry.name), rel + "/")));
+      if (entry.name !== "node_modules" && entry.name !== ".git") out.push(...(await listFiles(join(dir, entry.name), rel + "/")));
     } else if (entry.isFile()) out.push(rel);
   }
   return out;

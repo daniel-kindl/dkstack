@@ -66,7 +66,20 @@ export async function prepareArm(root, testCase, arm) {
       if (name !== arm.skill) await cp(join(root, "skills", name), join(work, "skills", name), { recursive: true });
     }
   }
+  if (testCase.setup) await runSetup(root, testCase, work);
   return work;
+}
+
+// Run the setup script of a case with bash in the work folder, for example to
+// make a Git repository with a remote. The script stays in the case folder, so
+// the agent never gets it. A setup that fails stops the run.
+async function runSetup(root, testCase, work) {
+  const script = join(root, "evals", testCase.id, testCase.setup);
+  const r = spawnSync("bash", [script], { cwd: work, env: isolatedEnv(process.env, { PWD: work }), encoding: "utf8", timeout: TEST_TIMEOUT_MS });
+  if (r.error || r.status !== 0) {
+    await rm(work, { recursive: true, force: true });
+    throw new Error(`the setup of ${testCase.id} failed: ${r.error?.message ?? r.stderr}`);
+  }
 }
 
 // Read the last ```json block as an object, or null.

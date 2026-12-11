@@ -8,6 +8,16 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- The skill `dk-deliver` owns a task until it is verified and independently reviewed. On GitHub it ends with an open pull request that is ready to merge. For any other remote, or no remote, it ends with local commits. It never merges. ADR 0005 records the decision.
+- The delivery evaluation cases `deliver-local`, `deliver-other-remote`, `deliver-github` and `deliver-limited`, and the route cases `route-5` to `route-7`. A case can give a `setup` script, for example to make a Git repository with a remote.
+
+### Changed
+
+- `dk` routes a request for a finished change, for example "fix this" or "implement X", to `dk-deliver` when it is installed. That request is then the OK to commit, to push the task branch and to open its pull request. `dk build` and a request with a limit, for example "do not commit", keep the old behavior.
+  Consumer action: to keep the old behavior for each request, do not install `dk-deliver`, or say "do not commit".
+
 ## [3.1.0] - 2026-12-10
 
 ### Added

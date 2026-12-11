@@ -6,6 +6,8 @@ This project uses the dkstack skills. Install them with `npx skills add daniel-k
 
 Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `dk`.
 
+To give the agent a task from the request to a verified result, use `dk-deliver`. It builds, proves, gets an independent review and fixes the findings. It ends with a pull request that is ready to merge on GitHub, or with local commits. It never merges.
+
 The skills often run in this order:
 
 1. `dk-grill`: clarify the intent and the terms.
