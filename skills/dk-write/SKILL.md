@@ -1,50 +1,29 @@
 ---
-name: dk-plain
-description: "Use when the main output of a task is text that people or agents will read, such as docs, specifications, reviews, pull request bodies, error messages or product copy, or when you rewrite, proofread or assess such text. Also use for all text when a project rule requires ASD-STE100. Applies clear writing rules from ASD-STE100 and keeps the meaning."
+name: dk-write
+description: "Use when you write or edit text that a person reads: a report after work, a pull request, an issue, a commit message, docs, a README, an email or a status update. Also use when asked to rewrite, shorten, simplify, humanize or review text, or to keep an author's voice."
 ---
 
-# Clear writing
+# Write for the reader
 
-Use when you write, rewrite or proofread text that people or agents will read, or when you assess how clear it is.
+Write for one reader. Before you write, know what they must know or do next.
 
-Apply the [writing rules](references/rules.md) to each kind of text in its [scope](references/rules.md#scope). Other skills, such as `dk-docs`, `dk-spec`, `dk-review` and `dk-pr`, can use this skill for their text. This skill owns how the text says something. It does not decide what the text says.
+- Lead with the answer, the outcome or the request. Then give only the support that this reader will use.
+- Keep each risk, failure, limit and open question, and say it plainly. Do not hide bad news.
+- Report results, not activity. Leave out the steps, the history and the trivia that the reader did not ask for.
+- Use plain, specific words: names, numbers, commands. Keep the technical terms. Do not add a fact, a cause or a promise that you do not have.
+- Say each thing once. No preamble, no recap, no offer of more help.
+- Use a list or a heading only when the reader will scan it.
+- Follow the template and the conventions of the project.
 
-## Steps
+## Edit, shorten or review a text
 
-1. Find the project rules for text, the approved terms and the readers. A stricter project rule stays. See [precedence](references/rules.md#precedence). Select the words, the context and the detail that these readers need.
-2. Read the text.
-3. Check the text against each [writing rule](references/rules.md#rules), and against the [AI prose patterns](references/rules.md#ai-prose-patterns). If a project rule or the person requires it, also use the [strict profile](references/rules.md#strict-asd-ste100-profile).
-4. Rewrite each sentence that breaks a rule. Keep the technical meaning, the facts, the requirements and the limits. Keep the difference between must, should and may.
-5. Remove words that do not add meaning. Do not remove necessary context.
-6. Compare the new text with the old text. Check the facts, the terms and the completeness. Make sure that no sentence has a new second meaning.
+- Change only what makes the text clearer for its reader: a buried point, a wrong or missing fact, repetition or filler.
+- Keep the author's words, voice, claims and hedges. Do not make the text more formal.
+- If the text is already clear, return it unchanged, with one short line that says so.
+- To shorten, cut what the reader will not use. Never cut a needed fact, risk or limit.
+- To review without a rewrite, quote each problem and give a short fix.
 
-To assess text only, do steps 1 to 3 and report the problems. Do not change the files.
+## Other rules
 
-## Subagents
-
-If you can start subagents, use one as a new reader. A new reader finds unclear text that the author does not see. Do step 2 yourself. Then start one subagent that has not seen your draft or your context. Give it a brief that is complete without your context before it reads:
-
-- The full text to check, or its file path.
-- Who the readers are, for example agents or people with limited English.
-- This task: "Read the text as a new reader. List each sentence that is unclear, that you must read two times, or that can have two meanings. Quote the sentence and say why."
-- What to report, and a word limit, for example 300 words.
-- This line: "Report to me only. Do not edit the text, post, approve or merge."
-
-Start each subagent with the setting below. The `dk-delegate` skill maps each tier to a model.
-
-- New reader: tier medium, effort medium.
-
-Do step 3 yourself while the subagent reads. Then do steps 4 to 6 yourself. Use the report in step 4. The report is the opinion of one reader. Read each quoted sentence again yourself before you change it. Do not change the meaning to satisfy the report.
-
-If you cannot start subagents, do the steps one at a time in the order of this skill. In step 2, read the full text once from start to end, as a new reader would, before you check it against the rules.
-
-## Rules
-
-- Keep the original meaning. A clearer sentence must not change an approved specification or a code contract.
-- Change only the text that you have permission to change.
-- Prefer deletion over explanation.
-- Do not add generic introductions or conclusions.
-
-## Output
-
-Give the new text, or a short list of the problems with a fix for each. Explain only the changes that matter, and each ambiguity that you could not resolve.
+- When a project rule requires ASD-STE100, also follow the [strict profile](references/ste100.md).
+- For code comments, follow [comments.md](references/comments.md).

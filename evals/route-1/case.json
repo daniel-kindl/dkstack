@@ -12,12 +12,12 @@
     "dk-harden",
     "dk-init",
     "dk-optimize",
-    "dk-plain",
     "dk-plan",
     "dk-pr",
     "dk-review",
     "dk-simplify",
-    "dk-spec"
+    "dk-spec",
+    "dk-write"
   ],
   "source": "#476, #448",
   "prompt": "Use the dk skill. The test in test/queue.test.mjs fails about one time in ten on CI, and nobody knows why. I want to know the cause.",

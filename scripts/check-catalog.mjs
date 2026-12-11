@@ -21,12 +21,12 @@ export const CATALOG = [
   "dk-harden",
   "dk-init",
   "dk-optimize",
-  "dk-plain",
   "dk-plan",
   "dk-pr",
   "dk-review",
   "dk-simplify",
   "dk-spec",
+  "dk-write",
 ];
 
 async function hasSkillFile(dir) {

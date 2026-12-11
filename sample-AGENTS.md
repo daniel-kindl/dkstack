@@ -20,7 +20,19 @@ The skills often run in this order:
 
 Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden` and `dk-optimize`. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
-Use `dk-plain` for text. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
+Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
+
+## Writing
+
+Write for one reader. Before you write, know what they must know or do next.
+
+- Lead with the answer, the outcome or the request. Then give only the support that this reader will use.
+- Keep each risk, failure, limit and open question, and say it plainly. Do not hide bad news.
+- Report results, not activity. Leave out the steps, the history and the trivia that the reader did not ask for.
+- Use plain, specific words: names, numbers, commands. Keep the technical terms. Do not add a fact, a cause or a promise that you do not have.
+- Say each thing once. No preamble, no recap, no offer of more help.
+- Use a list or a heading only when the reader will scan it.
+- When you edit a text, change only what makes it clearer and keep the author's voice. If it is already clear, return it unchanged.
 
 ## Hard limits
 

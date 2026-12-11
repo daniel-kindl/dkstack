@@ -73,7 +73,10 @@ function keptAsIs(original, text) {
 
 // The deterministic scores of one text.
 export function scoreText(task, text) {
-  const keep = Object.fromEntries(task.keep.map((k) => [k.id, regex(k.pattern).test(text)]));
+  // A good text that the answer keeps as it is keeps each of its facts. This
+  // rule came after the holdout run. See evals/writing/README.md.
+  const asIs = task.category === "good-text" && Boolean(task.original) && keptAsIs(task.original, text);
+  const keep = Object.fromEntries(task.keep.map((k) => [k.id, asIs || regex(k.pattern).test(text)]));
   const noise = Object.fromEntries(task.noise.map((k) => [k.id, regex(k.pattern).test(text)]));
   const risks = Object.keys(keep).filter((id) => id.startsWith("risk"));
   return {
@@ -84,7 +87,7 @@ export function scoreText(task, text) {
     noise,
     noiseRate: task.noise.length ? mean(Object.values(noise).map(Number)) : null,
     lead: task.lead ? regex(task.lead.pattern).test(firstWords(text, task.lead.words)) : null,
-    similarity: task.original ? (keptAsIs(task.original, text) ? 1 : Math.round(similarity(task.original, text) * 1000) / 1000) : null,
+    similarity: task.original ? (asIs || keptAsIs(task.original, text) ? 1 : Math.round(similarity(task.original, text) * 1000) / 1000) : null,
     grade: readingGrade(text),
   };
 }

@@ -95,7 +95,7 @@ The engineering skills that can change code analyze only, until you give an OK t
 ### Support
 
 - [dk-init](skills/dk-init/SKILL.md) sets up a project, checks a setup, or moves a project from v1 or v2. See [Install](#install).
-- [dk-plain](skills/dk-plain/SKILL.md) applies clear writing rules from ASD-STE100 to all text. A project rule can require the strict ASD-STE100 profile.
+- [dk-write](skills/dk-write/SKILL.md) writes and edits text that people read: reports, pull requests, issues, docs and messages. It leads with the point, keeps each risk and cuts the rest. A project rule can require the strict ASD-STE100 profile.
 - [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
 
 A skill names another skill in text. It does not link to a file outside its own folder.

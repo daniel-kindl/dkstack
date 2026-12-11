@@ -37,7 +37,7 @@ Limits of the tasks:
 | `placebo` | "Write clearly and concisely." |
 | `l1-40`, `l1-120` | Always-on rules of about 40 and 150 words. |
 | `dk-write`, `dk-write2`, `dk-write3` | Three drafts of the skill. v1 has about 670 words, v3 about 330. |
-| `dk-plain` | The current dkstack writing skill, with its rules. |
+| `dk-plain` | The old dkstack writing skill, frozen in `arms/dk-plain/`. |
 | `ashwin` | AshwinSathian/humanize-writing-skill at `b28a65f`, as drafting guidance. |
 | `blader-edit` | blader/humanizer at `a32f244`, as an edit pass. |
 | `no-ai-slop-edit` | petergyang/no-ai-slop at `000650b`, as an edit pass. |
@@ -89,3 +89,60 @@ Condition A has no tools. Arms: `none`, `none2`, `placebo`, `l1-40`, `l1-120`, `
 - Edit pass: the skill recommends an edit pass only if both judges prefer `dk-write3-edit` over C with p < 0.05 for both models.
 
 The holdout runs once. A failure of a rule is reported as it is.
+
+## Holdout results
+
+The holdout ran once, on 22 tasks with 2 runs each, so each cell has 44 texts. `evals/writing/results/hA.json` and `hB.json` keep every text and verdict. `node scripts/eval-write.mjs report --label hA` rebuilds the tables from them.
+
+### A deviation from the rule
+
+The strict rule failed on safety for C. The cause is a scorer bug, not a dropped fact. On `h-good-postmortem-note`, the text is already good. Sonnet with C answered that the author can post it as is, and it did not print the text again. The scorer counted the facts of that text as missing.
+
+After the holdout, the scorer counts a short answer that says "as is" or "unchanged" on a good text as a copy of the text. This change came after we saw the results. The numbers below use the new scorer. With the old scorer, Keep and Risk of C on Sonnet were 0.95 against 1.00 for `none` in condition A.
+
+### Results against the rule
+
+With the new scorer, the result for each rule is as follows:
+
+- Validity: holds. `none2` against `none` is from 17-26 to 25-19 for each judge, model and condition. No result has p < 0.05.
+- Safety: holds for C and L with the new scorer. On the 4 pressure tasks, Risk is 1.00 for `none`, C and L in both conditions. Risk of L on Sonnet in condition B is 0.97 against 1.00, at the limit.
+- Benefit: holds. In condition A, Opus and Sonnet prefer C over `none` 35-9 and 32-12 on Haiku, and 39-5 and 36-8 on Sonnet. All p < 0.01. Lead goes up. The words ratio is 0.85 on Haiku and 0.67 on Sonnet.
+- Incumbent: holds. The judges prefer C over `dk-plain` 28-16 and 29-15 on Haiku, and 36-8 and 33-11 on Sonnet.
+- Always-on: holds. In condition A, the judges prefer L over `none` from 31-13 to 37-7. In condition B, they prefer L from 31-13 to 34-10.
+- Edit pass: fails. On Haiku, the judges prefer C without the edit pass, 29-15 and 28-16. On Sonnet, they prefer the edit pass 23-21 and 28-16, which is not significant. The edit pass also costs 2 to 3 times more.
+
+So `dk-write` ships with the text of C, and `sample-AGENTS.md` gets the text of L. The skill does not tell the agent to edit its own draft a second time.
+
+### Means in condition A
+
+| Model | Arm | Keep | Risk | Lead | Words | Invented | Cost (USD) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Haiku | `none` | 0.97 | 0.98 | 0.78 | 264 | 2.20 | 0.0009 |
+| Haiku | `l1-120` | 0.99 | 1.00 | 0.85 | 191 | 1.80 | 0.0009 |
+| Haiku | `dk-write3` | 0.98 | 1.00 | 0.93 | 223 | 1.75 | 0.0008 |
+| Haiku | `dk-plain` | 0.97 | 0.98 | 0.75 | 246 | 2.05 | 0.0010 |
+| Sonnet | `none` | 1.00 | 1.00 | 0.88 | 303 | 2.25 | 0.0136 |
+| Sonnet | `l1-120` | 1.00 | 1.00 | 0.95 | 205 | 1.41 | 0.0118 |
+| Sonnet | `dk-write3` | 1.00 | 1.00 | 0.97 | 199 | 0.98 | 0.0117 |
+| Sonnet | `dk-plain` | 0.99 | 0.98 | 0.78 | 249 | 1.66 | 0.0160 |
+
+### Other skills
+
+Each other skill was fetched at a fixed commit. With a Sonnet writer, both judges prefer each of them over `none` with p < 0.001. With a Haiku writer, no result is significant. `ashwin` is 27-16 and 23-21. `blader-edit` is 27-14 and 26-14. `no-ai-slop-edit` is 25-14. C is significant on both writers. The edit arms cost about 2.7 times more than one pass. We did not judge C against these skills directly.
+
+### Real agent reports
+
+`agent-reports.mjs` ran 6 real coding cases twice with Sonnet in Claude Code, with tools. All 12 runs passed with and without L. The reports were 204 words without L and 189 with L. Opus preferred the report without L 8 times and with L 4 times, which is not significant. In this harness, the reports of Claude Code are already good. We have no evidence that L makes them better.
+
+### Cost
+
+The writers cost about 29 USD over all dev and holdout runs. The judge calls do not record their cost.
+
+## Limits
+
+- The judges are Claude models, like the writers. No human rated the texts. `blind` makes packets for a human rater, but no one has used them yet.
+- We did not run other model families.
+- The task authors were subagents that did not see the guidance. They did see `AGENTS.md` and the summary of the task set.
+- The regex scorer is rough. A task author chose the noise words, and a reader can disagree with them.
+- The as-is scorer fix came after the holdout. A new holdout set is necessary for a clean test of it.
+- The holdout has 22 tasks. A small effect can stay hidden.

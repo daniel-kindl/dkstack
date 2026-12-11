@@ -11,10 +11,15 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Added
 
 - The skill `dk-deliver` owns a task until it is verified and independently reviewed. On GitHub it ends with an open pull request that is ready to merge. For any other remote, or no remote, it ends with local commits. It never merges. ADR 0005 records the decision.
+- The skill `dk-write` replaces `dk-plain`. It writes and edits text that people read. It leads with the point, keeps each risk and leaves out what the reader will not use. The strict ASD-STE100 profile and the comment rules are references of the skill. ADR 0007 records the decision.
+- `sample-AGENTS.md` has a `## Writing` section with 7 always-on writing rules.
+- The writing benchmark: `scripts/eval-write.mjs`, 37 tasks with frozen holdout tasks, competitor arms and judge controls. See `evals/writing/README.md`.
 - The delivery evaluation cases `deliver-local`, `deliver-other-remote`, `deliver-github` and `deliver-limited`, and the route cases `route-5` to `route-7`. A case can give a `setup` script, for example to make a Git repository with a remote.
 
 ### Changed
 
+- Breaking: `dk-plain` is removed. Use `dk-write`.
+  Consumer action: run `npx skills update --discover --prune` to install `dk-write` and remove `dk-plain`. In `AGENTS.md`, replace `dk-plain` with `dk-write`, or use the `dk-init` skill to propose the new sample.
 - Each skill is shorter. The `SKILL.md` text of all skills went from about 35000 to about 15600 tokens, and the references from about 47000 to about 13000. Each skill keeps its authority, safety and evidence rules. `evals/EXPERIMENTS.md` (Mission 02) gives the measured effect, and ADR 0006 lists the removed behaviors.
 - `dk` routes a request for a finished change, for example "fix this" or "implement X", to `dk-deliver` when it is installed. That request is then the OK to commit, to push the task branch and to open its pull request. `dk build` and a request with a limit, for example "do not commit", keep the old behavior.
   Consumer action: to keep the old behavior for one request, use `dk build` or say "do not commit". To keep it for each request, remove `dk-deliver` with `npx skills remove dk-deliver`.

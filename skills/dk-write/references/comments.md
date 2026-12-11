@@ -10,7 +10,7 @@ Prefer clear names and structure over comments.
 - Comment why, not what.
 - Explain non-obvious trade-offs or business rules. For a constraint, see
   [A comment as a signal](#a-comment-as-a-signal).
-- Keep comments short. Follow the [writing rules](rules.md).
+- Keep comments short. Follow the writing rules of the skill.
 - Update or remove a comment when the code changes.
 - Do not leave commented-out code.
 - Do not use comments to disable code.

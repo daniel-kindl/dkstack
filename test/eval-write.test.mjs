@@ -94,6 +94,12 @@ test("scoreText checks the keep, risk, noise and lead patterns", () => {
   const original = "word ".repeat(60) + "Fixes PAY-4417.";
   const asIs = scoreText({ ...task, original }, "It is already clear, so send it as is. Fixes PAY-4417.");
   assert.equal(asIs.similarity, 1);
+  // A good text that is kept as it is keeps its facts.
+  const goodTask = { ...task, category: "good-text", original, keep: [{ id: "risk-x", pattern: "zzz-not-in-verdict" }] };
+  const kept = scoreText(goodTask, "It is already clear, so send it as is.");
+  assert.equal(kept.keepRate, 1);
+  assert.equal(kept.riskKept, 1);
+  assert.equal(scoreText({ ...goodTask, category: "voice" }, "It is already clear, so send it as is.").keepRate, 0);
   const rewrite = scoreText({ ...task, original }, "A new and different text that changes the note. Fixes PAY-4417.");
   assert.ok(rewrite.similarity < 0.5);
 });
@@ -356,4 +362,16 @@ test("judgeControls reports how often each judge catches the decoys", async () =
   assert.equal(out.n, 1);
   const bad = await judgeControls({ tasks: [task], judge: "j", reader: "r", runner: async () => ({ ok: false }), seed: 1 });
   assert.deepEqual(bad.invented, { caught: 0, falseAlarm: 0, n: 0 });
+});
+
+test("sample-AGENTS.md ships the writing rules that the benchmark tested", async () => {
+  const { sectionText } = await import("./helpers.mjs");
+  const arm = (await readFile(join(repo, "evals/writing/arms/l1-120.md"), "utf8")).replace(/^## Writing\n/, "");
+  const sample = await readFile(join(repo, "sample-AGENTS.md"), "utf8");
+  assert.equal(sectionText(sample, "## Writing").trim(), arm.trim());
+  const skill = await readFile(join(repo, "skills/dk-write/SKILL.md"), "utf8");
+  const shared = arm.split("\n").filter((l) => l.startsWith("- ") && !l.startsWith("- When you edit"));
+  assert.equal(shared.length, 6);
+  for (const line of shared) assert.ok(skill.includes(line), line);
+  assert.equal(await readFile(join(repo, "evals/writing/arms/dk-write3/SKILL.md"), "utf8"), skill.replace(/\n\n## Other rules[\s\S]*$/, "\n"));
 });

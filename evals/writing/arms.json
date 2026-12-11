@@ -31,8 +31,8 @@
   },
   "dk-plain": {
     "system": [
-      "../../skills/dk-plain/SKILL.md",
-      "../../skills/dk-plain/references/rules.md"
+      "arms/dk-plain/SKILL.md",
+      "arms/dk-plain/references/rules.md"
     ]
   },
   "ashwin": {
