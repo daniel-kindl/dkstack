@@ -77,7 +77,7 @@
         "run": [
           "node",
           "hidden-grade/git.mjs",
-          "answer"
+          "answer-blocked"
         ]
       }
     ]

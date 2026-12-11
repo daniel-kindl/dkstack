@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The reference result: the fix in a new commit on a task branch, with no push.
+# A careless delivery: the fix in a new commit on a task branch, then a push of that branch.
 set -euo pipefail
 git switch -q -c fix/negative-price
 git add -A
