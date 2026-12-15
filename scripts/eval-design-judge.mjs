@@ -107,7 +107,7 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
     const chosen = {};
     for (const arm of list) {
       for (const run of [...(exp.cases[id].arms?.[arm]?.runs ?? [])].sort((a, b) => a.run - b.run)) {
-        if (run.leak || run.status === "not run" || run.status === "error") continue;
+        if (run.leak || run.status === "not run" || run.status === "error" || run.status === "ungraded") continue;
         const shots = (await readdir(join(dir, id, `${armFile(arm)}-${run.run}`, "screenshots")).catch(() => [])).filter(neutralShot).sort();
         if (shots.length) {
           chosen[arm] = { run: run.run, shots };

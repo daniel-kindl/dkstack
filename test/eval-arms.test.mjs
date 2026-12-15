@@ -260,6 +260,19 @@ test("the diff of a run has relative paths and leaves out the tool state of an a
   }
 });
 
+test("the diff of a run shows no deletion of tool state that the fixture has", async () => {
+  const { root } = await fixture();
+  try {
+    await mkdir(join(root, "evals/d1/workdir/.impeccable"), { recursive: true });
+    await writeFile(join(root, "evals/d1/workdir/.impeccable/design.json"), "{}\n");
+    const runner = async () => ({ ok: true, answer: "a", transcript: "t", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } });
+    await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, label: "keep" });
+    assert.doesNotMatch(await readFile(join(root, "dist/evals/keep/d1/none-1.diff"), "utf8"), /design\.json/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
 test("the impeccable arm keeps .agents out of the setup commit and out of the result copy", async () => {
   const { root } = await fixture();
   try {

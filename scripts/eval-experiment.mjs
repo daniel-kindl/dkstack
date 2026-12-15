@@ -409,8 +409,10 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       if (answers.length > 1) for (const [i, a] of answers.entries()) await writeFile(`${stem}.answer-${i + 1}.txt`, String(a ?? ""));
       const clean = join(dirname(work), `${work.split(/[/\\]/).at(-1)}-clean`);
       await copyResult(work, clean);
-      for (const dir of TOOL_STATE) await rm(join(clean, dir), { recursive: true, force: true });
-      await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
+      const original = join(root, "evals", testCase.id, "workdir");
+      // Tool state that the fixture already has stays, so the diff shows no false deletion.
+      for (const dir of TOOL_STATE) if (!existsSync(join(original, dir))) await rm(join(clean, dir), { recursive: true, force: true });
+      await writeFile(`${stem}.diff`, diffOf(original, clean));
       await rm(clean, { recursive: true, force: true });
       if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };

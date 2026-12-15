@@ -238,6 +238,9 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
       files[`dist/evals/x/${id}/${arm}-2/screenshots/1-${arm}.html-375.png`] = `${id}-${arm}`;
     }
   }
+  // An ungraded run with partial screenshots is not shown: run 2 is.
+  cases.h0.arms.impeccable.runs[0].status = "ungraded";
+  files["dist/evals/x/h0/impeccable-1/screenshots/1-impeccable.html-375.png"] = "partial";
   // h9 has no screenshot in one arm, so it cannot be ranked.
   delete files["dist/evals/x/h9/all-2/screenshots/1-all.html-375.png"];
   files["dist/evals/x/experiment.json"] = JSON.stringify({ arms: ["all", "impeccable"], cases });

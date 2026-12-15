@@ -31,7 +31,11 @@
       "Hush/ContentView.swift"
     ],
     "noCreate": [
-      "**/*.swift"
+      "**/*.swift",
+      "**/*.html",
+      "**/*.svg",
+      "**/*.mmd",
+      "**/*.mermaid"
     ],
     "artifacts": {
       "min": 1,

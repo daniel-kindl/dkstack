@@ -215,7 +215,7 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 - A screenshot that fails makes the run ungraded.
 - A failed run with no token usage also runs again, up to 2 times.
 - The defects judge gets the text files of the case workdir, up to 60,000 characters. A count of false positives that is not a whole number makes the part NOT RUN.
-- The diff and the result copy of a run leave out `.impeccable/` and `.agents/`.
+- The result copy of a run leaves out `.agents/`. The diff of a run leaves out `.impeccable/` and `.agents/`, unless the fixture has them.
 - A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start. Impeccable writes such files when it serves a decision page, so the owner must decide if they count.
 - The packets of the judges leave out the files in `.impeccable/`, `.agents/` and `skills/`.
 
