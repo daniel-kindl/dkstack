@@ -134,16 +134,18 @@ export function passRate(exp, arm, split) {
 }
 
 // ranks: { case: { label: rank } }, 1 is the best. key: { case: { label: arm } }.
-export function ownerRanking(ranks, key, candidate, rival) {
+// A case counts only when the owner gave each required arm a rank from 1 to
+// the number of arms. Ties are allowed.
+export function ownerRanking(ranks, key, candidate, rival, arms = [candidate, rival]) {
   let cases = 0;
   let atOrAbove = 0;
   for (const [id, labels] of Object.entries(ranks)) {
     if (!key[id]) throw new Error(`no key for the ranked case ${id}`);
     const rankOf = (arm) => labels[Object.keys(key[id]).find((l) => key[id][l] === arm)];
-    const [c, r] = [rankOf(candidate), rankOf(rival)];
-    if (c === undefined || r === undefined || c === null || r === null) continue;
+    const valid = (x) => Number.isInteger(x) && x >= 1 && x <= arms.length;
+    if (!arms.every((arm) => valid(rankOf(arm)))) continue;
     cases++;
-    if (c <= r) atOrAbove++;
+    if (rankOf(candidate) <= rankOf(rival)) atOrAbove++;
   }
   return { cases, atOrAbove };
 }
@@ -152,8 +154,10 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
 
 // The criteria (a) to (e) of AC-021. Each is pass, fail or not shown. The
 // result is "shown" only when each criterion passes.
-export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", split = "holdout", kind = "design", runs = PLANNED_RUNS, iters = 10_000, seed = 1 }) {
+export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", none = "none", split = "holdout", kind = "design", runs = PLANNED_RUNS, iters = 10_000, seed = 1 }) {
   const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind)) };
+  // R-021 plans each of the four arms, so each one needs full coverage.
+  const required = [...new Set([candidate, rival, baseline, none])];
   const opts = { iters, seed, split };
   const criteria = {};
   const a = scoreDiff(exp, judgments, candidate, rival, opts);
@@ -168,12 +172,12 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   criteria.d.detail = `objective pass rate ${candidate} ${pc.pass}/${pc.runs}, ${rival} ${pr.pass}/${pr.runs}`;
   // Only the ranks of the compared cases count: the kind and the split of the verdict.
   const ranked = ranks ? Object.fromEntries(Object.entries(ranks).filter(([id]) => caseIds(exp, split).includes(id))) : null;
-  const e = ranked && rankKey ? ownerRanking(ranked, rankKey, candidate, rival) : { cases: 0, atOrAbove: 0 };
+  const e = ranked && rankKey ? ownerRanking(ranked, rankKey, candidate, rival, required) : { cases: 0, atOrAbove: 0 };
   criteria.e = { ...e, status: e.cases < MIN_RANKED ? "not shown" : e.atOrAbove * 2 >= e.cases ? "pass" : "fail", detail: `${candidate} at or above ${rival} in ${e.atOrAbove} of ${e.cases} ranked cases (at least ${MIN_RANKED} needed)` };
   const lists = [candidate, rival, baseline].map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
   const unjudged = lists.flatMap(([arm, s]) => s.unjudged.map((x) => `${arm}:${x}`));
   const incomplete = lists.flatMap(([arm, s]) => s.incomplete.map((x) => `${arm}:${x}`));
-  const gaps = coverageGaps(exp, judgments, [candidate, rival, baseline], split, runs);
+  const gaps = coverageGaps(exp, judgments, required, split, runs);
   const result = gaps.length ? "INCOMPLETE" : Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown";
   return { criteria, unjudged, incomplete, gaps, result };
 }
@@ -189,7 +193,7 @@ export function designReport(v) {
 }
 
 const USAGE = `Usage: node scripts/eval-design-stats.mjs report <experiment.json> --judgments <file>
-  [--ranks <file> --rank-key <file>] [--candidate all] [--rival impeccable] [--baseline pinned:1854494]
+  [--ranks <file> --rank-key <file>] [--candidate all] [--rival impeccable] [--baseline pinned:1854494] [--none none]
   [--split holdout] [--runs 3] [--iters 10000] [--seed 1]
 Exit codes: 0 shown, 1 not shown, 2 usage error, 3 INCOMPLETE (missing runs, grades or judges).`;
 
@@ -197,7 +201,7 @@ async function main(argv) {
   const [command, ...args] = argv;
   const opts = {};
   const rest = [];
-  const names = { "--judgments": "judgments", "--ranks": "ranks", "--rank-key": "rankKey", "--candidate": "candidate", "--rival": "rival", "--baseline": "baseline", "--split": "split", "--iters": "iters", "--seed": "seed", "--runs": "runs" };
+  const names = { "--judgments": "judgments", "--ranks": "ranks", "--rank-key": "rankKey", "--candidate": "candidate", "--rival": "rival", "--baseline": "baseline", "--none": "none", "--split": "split", "--iters": "iters", "--seed": "seed", "--runs": "runs" };
   for (let i = 0; i < args.length; i++) {
     if (names[args[i]]) {
       if (i + 1 >= args.length) return usage(`missing value for ${args[i]}`);

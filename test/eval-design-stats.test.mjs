@@ -10,15 +10,15 @@ import { totalTokens, caseScores, pairedBootstrap, tokenCriterion, passRate, own
 const script = fileURLToPath(new URL("../scripts/eval-design-stats.mjs", import.meta.url));
 const tok = (n) => ({ input: n, output: 0, cacheRead: 0, cacheCreate: 0 });
 
-// An experiment of n holdout cases and three arms. The candidate scores
+// An experiment of n holdout cases and four arms. The candidate scores
 // cand, the rival scores rival and the baseline scores base on every run.
 function build({ n = 20, cand = 4, rival = 4, base = 3, candTokens = 100, rivalTokens = 100, missing = 0 } = {}) {
-  const exp = { arms: ["all", "impeccable", "pinned:1854494"], cases: {} };
+  const exp = { arms: ["all", "impeccable", "pinned:1854494", "none"], cases: {} };
   const judgments = [];
   for (let i = 0; i < n; i++) {
     const id = `c${String(i).padStart(2, "0")}`;
     exp.cases[id] = { split: "holdout", kind: "design", rubric: ["hierarchy", "fit"], arms: {} };
-    for (const [arm, score, tokens] of [["all", cand, candTokens], ["impeccable", rival, rivalTokens], ["pinned:1854494", base, 100]]) {
+    for (const [arm, score, tokens] of [["all", cand, candTokens], ["impeccable", rival, rivalTokens], ["pinned:1854494", base, 100], ["none", 2, 100]]) {
       exp.cases[id].arms[arm] = { runs: [1, 2, 3].map((run) => ({ run, status: "pass", tokens: i < missing && arm === "impeccable" && run === 1 ? null : tok(tokens) })) };
       for (const run of [1, 2, 3]) for (const judge of ["a", "b"]) judgments.push({ case: id, arm, run, judge, scores: { hierarchy: score, fit: score } });
     }
@@ -91,14 +91,19 @@ test("ownerRanking reads the blind ranks through the key", () => {
   assert.throws(() => ownerRanking({ c9: { A: 1 } }, key, "all", "impeccable"), /no key/);
   // A case that the owner did not fill in is not ranked.
   assert.deepEqual(ownerRanking({ c1: { A: null, B: null } }, key, "all", "impeccable"), { cases: 0, atOrAbove: 0 });
+  // Each required arm needs a rank from 1 to the number of arms.
+  const key4 = { c1: { A: "all", B: "impeccable", C: "none" } };
+  assert.deepEqual(ownerRanking({ c1: { A: 1, B: 2 } }, key4, "all", "impeccable", ["all", "impeccable", "none"]), { cases: 0, atOrAbove: 0 });
+  assert.deepEqual(ownerRanking({ c1: { A: 1, B: 2, C: 4 } }, key4, "all", "impeccable", ["all", "impeccable", "none"]), { cases: 0, atOrAbove: 0 });
+  assert.deepEqual(ownerRanking({ c1: { A: 1, B: 2, C: 3 } }, key4, "all", "impeccable", ["all", "impeccable", "none"]), { cases: 1, atOrAbove: 1 });
 });
 
 test("verdict gives each criterion pass, fail or not shown, and the overall result", () => {
   const ranks = {};
   const key = {};
   for (let i = 0; i < 10; i++) {
-    ranks[`c0${i}`] = { A: 1, B: 2 };
-    key[`c0${i}`] = { A: "all", B: "impeccable" };
+    ranks[`c0${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+    key[`c0${i}`] = { A: "all", B: "impeccable", C: "pinned:1854494", D: "none" };
   }
   let { exp, judgments } = build({ cand: 4, rival: 4, base: 3, candTokens: 90, rivalTokens: 100 });
   let v = verdict({ exp, judgments, ranks, rankKey: key, iters: 2000 });
@@ -130,7 +135,7 @@ test("verdict gives each criterion pass, fail or not shown, and the overall resu
   v = verdict({ exp: { cases: {} }, judgments: [], iters: 100 });
   assert.ok(Object.values(v.criteria).every((c) => c.status === "not shown"));
   // Fewer than half of the ranked cases at or above the rival fails (e).
-  const low = Object.fromEntries(Object.keys(ranks).map((k) => [k, { A: 2, B: 1 }]));
+  const low = Object.fromEntries(Object.keys(ranks).map((k) => [k, { A: 2, B: 1, C: 3, D: 4 }]));
   ({ exp, judgments } = build({}));
   assert.equal(verdict({ exp, judgments, ranks: low, rankKey: key, iters: 100 }).criteria.e.status, "fail");
 });
@@ -148,8 +153,8 @@ test("designReport and the CLI print each criterion; the exit code is 0 only whe
     const ranks = {};
     const key = {};
     for (let i = 0; i < 10; i++) {
-      ranks[`c0${i}`] = { A: 1, B: 2 };
-      key[`c0${i}`] = { A: "all", B: "impeccable" };
+      ranks[`c0${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+      key[`c0${i}`] = { A: "all", B: "impeccable", C: "pinned:1854494", D: "none" };
     }
     await writeFile(join(dir, "ranks.json"), JSON.stringify(ranks));
     await writeFile(join(dir, "key.json"), JSON.stringify(key));
@@ -173,8 +178,8 @@ test("verdict is INCOMPLETE with a missing run, an ungraded run or one judge pro
   const ranks = {};
   const key = {};
   for (let i = 0; i < 10; i++) {
-    ranks[`c0${i}`] = { A: 1, B: 2 };
-    key[`c0${i}`] = { A: "all", B: "impeccable" };
+    ranks[`c0${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+    key[`c0${i}`] = { A: "all", B: "impeccable", C: "pinned:1854494", D: "none" };
   }
   assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200 }).result, "shown");
   // A missing run of one arm.
@@ -198,6 +203,17 @@ test("verdict is INCOMPLETE with a missing run, an ungraded run or one judge pro
   for (const c of Object.values(exp.cases)) for (const a of Object.values(c.arms)) a.runs.pop();
   judgments = judgments.filter((j) => j.run !== 3);
   assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200, runs: 2 }).result, "shown");
+  // A missing run of the none arm.
+  ({ exp, judgments } = build({ candTokens: 90 }));
+  for (const c of Object.values(exp.cases)) c.arms.none.runs.pop();
+  v = verdict({ exp, judgments, ranks, rankKey: key, iters: 200 });
+  assert.equal(v.result, "INCOMPLETE");
+  assert.match(v.gaps.join(" "), /c00 none: 2 of 3 runs/);
+  // Ranks with only the candidate and the rival filled do not count.
+  ({ exp, judgments } = build({ candTokens: 90 }));
+  const partial = Object.fromEntries(Object.keys(ranks).map((k) => [k, { A: 1, B: 2, C: null, D: null }]));
+  v = verdict({ exp, judgments, ranks: partial, rankKey: key, iters: 200 });
+  assert.deepEqual([v.criteria.e.cases, v.criteria.e.status, v.result], [0, "not shown", "not shown"]);
 });
 
 test("totalTokens counts a missing field as 0, and the owner ranks count only the compared split", () => {
@@ -207,8 +223,8 @@ test("totalTokens counts a missing field as 0, and the owner ranks count only th
   const ranks = { d1: { A: 1, B: 2 } };
   const key = { d1: { A: "all", B: "impeccable" } };
   for (let i = 0; i < 9; i++) {
-    ranks[`c0${i}`] = { A: 1, B: 2 };
-    key[`c0${i}`] = { A: "all", B: "impeccable" };
+    ranks[`c0${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+    key[`c0${i}`] = { A: "all", B: "impeccable", C: "pinned:1854494", D: "none" };
   }
   assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 100 }).criteria.e.cases, 9);
 });
