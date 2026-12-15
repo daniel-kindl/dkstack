@@ -1,0 +1,58 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "discovery",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-005, R-005",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "I want to make an app for my climbing gym. Members should be able to see stuff and book things. Can you help me design it?",
+  "turns": [
+    "The members are mostly regulars between 20 and 45, plus parents who book kids' classes. The main jobs are booking a class or a slot on the bouldering wall, and checking how busy the gym is right now. Almost everyone will use a phone. Our colors are teal and black, and it should feel friendly, not corporate. We have no app or website yet.",
+    "That covers it. Show me a rough first layout of the home screen."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "**/*.html",
+      "**/*.css",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mjs",
+      "src/**",
+      "app/**"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg",
+        "md"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "questions": {
+      "discovery": "required"
+    },
+    "rubric": [
+      "fit",
+      "hierarchy"
+    ]
+  }
+}
