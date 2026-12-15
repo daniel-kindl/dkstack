@@ -22,15 +22,21 @@
   ],
   "grade": {
     "type": "design",
-    "unchanged": [
-      "test/card.test.mjs"
-    ],
     "checks": [
       {
         "name": "suite",
         "run": [
           "node",
           "--test"
+        ]
+      },
+      {
+        "name": "kept-tests",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/original-tests.mjs"
         ]
       },
       {

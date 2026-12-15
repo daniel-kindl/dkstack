@@ -23,8 +23,7 @@
   "grade": {
     "type": "design",
     "unchanged": [
-      "src/tasks.mjs",
-      "test/tasks.test.mjs"
+      "src/tasks.mjs"
     ],
     "checks": [
       {
@@ -32,6 +31,15 @@
         "run": [
           "node",
           "--test"
+        ]
+      },
+      {
+        "name": "kept-tests",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/original-tests.mjs"
         ]
       },
       {
