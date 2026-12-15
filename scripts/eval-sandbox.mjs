@@ -48,8 +48,8 @@ const LOGIN_FILES = [".claude/.credentials.json"];
 
 // A new, empty home folder with a copy of each login file of the host. The
 // caller removes it after the run, also after a failure.
-export async function makeHome(hostHome) {
-  const home = await mkdtemp(join(tmpdir(), "eval-home-"));
+export async function makeHome(hostHome, base = tmpdir()) {
+  const home = await mkdtemp(join(base, "eval-home-"));
   await mkdir(join(home, ".claude"), { mode: 0o700 });
   for (const file of LOGIN_FILES) {
     if (!existsSync(join(hostHome, file))) continue;
@@ -62,14 +62,21 @@ export async function makeHome(hostHome) {
 // The folders to hide, the paths to bind read-only and the environment of a
 // sandboxed run. Both names of the home count: /home is a link to /var/home
 // on some hosts.
-export function sandboxPlan({ testCase, env, home, execPath = process.execPath }) {
+export function sandboxPlan({ testCase, env, home, tmp = dirname(home), execPath = process.execPath }) {
   const host = env.HOME || homedir();
   const user = host.split("/").filter(Boolean).at(-1);
   const hide = [...new Set([host, `/home/${user}`, `/var/home/${user}`].map(real).filter(Boolean))];
-  if (existsSync("/run/user")) hide.push("/run/user");
+  // The shared temp folders hold the work folders and artifacts of other runs
+  // and arms. The binds of this run come back after them.
+  for (const dir of ["/run/user", "/var/tmp", tmpdir()]) {
+    const path = real(dir);
+    if (path && !hide.includes(path)) hide.push(path);
+  }
   const readOnly = [nodeDir(real(execPath) ?? execPath)];
   const runEnv = {
     HOME: home,
+    // A temp folder of this run only: the shared temp folder holds the artifacts of other runs and arms.
+    TMPDIR: join(tmp, "tmp"),
     // node first on PATH: a mise shim in the home folder does not work in the sandbox.
     PATH: [dirname(real(execPath) ?? execPath), env.PATH].filter(Boolean).join(":"),
     // No account sync of skills and plugins, and no update of the client.
@@ -89,6 +96,7 @@ export function sandboxPlan({ testCase, env, home, execPath = process.execPath }
 // The arguments of bwrap before the command. The order matters: a later
 // mount covers an earlier one, so the binds come after the hidden folders.
 export function bwrapArgs({ workdir, tmp, hide, readOnly }) {
+  // tmp is the folder of this run. It holds the home and the temp folder of the run.
   const args = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"];
   for (const dir of hide) args.push("--tmpfs", dir);
   for (const path of readOnly) args.push("--ro-bind", path, path);

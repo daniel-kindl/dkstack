@@ -432,11 +432,14 @@ async function runOne(root, testCase, arm, n, options, outDir) {
   for (;;) {
     const work = await prepareArm(root, testCase, arm, { env: baseEnv });
     const snapshot = design ? await snapshotGit(work) : null;
-    // A sandboxed run gets its own home with a copy of the login file. It is removed below, also after a failure.
-    const home = options.sandbox === "bwrap" ? await makeHome(baseEnv.HOME || homedir()) : null;
+    // A sandboxed run gets its own folder with a home, a copy of the login
+    // file and a temp folder. It is removed below, also after a failure.
+    const box = options.sandbox === "bwrap" ? await mkdtemp(join(tmpdir(), "eval-run-")) : null;
+    const home = box ? await makeHome(baseEnv.HOME || homedir(), box) : null;
     const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
+    if (plan) await mkdir(plan.env.TMPDIR);
     const { env, tools } = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
-    const sandbox = plan ? { bwrap: options.bwrap, hide: plan.hide, readOnly: plan.readOnly } : undefined;
+    const sandbox = plan ? { bwrap: options.bwrap, tmp: box, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
     try {
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
       const agent = await runConversation({ ...options, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
@@ -475,7 +478,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
     } finally {
       await rm(work, { recursive: true, force: true });
       if (tools) await rm(tools, { recursive: true, force: true });
-      if (home) await rm(home, { recursive: true, force: true });
+      if (box) await rm(box, { recursive: true, force: true });
     }
   }
 }

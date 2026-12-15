@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { chmod, realpath, stat, symlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
 import { bwrapArgs, findBwrap, makeHome, nodeDir, resolveBin, sandboxPlan } from "../scripts/eval-sandbox.mjs";
 import { runAgent } from "../scripts/eval.mjs";
@@ -79,6 +80,7 @@ test("sandboxPlan hides the host home, binds node and Chromium only for a browse
     const env = { HOME: home, PATH: "/usr/bin", EVAL_CHROMIUM: join(root, "chrome/chrome-headless-shell") };
     const plain = sandboxPlan({ testCase: { id: "c" }, env, home: "/t/eval-home-1", execPath: "/n/mise/installs/node/26/bin/node" });
     assert.ok(plain.hide.includes(real));
+    assert.ok(plain.hide.includes(await realpath(tmpdir())));
     assert.deepEqual(plain.readOnly, ["/n/mise/installs/node"]);
     assert.equal(plain.env.HOME, "/t/eval-home-1");
     assert.equal(plain.env.PATH, "/n/mise/installs/node/26/bin:/usr/bin");
@@ -102,22 +104,22 @@ async function fakeBwrap(dir) {
 }
 
 test("runAgent runs the claude client inside bwrap with the real client path bound read-only", async () => {
-  const root = await makeTree({ "work/a.txt": "a" });
+  const root = await makeTree({ "work/a.txt": "a", "box/k": "" });
   try {
     const bwrap = await fakeBwrap(root);
     const client = join(root, "claude");
     await writeFile(client, `#!/bin/sh\ncat > /dev/null\necho '{"type":"result","result":"ran as '"$HOME"'","total_cost_usd":0.01,"modelUsage":{"m":{}}}'\n`);
     await chmod(client, 0o755);
     const real = await realpath(client);
-    const r = await runAgent({ client: "claude", workdir: join(root, "work"), prompt: "p", tools: [], env: { ...process.env, EVAL_CLAUDE_BIN: client, HOME: "/t/home" }, sandbox: { bwrap, hide: ["/h"], readOnly: ["/n"] } });
+    const r = await runAgent({ client: "claude", workdir: join(root, "work"), prompt: "p", tools: [], env: { ...process.env, EVAL_CLAUDE_BIN: client, HOME: "/t/home" }, sandbox: { bwrap, tmp: join(root, "box"), hide: ["/h"], readOnly: ["/n"] } });
     assert.equal(r.ok, true);
     assert.equal(r.answer, "ran as /t/home");
     const args = (await readFile(join(root, "bwrap.args"), "utf8")).trim().split("\n");
     const at = args.indexOf("--");
     assert.deepEqual(args.slice(at + 1, at + 3), [real, "-p"]);
     assert.ok(args.join(" ").includes(`--ro-bind ${real} ${real}`));
-    assert.ok(args.join(" ").includes(`--tmpfs /h --ro-bind ${real} ${real} --ro-bind /n /n`));
-    const missing = await runAgent({ client: "claude", workdir: join(root, "work"), prompt: "p", tools: [], env: { ...process.env, EVAL_CLAUDE_BIN: join(root, "none") }, sandbox: { bwrap, hide: [], readOnly: [] } });
+    assert.ok(args.join(" ").includes(`--tmpfs /h --ro-bind ${real} ${real} --ro-bind /n /n --bind ${join(root, "box")} ${join(root, "box")}`));
+    const missing = await runAgent({ client: "claude", workdir: join(root, "work"), prompt: "p", tools: [], env: { ...process.env, EVAL_CLAUDE_BIN: join(root, "none") }, sandbox: { bwrap, tmp: root, hide: [], readOnly: [] } });
     assert.equal(missing.notRun, true);
   } finally {
     await removeTree(root);
@@ -129,6 +131,8 @@ async function experimentRoot() {
     "skills/dk-a/SKILL.md": "a\n",
     "evals/c1/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", grade: { type: "route", primary: "dk-a" } }),
     "evals/c1/workdir/a.txt": "a\n",
+    "evals/c2/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", browser: true, grade: { type: "route", primary: "dk-a" } }),
+    "evals/c2/workdir/a.txt": "a\n",
     "home/.claude/.credentials.json": "{}",
   });
 }
@@ -142,6 +146,10 @@ test("runExperiment gives each sandboxed run its own home with the login copy, d
       homes.push(env.HOME);
       assert.equal(await readFile(join(env.HOME, ".claude/.credentials.json"), "utf8"), "{}");
       assert.equal(sandbox.bwrap, bwrap);
+      // Each run has its own temp folder: the artifacts of another run are not in it.
+      assert.equal(dirname(env.HOME), sandbox.tmp);
+      assert.equal(env.TMPDIR, join(sandbox.tmp, "tmp"));
+      assert.ok(existsSync(env.TMPDIR));
       if (homes.length === 2) throw new Error("the client crashed");
       return { ok: true, answer: '```json\n{"primary":"dk-a"}\n```' };
     };
@@ -151,10 +159,24 @@ test("runExperiment gives each sandboxed run its own home with the login copy, d
     assert.equal(exp.cases.c1.arms.none.runs[0].sandbox, "bwrap");
     await assert.rejects(runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner, env, sandbox: "bwrap", label: "sb" }), /crashed/);
     assert.equal(homes.length, 2);
-    for (const h of homes) assert.ok(!existsSync(h), h);
+    for (const h of homes) assert.ok(!existsSync(dirname(h)), h);
     const none = await runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner: async (o) => (assert.equal(o.sandbox, undefined), { ok: true, answer: "x" }), env, label: "sb" });
     assert.deepEqual([none.sandbox, none.cases.c1.arms.none.runs[0].sandbox], ["none", "none"]);
     await assert.rejects(runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner, env: { ...env, EVAL_BWRAP_BIN: join(root, "no-bwrap") }, sandbox: "bwrap", label: "sb" }), /bwrap/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a sandboxed browser case gets its screenshot tool folder bound read-only", async () => {
+  const root = await experimentRoot();
+  try {
+    const bwrap = await fakeBwrap(root);
+    let seen;
+    const runner = async ({ sandbox, env }) => ((seen = { readOnly: sandbox.readOnly, tools: env.PATH.split(":")[0] }), { ok: true, answer: "x" });
+    await runExperiment({ root, cases: ["c2"], arms: ["none"], runs: 1, runner, env: { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap }, sandbox: "bwrap", label: "sb" });
+    assert.ok(seen.readOnly.includes(seen.tools), seen.tools);
+    assert.ok(existsSync(seen.tools) === false);
   } finally {
     await removeTree(root);
   }

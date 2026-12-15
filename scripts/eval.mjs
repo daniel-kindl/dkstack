@@ -262,7 +262,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
     if (sandbox) {
       const client = resolveBin(bin, env);
       if (!client) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
-      args = [...bwrapArgs({ workdir, tmp: tmpdir(), hide: sandbox.hide, readOnly: [client, ...sandbox.readOnly] }), client, ...args];
+      args = [...bwrapArgs({ workdir, tmp: sandbox.tmp, hide: sandbox.hide, readOnly: [client, ...sandbox.readOnly] }), client, ...args];
       bin = sandbox.bwrap;
     }
   } else if (client === "command") {
@@ -271,7 +271,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
   } else {
     return { ok: false, notRun: true, error: `unknown client "${client}"` };
   }
-  const ghConfig = await mkdtemp(join(tmpdir(), "dkstack-eval-gh-"));
+  const ghConfig = await mkdtemp(join(sandbox?.tmp ?? tmpdir(), "dkstack-eval-gh-"));
   const childEnv = isolatedEnv(env, { GH_CONFIG_DIR: ghConfig, PWD: workdir });
   try {
     const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs, onOutput });
