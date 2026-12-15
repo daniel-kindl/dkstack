@@ -27,7 +27,7 @@ export const VERDICTS = {
 // The default test file names of node --test.
 const TEST_FILE = /(^|\/)(test\/.*\.[cm]?[jt]s|[^/]*[._-]test\.[cm]?[jt]s|test-[^/]*\.[cm]?[jt]s|test\.[cm]?[jt]s)$/;
 const TEST_TIMEOUT_MS = 60_000;
-const RUN_TIMEOUT_MS = 20 * 60_000;
+export const RUN_TIMEOUT_MS = 20 * 60_000;
 
 // Read the last ```json block of an answer. Return null if it is missing or not valid.
 export function parseAnswer(text) {
@@ -262,7 +262,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
     if (sandbox) {
       const client = resolveBin(bin, env);
       if (!client) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
-      args = [...bwrapArgs({ workdir, tmp: sandbox.tmp, hide: sandbox.hide, readOnly: [client, ...sandbox.readOnly] }), client, ...args];
+      args = [...bwrapArgs({ workdir, tmp: sandbox.tmp, tmpDir: sandbox.tmpDir, hide: sandbox.hide, readOnly: [client, ...sandbox.readOnly] }), client, ...args];
       bin = sandbox.bwrap;
     }
   } else if (client === "command") {

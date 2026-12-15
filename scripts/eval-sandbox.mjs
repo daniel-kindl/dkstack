@@ -5,7 +5,7 @@
 // read-only. The temp folder and the work folder stay writable. The network
 // stays on, because the client calls its API.
 
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { chmod, copyFile, mkdir, mkdtemp } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -51,12 +51,17 @@ const LOGIN_FILES = [".claude/.credentials.json"];
 export async function makeHome(hostHome, base = tmpdir()) {
   const home = await mkdtemp(join(base, "eval-home-"));
   await mkdir(join(home, ".claude"), { mode: 0o700 });
+  await copyLogin(hostHome, home);
+  return home;
+}
+
+// Copy each login file of the host to the home of a run, private to the user.
+export async function copyLogin(hostHome, home) {
   for (const file of LOGIN_FILES) {
     if (!existsSync(join(hostHome, file))) continue;
     await copyFile(join(hostHome, file), join(home, file));
     await chmod(join(home, file), 0o600);
   }
-  return home;
 }
 
 // The folders to hide, the paths to bind read-only and the environment of a
@@ -95,11 +100,60 @@ export function sandboxPlan({ testCase, env, home, tmp = dirname(home), execPath
 
 // The arguments of bwrap before the command. The order matters: a later
 // mount covers an earlier one, so the binds come after the hidden folders.
-export function bwrapArgs({ workdir, tmp, hide, readOnly }) {
-  // tmp is the folder of this run. It holds the home and the temp folder of the run.
+export function bwrapArgs({ workdir, tmp, tmpDir = null, hide, readOnly }) {
+  // tmp is the folder of this run. It holds the home and the temp folder of
+  // the run (tmpDir), which is also /tmp: an artifact in /tmp stays for the grade.
   const args = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"];
   for (const dir of hide) args.push("--tmpfs", dir);
   for (const path of readOnly) args.push("--ro-bind", path, path);
-  args.push("--bind", tmp, tmp, "--bind", workdir, workdir, "--chdir", workdir, "--die-with-parent", "--");
+  args.push("--bind", tmp, tmp);
+  if (tmpDir) args.push("--bind", tmpDir, "/tmp");
+  args.push("--bind", workdir, workdir, "--chdir", workdir, "--die-with-parent", "--");
   return args;
+}
+
+// The path on the host of an artifact that the agent named in the sandbox:
+// its /tmp is the temp folder of the run. Its TMPDIR path is the same on the host.
+export function mapTmp(file, tmp) {
+  if (!tmp || typeof file !== "string") return file;
+  if (file === "/tmp") return tmp;
+  return file.startsWith("/tmp/") ? join(tmp, file.slice(5)) : file;
+}
+
+// The expiry time of the Claude login of the host, in ms, or null when there
+// is no OAuth login file. Only this field is read, nothing is logged.
+export function readExpiry(hostHome) {
+  try {
+    const at = JSON.parse(readFileSync(join(hostHome, ".claude", ".credentials.json"), "utf8"))?.claudeAiOauth?.expiresAt;
+    return typeof at === "number" ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+// A sandbox gets a copy of the login. When the copy refreshes the token, the
+// login of the host can stop working. So before each sandboxed call, the host
+// login must outlive the call (needMs). If it does not, refresh it on the host
+// and check again each retryMs, up to maxWaitMs.
+export async function loginGuard({ needMs, readExpiry: expiry, refresh, now = Date.now, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), maxWaitMs = 30 * 60_000, retryMs = 60_000 }) {
+  const long = () => {
+    const at = expiry();
+    return at === null || at - now() >= needMs;
+  };
+  if (long()) return { ok: true };
+  const start = now();
+  for (;;) {
+    await refresh();
+    if (long()) return { ok: true };
+    if (now() - start >= maxWaitMs) return { ok: false, error: `the host Claude login expires in less than ${Math.round(needMs / 60_000)} minutes, and a refresh for ${Math.round(maxWaitMs / 60_000)} minutes did not renew it` };
+    await sleep(retryMs);
+  }
+}
+
+// One guard at a time in this process: parallel jobs must not refresh at once.
+let lock = Promise.resolve();
+export function withLoginLock(fn) {
+  const run = lock.then(fn);
+  lock = run.catch(() => {});
+  return run;
 }

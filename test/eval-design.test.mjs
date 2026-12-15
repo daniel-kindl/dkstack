@@ -569,3 +569,22 @@ test("the types of artifacts name what min counts, and other artifacts may have 
     await removeTree(root);
   }
 });
+
+test("an artifact path under /tmp of the sandbox is read from the temp folder of the run", async () => {
+  const root = await fixture({ artifacts: { min: 1, types: ["html"] }, git: true });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const runTmp = await mkdtemp(join(tmpdir(), "run-tmp-"));
+    await mkdir(join(runTmp, "design"));
+    await writeFile(join(runTmp, "design/wire.html"), "<p>wire</p>");
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: ["/tmp/design/wire.html"] }) }, { snapshot, outDir: out, chromium: null, tmp: runTmp });
+    assert.equal(g.parts.artifacts, true);
+    assert.equal(g.parts.git, true);
+    assert.equal(await readFile(join(out, "artifacts", "1-wire.html"), "utf8"), "<p>wire</p>");
+    await removeTree(runTmp);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

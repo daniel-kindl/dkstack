@@ -14,20 +14,20 @@
 // service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
 // See evals/EXPERIMENTS.md. This script calls a paid agent client.
 
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
+import { RUN_TIMEOUT_MS, buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
 import { report } from "./eval-stats.mjs";
 import { installScreenshotTool } from "./eval-browser.mjs";
 import { gradeDesign, snapshotGit } from "./eval-design.mjs";
 import { pageDriver, runConversation } from "./eval-turns.mjs";
 import { gradeJudge } from "./eval-design-judge.mjs";
-import { findBwrap, makeHome, sandboxPlan } from "./eval-sandbox.mjs";
+import { copyLogin, findBwrap, loginGuard, makeHome, readExpiry, sandboxPlan, withLoginLock } from "./eval-sandbox.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -439,10 +439,11 @@ async function runOne(root, testCase, arm, n, options, outDir) {
     const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
     if (plan) await mkdir(plan.env.TMPDIR);
     const { env, tools } = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
-    const sandbox = plan ? { bwrap: options.bwrap, tmp: box, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
+    const sandbox = plan ? { bwrap: options.bwrap, tmp: box, tmpDir: plan.env.TMPDIR, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
+    const runner = home ? guardedRunner(options, baseEnv, home) : options.runner;
     try {
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
-      const agent = await runConversation({ ...options, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
+      const agent = await runConversation({ ...options, runner, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
       // Also a failed run: its tokens count, so its usage must be recorded.
       if (design && !agent.notRun && !agent.tokens && usageReruns < USAGE_RERUNS) {
         usageReruns++;
@@ -473,7 +474,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       for (const dir of TOOL_STATE) if (!existsSync(join(original, dir))) await rm(join(clean, dir), { recursive: true, force: true });
       await writeFile(`${stem}.diff`, diffOf(original, clean));
       await rm(clean, { recursive: true, force: true });
-      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv })) };
+      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
     } finally {
       await rm(work, { recursive: true, force: true });
@@ -481,6 +482,26 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       if (box) await rm(box, { recursive: true, force: true });
     }
   }
+}
+
+// Before each sandboxed call, the host login must outlive the call by 15
+// minutes, so the copy in the sandbox never refreshes it (see loginGuard).
+// The refresh runs on the host, outside the sandbox. Then the fresh login
+// file goes to the home of the run.
+const LOGIN_MARGIN_MS = 15 * 60_000;
+function guardedRunner(options, baseEnv, home) {
+  const hostHome = baseEnv.HOME || homedir();
+  const refresh = () =>
+    new Promise((done) => {
+      const bin = baseEnv.EVAL_CLAUDE_BIN ?? "claude";
+      execFile(bin, ["-p", "ok", "--model", "claude-haiku-5-5", "--no-session-persistence"], { cwd: tmpdir(), env: isolatedEnv(baseEnv), timeout: 120_000 }, () => done());
+    });
+  return async (call) => {
+    const guard = await withLoginLock(() => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }));
+    if (!guard.ok) return { ok: false, notRun: true, error: guard.error };
+    await copyLogin(hostHome, home);
+    return options.runner(call);
+  };
 }
 
 // The rule files that an agent client loads from the folders above its work

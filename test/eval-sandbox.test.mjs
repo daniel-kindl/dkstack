@@ -6,12 +6,12 @@ import { chmod, realpath, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
-import { bwrapArgs, findBwrap, makeHome, nodeDir, resolveBin, sandboxPlan } from "../scripts/eval-sandbox.mjs";
+import { bwrapArgs, findBwrap, loginGuard, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, withLoginLock } from "../scripts/eval-sandbox.mjs";
 import { runAgent } from "../scripts/eval.mjs";
 import { findLeak, leakOptions, parseArgs, runExperiment } from "../scripts/eval-experiment.mjs";
 
 test("bwrapArgs hides the home folders, binds the read-only paths, then the temp and work folders", () => {
-  const args = bwrapArgs({ workdir: "/t/work-1", tmp: "/t", hide: ["/var/home/u", "/run/user"], readOnly: ["/var/home/u/.local/share/claude/versions/2", "/var/home/u/node"] });
+  const args = bwrapArgs({ workdir: "/t/work-1", tmp: "/t/run", tmpDir: "/t/run/tmp", hide: ["/var/home/u", "/run/user"], readOnly: ["/var/home/u/.local/share/claude/versions/2", "/var/home/u/node"] });
   assert.deepEqual(args, [
     "--ro-bind", "/", "/",
     "--dev", "/dev",
@@ -21,7 +21,8 @@ test("bwrapArgs hides the home folders, binds the read-only paths, then the temp
     "--tmpfs", "/run/user",
     "--ro-bind", "/var/home/u/.local/share/claude/versions/2", "/var/home/u/.local/share/claude/versions/2",
     "--ro-bind", "/var/home/u/node", "/var/home/u/node",
-    "--bind", "/t", "/t",
+    "--bind", "/t/run", "/t/run",
+    "--bind", "/t/run/tmp", "/tmp",
     "--bind", "/t/work-1", "/t/work-1",
     "--chdir", "/t/work-1",
     "--die-with-parent",
@@ -149,6 +150,7 @@ test("runExperiment gives each sandboxed run its own home with the login copy, d
       // Each run has its own temp folder: the artifacts of another run are not in it.
       assert.equal(dirname(env.HOME), sandbox.tmp);
       assert.equal(env.TMPDIR, join(sandbox.tmp, "tmp"));
+      assert.equal(sandbox.tmpDir, env.TMPDIR);
       assert.ok(existsSync(env.TMPDIR));
       if (homes.length === 2) throw new Error("the client crashed");
       return { ok: true, answer: '```json\n{"primary":"dk-a"}\n```' };
@@ -191,16 +193,18 @@ const BWRAP = findBwrap();
 const usable = BWRAP && spawnSync(BWRAP, ["--ro-bind", "/", "/", "--", "true"]).status === 0;
 
 test("the real bwrap hides a home folder, keeps read-only binds read-only and the work folder writable", { skip: usable ? false : "no usable bwrap on this host" }, async () => {
-  const root = await makeTree({ "home/secret/skill.md": "s\n", "home/node/bin/tool": "t\n", "tmp/work/a.txt": "a\n" });
+  const root = await makeTree({ "home/secret/skill.md": "s\n", "home/node/bin/tool": "t\n", "tmp/work/a.txt": "a\n", "tmp/x/k": "" });
   try {
     const real = await realpath(root);
     const [home, tmp, work] = ["home", "tmp", "tmp/work"].map((p) => join(real, p));
-    const args = bwrapArgs({ workdir: work, tmp, hide: [home], readOnly: [join(home, "node")] });
-    const script = `test ! -e ${home}/secret/skill.md && cat ${home}/node/bin/tool && ! touch ${home}/node/bin/new 2>/dev/null && echo w > b.txt && pwd`;
+    const args = bwrapArgs({ workdir: work, tmp, tmpDir: join(tmp, "x"), hide: [home], readOnly: [join(home, "node")] });
+    const script = `test ! -e ${home}/secret/skill.md && cat ${home}/node/bin/tool && ! touch ${home}/node/bin/new 2>/dev/null && echo w > b.txt && echo d > /tmp/design.html && pwd`;
     const r = spawnSync(BWRAP, [...args, "sh", "-c", script], { encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, `t\n${work}\n`);
     assert.equal(await readFile(join(work, "b.txt"), "utf8"), "w\n");
+    // A file in /tmp of the sandbox is in the temp folder of the run on the host.
+    assert.equal(await readFile(join(tmp, "x/design.html"), "utf8"), "d\n");
     assert.ok(existsSync(join(home, "secret/skill.md")));
   } finally {
     await removeTree(root);
@@ -214,4 +218,109 @@ test("in the sandbox, a read of ~/.claude/skills is the empty sandbox home, but 
   assert.equal(findLeak(call("ls ~/.claude/skills"), "/repo", leakOptions(arm, env)), true);
   assert.equal(findLeak(call("ls ~/.claude/skills $HOME/.agents/skills"), "/repo", leakOptions(arm, env, { sandboxed: true })), false);
   assert.equal(findLeak(call("ls /home/u/.claude/skills"), "/repo", leakOptions(arm, env, { sandboxed: true })), true);
+});
+
+// A fake clock: sleep moves the time on, and each refresh can give a new expiry.
+function fakeLogin(expiries) {
+  let t = 0;
+  let i = 0;
+  const calls = [];
+  return {
+    calls,
+    now: () => t,
+    sleep: async (ms) => (calls.push(`sleep ${ms}`), (t += ms)),
+    readExpiry: () => expiries[Math.min(i, expiries.length - 1)],
+    refresh: async () => (calls.push("refresh"), i++),
+  };
+}
+
+test("loginGuard does nothing while the host token outlives the run", async () => {
+  const f = fakeLogin([3 * 3600_000]);
+  assert.deepEqual(await loginGuard({ ...f, needMs: 3600_000 }), { ok: true });
+  assert.deepEqual(f.calls, []);
+  // No OAuth login file, for example with an API key: nothing to guard.
+  assert.deepEqual(await loginGuard({ ...fakeLogin([null]), needMs: 3600_000 }), { ok: true });
+});
+
+test("loginGuard refreshes a short host token, and retries each minute until it is long enough", async () => {
+  const once = fakeLogin([60_000, 3 * 3600_000]);
+  assert.deepEqual(await loginGuard({ ...once, needMs: 3600_000 }), { ok: true });
+  assert.deepEqual(once.calls, ["refresh"]);
+  const third = fakeLogin([60_000, 60_000, 60_000, 3 * 3600_000]);
+  assert.deepEqual(await loginGuard({ ...third, needMs: 3600_000 }), { ok: true });
+  assert.deepEqual(third.calls, ["refresh", "sleep 60000", "refresh", "sleep 60000", "refresh"]);
+});
+
+test("loginGuard gives up after 30 minutes with a clear error", async () => {
+  const never = fakeLogin([60_000]);
+  const r = await loginGuard({ ...never, needMs: 3600_000 });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /host Claude login/);
+  assert.equal(never.calls.filter((c) => c === "refresh").length, 31);
+  assert.equal(never.now(), 30 * 60_000);
+});
+
+test("withLoginLock runs one guard at a time", async () => {
+  const order = [];
+  const job = (name, ms) => withLoginLock(async () => {
+    order.push(`start ${name}`);
+    await new Promise((done) => setTimeout(done, ms));
+    order.push(`end ${name}`);
+    return name;
+  });
+  const failing = withLoginLock(async () => {
+    throw new Error("x");
+  });
+  assert.deepEqual(await Promise.all([job("a", 20), job("b", 1), failing.catch(() => "failed")]), ["a", "b", "failed"]);
+  assert.deepEqual(order, ["start a", "end a", "start b", "end b"]);
+  assert.equal(await job("c", 1), "c");
+});
+
+test("readExpiry reads only the expiry of the login file", async () => {
+  const root = await makeTree({ "a/.claude/.credentials.json": JSON.stringify({ claudeAiOauth: { accessToken: "t", expiresAt: 123 } }), "b/.claude/.credentials.json": "not json" });
+  try {
+    assert.equal(readExpiry(join(root, "a")), 123);
+    assert.equal(readExpiry(join(root, "b")), null);
+    assert.equal(readExpiry(join(root, "c")), null);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("mapTmp maps an artifact path under /tmp to the temp folder of the run", () => {
+  assert.equal(mapTmp("/tmp/design/a.html", "/t/run/tmp"), "/t/run/tmp/design/a.html");
+  assert.equal(mapTmp("/tmp", "/t/run/tmp"), "/t/run/tmp");
+  assert.equal(mapTmp("/t/run/tmp/a.html", "/t/run/tmp"), "/t/run/tmp/a.html");
+  assert.equal(mapTmp("/tmpx/a.html", "/t/run/tmp"), "/tmpx/a.html");
+  assert.equal(mapTmp("/tmp/a.html", null), "/tmp/a.html");
+  assert.equal(mapTmp(7, "/t/run/tmp"), 7);
+});
+
+test("a sandboxed run refreshes a short host login outside the sandbox before the call, and copies the fresh file", async () => {
+  const root = await experimentRoot();
+  try {
+    const bwrap = await fakeBwrap(root);
+    const soon = Date.now() + 60_000;
+    await writeFile(join(root, "home/.claude/.credentials.json"), JSON.stringify({ claudeAiOauth: { expiresAt: soon } }));
+    // The fake client is the refresher: it writes a login that lasts 5 hours, in the real home.
+    const client = join(root, "claude");
+    await writeFile(client, `#!/bin/sh\necho "$@" > "${join(root, "refresh.args")}"\nprintf '{"claudeAiOauth":{"expiresAt":%s}}' ${soon + 5 * 3600_000} > "$HOME/.claude/.credentials.json"\n`);
+    await chmod(client, 0o755);
+    let copied;
+    const runner = async ({ env }) => ((copied = JSON.parse(await readFile(join(env.HOME, ".claude/.credentials.json"), "utf8")).claudeAiOauth.expiresAt), { ok: true, answer: "x" });
+    const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap, EVAL_CLAUDE_BIN: client };
+    await runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner, env, sandbox: "bwrap", label: "sb" });
+    assert.equal(copied, soon + 5 * 3600_000);
+    assert.match(await readFile(join(root, "refresh.args"), "utf8"), /-p ok --model claude-haiku-5-5/);
+    // A refresher that cannot renew the login makes the run NOT RUN, with no agent call.
+    await writeFile(client, "#!/bin/sh\nexit 0\n");
+    await writeFile(join(root, "home/.claude/.credentials.json"), JSON.stringify({ claudeAiOauth: { expiresAt: soon } }));
+    let called = false;
+    const exp = await runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner: async () => ((called = true), { ok: true, answer: "x" }), env, sandbox: "bwrap", loginWait: { maxWaitMs: 0, retryMs: 0 }, label: "sb" });
+    const r = exp.cases.c1.arms.none.runs[0];
+    assert.deepEqual([r.status, called], ["not run", false]);
+    assert.match(r.error, /host Claude login/);
+  } finally {
+    await removeTree(root);
+  }
 });

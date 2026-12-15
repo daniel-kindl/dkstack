@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative } from "node:path";
 import { listFiles, readOrNull } from "./eval.mjs";
 import { findChromium, offlineFailures, requestLog, screenshot } from "./eval-browser.mjs";
+import { mapTmp } from "./eval-sandbox.mjs";
 import { answerParts, gradeChecks, lastJson, toolInputs } from "./eval-experiment.mjs";
 
 const TYPES = ["html", "svg", "md", "mmd", "mermaid", "png"];
@@ -217,7 +218,7 @@ export async function applyFixture(from, work) {
   }
 }
 
-export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }) } = {}) {
+export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }), tmp = null } = {}) {
   const g = testCase.grade;
   // Only the first prompt has the answer format, so a later turn can end with
   // no JSON block. Grade the last answer that has one.
@@ -235,7 +236,11 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   // The answer format asks for each design file that the agent made. A later
   // turn, for example the one that records an approval, lists only its own
   // files. So the artifacts are the files that any turn lists.
-  const blocks = answers.map((a) => lastJson(a)).filter(Boolean);
+  // In the sandbox, /tmp is the temp folder of the run (tmp): read each artifact there.
+  const blocks = answers
+    .map((a) => lastJson(a))
+    .filter(Boolean)
+    .map((b) => (Array.isArray(b.artifacts) ? { ...b, artifacts: b.artifacts.map((f) => mapTmp(f, tmp)) } : b));
   const listed = [...new Set(blocks.flatMap((b) => (Array.isArray(b.artifacts) ? b.artifacts : [])))];
   const project = [];
   for (const f of listed) project.push(await isProjectFile(root, testCase, work, f));
