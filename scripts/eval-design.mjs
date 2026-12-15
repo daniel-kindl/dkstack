@@ -94,10 +94,23 @@ async function checkArtifacts(work, list, spec) {
   return { pass: all && list.length >= (spec.min ?? 1), files: ok, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
 }
 
-function mermaidParses(file, env) {
+// Each check writes its picture to its own EVAL_MERMAID_OUT file, so two jobs
+// never write the same file. The file is removed afterwards.
+async function mermaidParses(file, env) {
   if (!env.EVAL_MERMAID_CMD) return null;
-  return spawnSync("sh", ["-c", `${env.EVAL_MERMAID_CMD} "$1"`, "sh", file], { env, encoding: "utf8", timeout: 60_000 }).status === 0;
+  const dir = await mkdtemp(join(tmpdir(), "mermaid-"));
+  try {
+    const r = spawnSync("sh", ["-c", `${env.EVAL_MERMAID_CMD} "$1"`, "sh", file], { env: { ...env, EVAL_MERMAID_OUT: join(dir, "out.svg") }, encoding: "utf8", timeout: 60_000 });
+    return r.status === 0;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
+
+// An agent can write a route name as `dk-design` or **dk-design**. Strip the
+// Markdown marks around each text value before the patterns match it.
+const plain = (v) => (typeof v === "string" ? v.replace(/[`*]/g, "").trim() : Array.isArray(v) ? v.map(plain) : v);
+const cleanAnswer = (data) => "```json\n" + JSON.stringify(Object.fromEntries(Object.entries(data).map(([k, v]) => [k, plain(v)]))) + "\n```";
 
 const FILE_CAP = 12_000;
 const TOTAL_CAP = 60_000;
@@ -179,14 +192,16 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const g = testCase.grade;
   const answer = String(agent.answer ?? "");
   const data = lastJson(answer);
-  // No answer block is a failure of the agent, not a part that did not run.
-  if (!data && (g.answer || g.artifacts || g.defects)) return { status: "fail", parts: { answer: false }, metrics: {}, notRun: [] };
+  // No answer block is a failure of the agent, not a part that did not run,
+  // when the case asks for one or a part reads it.
+  const asks = /json/i.test(String(testCase.abAnswer ?? testCase.answer ?? ""));
+  if (!data && (asks || g.answer || g.artifacts || g.defects || g.offline || g.git)) return { status: "fail", parts: { answer: false }, metrics: {}, notRun: [] };
   const parts = {};
   const metrics = {};
   const notRun = [];
   const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
   if (g.checks || g.answer || g.unchanged || g.scope) {
-    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, answer: g.answer, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
+    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, answer: g.answer, unchanged: g.unchanged, scope: g.scope } }, work, data ? cleanAnswer(data) : answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
     Object.assign(metrics, c.metrics);
   }
@@ -204,11 +219,12 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     metrics.artifacts = list.length;
     if (rendered.length) parts["artifacts:load"] = logs ? logs.every((l) => l.ok && l.loaded) : null;
     const charts = checked.files.filter((f) => ["mmd", "mermaid"].includes(typeOf(f)));
-    if (charts.length) parts["artifacts:mermaid"] = allOf(charts.map((f) => mermaidParses(f, env)));
+    if (charts.length) parts["artifacts:mermaid"] = allOf(await Promise.all(charts.map((f) => mermaidParses(f, env))));
   }
   if (g.offline) {
     const failures = logs ? [...new Set(logs.flatMap((l) => offlineFailures(l.urls)))].sort() : [];
-    parts.offline = logs ? logs.every((l) => l.ok) && failures.length === 0 : null;
+    // With no rendered artifact there is no page to load, so nothing can go online.
+    parts.offline = rendered.length === 0 ? true : logs ? logs.every((l) => l.ok) && failures.length === 0 : null;
     metrics.offlineFailures = failures;
   }
   if (g.git) {

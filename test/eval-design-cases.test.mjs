@@ -35,7 +35,7 @@ async function gradeFixture(tc, from) {
   try {
     const g = tc.grade;
     // A fixture with no answer.json stands for an empty answer, so a decoy cannot fail on the missing block alone.
-    const text = answer || (g.answer || g.artifacts || g.defects ? "```json\n{}\n```" : "");
+    const text = answer || "```json\n{}\n```";
     const r = await gradeDesign(repo, tc, work, { answer: text, transcript, answers: [text] }, { snapshot, judge: null, chromium });
     const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
     const primary = Object.entries(r.parts).filter(([k]) => !secondary.has(k));

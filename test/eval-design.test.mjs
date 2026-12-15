@@ -272,10 +272,10 @@ test("the render pages of the work folder get screenshots also in a case that is
   try {
     const bin = await fakeChromium(root);
     const { tc, work, snapshot, out } = await setupRun(root);
-    const g = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: bin });
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, chromium: bin });
     assert.deepEqual(g.notRun, []);
     assert.deepEqual((await readdir(join(out, "screenshots"))).sort(), ["w1-index.html-1280.png", "w1-index.html-375.png", "w1-index.html-768.png", "w2-site-b.html-1280.png", "w2-site-b.html-375.png", "w2-site-b.html-768.png"]);
-    const none = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: null });
+    const none = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, chromium: null });
     assert.deepEqual(none.notRun, ["screenshots"]);
     await removeTree(work);
     await removeTree(out);
@@ -289,7 +289,7 @@ test("a failed screenshot capture makes the run ungraded", async () => {
   try {
     const bin = await fakeChromium(root);
     const { tc, work, snapshot, out } = await setupRun(root);
-    const g = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: bin, env: { ...process.env, FAKE_FAIL: "1" } });
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, chromium: bin, env: { ...process.env, FAKE_FAIL: "1" } });
     assert.equal(g.status, "ungraded");
     assert.equal(g.parts.screenshots, null);
     assert.deepEqual(g.notRun, ["screenshots"]);
@@ -313,6 +313,78 @@ test("the defects judge gets the fixture source files, with a size cap", async (
     assert.ok(!("logo.png" in files));
     assert.ok(files["big.txt"].length < 50_000 && /truncated/.test(files["big.txt"]));
     assert.ok(request.fixture.reduce((s, f) => s + f.text.length, 0) <= 60_000);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a missing JSON answer fails a case with a git or offline part, and offline passes with no rendered artifact", async () => {
+  const root = await fixture({ git: true, offline: true });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    let g = await gradeDesign(root, tc, work, { answer: "no block" }, { snapshot, outDir: out, chromium: null });
+    assert.deepEqual([g.status, g.parts], ["fail", { answer: false }]);
+    g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [] }) }, { snapshot, outDir: out, chromium: null });
+    assert.equal(g.parts.offline, true);
+    assert.equal(g.status, "pass");
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the questions part grades the question of the decision page when the page took the first reply", async () => {
+  const root = await fixture({ questions: { discovery: "required" } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    let seen;
+    const judge = async (r) => ((seen = r.answer), { questions: [{ text: "Which look?", needed: true }] });
+    await gradeDesign(root, tc, work, { answer: answerOf({}), answers: ["built it"], questionTurn: "Pick a look: Dense table, Cards" }, { snapshot, outDir: out, judge });
+    assert.equal(seen, "Pick a look: Dense table, Cards");
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a route answer in backticks or bold still matches its pattern", async () => {
+  const root = await fixture({ answer: [{ field: "primary", matches: "^dk-design$" }] });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    for (const primary of ["`dk-design`", "**dk-design**", " dk-design "]) {
+      const g = await gradeDesign(root, tc, work, { answer: answerOf({ primary }) }, { snapshot, outDir: out });
+      assert.equal(g.parts["answer:primary"], true, primary);
+    }
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({ primary: "dk-build" }) }, { snapshot, outDir: out });
+    assert.equal(g.parts["answer:primary"], false);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("each Mermaid check gets its own output file in EVAL_MERMAID_OUT", async () => {
+  const root = await fixture({ artifacts: { min: 2 } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.mmd"), "graph TD; A-->B");
+    await writeFile(join(art, "b.mermaid"), "graph TD; B-->C");
+    const log = join(root, "outs.log");
+    const parser = join(root, "mmdc");
+    await writeFile(parser, `#!/bin/sh\n[ -n "$EVAL_MERMAID_OUT" ] || exit 9\necho "$EVAL_MERMAID_OUT" >> ${log}\ntouch "$EVAL_MERMAID_OUT"\n`);
+    await chmod(parser, 0o755);
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "a.mmd"), join(art, "b.mermaid")] }) }, { snapshot, outDir: out, chromium: null, env: { ...process.env, EVAL_MERMAID_CMD: parser } });
+    assert.equal(g.parts["artifacts:mermaid"], true);
+    const outs = (await readFile(log, "utf8")).trim().split("\n");
+    assert.equal(new Set(outs).size, 2);
+    assert.ok(outs.every((o) => o.endsWith(".svg") && !existsSync(o)));
+    await removeTree(art);
     await removeTree(work);
     await removeTree(out);
   } finally {
