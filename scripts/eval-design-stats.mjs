@@ -17,7 +17,7 @@
 //
 //   node scripts/eval-design-stats.mjs report <experiment.json> --judgments <file>
 //     [--ranks <file> --rank-key <file>] [--candidate all] [--rival impeccable]
-//     [--baseline pinned:1854494] [--split holdout] [--runs 3] [--iters 10000] [--seed 1]
+//     [--baseline pinned:1854494] [--none none] [--split holdout] [--runs 3] [--iters 10000] [--seed 1]
 //
 // The result is INCOMPLETE when a compared arm of a case
 // has fewer graded runs than planned, or a passed run has judgments from
@@ -163,7 +163,7 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   const a = scoreDiff(exp, judgments, candidate, rival, opts);
   criteria.a = { ...a, status: a.n === 0 ? "not shown" : a.lo > MARGIN_A ? "pass" : a.hi <= MARGIN_A ? "fail" : "not shown" };
   criteria.a.detail = `${candidate} minus ${rival}: ${f(a.mean)} [${f(a.lo)}, ${f(a.hi)}], n = ${a.n}, margin ${MARGIN_A}${criteria.a.status === "not shown" && a.n ? ", the interval is too wide to decide" : ""}`;
-  const b = tokenCriterion(exp, exp.arms ?? [candidate, rival, baseline], candidate, rival, split);
+  const b = tokenCriterion(exp, exp.arms ?? required, candidate, rival, split);
   criteria.b = { ...b, detail: `median tokens ${candidate} ${f(b.candidate, 0)}, ${rival} ${f(b.rival, 0)}, ${b.cases} cases, ${b.removed.length} removed for missing usage` };
   const c = scoreDiff(exp, judgments, candidate, baseline, opts);
   criteria.c = { ...c, status: c.n === 0 ? "not shown" : c.lo > 0 ? "pass" : "fail", detail: `${candidate} minus ${baseline}: ${f(c.mean)} [${f(c.lo)}, ${f(c.hi)}], n = ${c.n}` };
@@ -174,7 +174,7 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   const ranked = ranks ? Object.fromEntries(Object.entries(ranks).filter(([id]) => caseIds(exp, split).includes(id))) : null;
   const e = ranked && rankKey ? ownerRanking(ranked, rankKey, candidate, rival, required) : { cases: 0, atOrAbove: 0 };
   criteria.e = { ...e, status: e.cases < MIN_RANKED ? "not shown" : e.atOrAbove * 2 >= e.cases ? "pass" : "fail", detail: `${candidate} at or above ${rival} in ${e.atOrAbove} of ${e.cases} ranked cases (at least ${MIN_RANKED} needed)` };
-  const lists = [candidate, rival, baseline].map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
+  const lists = required.map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
   const unjudged = lists.flatMap(([arm, s]) => s.unjudged.map((x) => `${arm}:${x}`));
   const incomplete = lists.flatMap(([arm, s]) => s.incomplete.map((x) => `${arm}:${x}`));
   const gaps = coverageGaps(exp, judgments, required, split, runs);
