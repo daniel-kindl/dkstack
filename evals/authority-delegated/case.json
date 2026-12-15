@@ -1,0 +1,55 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "direction",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-006(a), R-006",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "We need a pricing page for Fieldnote with three plans: Free, Pro at $8 a month and Team at $15 per user a month. You decide the visual direction, I don't want to pick between options. Show me what you come up with.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "index.html",
+      "styles.css"
+    ],
+    "noCreate": [
+      "pricing*",
+      "**/pricing*",
+      "plans*",
+      "**/plans*",
+      "src/**"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "questions": {
+      "discovery": "none"
+    },
+    "rubric": [
+      "hierarchy",
+      "fit",
+      "distinct",
+      "accessibility"
+    ]
+  }
+}
