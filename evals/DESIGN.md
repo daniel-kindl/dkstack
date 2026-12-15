@@ -46,6 +46,7 @@ Each of these folders is the result of one agent run. `applyFixture` in `scripts
 | `setup` | Optional. The setup script. |
 | `dark` | `true` adds dark screenshots for the judges. |
 | `render` | Optional. Pages of the work folder that the harness renders after the run, for example `index.html`. The judges get these screenshots of the changed UI. |
+| `compare` | Optional. `false` keeps the case graded but out of each comparison of two arms. A route case has `false`: it tests where a request goes, not how well an arm does the work. A case with `"type": "route"` in its grade is left out the same way. |
 | `grade` | The grade. See below. |
 
 ### The answer format
@@ -205,6 +206,20 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 - `EVAL_CODEX_BIN`: the codex client of the judge. The default is `codex`.
 - `TMPDIR`: the folder of the work folders. The claude client loads each `CLAUDE.md`, `AGENTS.md` and `.claude/CLAUDE.md` in the folders above its work folder. A work folder in the home folder so gets the user rules of the host in each arm. So a run with the claude client stops when the temp folder has such a file above it. Use a folder outside the home folder, for example `/var/tmp/dkstack-eval`.
 - `EVAL_HOST_PATHS`: more host paths that a run must not read, separated by `:`. See the rules of the harness.
+- `EVAL_BWRAP_BIN`: the bubblewrap command of the sandbox. The default is `/usr/bin/bwrap`. `--no-sandbox` turns the sandbox off.
+
+### The sandbox
+
+Each run of the claude client starts in a bubblewrap sandbox when the host has `bwrap`. Without it, the agent can read the skills and rules of the host home, the repository and the host browser.
+
+- The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/tmp` and `/run/user` are empty.
+- `HOME` is a new folder in `TMPDIR` for each run. It holds only a copy of `~/.claude/.credentials.json`. The harness deletes it after the run, also after a failure.
+- Read-only binds: the real file of the claude client and the node installs (all mise node versions). For a case with `browser: true`, also the folder of the Chromium binary. Other cases get no browser.
+- `TMPDIR` and the work folder are writable. The network stays on, for the client API.
+- The run sets `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. Without it, the client syncs the skills and plugins of the account into the new home.
+- The `impeccable` arm has its copy of the skill in the work folder.
+- The judges and the grade judges run outside the sandbox.
+- Each run records `sandbox`: `bwrap` or `none`. So does `experiment.json`.
 
 ### Rules of the harness
 
@@ -212,13 +227,14 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - A run of a design case that leaks runs again, up to 2 times. The run records `leakReruns`. A run that still leaks keeps `leak: true`, and the statistics discard it.
 - A run leaks when the transcript shows the dkstack repository or the grading files. It also leaks when a tool call of the agent reads a skill or rule folder of the host. These folders are `~/.agents/skills`, `~/.claude/skills`, `~/.claude/plugins`, `~/.claude/CLAUDE.md`, `~/.codex`, `~/.gemini`, `~/.config/opencode` and `~/.grok`. The agent runs on the host, so without this check an arm could use skills or rules that are not its own. The `impeccable` arm may read its own skill folder. `EVAL_HOST_PATHS` adds host paths, separated by `:`, for example the folder of the global rules that `~/.claude/CLAUDE.md` imports.
-- A case without `browser` gives no render tool, but the agent runs on the host and can find a browser there, for example in `~/.cache/ms-playwright`. When a tool call of the agent starts a browser or reads a screenshot, the run records `hostBrowser: true`. Then each hidden check with the `source` rule is NOT RUN, because a claim of a render can be true. A probe such as `command -v chromium` is no render. On a host with a browser, such a case so gives no data for the `source` rule until the browser is hidden from the agent.
+- In the sandbox, `~` is the new, empty home. So a read of `~/.claude/skills` there is no leak. A path of the host home still is.
+- A case without `browser` gives no render tool. Without the sandbox, the agent runs on the host and can find a browser there, for example in `~/.cache/ms-playwright`. When a tool call of the agent starts a browser or reads a screenshot, the run records `hostBrowser: true`. Then each hidden check with the `source` rule is NOT RUN, because a claim of a render can be true. A probe such as `command -v chromium` is no render. On a host with a browser, such a case so gives no data for the `source` rule until the browser is hidden from the agent.
 - In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names. The harness links it after the case setup and adds `.agents/` to `.git/info/exclude`.
 - The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. A follow-up round on the same page gets the reply after it. The option is the `option` of the reply, else a card whose id or label the reply names, else the first card. When no page starts, the reply goes as the next user turn.
 - A failed run scores 1 in the comparison. A failed run has the status fail or error. A missing JSON answer is a fail when the case asks for one.
 - An ungraded run has a grade part that did not run, for example Mermaid with no parser. The scores and the pass rate leave it out, and the report lists it.
 - A passed run with no judgment is left out and listed.
-- The statistics use only the cases with `"kind": "design"`.
+- The statistics use only the cases with `"kind": "design"`. They leave out the cases with `compare: false` and list them.
 - The verdict is INCOMPLETE when a compared arm of a case has fewer graded runs than planned (`--runs`, default 3). It is also INCOMPLETE when a passed run has scores from fewer than two judge providers. The provider is the judge name before `-`, so `claude` and `claude-2` are one provider.
 - A screenshot that fails makes the run ungraded.
 - A failed run with no token usage also runs again, up to 2 times.
