@@ -527,3 +527,25 @@ test("a host browser in a case with no render tool makes the source rule not run
     await removeTree(root);
   }
 });
+
+test("the artifacts are the files that each turn lists", async () => {
+  const root = await fixture({ artifacts: { min: 1 }, checks: [{ name: "listed", hidden: true, run: ["node", "hidden-grade/n.mjs"] }] }, { "evals/d1/hidden/n.mjs": "import { readFileSync } from 'node:fs';\nconst a = JSON.parse(readFileSync('hidden-grade/answer.json', 'utf8')).artifacts;\nprocess.exit(a.length === 2 ? 0 : 1);\n" });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.html"), "<p>a</p>");
+    await writeFile(join(art, "b.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+    // Turn 1 shows the mockups. Turn 2 records the decision and makes no new file.
+    const first = answerOf({ artifacts: [join(art, "a.html"), join(art, "b.svg")] });
+    const last = answerOf({ artifacts: [] });
+    const g = await gradeDesign(root, tc, work, { answer: last, answers: [first, last] }, { snapshot, outDir: out, chromium: null });
+    assert.equal(g.parts.artifacts, true, JSON.stringify(g));
+    assert.equal(g.parts.listed, true);
+    assert.equal(g.metrics.artifacts, 2);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

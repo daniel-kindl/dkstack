@@ -229,7 +229,11 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const metrics = {};
   const notRun = [];
   const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
-  const listed = Array.isArray(data?.artifacts) ? data.artifacts : [];
+  // The answer format asks for each design file that the agent made. A later
+  // turn, for example the one that records an approval, lists only its own
+  // files. So the artifacts are the files that any turn lists.
+  const blocks = answers.map((a) => lastJson(a)).filter(Boolean);
+  const listed = [...new Set(blocks.flatMap((b) => (Array.isArray(b.artifacts) ? b.artifacts : [])))];
   const project = [];
   for (const f of listed) project.push(await isProjectFile(root, testCase, work, f));
   const list = listed.filter((_, i) => !project[i]);
@@ -239,11 +243,10 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   // A field with turn "any" passes when the JSON block of any turn matches, for
   // a fact that the agent states once, such as a measured ratio before the user decides.
   for (const f of (g.answer ?? []).filter((x) => x.turn === "any")) {
-    const blocks = answers.map((a) => lastJson(a)).filter(Boolean);
     parts[`answer:${f.field}`] = blocks.some((b) => answerParts(plainFields(b, [f]), [f])[`answer:${f.field}`]);
   }
   if (g.checks || g.unchanged || g.scope) {
-    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
+    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, Array.isArray(data?.artifacts) ? "```json\n" + JSON.stringify({ ...data, artifacts: listed }) + "\n```" : answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
     Object.assign(metrics, c.metrics);
     // The source rule of findings.mjs says that no finding was observed in a
