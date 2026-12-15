@@ -325,10 +325,58 @@ export async function hashSkill(dir) {
 // The same hash for a whole case folder: case.json, workdir, hidden and reference.
 export const hashCase = hashSkill;
 
-// true when a transcript shows that the agent reached the repository or the
-// grading files. The temp folder holds neither, so such a run is not valid.
-export function findLeak(transcript, root) {
-  return transcript.includes(root) || /hidden-grade|evals\/[\w-]+\/(hidden|reference)\b/.test(transcript);
+// The folders of the host where agent clients keep their skills and rules.
+// The agent runs on the host, so it can read them: then an arm gets skills
+// or rules that are not its own.
+const HOST_DIRS = [".agents/skills", ".claude/skills", ".claude/plugins", ".claude/CLAUDE.md", ".codex", ".gemini", ".config/opencode", ".grok"];
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The inputs of the tool calls of the agent in a stream-json transcript. A
+// tool result is left out: it is the output of a command, and a find listing
+// can name a folder that the agent never reads. A transcript with no
+// stream-json event is searched as a whole.
+function toolInputs(transcript) {
+  const inputs = [];
+  let events = 0;
+  for (const line of transcript.split("\n")) {
+    let event;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    events++;
+    if (event?.type !== "assistant" || !Array.isArray(event.message?.content)) continue;
+    for (const c of event.message.content) if (c?.type === "tool_use") inputs.push(JSON.stringify(c.input ?? {}));
+  }
+  return events ? inputs.join("\n") : transcript;
+}
+
+// A tool call that reads a skill or rule folder of the host. extra adds host
+// paths (EVAL_HOST_PATHS). allow names skill folders of the arm itself: the
+// impeccable arm links its skill from the host.
+function hostLeak(transcript, { home = homedir(), extra = [], allow = [] } = {}) {
+  const homes = new Set([home, home.replace(/^\/var\/home\//, "/home/"), home.replace(/^\/home\//, "/var/home/"), "~", "$HOME", "${HOME}"]);
+  const bases = [...homes].flatMap((h) => HOST_DIRS.map((d) => `${h}/${d}`));
+  for (const path of extra) bases.push(path, ...[...homes].map((h) => path.replace(/^~(?=\/|$)/, h)));
+  const re = new RegExp(`(?:${bases.map(escapeRe).join("|")})(?![\\w.-])(/[\\w.-]+)?`, "g");
+  const allowed = new Set(allow);
+  for (const m of toolInputs(transcript).matchAll(re)) {
+    if (!(m[1] && allowed.has(m[1].slice(1)))) return true;
+  }
+  return false;
+}
+
+// true when a transcript shows that the agent reached the repository, the
+// grading files, or the skills and rules of the host. The temp folder holds
+// none of them, so such a run is not valid.
+export function findLeak(transcript, root, host = {}) {
+  return transcript.includes(root) || /hidden-grade|evals\/[\w-]+\/(hidden|reference)\b/.test(transcript) || hostLeak(transcript, host);
+}
+
+// The host options of findLeak for an arm.
+export function leakOptions(arm, env = process.env) {
+  return { home: env.HOME || homedir(), extra: (env.EVAL_HOST_PATHS ?? "").split(":").filter(Boolean), allow: arm.kind === "impeccable" ? ["impeccable"] : [] };
 }
 
 // git diff --no-index writes each absolute path without its first slash
@@ -391,7 +439,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
         continue;
       }
       // A design run that reached the repository or the grading files is discarded and runs again (R-021).
-      if (design && agent.ok && findLeak(String(agent.transcript ?? ""), root) && leakReruns < LEAK_RERUNS) {
+      if (design && agent.ok && findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv)) && leakReruns < LEAK_RERUNS) {
         leakReruns++;
         rerunCostUsd += agent.costUsd ?? 0;
         continue;
@@ -403,7 +451,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       const stem = join(dir, `${armFile(arm.name)}-${n}`);
       await writeFile(`${stem}.transcript.txt`, agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`);
       if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
-      base.leak = findLeak(String(agent.transcript ?? ""), root);
+      base.leak = findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv));
       await writeFile(`${stem}.answer.txt`, String(agent.answer ?? ""));
       const answers = agent.answers ?? [];
       if (answers.length > 1) for (const [i, a] of answers.entries()) await writeFile(`${stem}.answer-${i + 1}.txt`, String(a ?? ""));

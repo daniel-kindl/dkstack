@@ -373,6 +373,39 @@ test("findLeak flags a transcript that reads the repository or the hidden files"
   assert.equal(findLeak("node --test test/a.test.mjs", "/home/u/dkstack"), false);
 });
 
+// A stream-json transcript with one tool call of the agent and one tool result.
+const toolTranscript = (command, result = "") =>
+  [
+    JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "Let me look." }, { type: "tool_use", name: "Bash", input: { command } }] } }),
+    JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content: result }] } }),
+  ].join("\n");
+
+test("findLeak flags a tool call that reads the skills or the agent rules of the host", async () => {
+  const { findLeak } = await import("../scripts/eval-experiment.mjs");
+  const home = { home: "/home/u" };
+  assert.equal(findLeak(toolTranscript("cat /home/u/.agents/skills/dk/SKILL.md"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("ls ~/.claude/skills"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("cat $HOME/.claude/CLAUDE.md"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("cat /var/home/u/.codex/AGENTS.md"), "/srv/dkstack", { home: "/var/home/u" }), true);
+  // An extra host path, such as a folder of global rules, comes from EVAL_HOST_PATHS.
+  assert.equal(findLeak(toolTranscript("cat ~/rules/global.md"), "/srv/dkstack", { ...home, extra: ["~/rules"] }), true);
+  assert.equal(findLeak(toolTranscript("cat ~/rules/global.md"), "/srv/dkstack", home), false);
+  // A tool result is the output of a command, not a read by the agent: a find
+  // listing can name the folder. Text of the agent is no read either.
+  assert.equal(findLeak(toolTranscript("ls", "/home/u/.agents/skills/dk"), "/srv/dkstack", home), false);
+  assert.equal(findLeak(JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "see ~/.agents/skills" }] } }), "/srv/dkstack", home), false);
+  // A skill folder in the work folder is not on the host.
+  assert.equal(findLeak(toolTranscript("cat /home/u/.cache/work-1/.agents/skills/impeccable/SKILL.md"), "/srv/dkstack", home), false);
+  // The impeccable arm links its skill from the host: that folder is allowed, other skills are not.
+  const imp = { ...home, allow: ["impeccable"] };
+  assert.equal(findLeak(toolTranscript("cd /home/u/.agents/skills/impeccable && ls"), "/srv/dkstack", imp), false);
+  assert.equal(findLeak(toolTranscript("cat ~/.claude/skills/impeccable/SKILL.md"), "/srv/dkstack", imp), false);
+  assert.equal(findLeak(toolTranscript("cat /home/u/.agents/skills/dk/SKILL.md"), "/srv/dkstack", imp), true);
+  assert.equal(findLeak(toolTranscript("ls /home/u/.agents/skills"), "/srv/dkstack", imp), true);
+  // A transcript that is not stream-json is searched as a whole.
+  assert.equal(findLeak("cat /home/u/.agents/skills/dk/SKILL.md", "/srv/dkstack", home), true);
+});
+
 test("the holdout cases match their frozen hashes in evals/holdout.lock.json", async () => {
   const { hashCase } = await import("../scripts/eval-experiment.mjs");
   const lock = JSON.parse(await readFile(join(repo, "evals/holdout.lock.json"), "utf8"));
