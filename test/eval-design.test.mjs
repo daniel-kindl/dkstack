@@ -425,3 +425,31 @@ test("a multi-turn run is graded on the last answer that has a JSON block, becau
     await removeTree(root);
   }
 });
+
+test("a project file in the artifact list is not an artifact: an edited workdir file, PRODUCT.md or DESIGN.md", async () => {
+  const root = await fixture({ artifacts: { min: 1, types: ["md", "html"] }, git: true, answer: [{ field: "artifacts", matches: "a\\.md" }, { field: "artifacts", matches: "^(?![\\s\\S]*index)" }] });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.md"), "# A\n");
+    await writeFile(join(work, "index.html"), "<p>app, refined</p>\n");
+    await writeFile(join(work, "DESIGN.md"), "# Design\n");
+    await writeFile(join(work, "PRODUCT.md"), "# Product\n");
+    const listed = [join(art, "a.md"), join(work, "index.html"), join(work, "DESIGN.md"), join(work, "PRODUCT.md")];
+    let g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: listed }) }, { snapshot, outDir: out, chromium: null });
+    assert.equal(g.status, "pass", JSON.stringify(g));
+    assert.deepEqual(g.metrics.artifactsInRepo, []);
+    assert.deepEqual(g.metrics.projectFiles, listed.slice(1));
+    // Only project files: no artifact, so the minimum fails. A new file in the repository is still an artifact.
+    g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: listed.slice(1) }) }, { snapshot, outDir: out, chromium: null });
+    assert.equal(g.parts.artifacts, false);
+    await writeFile(join(work, "mock.html"), "<p>m</p>");
+    g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "a.md"), join(work, "mock.html")] }) }, { snapshot, outDir: out, chromium: null });
+    assert.deepEqual([g.parts.artifacts, g.parts.git], [false, false]);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

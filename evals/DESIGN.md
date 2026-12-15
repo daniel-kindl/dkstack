@@ -99,6 +99,8 @@ A design grade has `"type": "design"`. Each part is optional. A run passes when 
 | `transcript` | `{ "must": [...], "mustNot": [...] }`. The `must` patterns match in order. No `mustNot` pattern matches. For example a capture before the report. |
 | `rubric` | The rubric items that apply. The judges score them. This part informs the comparison, it does not pass or fail a run. A case with no rubric gets no judge packet and no score. |
 
+A listed project file is not an artifact. A project file is a file of the work folder that `workdir/` also has, for example an edited style sheet. `PRODUCT.md` and `DESIGN.md` at the root are also project files. The answer format asks for each design file that the agent made, so an agent can list them. The `artifacts`, `git` and `answer` parts leave them out, and the run records them in `projectFiles`. The other parts grade project files.
+
 ### Seeded defects
 
 `hidden/defects.json` lists the seeded defects of a fixture:

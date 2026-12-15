@@ -75,6 +75,22 @@ async function artifactsInRepo(root, testCase, work, files, snapshot) {
   return hits;
 }
 
+// The design context files of R-008. They live in the repository.
+const CONTEXT_FILES = new Set(["PRODUCT.md", "DESIGN.md"]);
+
+// A listed file that is a project file, not an artifact: a file of the work
+// folder that the case workdir has, which the agent edited, or a design
+// context file. The answer format asks for "each design file that you made",
+// so an agent can list them. The other parts grade project files.
+async function isProjectFile(root, testCase, work, file) {
+  if (typeof file !== "string" || !isAbsolute(file)) return false;
+  const path = await realpath(file).catch(() => null);
+  const real = await realpath(work);
+  if (!path || !inside(real, path)) return false;
+  const rel = relative(real, path);
+  return CONTEXT_FILES.has(rel) || (await stat(join(root, "evals", testCase.id, "workdir", rel)).catch(() => null))?.isFile() === true;
+}
+
 // Check each listed artifact. Return the parts, the metrics and the files that exist.
 async function checkArtifacts(work, list, spec) {
   const types = spec.types ?? TYPES;
@@ -205,7 +221,13 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const metrics = {};
   const notRun = [];
   const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
-  if (g.answer && data) Object.assign(parts, answerParts(plainFields(data, g.answer), g.answer));
+  const listed = Array.isArray(data?.artifacts) ? data.artifacts : [];
+  const project = [];
+  for (const f of listed) project.push(await isProjectFile(root, testCase, work, f));
+  const list = listed.filter((_, i) => !project[i]);
+  if (project.some(Boolean)) metrics.projectFiles = listed.filter((_, i) => project[i]);
+  // The answer fields see the artifacts without the project files. Hidden checks get the raw answer.
+  if (g.answer && data) Object.assign(parts, answerParts(plainFields(Array.isArray(data.artifacts) ? { ...data, artifacts: list } : data, g.answer), g.answer));
   if (g.checks || g.unchanged || g.scope) {
     const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
@@ -216,7 +238,6 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     const globs = g.noCreate.map(globRe);
     parts.noCreate = !(await listFiles(work)).some((f) => !original.has(f) && !/^(skills?|\.agents)\//.test(f) && globs.some((re) => re.test(f)));
   }
-  const list = Array.isArray(data?.artifacts) ? data.artifacts : [];
   const checked = await checkArtifacts(work, list, g.artifacts ?? {});
   const rendered = checked.files.filter((f) => RENDERED.has(typeOf(f)));
   const logs = chromium ? rendered.map((f) => requestLog(f, { bin: chromium, env })) : null;
