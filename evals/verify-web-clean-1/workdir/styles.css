@@ -13,12 +13,14 @@ body {
 }
 
 .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  color: #1d2125;
   font-size: 24px;
+  text-decoration: none;
 }
 
 .signup {
@@ -31,13 +33,13 @@ body {
   color: #5c6670;
 }
 
-label,
-input {
+label {
   display: block;
 }
 
-input[type="email"],
-input[type="password"] {
+#email,
+#pw {
+  display: block;
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
@@ -92,23 +94,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-.spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid #d0d7de;
-  border-top-color: #0b57d0;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
-
 .shake {
   animation: shake 0.4s ease-in-out 3;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @keyframes shake {
@@ -121,7 +108,6 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner,
   .shake {
     animation: none;
   }
