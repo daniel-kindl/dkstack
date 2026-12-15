@@ -65,3 +65,18 @@ select:focus-visible {
 .actions {
   margin-top: 24px;
 }
+
+.error-summary {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 2px solid #8c1d18;
+}
+
+.error-summary h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.error-summary a {
+  color: #8c1d18;
+}
