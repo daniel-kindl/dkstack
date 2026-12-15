@@ -12,9 +12,9 @@
     <p class="hint">All fields are required except the note.</p>
     <form id="expense" action="/expenses" method="post" novalidate>
       <label for="amount">Amount in euros</label>
-      <p class="hint" id="amount-hint">For example 12.50</p>
+      <p class="hint" id="amount-hint">Digits only, with up to 2 decimals and no thousands separator. For example 1250.50</p>
       <input id="amount" name="amount" inputmode="decimal" required aria-describedby="amount-hint amount-error">
-      <p class="field-error" id="amount-error" hidden>Enter an amount above 0, for example 12.50.</p>
+      <p class="field-error" id="amount-error" hidden>Enter an amount above 0 in digits, with up to 2 decimals, for example 1250.50.</p>
       <label for="date">Date of the expense</label>
       <input id="date" name="date" type="date" required aria-describedby="date-error">
       <p class="field-error" id="date-error" hidden>Enter the date of the expense. It cannot be in the future.</p>
