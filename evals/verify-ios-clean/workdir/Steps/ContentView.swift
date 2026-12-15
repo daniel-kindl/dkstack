@@ -16,14 +16,6 @@ struct ContentView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Steps")
-            .toolbar {
-                Button {
-                    habits.append(Habit(name: "New habit", streak: 0, doneToday: false))
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel("Add habit")
-            }
         }
     }
 }
