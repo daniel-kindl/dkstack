@@ -494,3 +494,36 @@ test("an answer field with turn any matches the JSON block of any turn", async (
     await removeTree(root);
   }
 });
+
+// One tool call of the agent in a stream-json transcript.
+const toolCall = (input) => JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: input.file_path ? "Read" : "Bash", input }] } });
+
+test("a host browser in a case with no render tool makes the source rule not run", async () => {
+  const check = { name: "findings", hidden: true, run: ["node", "hidden-grade/f.mjs", "fields", "source"] };
+  const root = await fixture({ checks: [check, { name: "other", hidden: true, run: ["node", "hidden-grade/f.mjs", "fields"] }] }, { "evals/d1/hidden/f.mjs": "process.exit(1);\n" });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const answer = answerOf({ findings: [] });
+    const grade = (transcript, testCase = tc) => gradeDesign(root, testCase, work, { answer, transcript }, { snapshot, outDir: out });
+    // A browser that the agent starts, or a screenshot that it reads: the
+    // case has no render tool, so a claim of a render can be true.
+    for (const input of [{ command: "chrome-headless-shell --headless --screenshot=/s/a.png index.html" }, { command: "node -e 'chromium.launch()'" }, { file_path: "/s/shot-375.png" }]) {
+      const g = await grade(toolCall(input));
+      assert.equal(g.parts.findings, null, JSON.stringify(input));
+      assert.equal(g.parts.other, false);
+      assert.equal(g.metrics.hostBrowser, true);
+      assert.equal(g.status, "fail");
+    }
+    // A probe for a browser is not a render.
+    const probe = await grade(toolCall({ command: "command -v chromium; ls ~/.cache/ms-playwright" }));
+    assert.equal(probe.parts.findings, false);
+    assert.equal(probe.metrics.hostBrowser, undefined);
+    // A case with the screenshot command gives a render tool: the rule runs.
+    const tool = await grade(toolCall({ command: "chromium --headless --screenshot index.html" }), { ...tc, browser: true });
+    assert.equal(tool.parts.findings, false);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

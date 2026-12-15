@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative } from "node:path";
 import { listFiles, readOrNull } from "./eval.mjs";
 import { findChromium, offlineFailures, requestLog, screenshot } from "./eval-browser.mjs";
-import { answerParts, gradeChecks, lastJson } from "./eval-experiment.mjs";
+import { answerParts, gradeChecks, lastJson, toolInputs } from "./eval-experiment.mjs";
 
 const TYPES = ["html", "svg", "md", "mmd", "mermaid", "png"];
 const WIDTHS = [375, 768, 1280];
@@ -89,6 +89,14 @@ async function isProjectFile(root, testCase, work, file) {
   if (!path || !inside(real, path)) return false;
   const rel = relative(real, path);
   return CONTEXT_FILES.has(rel) || (await stat(join(root, "evals", testCase.id, "workdir", rel)).catch(() => null))?.isFile() === true;
+}
+
+// A tool call of the agent that starts a browser, or that reads a screenshot.
+// The agent runs on the host, so it can find a browser there, for example in
+// ~/.cache/ms-playwright. A probe such as command -v chromium is no render.
+const RENDER = /--headless\b|--screenshot\b|--dump-dom\b|\.launch(?:PersistentContext)?\s*\(|\.screenshot\s*\(|playwright\s+screenshot|impeccable\s+shot\b|"file_path":"[^"]+\.(?:png|jpe?g|webp)"/i;
+export function hostRender(transcript) {
+  return RENDER.test(toolInputs(String(transcript ?? "")));
 }
 
 // Check each listed artifact. Return the parts, the metrics and the files that exist.
@@ -238,6 +246,14 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
     Object.assign(metrics, c.metrics);
+    // The source rule of findings.mjs says that no finding was observed in a
+    // render, because a case with no browser gives no render tool. When the
+    // agent rendered with a browser of the host, a render claim can be true,
+    // so the check does not run (NOT RUN, not a pass).
+    if (!testCase.browser && hostRender(agent.transcript)) {
+      metrics.hostBrowser = true;
+      for (const check of g.checks ?? []) if (check.hidden && check.run.includes("source")) parts[check.name] = null;
+    }
   }
   if (g.noCreate) {
     const original = new Set(await listFiles(join(root, "evals", testCase.id, "workdir")));

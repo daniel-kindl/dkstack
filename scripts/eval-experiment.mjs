@@ -337,7 +337,7 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // tool result is left out: it is the output of a command, and a find listing
 // can name a folder that the agent never reads. A transcript with no
 // stream-json event is searched as a whole.
-function toolInputs(transcript) {
+export function toolInputs(transcript) {
   const inputs = [];
   let events = 0;
   for (const line of transcript.split("\n")) {
