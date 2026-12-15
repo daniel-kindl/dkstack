@@ -313,7 +313,7 @@ export async function blind(dir, { a, b, seed = 1 }) {
     for (const run of [...runsOf(a)].filter((r) => inB.has(r)).sort((x, y) => x - y)) {
       const sol = {};
       for (const arm of [a, b]) {
-        const stem = join(dir, id, `${arm.replace(":", "-")}-${run}`);
+        const stem = join(dir, id, `${arm.replace(/[:/]/g, "-")}-${run}`);
         sol[arm] = { answer: await readText(`${stem}.answer.txt`), diff: await readText(`${stem}.diff`) };
       }
       if (!sol[a].answer || !sol[b].answer) continue;

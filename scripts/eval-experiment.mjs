@@ -23,6 +23,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
 import { report } from "./eval-stats.mjs";
 import { installScreenshotTool } from "./eval-browser.mjs";
+import { gradeDesign, snapshotGit } from "./eval-design.mjs";
+import { pageDriver, runConversation } from "./eval-turns.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -329,28 +331,47 @@ async function armEnv(testCase, arm, base) {
   return { env, tools };
 }
 
+// A design run with no token usage runs again, up to 2 times (R-021). The
+// cost of a discarded attempt still counts toward the cost limit.
+const USAGE_RERUNS = 2;
+export const armFile = (name) => name.replace(/[:/]/g, "-");
+
 async function runOne(root, testCase, arm, n, options, outDir) {
   const baseEnv = options.env ?? process.env;
-  const work = await prepareArm(root, testCase, arm, { env: baseEnv });
-  const { env, tools } = await armEnv(testCase, arm, baseEnv);
-  try {
-    const agent = await options.runner({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [] });
-    const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
-    const dir = join(outDir, testCase.id);
-    await mkdir(dir, { recursive: true });
-    const stem = join(dir, `${arm.name.replace(":", "-")}-${n}`);
-    await writeFile(`${stem}.transcript.txt`, agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`);
-    if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
-    base.leak = findLeak(String(agent.transcript ?? ""), root);
-    await writeFile(`${stem}.answer.txt`, String(agent.answer ?? ""));
-    const clean = join(dirname(work), `${work.split(/[/\\]/).at(-1)}-clean`);
-    await copyResult(work, clean);
-    await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
-    await rm(clean, { recursive: true, force: true });
-    return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
-  } finally {
-    await rm(work, { recursive: true, force: true });
-    if (tools) await rm(tools, { recursive: true, force: true });
+  const design = testCase.kind === "design";
+  let rerunCostUsd = 0;
+  for (let attempt = 0; ; attempt++) {
+    const work = await prepareArm(root, testCase, arm, { env: baseEnv });
+    const snapshot = design ? await snapshotGit(work) : null;
+    const { env, tools } = await armEnv(testCase, arm, baseEnv);
+    try {
+      const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
+      const agent = await runConversation({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
+      if (design && agent.ok && !agent.tokens && attempt < USAGE_RERUNS) {
+        rerunCostUsd += agent.costUsd ?? 0;
+        continue;
+      }
+      const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
+      if (design) Object.assign(base, { usageReruns: attempt, rerunCostUsd, channels: agent.channels ?? [] });
+      const dir = join(outDir, testCase.id);
+      await mkdir(dir, { recursive: true });
+      const stem = join(dir, `${armFile(arm.name)}-${n}`);
+      await writeFile(`${stem}.transcript.txt`, agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`);
+      if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
+      base.leak = findLeak(String(agent.transcript ?? ""), root);
+      await writeFile(`${stem}.answer.txt`, String(agent.answer ?? ""));
+      const answers = agent.answers ?? [];
+      if (answers.length > 1) for (const [i, a] of answers.entries()) await writeFile(`${stem}.answer-${i + 1}.txt`, String(a ?? ""));
+      const clean = join(dirname(work), `${work.split(/[/\\]/).at(-1)}-clean`);
+      await copyResult(work, clean);
+      await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
+      await rm(clean, { recursive: true, force: true });
+      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv })) };
+      return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
+    } finally {
+      await rm(work, { recursive: true, force: true });
+      if (tools) await rm(tools, { recursive: true, force: true });
+    }
   }
 }
 
@@ -372,7 +393,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       if (maxTotalUsd !== null && spent >= maxTotalUsd) r = { run: task.run, status: "not run", error: "the cost limit of the experiment was reached" };
       else {
         r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner }, outDir);
-        spent += r.costUsd ?? 0;
+        spent += (r.costUsd ?? 0) + (r.rerunCostUsd ?? 0);
       }
       ((results[task.id] ??= {})[task.arm] ??= []).push(r);
     }

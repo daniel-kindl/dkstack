@@ -128,7 +128,7 @@ test("the impeccable arm runs with telemetry off, and a browser case gets the sc
   const runner = async ({ env }) => {
     const dir = env.PATH.split(":")[0];
     seen.push({ telemetry: env.IMPECCABLE_NO_TELEMETRY, track: env.DO_NOT_TRACK, shot: existsSync(join(dir, "screenshot")), tool: dir });
-    return { ok: true, answer: "done", transcript: "t" };
+    return { ok: true, answer: "done", transcript: "t", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } };
   };
   try {
     await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, browser: true }));

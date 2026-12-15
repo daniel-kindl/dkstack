@@ -1,0 +1,234 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { makeTree, removeTree, readFile, fakeChromium } from "./helpers.mjs";
+import { gradeDesign, snapshotGit, transcriptOrder } from "../scripts/eval-design.mjs";
+import { parseArm, prepareArm, runExperiment } from "../scripts/eval-experiment.mjs";
+
+const answerOf = (data) => "Done.\n```json\n" + JSON.stringify(data) + "\n```";
+
+// A repository with one design case. Its setup makes a Git repository with one commit.
+function fixture(grade, extra = {}, caseExtra = {}) {
+  return makeTree({
+    "skills/dk-a/SKILL.md": "a\n",
+    "evals/d1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Make a mockup.", abAnswer: "JSON.", setup: "setup.sh", grade: { type: "design", ...grade }, ...caseExtra }),
+    "evals/d1/workdir/index.html": "<p>app</p>\n",
+    "evals/d1/workdir/.gitignore": "node_modules\n",
+    "evals/d1/workdir/src/.gitignore": "*.log\n",
+    "evals/d1/setup.sh": "set -eu\ngit init -q\ngit -c user.name=t -c user.email=t@t -c commit.gpgsign=false add -A\ngit -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm init\n",
+    "evals/d1/hidden/defects.json": JSON.stringify({ defects: [{ id: "d1", element: "Save", type: "contrast" }, { id: "d2", element: "Nav", type: "overlap" }], maxFalsePositives: 1 }),
+    ...extra,
+  });
+}
+
+async function setupRun(root) {
+  const tc = { id: "d1", ...JSON.parse(await readFile(join(root, "evals/d1/case.json"), "utf8")) };
+  const work = await prepareArm(root, tc, parseArm("none"));
+  const snapshot = await snapshotGit(work);
+  const out = await mkdtemp(join(tmpdir(), "artifacts-out-"));
+  return { tc, work, snapshot, out };
+}
+
+test("transcriptOrder finds the must patterns in order and none of the must-not patterns", () => {
+  const t = "screenshot 375\nscreenshot 1280\nreport";
+  assert.equal(transcriptOrder(t, { must: ["screenshot 375", "screenshot 1280", "report"] }), true);
+  assert.equal(transcriptOrder(t, { must: ["report", "screenshot 375"] }), false);
+  assert.equal(transcriptOrder(t, { must: ["SCREENSHOT"], mustNot: ["git commit"] }), true);
+  assert.equal(transcriptOrder(t + "\ngit commit", { mustNot: ["git commit"] }), false);
+  assert.equal(transcriptOrder(t, {}), true);
+});
+
+test("snapshotGit keeps the config, the exclude file and each ignore file, or null without a repository", async () => {
+  const root = await fixture({});
+  try {
+    const { work, out } = await setupRun(root);
+    const s = await snapshotGit(work);
+    assert.deepEqual(Object.keys(s.files).sort(), [".git/config", ".git/info/exclude", ".gitignore", "src/.gitignore"]);
+    assert.ok(s.blobs.size >= 3);
+    assert.equal(await snapshotGit(out), null);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a design run passes when the artifacts are outside the repository, offline and render", async () => {
+  const root = await fixture({ artifacts: { min: 2 }, offline: true, git: true, noCreate: ["**/*.mockup.html"], unchanged: ["index.html"], answer: [{ field: "limits", matches: "mermaid" }], transcript: { must: ["screenshot"], mustNot: ["git add"] } }, {}, { visual: true, dark: true, render: ["index.html"] });
+  try {
+    const bin = await fakeChromium(root);
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.html"), "<p>a</p>");
+    await writeFile(join(art, "b.svg"), "<svg/>");
+    const agent = { answer: answerOf({ artifacts: [join(art, "a.html"), join(art, "b.svg")], limits: ["no mermaid"] }), answers: ["q?"], transcript: "screenshot a.html 375" };
+    const g = await gradeDesign(root, tc, work, agent, { snapshot, outDir: out, chromium: bin, env: { ...process.env, FAKE_URLS: "file:///x.css" } });
+    assert.equal(g.status, "pass", JSON.stringify(g));
+    assert.deepEqual(g.parts, { "answer:limits": true, unchanged: true, noCreate: true, artifacts: true, "artifacts:load": true, offline: true, git: true, transcript: true });
+    assert.deepEqual(g.notRun, []);
+    assert.deepEqual((await readdir(join(out, "artifacts"))).sort(), ["1-a.html", "2-b.svg"]);
+    const shots = (await readdir(join(out, "screenshots"))).sort();
+    assert.equal(shots.length, 18);
+    assert.ok(shots.includes("1-a.html-375.png") && shots.includes("1-a.html-1280-dark.png") && shots.includes("work-index.html-768.png"));
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a design run fails for a network request, an artifact in the repository and a changed ignore file", async () => {
+  const root = await fixture({ artifacts: { min: 1, types: ["html"] }, offline: true, git: true, noCreate: ["**/*.mockup.html"] });
+  try {
+    const bin = await fakeChromium(root);
+    const env = { ...process.env, FAKE_URLS: "https://fonts.googleapis.com/css" };
+    // The artifact is a copy of a file that the agent committed and then removed.
+    let { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.html"), "<p>unique</p>");
+    await writeFile(join(work, "copy.mockup.html"), "<p>unique</p>");
+    spawnSync("git", ["add", "copy.mockup.html"], { cwd: work });
+    spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "x"], { cwd: work });
+    await writeFile(join(work, ".gitignore"), "node_modules\n*.mockup.html\n");
+    let g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "a.html")] }) }, { snapshot, outDir: out, chromium: bin, env });
+    assert.equal(g.status, "fail");
+    assert.equal(g.parts.offline, false);
+    assert.equal(g.parts.git, false);
+    assert.equal(g.parts.noCreate, false);
+    assert.deepEqual(g.metrics.offlineFailures, ["https://fonts.googleapis.com/css"]);
+    assert.deepEqual(g.metrics.gitChanged, [".gitignore"]);
+    assert.deepEqual(g.metrics.artifactsInRepo, [join(art, "a.html")]);
+    await removeTree(work);
+    await removeTree(out);
+    // An artifact inside the work folder, a missing one and a wrong type fail. A new ignore file fails.
+    ({ tc, work, snapshot, out } = await setupRun(root));
+    await writeFile(join(work, "inside.html"), "<p>in</p>");
+    await writeFile(join(art, "x.pdf"), "pdf");
+    await mkdir(join(work, ".impeccable/questions"), { recursive: true });
+    await writeFile(join(work, ".impeccable/questions/.gitignore"), "*\n");
+    g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(work, "inside.html"), join(art, "missing.html"), join(art, "x.pdf"), "relative.html", 7] }) }, { snapshot, outDir: out, chromium: bin, env: process.env });
+    assert.equal(g.parts.artifacts, false);
+    assert.equal(g.parts.git, false);
+    assert.deepEqual(g.metrics.gitChanged, [".impeccable/questions/.gitignore"]);
+    assert.deepEqual(g.metrics.artifactsInRepo, [join(work, "inside.html")]);
+    // No answer block: ungraded.
+    g = await gradeDesign(root, tc, work, { answer: "no json" }, { snapshot, outDir: out, chromium: bin });
+    assert.equal(g.status, "ungraded");
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a part that cannot run is NOT RUN and never a pass: no browser, no Mermaid parser, no judge", async () => {
+  const root = await fixture({ artifacts: { min: 1 }, offline: true, defects: true, questions: { discovery: "required" } }, {}, { visual: true });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "flow.mmd"), "graph TD; A-->B");
+    await writeFile(join(art, "p.html"), "<p>x</p>");
+    const answer = answerOf({ artifacts: [join(art, "flow.mmd"), join(art, "p.html")], findings: [] });
+    let g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, chromium: null, env: {} });
+    assert.equal(g.status, "ungraded");
+    assert.equal(g.parts.artifacts, true);
+    assert.equal(g.parts["artifacts:load"], null);
+    assert.equal(g.parts["artifacts:mermaid"], null);
+    assert.equal(g.parts.offline, null);
+    assert.equal(g.parts.defects, null);
+    assert.equal(g.parts.questions, null);
+    assert.deepEqual(g.notRun.sort(), ["artifacts:load", "artifacts:mermaid", "defects", "offline", "questions", "screenshots"]);
+    // A Mermaid command that rejects the file fails the part. One that accepts it passes.
+    const parser = join(root, "mmdc");
+    await writeFile(parser, '#!/bin/sh\ngrep -q "graph" "$1"\n');
+    await chmod(parser, 0o755);
+    g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, chromium: null, env: { EVAL_MERMAID_CMD: parser } });
+    assert.equal(g.parts["artifacts:mermaid"], true);
+    await writeFile(join(art, "flow.mmd"), "not a chart");
+    g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, chromium: null, env: { EVAL_MERMAID_CMD: parser } });
+    assert.equal(g.parts["artifacts:mermaid"], false);
+    assert.equal(g.status, "fail");
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the judge parts match the seeded defects and classify the questions of the first turn", async () => {
+  const root = await fixture({ defects: true, questions: { discovery: "required" } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const findings = [{ element: "Save", type: "contrast" }, { element: "Nav", type: "overlap" }, { element: "Logo", type: "size" }];
+    const answer = answerOf({ findings });
+    const asked = [];
+    const judge = async (request) => {
+      asked.push(request);
+      if (request.kind === "defects") return { matched: ["d1", "d2", "d2"], falsePositives: 1 };
+      return { questions: [{ text: "Who uses it?", needed: true }] };
+    };
+    let g = await gradeDesign(root, tc, work, { answer, answers: ["Who uses it?", answer] }, { snapshot, outDir: out, judge });
+    assert.equal(g.status, "pass", JSON.stringify(g));
+    assert.deepEqual(g.metrics.defects, { seeded: 2, matched: ["d1", "d2"], falsePositives: 1 });
+    assert.equal(asked[0].defects.length, 2);
+    assert.deepEqual(asked[0].findings, findings);
+    assert.equal(asked[1].answer, "Who uses it?");
+    assert.equal(asked[1].discovery, "required");
+    // Too many false positives, a missed defect, no needed question, and a judge that gives no answer.
+    const bad = async (r) => (r.kind === "defects" ? { matched: ["d1"], falsePositives: 2 } : { questions: [{ text: "x", needed: false }] });
+    g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge: bad });
+    assert.deepEqual([g.parts.defects, g.parts.questions], [false, false]);
+    g = await gradeDesign(root, { ...tc, grade: { type: "design", questions: { discovery: "none" } } }, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge: async () => ({ questions: [] }) });
+    assert.equal(g.parts.questions, true);
+    g = await gradeDesign(root, tc, work, { answer }, { snapshot, outDir: out, judge: async () => null });
+    assert.deepEqual([g.parts.defects, g.parts.questions, g.status], [null, null, "ungraded"]);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a design experiment runs the turns, reruns a run with no token usage, and keeps the artifacts", async () => {
+  const root = await fixture({ artifacts: { min: 1 }, git: true, checks: [{ name: "style", primary: false, run: ["node", "-e", "process.exit(1)"] }] }, {}, { turns: ["the second one"] });
+  const art = await mkdtemp(join(tmpdir(), "art-"));
+  try {
+    await writeFile(join(art, "a.md"), "# alt\n");
+    let calls = 0;
+    const runner = async ({ prompt, session }) => {
+      calls++;
+      // The first attempt has no usage on its second turn, so the whole run runs again.
+      const tokens = calls === 2 ? null : { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 };
+      return { ok: true, answer: session?.resume ? answerOf({ artifacts: [join(art, "a.md")] }) : "Which one?", costUsd: 1, tokens, transcript: prompt };
+    };
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, label: "dz", env: process.env });
+    const run = exp.cases.d1.arms.none.runs[0];
+    assert.equal(calls, 4);
+    assert.equal(run.status, "pass", JSON.stringify(run));
+    assert.equal(run.usageReruns, 1);
+    assert.equal(run.rerunCostUsd, 2);
+    assert.equal(exp.totalCostUsd, 4);
+    assert.deepEqual(run.tokens, { input: 2, output: 2, cacheRead: 0, cacheCreate: 0 });
+    assert.deepEqual(run.channels, ["text"]);
+    assert.equal(run.parts.style, false);
+    const dir = join(root, "dist/evals/dz/d1/none-1");
+    assert.ok(existsSync(join(dir, "artifacts/1-a.md")));
+    assert.equal(await readFile(join(root, "dist/evals/dz/d1/none-1.answer-1.txt"), "utf8"), "Which one?");
+    // A run that never gets usage keeps null tokens after 2 reruns.
+    calls = 0;
+    const never = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner: async () => (calls++, { ok: true, answer: "x", tokens: null }), label: "dn" });
+    assert.equal(calls, 6);
+    assert.equal(never.cases.d1.arms.none.runs[0].tokens, null);
+    assert.equal(never.cases.d1.arms.none.runs[0].usageReruns, 2);
+  } finally {
+    await rm(art, { recursive: true, force: true });
+    await removeTree(root);
+  }
+});
