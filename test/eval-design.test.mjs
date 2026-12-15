@@ -107,7 +107,7 @@ test("a design run passes when the artifacts are outside the repository, offline
     assert.deepEqual((await readdir(join(out, "artifacts"))).sort(), ["1-a.html", "2-b.svg"]);
     const shots = (await readdir(join(out, "screenshots"))).sort();
     assert.equal(shots.length, 18);
-    assert.ok(shots.includes("1-a.html-375.png") && shots.includes("1-a.html-1280-dark.png") && shots.includes("work-index.html-768.png"));
+    assert.ok(shots.includes("1-a.html-375.png") && shots.includes("1-a.html-1280-dark.png") && shots.includes("w1-index.html-768.png"));
     await removeTree(art);
     await removeTree(work);
     await removeTree(out);
@@ -263,6 +263,23 @@ test("a design experiment runs the turns, reruns a run with no token usage, and 
     assert.equal(never.cases.d1.arms.none.runs[0].usageReruns, 2);
   } finally {
     await rm(art, { recursive: true, force: true });
+    await removeTree(root);
+  }
+});
+
+test("the render pages of the work folder get screenshots also in a case that is not visual", async () => {
+  const root = await fixture({}, { "evals/d1/workdir/site/b.html": "<p>b</p>" }, { render: ["index.html", "site/b.html"] });
+  try {
+    const bin = await fakeChromium(root);
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const g = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: bin });
+    assert.deepEqual(g.notRun, []);
+    assert.deepEqual((await readdir(join(out, "screenshots"))).sort(), ["w1-index.html-1280.png", "w1-index.html-375.png", "w1-index.html-768.png", "w2-site-b.html-1280.png", "w2-site-b.html-375.png", "w2-site-b.html-768.png"]);
+    const none = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: null });
+    assert.deepEqual(none.notRun, ["screenshots"]);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
     await removeTree(root);
   }
 });

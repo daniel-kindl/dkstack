@@ -108,7 +108,7 @@ export function ownerRanking(ranks, key, candidate, rival) {
     if (!key[id]) throw new Error(`no key for the ranked case ${id}`);
     const rankOf = (arm) => labels[Object.keys(key[id]).find((l) => key[id][l] === arm)];
     const [c, r] = [rankOf(candidate), rankOf(rival)];
-    if (c === undefined || r === undefined) continue;
+    if (c === undefined || r === undefined || c === null || r === null) continue;
     cases++;
     if (c <= r) atOrAbove++;
   }

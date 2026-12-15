@@ -49,12 +49,22 @@ const SET_KINDS = new Set(["all", "minus", "minusref", "pinned", "impeccable"]);
 
 // The prompt of an arm. Each arm gets the same task and the same answer format.
 // A case can give abAnswer: an answer format with no skill words, for all arms.
+// A case with browser: true names the screenshot command at the end of the
+// intro, with the same sentence in each arm.
+const BROWSER_NOTE = "The command screenshot <file or url> <width> <out.png> [--dark] [--height <px>] renders a page with a headless browser and writes a PNG file that you can read.";
+
 export function armPrompt(testCase, arm) {
   const answer = testCase.abAnswer ?? testCase.answer;
   const shared = { ...testCase, answer };
-  if (arm.kind === "none") return [NONE_INTRO, testCase.prompt, answer].filter(Boolean).join("\n\n");
-  const set = SET_KINDS.has(arm.kind) || testCase.skills;
-  return buildPrompt(set ? { ...shared, skills: shared.skills ?? ["all"] } : { ...shared, skills: undefined });
+  let text;
+  if (arm.kind === "none") text = [NONE_INTRO, testCase.prompt, answer].filter(Boolean).join("\n\n");
+  else {
+    const set = SET_KINDS.has(arm.kind) || testCase.skills;
+    text = buildPrompt(set ? { ...shared, skills: shared.skills ?? ["all"] } : { ...shared, skills: undefined });
+  }
+  if (!testCase.browser) return text;
+  const end = text.indexOf("\n\n");
+  return `${text.slice(0, end)} ${BROWSER_NOTE}${text.slice(end)}`;
 }
 
 async function skillNames(root) {
@@ -335,6 +345,7 @@ async function armEnv(testCase, arm, base) {
 // A design run with no token usage runs again, up to 2 times (R-021). The
 // cost of a discarded attempt still counts toward the cost limit.
 const USAGE_RERUNS = 2;
+const LEAK_RERUNS = 2;
 export function armFile(name) {
   return name.replace(/[:/]/g, "-");
 }
@@ -343,19 +354,28 @@ async function runOne(root, testCase, arm, n, options, outDir) {
   const baseEnv = options.env ?? process.env;
   const design = testCase.kind === "design";
   let rerunCostUsd = 0;
-  for (let attempt = 0; ; attempt++) {
+  let usageReruns = 0;
+  let leakReruns = 0;
+  for (;;) {
     const work = await prepareArm(root, testCase, arm, { env: baseEnv });
     const snapshot = design ? await snapshotGit(work) : null;
     const { env, tools } = await armEnv(testCase, arm, baseEnv);
     try {
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
       const agent = await runConversation({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
-      if (design && agent.ok && !agent.tokens && attempt < USAGE_RERUNS) {
+      if (design && agent.ok && !agent.tokens && usageReruns < USAGE_RERUNS) {
+        usageReruns++;
+        rerunCostUsd += agent.costUsd ?? 0;
+        continue;
+      }
+      // A design run that reached the repository or the grading files is discarded and runs again (R-021).
+      if (design && agent.ok && findLeak(String(agent.transcript ?? ""), root) && leakReruns < LEAK_RERUNS) {
+        leakReruns++;
         rerunCostUsd += agent.costUsd ?? 0;
         continue;
       }
       const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
-      if (design) Object.assign(base, { usageReruns: attempt, rerunCostUsd, channels: agent.channels ?? [] });
+      if (design) Object.assign(base, { usageReruns, leakReruns, rerunCostUsd, channels: agent.channels ?? [] });
       const dir = join(outDir, testCase.id);
       await mkdir(dir, { recursive: true });
       const stem = join(dir, `${armFile(arm.name)}-${n}`);

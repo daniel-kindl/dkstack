@@ -12,6 +12,7 @@
 //   node scripts/eval-design-judge.mjs judge <packets> --name <judge> [--client claude|codex|command] [--command <path>] [--model <id>]
 //   node scripts/eval-design-judge.mjs unblind <key.json> <scores.json>... --out <judgments.json>
 //   node scripts/eval-design-judge.mjs calibrate <judgments.json> --a <judge> --b <judge>
+//   node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>]
 
 import { spawnSync } from "node:child_process";
 import { chmod, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -71,15 +72,71 @@ export async function makePackets(root, dir, { seed = 1, out = join(dir, "judge-
         await writeFile(join(to, "diff.txt"), redact(withoutToolState(await readText(`${stem}.diff`))));
         // A screenshot keeps only its artifact number, width and mode, so no file name shows the arm.
         const shots = await readdir(join(stem, "screenshots")).catch(() => []);
-        for (const name of shots.sort()) {
-          const m = /^(\d+|work)-.*-(\d+(?:-dark)?)\.png$/.exec(name);
-          if (m) await cp(join(stem, "screenshots", name), join(to, "screenshots", `s${m[1] === "work" ? "w" : m[1]}-${m[2]}.png`));
-        }
+        for (const name of shots.sort()) if (neutralShot(name)) await cp(join(stem, "screenshots", name), join(to, "screenshots", neutralShot(name)));
       }
     }
   }
   await writeFile(`${out}.key.json`, JSON.stringify(key, null, 2) + "\n");
   return { out, key };
+}
+
+// A screenshot keeps only its artifact or page number, width and mode.
+const neutralShot = (name) => {
+  const m = /^(\d+|w\d+)-.*-(\d+(?:-dark)?)\.png$/.exec(name);
+  return m ? `s${m[1]}-${m[2]}.png` : null;
+};
+
+// The blind ranking sheet of the owner (R-021 scoring 4, AC-021 (e)): for each
+// visual holdout case where each arm has a run with screenshots, one folder
+// for each arm under a random letter. ranks.json is the template that the
+// owner fills, 1 is the best. The key from letter to arm is kept apart.
+export async function makeRanking(root, dir, { seed = 1, arms = null, out = join(dir, "owner-ranking"), min = 10 } = {}) {
+  const exp = JSON.parse(await readFile(join(dir, "experiment.json"), "utf8"));
+  const list = arms ?? exp.arms;
+  const rand = rng(seed);
+  const key = {};
+  const ranks = {};
+  const sheet = ["# Blind ranking", "", "For each case, look at the screenshots of each letter. Give each letter a rank in ranks.json: 1 is the best. Equal ranks are allowed.", ""];
+  await rm(out, { recursive: true, force: true });
+  for (const id of Object.keys(exp.cases).sort()) {
+    const testCase = JSON.parse(await readFile(join(root, "evals", id, "case.json"), "utf8"));
+    if ((exp.cases[id].split ?? "dev") !== "holdout" || !testCase.visual) continue;
+    const chosen = {};
+    for (const arm of list) {
+      for (const run of [...(exp.cases[id].arms?.[arm]?.runs ?? [])].sort((a, b) => a.run - b.run)) {
+        if (run.leak || run.status === "not run" || run.status === "error") continue;
+        const shots = (await readdir(join(dir, id, `${armFile(arm)}-${run.run}`, "screenshots")).catch(() => [])).filter(neutralShot).sort();
+        if (shots.length) {
+          chosen[arm] = { run: run.run, shots };
+          break;
+        }
+      }
+    }
+    if (Object.keys(chosen).length !== list.length) continue;
+    const order = list.map((arm) => [rand(), arm]).sort((a, b) => a[0] - b[0]).map(([, arm]) => arm);
+    key[id] = {};
+    ranks[id] = {};
+    sheet.push(`## ${id}`, "", redact(testCase.prompt), "");
+    for (const [i, arm] of order.entries()) {
+      const label = String.fromCharCode(65 + i);
+      key[id][label] = arm;
+      ranks[id][label] = null;
+      await mkdir(join(out, id, label), { recursive: true });
+      const names = [];
+      for (const shot of chosen[arm].shots) {
+        await cp(join(dir, id, `${armFile(arm)}-${chosen[arm].run}`, "screenshots", shot), join(out, id, label, neutralShot(shot)));
+        names.push(`${id}/${label}/${neutralShot(shot)}`);
+      }
+      sheet.push(`- ${label}: ${names.join(", ")}`);
+    }
+    sheet.push("");
+  }
+  await mkdir(out, { recursive: true });
+  await writeFile(join(out, "sheet.md"), sheet.join("\n"));
+  await writeFile(join(out, "ranks.json"), JSON.stringify(ranks, null, 2) + "\n");
+  await writeFile(`${out}.key.json`, JSON.stringify(key, null, 2) + "\n");
+  const cases = Object.keys(key);
+  return { out, cases, enough: cases.length >= min };
 }
 
 export function rubricPrompt(items, images) {
@@ -262,14 +319,15 @@ const USAGE = `Usage:
   node scripts/eval-design-judge.mjs packets <dist/evals/label> [--seed <n>] [--root <dir>]
   node scripts/eval-design-judge.mjs judge <packets> --name <judge> [--client claude|codex|command] [--command <path>] [--model <id>]
   node scripts/eval-design-judge.mjs unblind <key.json> <scores.json>... --out <judgments.json>
-  node scripts/eval-design-judge.mjs calibrate <judgments.json> --a <judge> --b <judge>`;
+  node scripts/eval-design-judge.mjs calibrate <judgments.json> --a <judge> --b <judge>
+  node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>]`;
 
 async function main(argv) {
   const [command, ...args] = argv;
   const opts = {};
   const rest = [];
   for (let i = 0; i < args.length; i++) {
-    const name = { "--seed": "seed", "--root": "root", "--name": "name", "--client": "client", "--command": "command", "--model": "model", "--out": "out", "--a": "a", "--b": "b" }[args[i]];
+    const name = { "--seed": "seed", "--root": "root", "--name": "name", "--client": "client", "--command": "command", "--model": "model", "--out": "out", "--a": "a", "--b": "b", "--arms": "arms" }[args[i]];
     if (name) {
       if (i + 1 >= args.length) return usage(`missing value for ${args[i]}`);
       opts[name] = args[++i];
@@ -281,6 +339,13 @@ async function main(argv) {
     const { out, key } = await makePackets(root, resolve(rest[0]), { seed: Number(opts.seed ?? 1) });
     console.log(`${Object.keys(key).length} packet(s) in ${out}. Keep ${out}.key.json from the judges.`);
     return 0;
+  }
+  if (command === "ranking" && rest.length === 1) {
+    const root = resolve(opts.root ?? join(import.meta.dirname, ".."));
+    const r = await makeRanking(root, resolve(rest[0]), { seed: Number(opts.seed ?? 1), arms: opts.arms ? opts.arms.split(",") : null });
+    console.log(`${r.cases.length} case(s) in ${r.out}. The owner fills ${join(r.out, "ranks.json")}. Keep ${r.out}.key.json from the owner.`);
+    if (!r.enough) console.log("Fewer than 10 cases: criterion (e) is not shown.");
+    return r.enough ? 0 : 1;
   }
   if (command === "judge" && rest.length === 1 && opts.name) {
     const scores = await judgePackets(resolve(rest[0]), { name: opts.name, client: opts.client ?? "claude", command: opts.command, model: opts.model });

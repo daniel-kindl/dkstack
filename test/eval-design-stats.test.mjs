@@ -88,6 +88,8 @@ test("ownerRanking reads the blind ranks through the key", () => {
   const key = { c1: { A: "all", B: "impeccable" }, c2: { A: "all", B: "impeccable" }, c3: { A: "all", B: "impeccable" }, c4: { A: "all" } };
   assert.deepEqual(ownerRanking(ranks, key, "all", "impeccable"), { cases: 3, atOrAbove: 2 });
   assert.throws(() => ownerRanking({ c9: { A: 1 } }, key, "all", "impeccable"), /no key/);
+  // A case that the owner did not fill in is not ranked.
+  assert.deepEqual(ownerRanking({ c1: { A: null, B: null } }, key, "all", "impeccable"), { cases: 0, atOrAbove: 0 });
 });
 
 test("verdict gives each criterion pass, fail or not shown, and the overall result", () => {

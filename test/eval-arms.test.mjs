@@ -194,3 +194,35 @@ test("the CLI keeps only the cases of a kind, and the experiment records the kin
     await removeTree(root);
   }
 });
+
+test("a browser case names the screenshot command with the same sentence in each arm", () => {
+  const c = { skills: ["dk-a"], prompt: "Do X.", abAnswer: "JSON.", browser: true };
+  const note = /The command screenshot <file or url> <width> <out\.png> \[--dark\] \[--height <px>\] renders a page/;
+  const sentences = ["none", "all", "impeccable", "pinned:1854494"].map((a) => {
+    const p = armPrompt(c, parseArm(a));
+    assert.match(p, note);
+    assert.match(p, /Do X\.\n\nJSON\.$/);
+    return p.split("\n\n")[0].match(/The command screenshot[^\n]*$/)[0];
+  });
+  assert.equal(new Set(sentences).size, 1);
+  assert.doesNotMatch(armPrompt({ ...c, browser: false }, parseArm("none")), /screenshot/);
+});
+
+test("a design run that leaks runs again, up to 2 times, and records it", async () => {
+  const { root } = await fixture();
+  try {
+    let calls = 0;
+    const tokens = { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 };
+    // The first attempt reads the repository, the second does not.
+    const runner = async () => (calls++, { ok: true, answer: "a", costUsd: 1, tokens, transcript: calls === 1 ? `cat ${root}/skills/x` : "clean" });
+    let exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner, label: "lk" });
+    let run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.leak, run.leakReruns, run.rerunCostUsd, exp.totalCostUsd], [2, false, 1, 1, 2]);
+    calls = 0;
+    exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner: async () => (calls++, { ok: true, answer: "a", tokens, transcript: root }), label: "lk2" });
+    run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.leak, run.leakReruns], [3, true, 2]);
+  } finally {
+    await removeTree(root);
+  }
+});

@@ -27,6 +27,8 @@ function fixture() {
     "dist/evals/x/v1/impeccable-1.answer.txt": "I used the impeccable skill. See SKILL.md.",
     "dist/evals/x/v1/impeccable-1.diff": "diff --git a/x b/x\n+dk-build\ndiff --git a/.impeccable/questions/k.log b/.impeccable/questions/k.log\n+state\ndiff --git a/.agents/skills/impeccable b/.agents/skills/impeccable\n+link\n",
     "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-375.png": "png375",
+    "dist/evals/x/v1/impeccable-1/screenshots/w1-index.html-768.png": "w768",
+    "dist/evals/x/v1/impeccable-1/screenshots/w2-site-b.html-768.png": "w2",
     "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-1280-dark.png": "png1280d",
     "dist/evals/x/v1/all-1.answer.txt": "Done with dkstack.",
     "dist/evals/x/v1/all-1.diff": "",
@@ -53,7 +55,7 @@ test("makePackets writes blind packets with random ids, no arm names, and the ke
     const imp = Object.keys(key).find((k) => key[k].arm === "impeccable");
     const files = (await readdir(join(out, imp))).sort();
     assert.deepEqual(files, ["answer.md", "diff.txt", "screenshots", "task.md"]);
-    assert.deepEqual((await readdir(join(out, imp, "screenshots"))).sort(), ["s1-1280-dark.png", "s1-375.png"]);
+    assert.deepEqual((await readdir(join(out, imp, "screenshots"))).sort(), ["s1-1280-dark.png", "s1-375.png", "sw1-768.png", "sw2-768.png"]);
     const all = [await readFile(join(out, imp, "answer.md"), "utf8"), await readFile(join(out, imp, "diff.txt"), "utf8"), await readFile(join(out, imp, "task.md"), "utf8")].join("\n");
     assert.doesNotMatch(all, /impeccable|dkstack|SKILL\.md|dk-build|questions|\.agents/i);
     assert.match(await readFile(join(out, imp, "diff.txt"), "utf8"), /^diff --git a\/x b\/x/);
@@ -205,6 +207,51 @@ test("the CLI makes packets, judges them with a command client, unblinds and cal
     for (const bad of [[], ["packets"], ["judge", out], ["judge", out, "--name", "x", "--bogus"], ["unblind", "k.json"], ["calibrate", "j.json"], ["packets", dir, "--seed"]]) {
       assert.equal(run(...bad).status, 2, bad.join(" "));
     }
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks template and a key apart", async () => {
+  const { makeRanking } = await import("../scripts/eval-design-judge.mjs");
+  const files = {};
+  const cases = {};
+  for (let i = 0; i < 11; i++) {
+    const id = `h${i}`;
+    files[`evals/${id}/case.json`] = JSON.stringify({ kind: "design", split: "holdout", visual: i !== 10, skills: ["dk-a"], prompt: `Task ${i}.`, grade: { type: "design" } });
+    cases[id] = { split: "holdout", kind: "design", arms: {} };
+    for (const arm of ["all", "impeccable"]) {
+      cases[id].arms[arm] = { runs: [{ run: 1, status: "error" }, { run: 2, status: "pass" }] };
+      files[`dist/evals/x/${id}/${arm}-2/screenshots/1-${arm}.html-375.png`] = `${id}-${arm}`;
+    }
+  }
+  // h9 has no screenshot in one arm, so it cannot be ranked.
+  delete files["dist/evals/x/h9/all-2/screenshots/1-all.html-375.png"];
+  files["dist/evals/x/experiment.json"] = JSON.stringify({ arms: ["all", "impeccable"], cases });
+  const root = await makeTree(files);
+  try {
+    const dir = join(root, "dist/evals/x");
+    const r = await makeRanking(root, dir, { seed: 4 });
+    assert.equal(r.cases.length, 9);
+    assert.ok(!r.cases.includes("h9") && !r.cases.includes("h10"));
+    const out = join(dir, "owner-ranking");
+    const template = JSON.parse(await readFile(join(out, "ranks.json"), "utf8"));
+    assert.deepEqual(template.h0, { A: null, B: null });
+    const key = JSON.parse(await readFile(`${out}.key.json`, "utf8"));
+    assert.deepEqual(Object.values(key.h0).sort(), ["all", "impeccable"]);
+    const sheet = await readFile(join(out, "sheet.md"), "utf8");
+    assert.match(sheet, /Task 0\./);
+    assert.doesNotMatch(sheet, /impeccable|all-2/);
+    const label = Object.keys(key.h0).find((l) => key.h0[l] === "impeccable");
+    assert.equal(await readFile(join(out, "h0", label, "s1-375.png"), "utf8"), "h0-impeccable");
+    assert.ok(!existsSync(join(out, "key.json")));
+    assert.equal(r.enough, false);
+    const cli = spawnSync(process.execPath, [script, "ranking", dir, "--root", root, "--arms", "all,impeccable"], { encoding: "utf8" });
+    assert.equal(cli.status, 1, cli.stderr);
+    assert.match(cli.stdout, /9 case\(s\)/);
+    await mkdir(join(dir, "h9/all-2/screenshots"), { recursive: true });
+    await writeFile(join(dir, "h9/all-2/screenshots/1-all.html-375.png"), "x");
+    assert.equal(spawnSync(process.execPath, [script, "ranking", dir, "--root", root], { encoding: "utf8" }).status, 0);
   } finally {
     await removeTree(root);
   }

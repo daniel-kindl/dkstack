@@ -108,9 +108,11 @@ async function keep(testCase, work, files, outDir, chromium, env) {
   const kept = files.map((f, i) => ({ file: f, name: `${i + 1}-${basename(f)}` }));
   if (kept.length) await mkdir(join(outDir, "artifacts"), { recursive: true });
   for (const k of kept) await copyFile(k.file, join(outDir, "artifacts", k.name));
-  if (!testCase.visual) return true;
-  const targets = [...kept.filter((k) => RENDERED.has(typeOf(k.file))), ...(testCase.render ?? []).map((f) => ({ file: join(work, f), name: `work-${f.replace(/\//g, "-")}` }))];
-  if (!chromium) return targets.length === 0;
+  // The render pages of the work folder: the changed UI of an in-repo case.
+  const pages = (testCase.render ?? []).map((f, i) => ({ file: join(work, f), name: `w${i + 1}-${f.replace(/\//g, "-")}` }));
+  const targets = [...(testCase.visual ? kept.filter((k) => RENDERED.has(typeOf(k.file))) : []), ...pages];
+  if (targets.length === 0) return true;
+  if (!chromium) return false;
   await mkdir(join(outDir, "screenshots"), { recursive: true });
   let ok = true;
   for (const t of targets) {
