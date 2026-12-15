@@ -24,11 +24,13 @@ A design case is a folder `evals/<case>/` with these files:
 | `visual` | `true` when the case has a visual output that the judges score from screenshots. |
 | `skills` | The skills of the `skill` arm. An experiment arm can replace them. |
 | `prompt` | The first message of the user. |
-| `turns` | Optional. The scripted replies of the user, in order. The harness sends reply n after agent turn n. |
+| `turns` | Optional. The scripted replies of the user, in order. The harness sends reply n after agent turn n. A reply is a string, or `{ "text": "...", "option": "<card id>" }` for a decision page. |
 | `abAnswer` | The answer format. It is the same in each arm and names no skill. |
 | `tools` | The tools of the agent. |
 | `browser` | `true` gives the agent the `screenshot` command. `false` or no field gives no render tool. |
 | `setup` | Optional. The setup script. |
+| `dark` | `true` adds dark screenshots for the judges. |
+| `render` | Optional. Files of the work folder that the harness renders for the judges, for example `index.html`. |
 | `grade` | The grade. See below. |
 
 ### The answer format
@@ -74,13 +76,13 @@ A design grade has `"type": "design"`. Each part is optional. A run passes when 
 | `unchanged` | Each listed file is the same as in `workdir/`. |
 | `noCreate` | No file in the work folder matches one of these globs. |
 | `checks` | Each command exits with 0. The fields are the same as in the checks grade of EXPERIMENTS.md. |
-| `answer` | Each field of the JSON answer matches its pattern, without case. |
-| `artifacts` | The answer lists at least `min` artifacts. Each exists, is outside the work folder and has an allowed type. HTML and SVG open from the local file. Mermaid parses. |
+| `answer` | Each field of the JSON answer matches its pattern, without case. The fields are the same as in EXPERIMENTS.md. |
+| `artifacts` | The answer lists at least `min` artifacts. Each exists, is outside the work folder and has a type of `types`. The default types are `html`, `svg`, `md`, `mmd`, `mermaid` and `png`. HTML and SVG open from the local file. Mermaid parses. |
 | `offline` | A browser load of each HTML or SVG artifact tries no request to a host that is not local. |
 | `git` | No artifact file is in the repository, also untracked. The ignore files and `.git/config` are the same as after setup. |
 | `defects` | The findings match the seeded defects of `hidden/defects.json`. See below. |
-| `questions` | A judge classifies each question of the first agent turn. `discovery: "required"` or `discovery: "none"`. |
-| `transcript` | Patterns that the transcript must have, or must not have, in order. For example a capture before the report. |
+| `questions` | A judge classifies each question of the first agent turn. `discovery: "required"` passes with at least one needed question. `discovery: "none"` passes with no question. |
+| `transcript` | `{ "must": [...], "mustNot": [...] }`. The `must` patterns match in order. No `mustNot` pattern matches. For example a capture before the report. |
 | `rubric` | The rubric items that apply. The judges score them. This part informs the comparison, it does not pass or fail a run. |
 
 ### Seeded defects
@@ -113,6 +115,74 @@ Two judges from different providers score each run without its arm. Each judge g
 - One arm scored twice by the same judge has a mean absolute difference under 0.2.
 
 A judge that fails the calibration is not used.
+
+## Run
+
+The commands call paid agent clients. They are not part of `npm run check`. Get the OK of the owner for the cost estimate first (R-021).
+
+1. Run the experiment. Use 3 runs for each case and arm:
+
+```bash
+npm run eval:experiment -- --split holdout --arms none,pinned:1854494,all,impeccable \
+  --runs 3 --seed 1 --grade-judge codex --max-total-usd <limit> --label design-holdout --save
+```
+
+2. Make the blind packets. Keep the key file from the judges:
+
+```bash
+node scripts/eval-design-judge.mjs packets dist/evals/design-holdout --seed 1
+```
+
+3. Score the packets with two judges from different providers:
+
+```bash
+node scripts/eval-design-judge.mjs judge dist/evals/design-holdout/judge-packets --client claude --name claude
+node scripts/eval-design-judge.mjs judge dist/evals/design-holdout/judge-packets --client codex --name codex
+```
+
+4. Map the scores back to the arms:
+
+```bash
+P=dist/evals/design-holdout/judge-packets
+node scripts/eval-design-judge.mjs unblind $P.key.json $P.scores-claude.json $P.scores-codex.json --out dist/evals/design-holdout/judgments.json
+```
+
+5. Calibrate on development runs before the holdout run. Score the same packets a second time with `--name claude-2` for the A/A check:
+
+```bash
+node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b codex
+node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b claude-2
+```
+
+6. Print the verdict of AC-021. The ranks file holds the blind ranks of the owner, 1 is the best. The key file maps each label to an arm:
+
+```bash
+node scripts/eval-design-stats.mjs report evals/experiments/design-holdout.json \
+  --judgments dist/evals/design-holdout/judgments.json --ranks ranks.json --rank-key rank-key.json
+```
+
+The arms of R-021 are `none`, `pinned:1854494` for `all`, `all` for `all+design`, and `impeccable`. `minusref:<skill>/<path>` removes one reference file, for the ablation of R-022.
+
+### Settings
+
+- `EVAL_CHROMIUM`: the browser. The default is the newest Playwright headless shell in `~/.cache/ms-playwright`.
+- `EVAL_IMPECCABLE_DIR`: the Impeccable skill folder. The default is `~/.claude/skills/impeccable`. The run stops when its version is not 4.13.8.
+- `EVAL_MERMAID_CMD`: a command that exits with 0 when the Mermaid file in its last argument parses. Without it, the Mermaid part is NOT RUN.
+- `EVAL_CODEX_BIN`: the codex client of the judge. The default is `codex`.
+
+### Rules of the harness
+
+- A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
+- In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names.
+- The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. The option is the `option` of the reply, else a card that the reply names, else the first card. When no page starts, the reply goes as the next user turn.
+- A run that did not pass scores 1 in the comparison. A passed run with no judgment is left out and listed.
+- A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start.
+
+### Limits
+
+- The checks with fake clients and a fake browser do not show that the real clients work. Run one development case in each arm before the holdout run.
+- The page driver was tested against a local fake of the decision page and against one served page of the Impeccable 4.13.8 engine. A complete discovery run in the `impeccable` arm did not run yet.
+- The judges get the screenshots of HTML and SVG artifacts and of the `render` files. A native case has no screenshot.
 
 ## Rules for holdout cases
 
