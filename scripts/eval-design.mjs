@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative } from "node:path";
 import { listFiles, readOrNull } from "./eval.mjs";
 import { findChromium, offlineFailures, requestLog, screenshot } from "./eval-browser.mjs";
-import { gradeChecks, lastJson } from "./eval-experiment.mjs";
+import { answerParts, gradeChecks, lastJson } from "./eval-experiment.mjs";
 
 const TYPES = ["html", "svg", "md", "mmd", "mermaid", "png"];
 const WIDTHS = [375, 768, 1280];
@@ -108,9 +108,11 @@ async function mermaidParses(file, env) {
 }
 
 // An agent can write a route name as `dk-design` or **dk-design**. Strip the
-// Markdown marks around each text value before the patterns match it.
-const plain = (v) => (typeof v === "string" ? v.replace(/[`*]/g, "").trim() : Array.isArray(v) ? v.map(plain) : v);
-const cleanAnswer = (data) => "```json\n" + JSON.stringify(Object.fromEntries(Object.entries(data).map(([k, v]) => [k, plain(v)]))) + "\n```";
+// Markdown marks around a text value before its pattern matches it. Only the
+// answer fields of the grade see the plain value. Hidden checks get the raw answer.
+const MARKS = /^[`*]+|[`*]+$/g;
+const plain = (v) => (typeof v === "string" ? v.trim().replace(MARKS, "").trim() : Array.isArray(v) ? v.map(plain) : v);
+const plainFields = (data, fields) => ({ ...data, ...Object.fromEntries(fields.filter(({ field }) => field in data).map(({ field }) => [field, plain(data[field])])) });
 
 const FILE_CAP = 12_000;
 const TOTAL_CAP = 60_000;
@@ -200,8 +202,9 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const metrics = {};
   const notRun = [];
   const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
-  if (g.checks || g.answer || g.unchanged || g.scope) {
-    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, answer: g.answer, unchanged: g.unchanged, scope: g.scope } }, work, data ? cleanAnswer(data) : answer, { transcript: String(agent.transcript ?? "") });
+  if (g.answer && data) Object.assign(parts, answerParts(plainFields(data, g.answer), g.answer));
+  if (g.checks || g.unchanged || g.scope) {
+    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
     Object.assign(metrics, c.metrics);
   }

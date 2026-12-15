@@ -212,6 +212,17 @@ async function changes(original, result, ignore = []) {
 
 const nonBlank = (text) => text.split("\n").filter((l) => l.trim() !== "").length;
 
+// Match each answer field of the grade against its pattern, without case.
+export function answerParts(data, fields) {
+  const parts = {};
+  for (const { field, matches } of fields) {
+    const raw = data[field];
+    const value = Array.isArray(raw) && raw.every((x) => typeof x === "string") ? raw.join("\n") : raw !== null && typeof raw === "object" ? JSON.stringify(raw) : String(raw ?? "");
+    parts[`answer:${field}`] = new RegExp(matches, "i").test(value);
+  }
+  return parts;
+}
+
 // Grade a "checks" case. See evals/EXPERIMENTS.md for the fields.
 export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TEST_TIMEOUT_MS, transcript = "" } = {}) {
   const g = testCase.grade;
@@ -221,11 +232,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
   const data = lastJson(answer);
   if (g.answer) {
     if (!data) return { status: "ungraded", parts: {}, metrics };
-    for (const { field, matches } of g.answer) {
-      const raw = data[field];
-      const value = Array.isArray(raw) && raw.every((x) => typeof x === "string") ? raw.join("\n") : raw !== null && typeof raw === "object" ? JSON.stringify(raw) : String(raw ?? "");
-      parts[`answer:${field}`] = new RegExp(matches, "i").test(value);
-    }
+    Object.assign(parts, answerParts(data, g.answer));
   }
   const original = join(root, "evals", testCase.id, "workdir");
   if (g.unchanged) {

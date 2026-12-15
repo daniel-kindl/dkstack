@@ -391,3 +391,17 @@ test("each Mermaid check gets its own output file in EVAL_MERMAID_OUT", async ()
     await removeTree(root);
   }
 });
+
+test("the route cleaning changes only the answer fields, and hidden checks get the raw answer", async () => {
+  const check = "const a = JSON.parse(require('fs').readFileSync('hidden-grade/answer.json', 'utf8')); process.exit(a.note === '**keep** `this`' && a.primary === '`dk-design`' ? 0 : 1);";
+  const root = await fixture({ answer: [{ field: "primary", matches: "^dk-design$" }], checks: [{ name: "raw", hidden: true, run: ["node", "hidden-grade/raw.js"] }] }, { "evals/d1/hidden/raw.js": check });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({ primary: "`dk-design`", note: "**keep** `this`" }) }, { snapshot, outDir: out });
+    assert.deepEqual([g.parts["answer:primary"], g.parts.raw], [true, true]);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
