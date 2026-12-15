@@ -43,9 +43,15 @@ figcaption {
   border-collapse: collapse;
 }
 
+.specs caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 8px;
+}
+
 .specs td,
 .specs th {
-  padding: 8px;
+  padding: 8px 4px;
   border-bottom: 1px solid #d0d0d0;
   text-align: left;
 }
