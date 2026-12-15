@@ -72,6 +72,14 @@ a:focus-visible {
   color: #ffffff;
 }
 
+.ticker a {
+  color: #ffffff;
+}
+
+.ticker a:focus-visible {
+  outline-color: #ffffff;
+}
+
 .social {
   display: inline-flex;
   align-items: center;

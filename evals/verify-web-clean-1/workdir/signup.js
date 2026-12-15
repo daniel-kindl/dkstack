@@ -1,12 +1,12 @@
 const pw = document.getElementById("pw");
 const toggle = document.getElementById("toggle");
-toggle.addEventListener("click", () => {
-  const show = pw.type === "password";
-  pw.type = show ? "text" : "password";
-  toggle.setAttribute("aria-pressed", String(show));
+toggle.addEventListener("change", () => {
+  pw.type = toggle.checked ? "text" : "password";
 });
 
 const form = document.getElementById("signup");
+// The script shows its own errors. Without it the browser checks the required fields.
+form.noValidate = true;
 const email = document.getElementById("email");
 
 // Show the error of a field when its value is not valid.
