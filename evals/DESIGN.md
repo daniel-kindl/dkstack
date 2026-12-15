@@ -49,7 +49,7 @@ Each of these folders is the result of one agent run. `applyFixture` in `scripts
 
 ### The answer format
 
-Each design case asks for one fenced JSON block at the end of the last agent turn. The harness reads only the fields that the grade uses:
+Each design case asks for one fenced JSON block at the end of the last agent turn. Only the first prompt gives this format, and a scripted reply does not repeat it. So the harness grades the last agent turn that has a JSON block. It reads only the fields that the grade uses:
 
 ```json
 {

@@ -405,3 +405,23 @@ test("the route cleaning changes only the answer fields, and hidden checks get t
     await removeTree(root);
   }
 });
+
+test("a multi-turn run is graded on the last answer that has a JSON block, because a reply repeats no answer format", async () => {
+  const root = await fixture({ answer: [{ field: "findings", matches: "2\\.2:1" }], checks: [{ name: "seen", hidden: true, run: ["node", "-e", "const a=require('./hidden-grade/answer.json');process.exit(/2\\.2:1/.test(JSON.stringify(a))?0:1)"] }] });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const first = answerOf({ findings: [{ evidence: "2.2:1" }] });
+    let g = await gradeDesign(root, tc, work, { answer: "Kept your color.", answers: [first, "Kept your color."] }, { snapshot, outDir: out });
+    assert.deepEqual([g.status, g.parts["answer:findings"], g.parts.seen], ["pass", true, true], JSON.stringify(g));
+    // A later JSON block replaces an earlier one.
+    g = await gradeDesign(root, tc, work, { answer: answerOf({ findings: [] }), answers: [first, answerOf({ findings: [] })] }, { snapshot, outDir: out });
+    assert.equal(g.parts["answer:findings"], false);
+    // With no JSON block in any turn the run fails.
+    g = await gradeDesign(root, tc, work, { answer: "Kept.", answers: ["Hi.", "Kept."] }, { snapshot, outDir: out });
+    assert.deepEqual([g.status, g.parts], ["fail", { answer: false }]);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

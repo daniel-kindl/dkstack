@@ -192,7 +192,10 @@ export async function applyFixture(from, work) {
 
 export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }) } = {}) {
   const g = testCase.grade;
-  const answer = String(agent.answer ?? "");
+  // Only the first prompt has the answer format, so a later turn can end with
+  // no JSON block. Grade the last answer that has one.
+  const answers = [...(agent.answers ?? []), agent.answer].map((a) => String(a ?? ""));
+  const answer = answers.findLast((a) => lastJson(a)) ?? String(agent.answer ?? "");
   const data = lastJson(answer);
   // No answer block is a failure of the agent, not a part that did not run,
   // when the case asks for one or a part reads it.
