@@ -324,7 +324,7 @@ function gradePrompt(request) {
 
 // The judge of the defects and questions grade parts, for scripts/eval-experiment.mjs.
 export function gradeJudge({ client = "claude", runner = clientRunner(client), ...options } = {}) {
-  return async (request) => {
+  const once = async (request) => {
     const dir = await mkdtemp(join(tmpdir(), "eval-grade-judge-"));
     try {
       const agent = await runner({ ...options, client, workdir: dir, prompt: gradePrompt(request), tools: [] });
@@ -339,6 +339,9 @@ export function gradeJudge({ client = "claude", runner = clientRunner(client), .
       await rm(dir, { recursive: true, force: true });
     }
   };
+  // A client error or a reply that is not valid is no judgment. Ask once more,
+  // so that one failed call does not make the run ungraded.
+  return async (request) => (await once(request)) ?? (await once(request));
 }
 
 const USAGE = `Usage:

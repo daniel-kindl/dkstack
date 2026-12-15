@@ -194,6 +194,18 @@ test("gradeJudge asks for the defect matching and the question classes, and read
   assert.equal(await odd({ kind: "questions", testCase: {}, answer: "" }), null);
 });
 
+test("gradeJudge asks again once when the reply is not valid", async () => {
+  // A client error or a reply with no JSON is not a judgment: one more try, then null.
+  let calls = 0;
+  const flaky = gradeJudge({ runner: async () => (++calls === 1 ? { ok: false, error: "timeout" } : { ok: true, answer: okJson({ questions: [] }) }) });
+  assert.deepEqual(await flaky({ kind: "questions", testCase: {}, answer: "" }), { questions: [] });
+  assert.equal(calls, 2);
+  calls = 0;
+  const broken = gradeJudge({ runner: async () => (calls++, { ok: true, answer: "no json" }) });
+  assert.equal(await broken({ kind: "questions", testCase: {}, answer: "" }), null);
+  assert.equal(calls, 2);
+});
+
 test("the CLI makes packets, judges them with a command client, unblinds and calibrates", async () => {
   const root = await fixture();
   try {

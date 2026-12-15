@@ -208,6 +208,7 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 
 ### Rules of the harness
 
+- The grade judge of the `defects` and `questions` parts gets a second try when its call fails or its reply is not valid. After two failures the part is NOT RUN.
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - A run of a design case that leaks runs again, up to 2 times. The run records `leakReruns`. A run that still leaks keeps `leak: true`, and the statistics discard it.
 - A run leaks when the transcript shows the dkstack repository or the grading files. It also leaks when a tool call of the agent reads a skill or rule folder of the host. These folders are `~/.agents/skills`, `~/.claude/skills`, `~/.claude/plugins`, `~/.claude/CLAUDE.md`, `~/.codex`, `~/.gemini`, `~/.config/opencode` and `~/.grok`. The agent runs on the host, so without this check an arm could use skills or rules that are not its own. The `impeccable` arm may read its own skill folder. `EVAL_HOST_PATHS` adds host paths, separated by `:`, for example the folder of the global rules that `~/.claude/CLAUDE.md` imports.
