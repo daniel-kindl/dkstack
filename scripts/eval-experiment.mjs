@@ -25,6 +25,7 @@ import { report } from "./eval-stats.mjs";
 import { installScreenshotTool } from "./eval-browser.mjs";
 import { gradeDesign, snapshotGit } from "./eval-design.mjs";
 import { pageDriver, runConversation } from "./eval-turns.mjs";
+import { gradeJudge } from "./eval-design-judge.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -334,7 +335,9 @@ async function armEnv(testCase, arm, base) {
 // A design run with no token usage runs again, up to 2 times (R-021). The
 // cost of a discarded attempt still counts toward the cost limit.
 const USAGE_RERUNS = 2;
-export const armFile = (name) => name.replace(/[:/]/g, "-");
+export function armFile(name) {
+  return name.replace(/[:/]/g, "-");
+}
 
 async function runOne(root, testCase, arm, n, options, outDir) {
   const baseEnv = options.env ?? process.env;
@@ -425,7 +428,9 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
 
 const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--arms none,skill,...]
   [--runs <n>] [--jobs <n>] [--seed <n>] [--max-total-usd <usd>] [--budget <usd>] [--timeout <minutes>]
-  [--client claude|command] [--command <path>] [--model <id>] [--label <name>] [--root <dir>] [--save]`;
+  [--client claude|command] [--command <path>] [--model <id>] [--label <name>] [--root <dir>] [--save]
+  [--grade-judge claude|codex|command] [--judge-model <id>]
+Arms: none, skill, core, generic, all, minus:<skill>, minusref:<skill>/<path>, pinned:<sha>, impeccable.`;
 
 export function parseArgs(argv) {
   const opts = { cases: [], arms: ["none", "skill"], runs: 1, jobs: 1, seed: 1, client: "claude", label: "experiment", save: false, maxTotalUsd: null };
@@ -445,7 +450,11 @@ export function parseArgs(argv) {
       const n = Number(value(++i));
       if (!(n > 0) || (["--runs", "--jobs", "--seed"].includes(arg) && !Number.isInteger(n))) throw new Error(`bad ${arg}`);
       opts[numbers[arg]] = arg === "--timeout" ? n * 60_000 : n;
-    } else if (["--client", "--command", "--model", "--label", "--root", "--split"].includes(arg)) opts[arg.slice(2)] = value(++i);
+    } else if (arg === "--grade-judge") {
+      opts.gradeJudgeClient = value(++i);
+      if (!["claude", "codex", "command"].includes(opts.gradeJudgeClient)) throw new Error("bad --grade-judge: claude, codex or command");
+    } else if (arg === "--judge-model") opts.judgeModel = value(++i);
+    else if (["--client", "--command", "--model", "--label", "--root", "--split"].includes(arg)) opts[arg.slice(2)] = value(++i);
     else throw new Error(`unknown argument ${arg}`);
   }
   return opts;
@@ -475,7 +484,10 @@ async function main() {
     const v = spawnSync(process.env.EVAL_CLAUDE_BIN ?? "claude", ["--version"], { encoding: "utf8", input: "" });
     clientVersion = v.stdout ? v.stdout.split("\n")[0].trim() : null;
   }
-  const exp = await runExperiment({ ...opts, root, cases, commit, dirty, clientVersion });
+  // The judge of the defects and questions parts of a design grade. Without it, those parts are NOT RUN.
+  const { gradeJudgeClient, judgeModel, ...rest } = opts;
+  const gradeJudgeFn = gradeJudgeClient ? gradeJudge({ client: gradeJudgeClient, model: judgeModel, command: opts.command }) : null;
+  const exp = await runExperiment({ ...rest, root, cases, commit, dirty, clientVersion, gradeJudge: gradeJudgeFn });
   let allPass = true;
   for (const [id, c] of Object.entries(exp.cases)) {
     for (const [arm, { totals: t }] of Object.entries(c.arms)) {

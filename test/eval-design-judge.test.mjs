@@ -1,0 +1,210 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmod, mkdir, readdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { makeTree, removeTree, readFile } from "./helpers.mjs";
+import { RUBRIC, makePackets, rubricPrompt, parseJudgment, judgePackets, unblindDesign, spearman, calibrate, runCodex, gradeJudge } from "../scripts/eval-design-judge.mjs";
+
+const script = fileURLToPath(new URL("../scripts/eval-design-judge.mjs", import.meta.url));
+const okJson = (data) => "Scored.\n```json\n" + JSON.stringify(data) + "\n```";
+
+// An experiment folder with two arms of one case, a leak run and an error run.
+function fixture() {
+  const run = (n, extra = {}) => ({ run: n, status: "pass", tokens: null, ...extra });
+  const exp = {
+    label: "x",
+    arms: ["impeccable", "all"],
+    cases: {
+      v1: { arms: { impeccable: { runs: [run(1), run(2, { leak: true })] }, all: { runs: [run(1), run(2, { status: "error" })] } } },
+    },
+  };
+  return makeTree({
+    "evals/v1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Design the settings page.", turns: ["dense"], grade: { type: "design", rubric: ["hierarchy", "states"] } }),
+    "dist/evals/x/experiment.json": JSON.stringify(exp),
+    "dist/evals/x/v1/impeccable-1.answer.txt": "I used the impeccable skill. See SKILL.md.",
+    "dist/evals/x/v1/impeccable-1.diff": "diff --git a/x b/x\n+dk-build\n",
+    "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-375.png": "png375",
+    "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-1280-dark.png": "png1280d",
+    "dist/evals/x/v1/all-1.answer.txt": "Done with dkstack.",
+    "dist/evals/x/v1/all-1.diff": "",
+    "dist/evals/x/v1/impeccable-2.answer.txt": "leak",
+    "dist/evals/x/v1/all-2.answer.txt": "error",
+  });
+}
+
+test("the rubric has the seven items of evals/DESIGN.md", () => {
+  assert.deepEqual(Object.keys(RUBRIC), ["hierarchy", "consistency", "fit", "states", "accessibility", "distinct", "alternatives"]);
+});
+
+test("makePackets writes blind packets with random ids, no arm names, and the key apart", async () => {
+  const root = await fixture();
+  try {
+    const dir = join(root, "dist/evals/x");
+    const { out, key } = await makePackets(root, dir, { seed: 3 });
+    assert.equal(out, join(dir, "judge-packets"));
+    const ids = (await readdir(out)).sort();
+    assert.equal(ids.length, 2);
+    assert.ok(ids.every((id) => /^[0-9a-f]{8}$/.test(id)));
+    assert.deepEqual(Object.values(key).map((k) => `${k.case}/${k.arm}/${k.run}`).sort(), ["v1/all/1", "v1/impeccable/1"]);
+    assert.ok(existsSync(join(dir, "judge-packets.key.json")));
+    const imp = Object.keys(key).find((k) => key[k].arm === "impeccable");
+    const files = (await readdir(join(out, imp))).sort();
+    assert.deepEqual(files, ["answer.md", "diff.txt", "screenshots", "task.md"]);
+    assert.deepEqual((await readdir(join(out, imp, "screenshots"))).sort(), ["s1-1280-dark.png", "s1-375.png"]);
+    const all = [await readFile(join(out, imp, "answer.md"), "utf8"), await readFile(join(out, imp, "diff.txt"), "utf8"), await readFile(join(out, imp, "task.md"), "utf8")].join("\n");
+    assert.doesNotMatch(all, /impeccable|dkstack|SKILL\.md|dk-build/i);
+    const task = await readFile(join(out, imp, "task.md"), "utf8");
+    assert.match(task, /Design the settings page\./);
+    assert.match(task, /dense/);
+    assert.match(task, /hierarchy/);
+    assert.doesNotMatch(task, /distinct/);
+    // The same seed gives the same ids.
+    const again = await makePackets(root, dir, { seed: 3, out: join(root, "p2") });
+    assert.deepEqual(Object.keys(again.key).sort(), Object.keys(key).sort());
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("rubricPrompt names each item and each screenshot, and parseJudgment checks the scores", () => {
+  const p = rubricPrompt(["hierarchy", "states"], ["screenshots/s1-375.png"]);
+  assert.match(p, /hierarchy/);
+  assert.match(p, /screenshots\/s1-375\.png/);
+  assert.match(p, /"scores"/);
+  assert.deepEqual(parseJudgment(okJson({ scores: { hierarchy: 4, states: "5" } }), ["hierarchy", "states"]), { scores: { hierarchy: 4, states: 5 } });
+  assert.equal(parseJudgment(okJson({ scores: { hierarchy: 4 } }), ["hierarchy", "states"]), null);
+  assert.equal(parseJudgment(okJson({ scores: { hierarchy: 6, states: 1 } }), ["hierarchy", "states"]), null);
+  assert.equal(parseJudgment(okJson({ scores: { hierarchy: 2.5, states: 1 } }), ["hierarchy", "states"]), null);
+  assert.equal(parseJudgment("none", ["hierarchy"]), null);
+});
+
+test("judgePackets scores each packet with a read-only judge, and unblind maps the scores back", async () => {
+  const root = await fixture();
+  try {
+    const dir = join(root, "dist/evals/x");
+    const { out, key } = await makePackets(root, dir, { seed: 1 });
+    const seen = [];
+    const runner = async (o) => {
+      seen.push(o);
+      return seen.length === 1 ? { ok: true, answer: okJson({ scores: { hierarchy: 4, states: 2 } }) } : { ok: true, answer: "unclear" };
+    };
+    const scores = await judgePackets(out, { runner, client: "claude", name: "j1" });
+    assert.equal(Object.keys(scores).length, 1);
+    assert.deepEqual(seen[0].tools, ["Read"]);
+    assert.ok(!seen[0].workdir.startsWith(root) && !existsSync(seen[0].workdir), "the judge works in a temp copy that is removed");
+    assert.ok(Array.isArray(seen[0].images));
+    assert.ok(existsSync(`${out}.scores-j1.json`));
+    const judgments = unblindDesign(key, { j1: scores });
+    assert.equal(judgments.length, 1);
+    assert.deepEqual(Object.keys(judgments[0]).sort(), ["arm", "case", "judge", "run", "scores"]);
+    assert.equal(judgments[0].judge, "j1");
+    assert.throws(() => unblindDesign(key, { j1: { nope: { scores: {} } } }), /unknown packet/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("spearman uses average ranks, and calibrate gives the agreement and the A/A difference", () => {
+  assert.equal(spearman([1, 2, 3, 4], [10, 20, 30, 40]), 1);
+  assert.equal(spearman([1, 2, 3, 4], [4, 3, 2, 1]), -1);
+  assert.ok(Math.abs(spearman([1, 2, 2, 3], [1, 2, 3, 4]) - 0.9487) < 0.001);
+  assert.equal(spearman([1], [1]), null);
+  assert.equal(spearman([1, 1], [1, 2]), null);
+  const j = (judge, c, arm, scores) => ({ judge, case: c, arm, run: 1, scores });
+  const judgments = [
+    j("a", "c1", "all", { hierarchy: 5, states: 3 }), j("b", "c1", "all", { hierarchy: 4 }),
+    j("a", "c2", "all", { hierarchy: 2 }), j("b", "c2", "all", { hierarchy: 1 }),
+    j("a", "c3", "all", { hierarchy: 3 }), j("b", "c3", "all", { hierarchy: 3 }),
+  ];
+  const r = calibrate(judgments, "a", "b");
+  assert.equal(r.cases, 3);
+  assert.equal(r.spearman, 1);
+  assert.ok(Math.abs(r.meanAbsDiff - 0 - (0 + 1 + 0) / 3) < 1e-9);
+  assert.equal(r.spearmanPass, true);
+  assert.equal(r.aaPass, false);
+  assert.equal(calibrate([], "a", "b").spearmanPass, false);
+});
+
+test("runCodex runs codex exec read-only with each image and reads the last message", async () => {
+  const dir = await makeTree({ "a.png": "x" });
+  try {
+    const bin = join(dir, "codex");
+    await writeFile(bin, `#!/bin/sh
+echo "$@" > ${join(dir, "args.txt")}
+cat > ${join(dir, "stdin.txt")}
+out=""
+while [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift;; esac; shift; done
+printf 'the answer' > "$out"
+echo '{"type":"turn.completed","usage":{"input_tokens":5,"cached_input_tokens":2,"output_tokens":3}}'
+`);
+    await chmod(bin, 0o755);
+    const r = await runCodex({ workdir: dir, prompt: "judge this", images: [join(dir, "a.png")], model: "m1", env: { ...process.env, EVAL_CODEX_BIN: bin } });
+    assert.deepEqual({ ok: r.ok, answer: r.answer, tokens: r.tokens }, { ok: true, answer: "the answer", tokens: { input: 3, output: 3, cacheRead: 2, cacheCreate: 0 } });
+    const args = await readFile(join(dir, "args.txt"), "utf8");
+    assert.match(args, /^exec /);
+    assert.match(args, /--sandbox read-only/);
+    assert.match(args, /--ephemeral/);
+    assert.match(args, /--skip-git-repo-check/);
+    assert.match(args, /--image=.*a\.png/);
+    assert.match(args, /-m m1/);
+    assert.equal(await readFile(join(dir, "stdin.txt"), "utf8"), "judge this");
+    await writeFile(bin, "#!/bin/sh\nexit 3\n");
+    assert.equal((await runCodex({ workdir: dir, prompt: "p", env: { ...process.env, EVAL_CODEX_BIN: bin } })).ok, false);
+    assert.equal((await runCodex({ workdir: dir, prompt: "p", env: { ...process.env, EVAL_CODEX_BIN: join(dir, "none") } })).notRun, true);
+  } finally {
+    await removeTree(dir);
+  }
+});
+
+test("gradeJudge asks for the defect matching and the question classes, and reads the JSON", async () => {
+  const prompts = [];
+  const runner = async ({ prompt, tools }) => {
+    prompts.push({ prompt, tools });
+    return { ok: true, answer: prompt.includes("seeded") ? okJson({ matched: ["d1"], falsePositives: 1 }) : okJson({ questions: [{ text: "who?", needed: true }] }) };
+  };
+  const judge = gradeJudge({ runner, client: "claude" });
+  const d = await judge({ kind: "defects", testCase: { prompt: "Review it." }, findings: [{ element: "Save" }], defects: [{ id: "d1", element: "Save", type: "contrast" }] });
+  assert.deepEqual(d, { matched: ["d1"], falsePositives: 1 });
+  assert.match(prompts[0].prompt, /Save/);
+  assert.deepEqual(prompts[0].tools, []);
+  const q = await judge({ kind: "questions", testCase: { prompt: "Make a site." }, answer: "Who is it for?", discovery: "required" });
+  assert.deepEqual(q, { questions: [{ text: "who?", needed: true }] });
+  const bad = gradeJudge({ runner: async () => ({ ok: false, error: "x" }) });
+  assert.equal(await bad({ kind: "defects", testCase: {}, findings: [], defects: [] }), null);
+  const odd = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ other: 1 }) }) });
+  assert.equal(await odd({ kind: "questions", testCase: {}, answer: "" }), null);
+});
+
+test("the CLI makes packets, judges them with a command client, unblinds and calibrates", async () => {
+  const root = await fixture();
+  try {
+    const dir = join(root, "dist/evals/x");
+    const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    let r = run("packets", dir, "--root", root, "--seed", "2");
+    assert.equal(r.status, 0, r.stderr);
+    const out = join(dir, "judge-packets");
+    await mkdir(join(root, "bin"));
+    const judge = join(root, "bin/judge");
+    await writeFile(judge, `#!/bin/sh\ncat >/dev/null\nprintf '\`\`\`json\\n{"scores": {"hierarchy": 3, "states": 4}}\\n\`\`\`\\n'\n`);
+    await chmod(judge, 0o755);
+    for (const name of ["a", "b"]) {
+      r = run("judge", out, "--client", "command", "--command", judge, "--name", name);
+      assert.equal(r.status, 0, r.stderr);
+    }
+    r = run("unblind", `${out}.key.json`, `${out}.scores-a.json`, `${out}.scores-b.json`, "--out", join(root, "j.json"));
+    assert.equal(r.status, 0, r.stderr);
+    const judgments = JSON.parse(await readFile(join(root, "j.json"), "utf8"));
+    assert.equal(judgments.length, 4);
+    r = run("calibrate", join(root, "j.json"), "--a", "a", "--b", "b");
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /Spearman/);
+    for (const bad of [[], ["packets"], ["judge", out], ["judge", out, "--name", "x", "--bogus"], ["unblind", "k.json"], ["calibrate", "j.json"], ["packets", dir, "--seed"]]) {
+      assert.equal(run(...bad).status, 2, bad.join(" "));
+    }
+  } finally {
+    await removeTree(root);
+  }
+});

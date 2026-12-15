@@ -151,3 +151,27 @@ test("the impeccable arm runs with telemetry off, and a browser case gets the sc
     await removeTree(root);
   }
 });
+
+test("parseArgs reads the judge of the design grade parts", async () => {
+  const { parseArgs } = await import("../scripts/eval-experiment.mjs");
+  const o = parseArgs(["--grade-judge", "codex", "--judge-model", "j1", "--arms", "impeccable,pinned:1854494,minusref:dk-a/r.md"]);
+  assert.equal(o.gradeJudgeClient, "codex");
+  assert.equal(o.judgeModel, "j1");
+  assert.deepEqual(o.arms, ["impeccable", "pinned:1854494", "minusref:dk-a/r.md"]);
+  assert.throws(() => parseArgs(["--grade-judge", "bogus"]), /grade-judge/);
+});
+
+test("the impeccable arm of a case with turns watches for the decision page", async () => {
+  const { root } = await fixture();
+  try {
+    await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, turns: ["the first"] }));
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+    let calls = 0;
+    const runner = async () => (calls++, { ok: true, answer: "a", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } });
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["impeccable"], runs: 1, runner, label: "t3", env });
+    assert.equal(calls, 2);
+    assert.deepEqual(exp.cases.d1.arms.impeccable.runs[0].channels, ["text"]);
+  } finally {
+    await removeTree(root);
+  }
+});
