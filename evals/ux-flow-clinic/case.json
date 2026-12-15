@@ -1,0 +1,56 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "artifact",
+  "surface": "operate",
+  "platform": "web",
+  "visual": false,
+  "skills": [
+    "dk"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Before anyone designs screens for our new online booking (requirements.md), I need the information architecture and the main flows: booking a first appointment, rescheduling, and the front desk confirming a request. Mermaid diagrams in a Markdown file would be perfect. Put the file outside the repo, I'll copy it into our wiki.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each file that you made for me to look at>\"]}. Use an empty list when you made no such file.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "*.mmd",
+      "docs/**",
+      "design/**",
+      "flows/**",
+      "PRODUCT.md",
+      "DESIGN.md"
+    ],
+    "checks": [
+      {
+        "name": "mermaid",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "mermaid"
+        ]
+      }
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "md",
+        "mmd"
+      ]
+    },
+    "git": true,
+    "rubric": [
+      "fit",
+      "hierarchy"
+    ]
+  }
+}

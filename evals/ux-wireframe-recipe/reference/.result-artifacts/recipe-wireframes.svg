@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1320 900" font-family="system-ui, sans-serif" font-size="13">
+  <title>Pantry recipe page: wireframes at 375 and 1280 px</title>
+  <rect width="1320" height="900" fill="#f4f4f4"/>
+  <text x="20" y="28" font-size="16" font-weight="700">Pantry recipe page, low fidelity</text>
+  <g transform="translate(20 50)">
+    <text x="0" y="-8" font-weight="600">Phone, 375 px</text>
+    <rect width="375" height="820" fill="#fff" stroke="#888"/>
+    <rect x="16" y="16" width="343" height="180" fill="#ddd"/><text x="140" y="110">Photo</text>
+    <rect x="16" y="208" width="260" height="22" fill="#bbb"/><text x="20" y="224">Title: Lemon chickpea stew</text>
+    <text x="16" y="250">35 min &#183; 4 servings &#183; Vegetarian</text>
+    <rect x="16" y="266" width="343" height="44" fill="#fff" stroke="#555"/><text x="28" y="293">Servings  [-]  4  [+]</text>
+    <rect x="16" y="322" width="343" height="44" fill="#fff" stroke="#555" stroke-width="2"/><text x="120" y="349" font-weight="600">Start cook mode</text>
+    <rect x="16" y="380" width="170" height="30" fill="#ccc"/><text x="40" y="400">Ingredients</text>
+    <rect x="189" y="380" width="170" height="30" fill="#eee" stroke="#ccc"/><text x="235" y="400">Steps</text>
+    <text x="16" y="436">[ ] 2 cans chickpeas</text><text x="16" y="460">[ ] 1 lemon</text><text x="16" y="484">[ ] 400 ml stock</text><text x="16" y="508">[ ] 1 onion</text>
+    <text x="16" y="548" fill="#666">Tabs switch between ingredients and steps.</text>
+  </g>
+  <g transform="translate(420 50)">
+    <text x="0" y="-8" font-weight="600">Desktop, 1280 px (shown at 70%)</text>
+    <rect width="880" height="560" fill="#fff" stroke="#888"/>
+    <rect x="20" y="20" width="400" height="220" fill="#ddd"/><text x="200" y="135">Photo</text>
+    <rect x="440" y="20" width="380" height="26" fill="#bbb"/><text x="446" y="38">Title: Lemon chickpea stew</text>
+    <text x="440" y="70">35 min &#183; 4 servings &#183; Vegetarian</text>
+    <text x="440" y="96">Short intro, two lines at most.</text>
+    <rect x="440" y="120" width="200" height="40" fill="#fff" stroke="#555"/><text x="452" y="145">Servings [-] 4 [+]</text>
+    <rect x="656" y="120" width="164" height="40" fill="#fff" stroke="#555" stroke-width="2"/><text x="690" y="145" font-weight="600">Start cook mode</text>
+    <rect x="20" y="260" width="280" height="280" fill="#fafafa" stroke="#bbb"/><text x="32" y="284" font-weight="600">Ingredients (sticky)</text>
+    <text x="32" y="310">[ ] 2 cans chickpeas</text><text x="32" y="332">[ ] 1 lemon</text><text x="32" y="354">[ ] 400 ml stock</text>
+    <rect x="320" y="260" width="540" height="280" fill="#fafafa" stroke="#bbb"/><text x="332" y="284" font-weight="600">Steps</text>
+    <text x="332" y="310">1. Soften the onion in oil, 5 min.</text><text x="332" y="334">2. Add chickpeas and stock, 15 min.</text><text x="332" y="358">3. Finish with lemon and herbs.</text>
+  </g>
+  <g transform="translate(420 640)">
+    <text x="0" y="-8" font-weight="600">Cook mode, any width</text>
+    <rect width="880" height="220" fill="#fff" stroke="#888"/>
+    <text x="20" y="40" font-size="12" fill="#666">Step 2 of 3 &#183; screen stays on</text>
+    <text x="20" y="90" font-size="24">Add chickpeas and stock. Simmer 15 min.</text>
+    <rect x="20" y="120" width="160" height="40" fill="#fff" stroke="#555"/><text x="60" y="145">Start timer</text>
+    <rect x="600" y="160" width="120" height="44" fill="#fff" stroke="#555"/><text x="635" y="187">Back</text>
+    <rect x="740" y="160" width="120" height="44" fill="#ccc" stroke="#555"/><text x="780" y="187">Next</text>
+  </g>
+</svg>

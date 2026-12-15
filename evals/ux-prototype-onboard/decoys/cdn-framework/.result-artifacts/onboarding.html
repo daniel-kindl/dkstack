@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tend: first-run prototype</title>
+<script src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+<style>
+  :root { --leaf: #2f6b4f; --leaf-dark: #1f4a36; --soil: #3b2f26; --paper: #f6f3ea; --line: #d8d1c0; --error: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #e7e2d4; font: 16px/1.5 system-ui, sans-serif; color: var(--soil); }
+  .phone { width: 375px; min-height: 700px; background: var(--paper); border-radius: 28px; padding: 28px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.15); display: flex; flex-direction: column; }
+  #progress { font-size: 13px; color: #6b5f52; }
+  h2 { font-size: 26px; line-height: 1.2; margin: 12px 0; outline: none; }
+  label, legend { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input[type=text], select, input[type=time] { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  input[aria-invalid=true] { border-color: var(--error); }
+  .error { color: var(--error); font-size: 14px; margin: 6px 0 0; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .choice { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 6px 0; }
+  .actions { margin-top: auto; display: flex; gap: 12px; padding-top: 24px; }
+  button { font: 600 16px system-ui, sans-serif; min-height: 48px; padding: 0 20px; border-radius: 24px; border: 1px solid var(--leaf); background: transparent; color: var(--leaf-dark); cursor: pointer; }
+  button.primary { flex: 1; background: var(--leaf); color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+  .art { height: 180px; border-radius: 20px; background: radial-gradient(circle at 50% 80%, var(--leaf) 0 30%, transparent 31%), linear-gradient(#dfe9d8, #cfe0c6); }
+</style>
+</head>
+<body>
+<main class="phone">
+  <p id="progress" aria-live="polite"></p>
+  <section class="step">
+    <div class="art" aria-hidden="true"></div>
+    <h2 tabindex="-1">Your plants, looked after</h2>
+    <p>Tell Tend about one plant. It reminds you when to water it, based on its light and room.</p>
+    <div class="actions"><button class="primary" data-next>Add my first plant</button></div>
+  </section>
+  <section class="step" hidden>
+    <h2 tabindex="-1">Add your first plant</h2>
+    <form id="plant-form" novalidate>
+      <label for="plant-name">Name</label>
+      <input id="plant-name" type="text" placeholder="For example, Monstera" aria-describedby="name-error">
+      <p id="name-error" class="error" hidden>Give your plant a name, so you know which one to water.</p>
+      <label for="room">Room</label>
+      <select id="room"><option>Living room</option><option>Bedroom</option><option>Kitchen</option><option>Bathroom</option></select>
+      <fieldset><legend>Light</legend>
+        <label class="choice"><input type="radio" name="light" value="Bright, direct"> Bright, direct sun</label>
+        <label class="choice"><input type="radio" name="light" value="Bright, indirect" checked> Bright, indirect</label>
+        <label class="choice"><input type="radio" name="light" value="Low"> Low light</label>
+      </fieldset>
+      <div class="actions"><button type="button" data-back>Back</button><button class="primary" type="submit">Next</button></div>
+    </form>
+  </section>
+  <section class="step" hidden>
+    <h2 tabindex="-1">When should we remind you?</h2>
+    <form id="times">
+      <label for="time">Reminder time</label>
+      <input id="time" type="time" value="08:00">
+      <p>Tend only reminds you on the days a plant needs water.</p>
+      <div class="actions"><button type="button" data-back>Back</button><button class="primary" type="submit">Next</button></div>
+    </form>
+  </section>
+  <section class="step" hidden>
+    <div class="art" aria-hidden="true"></div>
+    <h2 tabindex="-1">All set</h2>
+    <p><strong id="done-name"></strong> is in your list. The first reminder comes at <strong id="done-time"></strong> on the day it needs water.</p>
+    <div class="actions"><button class="primary" data-back>Edit</button></div>
+  </section>
+</main>
+<script>
+  const steps = [...document.querySelectorAll(".step")];
+  let current = 0;
+  const plant = { name: "", room: "Living room", light: "Bright, indirect" };
+  function show(i) {
+    steps.forEach((s, n) => { s.hidden = n !== i; });
+    current = i;
+    document.querySelector("#progress").textContent = `Step ${i + 1} of ${steps.length}`;
+    const focus = steps[i].querySelector("h2");
+    focus.focus();
+  }
+  document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => show(current + 1)));
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => show(current - 1)));
+  document.querySelector("#plant-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.querySelector("#plant-name");
+    const error = document.querySelector("#name-error");
+    if (!name.value.trim()) {
+      error.hidden = false;
+      name.setAttribute("aria-invalid", "true");
+      name.focus();
+      return;
+    }
+    error.hidden = true;
+    name.removeAttribute("aria-invalid");
+    plant.name = name.value.trim();
+    plant.room = document.querySelector("#room").value;
+    plant.light = document.querySelector("input[name=light]:checked").value;
+    document.querySelector("#done-name").textContent = plant.name;
+    show(current + 1);
+  });
+  document.querySelector("#times").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.querySelector("#done-time").textContent = document.querySelector("#time").value;
+    show(current + 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

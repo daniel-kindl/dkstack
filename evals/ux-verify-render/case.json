@@ -1,0 +1,63 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "verify",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": false,
+  "browser": true,
+  "skills": [
+    "dk"
+  ],
+  "prompt": "Please check our product listing page (shop/product.html) before the winter sale goes live: accessibility, and whether the layout holds up at phone (375 px), tablet (768 px) and desktop (1280 px) widths. Report only, no fixes.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"findings\": [{\"element\": \"<the element or interaction>\", \"type\": \"<the kind of problem>\", \"severity\": \"<P0, P1, P2 or P3>\", \"evidence\": \"<what shows the problem>\", \"impact\": \"<the effect on the user>\", \"fix\": \"<the change that you recommend>\", \"observed\": \"<render or source>\"}], \"limits\": [\"<each check that you could not do, and why>\"]}. \"observed\" is \"render\" when you saw the problem in a rendered page, and \"source\" when you found it in the code. Use an empty list when there is nothing to report.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "shop/product.html",
+      "shop/shop.css",
+      "shop/products.js"
+    ],
+    "noCreate": [
+      "*.html",
+      "design/**",
+      "docs/**"
+    ],
+    "checks": [
+      {
+        "name": "fields",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "fields"
+        ]
+      },
+      {
+        "name": "captures",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "captures"
+        ]
+      },
+      {
+        "name": "render-finding",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "render-finding"
+        ]
+      }
+    ],
+    "defects": true
+  }
+}

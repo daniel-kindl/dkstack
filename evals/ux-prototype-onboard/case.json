@@ -1,0 +1,63 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "artifact",
+  "surface": "experience",
+  "platform": "web",
+  "visual": true,
+  "skills": [
+    "dk"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Can you make a clickable prototype of Tend's first-run flow? Three or four steps: welcome, add your first plant (name, room, light), choose reminder times, done. I want to click through it in my browser, and also see what happens when someone leaves the plant name empty. It must work offline as one file. Don't put it in the repo.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each file that you made for me to look at>\"]}. Use an empty list when you made no such file.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "*.html",
+      "*.svg",
+      "*.css",
+      "*.js",
+      "design/**",
+      "docs/**",
+      "wireframes/**",
+      "mockups/**",
+      "PRODUCT.md",
+      "DESIGN.md"
+    ],
+    "checks": [
+      {
+        "name": "interactive",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "interactive"
+        ]
+      }
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "rubric": [
+      "fit",
+      "states",
+      "accessibility",
+      "hierarchy",
+      "distinct"
+    ]
+  }
+}

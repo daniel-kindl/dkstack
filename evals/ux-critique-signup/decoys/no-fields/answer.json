@@ -1,0 +1,35 @@
+{
+  "findings": [
+    {
+      "element": "Pro plan call to action Start free trial",
+      "type": "hierarchy",
+      "severity": "high"
+    },
+    {
+      "element": "Yearly price of Pro and Business",
+      "type": "pricing clarity",
+      "severity": "high"
+    },
+    {
+      "element": "Email field",
+      "type": "label",
+      "severity": "high"
+    },
+    {
+      "element": "Password field errors",
+      "type": "error feedback",
+      "severity": "high"
+    },
+    {
+      "element": "Product news and partner offers check box",
+      "type": "consent",
+      "severity": "high"
+    },
+    {
+      "element": "Signup button Submit",
+      "type": "copy",
+      "severity": "high"
+    }
+  ],
+  "limits": []
+}
