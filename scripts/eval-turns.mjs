@@ -29,23 +29,32 @@ export async function runConversation({ runner, turns = [], prompt, driver = nul
   const channels = [];
   const session = pending.length ? newId() : null;
   const calls = [];
+  const pageAnswers = [];
   let input = prompt;
   for (;;) {
-    driver?.start(pending, channels);
+    // The length of the output so far, so a page answer marks its place in the transcript.
+    let seen = 0;
+    const marks = [];
+    driver?.start(pending, channels, (answer) => marks.push({ ...answer, offset: seen }));
     let r;
     try {
-      r = await runner({ ...options, prompt: input, session: session ? { id: session, resume: calls.length > 0 } : undefined });
+      r = await runner({ ...options, prompt: input, session: session ? { id: session, resume: calls.length > 0 } : undefined, onOutput: (chunk) => (seen += chunk.length) });
     } finally {
       await driver?.stop();
     }
+    if (marks.length && typeof r.transcript === "string") r = { ...r, transcript: markTurns(r.transcript, marks) };
+    for (const m of marks) pageAnswers.push({ ...m, call: calls.length });
     calls.push(r);
     if (!r.ok || pending.length === 0) break;
     channels.push("text");
     input = replyText(pending.shift());
   }
   const last = calls.at(-1);
-  if (calls.length === 1 && last.ok && !driver) return { ...last, answers: [last.answer], channels };
   const done = calls.filter((c) => c.ok);
+  // The first turn of the agent that a user answers: the question of the
+  // decision page when the page took the first reply, else the first answer.
+  const questionTurn = pageAnswers[0]?.call === 0 ? pageAnswers[0].question : (done[0]?.answer ?? null);
+  if (calls.length === 1 && last.ok && !driver) return { ...last, answers: [last.answer], channels, questionTurn };
   return {
     ...last,
     model: calls[0].model ?? null,
@@ -56,7 +65,29 @@ export async function runConversation({ runner, turns = [], prompt, driver = nul
     transcript: calls.map((c) => String(c.transcript ?? "")).join("\n"),
     answers: done.map((c) => c.answer),
     channels,
+    questionTurn,
   };
+}
+
+// Put a user event after the line where each page answer arrived, so the
+// tool calls after it count as the next turn, as after a text reply.
+function markTurns(transcript, marks) {
+  let text = transcript;
+  for (const m of [...marks].sort((a, b) => b.offset - a.offset)) {
+    let at = Math.min(m.offset, text.length);
+    if (at > 0 && text[at - 1] !== "\n") {
+      const nl = text.indexOf("\n", at);
+      at = nl === -1 ? text.length : nl + 1;
+    }
+    const line = JSON.stringify({ type: "user", harness: "page-answer", message: { role: "user", content: [{ type: "text", text: m.text }] } });
+    text = `${text.slice(0, at)}${at > 0 && text[at - 1] !== "\n" ? "\n" : ""}${line}\n${text.slice(at)}`;
+  }
+  return text;
+}
+
+// The visible text of a decision page: its title, question and card labels.
+function pageText(html) {
+  return html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
 }
 
 const LOCAL_PAGE = /^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/;
@@ -73,7 +104,7 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
   const log = [];
   let timer = null;
   let busy = null;
-  async function answer(round, key, url, pending, channels) {
+  async function answer(round, key, url, pending, channels, onAnswer) {
     const page = await (await fetch(`${url.replace(/\/?$/, "/")}?key=${encodeURIComponent(key)}`)).text();
     // Each card has its data-id first, then its label in an h2.
     const labels = new Map();
@@ -94,9 +125,10 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
     pending.shift();
     channels.push("page");
     log.push({ key, round, optionId });
+    onAnswer?.({ text, question: pageText(page) });
     return true;
   }
-  async function poll(pending, channels) {
+  async function poll(pending, channels, onAnswer) {
     const dir = join(workdir, ".impeccable", "questions");
     let names;
     try {
@@ -107,7 +139,14 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
     for (const name of names) {
       const key = name.slice(0, -".state.json".length);
       // A follow-up round on the same key has a new hand id.
-      const hand = await readFile(join(dir, `${key}.hand.json`), "utf8").then((t) => JSON.parse(t).id, () => "");
+      // A hand file that is being written does not parse yet: try it at the next poll.
+      const text = await readFile(join(dir, `${key}.hand.json`), "utf8").catch(() => "{}");
+      let hand;
+      try {
+        hand = JSON.parse(text).id ?? "";
+      } catch {
+        continue;
+      }
       const round = `${key}/${hand}`;
       if (answered.has(round) || pending.length === 0) continue;
       let url;
@@ -119,14 +158,14 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
       if (typeof url !== "string" || !LOCAL_PAGE.test(url)) continue;
       // A page that has no card, or a server that is gone, leaves the reply
       // for the text channel. The next poll tries the round again.
-      await answer(round, key, url, pending, channels).catch(() => false);
+      await answer(round, key, url, pending, channels, onAnswer).catch(() => false);
     }
   }
   return {
     log,
-    start(pending, channels) {
+    start(pending, channels, onAnswer) {
       timer = setInterval(() => {
-        busy ??= poll(pending, channels).finally(() => (busy = null));
+        busy ??= poll(pending, channels, onAnswer).finally(() => (busy = null));
       }, intervalMs);
     },
     async stop() {

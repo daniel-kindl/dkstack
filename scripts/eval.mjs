@@ -220,7 +220,7 @@ export function parseClaude(stdout) {
 }
 
 // Run one process with the prompt on stdin. Resolve with its exit code and output.
-function execute(bin, args, { cwd, env, input, timeoutMs }) {
+function execute(bin, args, { cwd, env, input, timeoutMs, onOutput }) {
   return new Promise((done) => {
     const child = spawn(bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
     let stdout = "";
@@ -229,7 +229,11 @@ function execute(bin, args, { cwd, env, input, timeoutMs }) {
       timedOut = true;
       child.kill("SIGKILL");
     }, timeoutMs);
-    child.stdout.on("data", (chunk) => (stdout += chunk));
+    child.stdout.on("data", (chunk) => {
+      const text = String(chunk);
+      stdout += text;
+      onOutput?.(text);
+    });
     child.stderr.resume();
     child.stdin.on("error", () => {});
     child.on("error", (error) => {
@@ -247,7 +251,7 @@ function execute(bin, args, { cwd, env, input, timeoutMs }) {
 // Run the agent client in the workdir. The client gets no GitHub token and an
 // empty gh configuration, so it cannot act on a real repository with gh. It
 // also gets no variable that holds the repository path, such as INIT_CWD from npm.
-export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, system, session, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
+export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, system, session, onOutput, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
   let bin;
   let args = [];
   if (client === "claude") {
@@ -262,7 +266,7 @@ export async function runAgent({ client, command, workdir, prompt, tools, model,
   const ghConfig = await mkdtemp(join(tmpdir(), "dkstack-eval-gh-"));
   const childEnv = isolatedEnv(env, { GH_CONFIG_DIR: ghConfig, PWD: workdir });
   try {
-    const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs });
+    const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs, onOutput });
     if (result.spawnError) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
     if (result.timedOut) return { ok: false, error: `the run took longer than ${timeoutMs} ms` };
     if (result.code !== 0) return { ok: false, error: `the client stopped with exit code ${result.code}` };

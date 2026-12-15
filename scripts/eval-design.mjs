@@ -233,7 +233,8 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     } else parts.defects = null;
   }
   if (g.questions) {
-    const first = String((agent.answers ?? [answer])[0] ?? "");
+    // The first turn that a user answers: in the impeccable arm it can be the decision page.
+    const first = String(agent.questionTurn ?? (agent.answers ?? [answer])[0] ?? "");
     const r = judge ? await judge({ kind: "questions", testCase, answer: first, discovery: g.questions.discovery }) : null;
     if (r && Array.isArray(r.questions)) {
       metrics.questions = r.questions;

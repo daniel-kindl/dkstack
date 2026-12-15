@@ -19,7 +19,7 @@ test("runConversation without turns runs the client once, as before", async () =
   const r = await runConversation({ runner: async (o) => (seen.push(o), { ok: true, answer: "A", tokens: null }), prompt: "P", turns: [] });
   assert.equal(seen.length, 1);
   assert.equal(seen[0].session, undefined);
-  assert.deepEqual(r, { ok: true, answer: "A", tokens: null, answers: ["A"], channels: [] });
+  assert.deepEqual(r, { ok: true, answer: "A", tokens: null, answers: ["A"], channels: [], questionTurn: "A" });
 });
 
 test("runConversation sends each scripted reply in a resumed session and sums the usage", async () => {
@@ -157,6 +157,10 @@ test("the page driver answers a new round on the same key, and tries again after
     const pending = ["first", "second", "third"];
     driver.start(pending, []);
     while (posts.length < 1) await new Promise((done) => setTimeout(done, 5));
+    // A hand file in the middle of a write waits for the next poll.
+    await writeFile(join(q, "k.hand.json"), '{"id": "rou');
+    await new Promise((done) => setTimeout(done, 30));
+    assert.equal(posts.length, 1);
     await writeFile(join(q, "k.hand.json"), JSON.stringify({ id: "round2" }));
     while (posts.length < 2) await new Promise((done) => setTimeout(done, 5));
     await new Promise((done) => setTimeout(done, 30));
@@ -222,6 +226,38 @@ test("the page driver picks the first card when the reply names none, and does n
     other.start(["x"], []);
     await new Promise((done) => setTimeout(done, 20));
     await other.stop();
+  } finally {
+    page.server.close();
+    await removeTree(work);
+  }
+});
+
+test("a page answer keeps the page question and starts a new turn in the transcript", async () => {
+  const work = await makeTree({});
+  const page = await fakePage(["a", "b"], { a: "Dense table", b: "Cards" });
+  try {
+    const q = join(work, ".impeccable/questions");
+    await mkdir(q, { recursive: true });
+    const driver = pageDriver(work, { intervalMs: 5 });
+    const runner = async ({ onOutput }) => {
+      const out = ['{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{}}]}}\n'];
+      onOutput(out[0]);
+      await writeFile(join(q, "k.state.json"), JSON.stringify({ url: page.url }));
+      while (!page.posts.length) await new Promise((done) => setTimeout(done, 5));
+      const after = '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","input":{}}]}}\n{"type":"result"}\n';
+      onOutput(after);
+      return { ok: true, answer: "built", tokens: usage(1), transcript: out[0] + after };
+    };
+    const r = await runConversation({ runner, prompt: "p", turns: ["cards"], driver, newId: () => "id" });
+    assert.match(r.questionTurn, /Dense table/);
+    assert.match(r.questionTurn, /Cards/);
+    const lines = r.transcript.trim().split("\n").map((l) => JSON.parse(l));
+    assert.deepEqual(lines.map((e) => e.type), ["assistant", "user", "assistant", "result"]);
+    assert.equal(lines[1].message.content[0].text, "cards");
+    assert.equal(lines[1].harness, "page-answer");
+    // Without a page, the question turn is the first answer.
+    const plain = await runConversation({ runner: async () => ({ ok: true, answer: "Who is it for?", tokens: usage(1) }), prompt: "p", turns: ["x"], newId: () => "id" });
+    assert.equal(plain.questionTurn, "Who is it for?");
   } finally {
     page.server.close();
     await removeTree(work);
