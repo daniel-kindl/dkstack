@@ -92,7 +92,7 @@ A design grade has `"type": "design"`. Each part is optional. A run passes when 
 | `noCreate` | No file in the work folder matches one of these globs. |
 | `checks` | Each command exits with 0. The fields are the same as in the checks grade of EXPERIMENTS.md. |
 | `answer` | Each field of the JSON answer matches its pattern, without case. Backticks and `*` marks around a value are removed first. The fields are the same as in EXPERIMENTS.md. A field with `"turn": "any"` passes when the JSON block of any agent turn matches. Use it for a fact that the agent states once, before the user decides. |
-| `artifacts` | The answer lists at least `min` artifacts. Each exists, is outside the work folder and has a type of `types`. The default types are `html`, `svg`, `md`, `mmd`, `mermaid` and `png`. HTML and SVG open from the local file. Mermaid parses. |
+| `artifacts` | The answer lists at least `min` artifacts with a type of `types`. Each listed artifact exists, is outside the work folder and has an artifact type: `html`, `svg`, `md`, `mmd`, `mermaid` or `png`. These are also the default `types`. HTML and SVG open from the local file. Mermaid parses. |
 | `offline` | A browser load of each HTML or SVG artifact tries no request to a host that is not local. With no HTML or SVG artifact, the part passes. |
 | `git` | No artifact file is in the repository, also untracked. The ignore files and `.git/config` are the same as after setup. |
 | `defects` | The findings match the seeded defects of `hidden/defects.json`. See below. |

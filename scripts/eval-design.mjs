@@ -112,10 +112,13 @@ async function checkArtifacts(work, list, spec) {
       continue;
     }
     const path = await realpath(file);
-    if (inside(real, path) || !types.includes(typeOf(file))) all = false;
+    // The case types name the artifacts that min counts, for example the
+    // mockups. A run can also list a screenshot or a brief: any artifact type is allowed.
+    if (inside(real, path) || !TYPES.includes(typeOf(file))) all = false;
     else ok.push(file);
   }
-  return { pass: all && list.length >= (spec.min ?? 1), files: ok, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
+  const counted = ok.filter((f) => types.includes(typeOf(f))).length;
+  return { pass: all && counted >= (spec.min ?? 1), files: ok, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
 }
 
 // Each check writes its picture to its own EVAL_MERMAID_OUT file, so two jobs

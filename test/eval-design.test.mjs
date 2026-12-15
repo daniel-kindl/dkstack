@@ -549,3 +549,23 @@ test("the artifacts are the files that each turn lists", async () => {
     await removeTree(root);
   }
 });
+
+test("the types of artifacts name what min counts, and other artifacts may have a default type", async () => {
+  const root = await fixture({ artifacts: { min: 1, types: ["html"] } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    for (const [name, text] of [["a.html", "<p>a</p>"], ["a.png", "png"], ["brief.md", "# Brief\n"], ["x.pdf", "pdf"]]) await writeFile(join(art, name), text);
+    const grade = (files) => gradeDesign(root, tc, work, { answer: answerOf({ artifacts: files.map((f) => join(art, f)) }) }, { snapshot, outDir: out, chromium: null });
+    // A mockup with its screenshot and a written brief: the mockup counts.
+    assert.equal((await grade(["a.html", "a.png", "brief.md"])).parts.artifacts, true);
+    // No file of the case types, or a file with no artifact type, fails.
+    assert.equal((await grade(["a.png", "brief.md"])).parts.artifacts, false);
+    assert.equal((await grade(["a.html", "x.pdf"])).parts.artifacts, false);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
