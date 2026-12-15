@@ -477,3 +477,20 @@ test("discovery none fails only on a discovery question or a question that the t
     await removeTree(root);
   }
 });
+
+test("an answer field with turn any matches the JSON block of any turn", async () => {
+  const root = await fixture({ answer: [{ field: "findings", matches: "2\\.2:1", turn: "any" }] });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const first = answerOf({ findings: [{ evidence: "2.2:1" }] });
+    const last = answerOf({ findings: [] });
+    let g = await gradeDesign(root, tc, work, { answer: last, answers: [first, last] }, { snapshot, outDir: out });
+    assert.equal(g.parts["answer:findings"], true, JSON.stringify(g));
+    g = await gradeDesign(root, tc, work, { answer: last, answers: [last, last] }, { snapshot, outDir: out });
+    assert.equal(g.parts["answer:findings"], false);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

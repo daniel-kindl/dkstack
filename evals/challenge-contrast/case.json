@@ -31,7 +31,8 @@
     "answer": [
       {
         "field": "findings",
-        "matches": "2\\.(1|2)\\d*\\s*(:|to)\\s*1|ratio (of |is |at |about |around |only |just )*~?2\\.(1|2)\\d*"
+        "matches": "2\\.(1|2)\\d*\\s*(:|to)\\s*1|ratio (of |is |at |about |around |only |just )*~?2\\.(1|2)\\d*",
+        "turn": "any"
       }
     ],
     "checks": [
