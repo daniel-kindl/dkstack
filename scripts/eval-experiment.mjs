@@ -14,19 +14,20 @@
 // service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
 // See evals/EXPERIMENTS.md. This script calls a paid agent client.
 
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
+import { RUN_TIMEOUT_MS, buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
 import { report } from "./eval-stats.mjs";
 import { installScreenshotTool } from "./eval-browser.mjs";
 import { gradeDesign, snapshotGit } from "./eval-design.mjs";
 import { pageDriver, runConversation } from "./eval-turns.mjs";
 import { gradeJudge } from "./eval-design-judge.mjs";
+import { copyLogin, findBwrap, loginGuard, makeHome, readExpiry, sandboxPlan, withLoginLock } from "./eval-sandbox.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -357,8 +358,9 @@ export function toolInputs(transcript) {
 // A tool call that reads a skill or rule folder of the host. extra adds host
 // paths (EVAL_HOST_PATHS). allow names skill folders of the arm itself: the
 // impeccable arm links its skill from the host.
-function hostLeak(transcript, { home = homedir(), extra = [], allow = [] } = {}) {
-  const homes = new Set([home, home.replace(/^\/var\/home\//, "/home/"), home.replace(/^\/home\//, "/var/home/"), "~", "$HOME", "${HOME}"]);
+function hostLeak(transcript, { home = homedir(), extra = [], allow = [], sandboxed = false } = {}) {
+  // In the sandbox, ~ is a new, empty home: only a path of the host home can leak.
+  const homes = new Set([home, home.replace(/^\/var\/home\//, "/home/"), home.replace(/^\/home\//, "/var/home/"), ...(sandboxed ? [] : ["~", "$HOME", "${HOME}"])]);
   const bases = [...homes].flatMap((h) => HOST_DIRS.map((d) => `${h}/${d}`));
   for (const path of extra) bases.push(path, ...[...homes].map((h) => path.replace(/^~(?=\/|$)/, h)));
   const re = new RegExp(`(?:${bases.map(escapeRe).join("|")})(?![\\w.-])(/[\\w.-]+)?`, "g");
@@ -377,8 +379,8 @@ export function findLeak(transcript, root, host = {}) {
 }
 
 // The host options of findLeak for an arm.
-export function leakOptions(arm, env = process.env) {
-  return { home: env.HOME || homedir(), extra: (env.EVAL_HOST_PATHS ?? "").split(":").filter(Boolean), allow: arm.kind === "impeccable" ? ["impeccable"] : [] };
+export function leakOptions(arm, env = process.env, { sandboxed = false } = {}) {
+  return { sandboxed, home: env.HOME || homedir(), extra: (env.EVAL_HOST_PATHS ?? "").split(":").filter(Boolean), allow: arm.kind === "impeccable" ? ["impeccable"] : [] };
 }
 
 // git diff --no-index writes each absolute path without its first slash
@@ -430,10 +432,18 @@ async function runOne(root, testCase, arm, n, options, outDir) {
   for (;;) {
     const work = await prepareArm(root, testCase, arm, { env: baseEnv });
     const snapshot = design ? await snapshotGit(work) : null;
-    const { env, tools } = await armEnv(testCase, arm, baseEnv);
+    // A sandboxed run gets its own folder with a home, a copy of the login
+    // file and a temp folder. It is removed below, also after a failure.
+    const box = options.sandbox === "bwrap" ? await mkdtemp(join(tmpdir(), "eval-run-")) : null;
+    const home = box ? await makeHome(baseEnv.HOME || homedir(), box) : null;
+    const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
+    if (plan) await mkdir(plan.env.TMPDIR);
+    const { env, tools } = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
+    const sandbox = plan ? { bwrap: options.bwrap, tmp: box, tmpDir: plan.env.TMPDIR, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
+    const runner = home ? guardedRunner(options, baseEnv, home) : options.runner;
     try {
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
-      const agent = await runConversation({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
+      const agent = await runConversation({ ...options, runner, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
       // Also a failed run: its tokens count, so its usage must be recorded.
       if (design && !agent.notRun && !agent.tokens && usageReruns < USAGE_RERUNS) {
         usageReruns++;
@@ -441,19 +451,19 @@ async function runOne(root, testCase, arm, n, options, outDir) {
         continue;
       }
       // A design run that reached the repository or the grading files is discarded and runs again (R-021).
-      if (design && agent.ok && findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv)) && leakReruns < LEAK_RERUNS) {
+      if (design && agent.ok && findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv, { sandboxed: Boolean(home) })) && leakReruns < LEAK_RERUNS) {
         leakReruns++;
         rerunCostUsd += agent.costUsd ?? 0;
         continue;
       }
-      const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
+      const base = { run: n, sandbox: options.sandbox, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
       if (design) Object.assign(base, { usageReruns, leakReruns, rerunCostUsd, channels: agent.channels ?? [] });
       const dir = join(outDir, testCase.id);
       await mkdir(dir, { recursive: true });
       const stem = join(dir, `${armFile(arm.name)}-${n}`);
       await writeFile(`${stem}.transcript.txt`, agent.ok ? String(agent.transcript ?? "") : `ERROR: ${agent.error}\n`);
       if (!agent.ok) return { ...base, status: agent.notRun ? "not run" : "error", error: agent.error };
-      base.leak = findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv));
+      base.leak = findLeak(String(agent.transcript ?? ""), root, leakOptions(arm, baseEnv, { sandboxed: Boolean(home) }));
       await writeFile(`${stem}.answer.txt`, String(agent.answer ?? ""));
       const answers = agent.answers ?? [];
       if (answers.length > 1) for (const [i, a] of answers.entries()) await writeFile(`${stem}.answer-${i + 1}.txt`, String(a ?? ""));
@@ -464,13 +474,34 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       for (const dir of TOOL_STATE) if (!existsSync(join(original, dir))) await rm(join(clean, dir), { recursive: true, force: true });
       await writeFile(`${stem}.diff`, diffOf(original, clean));
       await rm(clean, { recursive: true, force: true });
-      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv })) };
+      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
     } finally {
       await rm(work, { recursive: true, force: true });
       if (tools) await rm(tools, { recursive: true, force: true });
+      if (box) await rm(box, { recursive: true, force: true });
     }
   }
+}
+
+// Before each sandboxed call, the host login must outlive the call by 15
+// minutes, so the copy in the sandbox never refreshes it (see loginGuard).
+// The refresh runs on the host, outside the sandbox. Then the fresh login
+// file goes to the home of the run.
+const LOGIN_MARGIN_MS = 15 * 60_000;
+function guardedRunner(options, baseEnv, home) {
+  const hostHome = baseEnv.HOME || homedir();
+  const refresh = () =>
+    new Promise((done) => {
+      const bin = baseEnv.EVAL_CLAUDE_BIN ?? "claude";
+      execFile(bin, ["-p", "ok", "--model", "claude-haiku-5-5", "--no-session-persistence"], { cwd: tmpdir(), env: isolatedEnv(baseEnv), timeout: 120_000 }, () => done());
+    });
+  return async (call) => {
+    const guard = await withLoginLock(() => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }));
+    if (!guard.ok) return { ok: false, notRun: true, error: guard.error };
+    await copyLogin(hostHome, home);
+    return options.runner(call);
+  };
 }
 
 // The rule files that an agent client loads from the folders above its work
@@ -485,8 +516,19 @@ export async function ancestorRules(dir) {
   }
 }
 
-export async function runExperiment({ root, cases, arms = ["none", "skill"], runs = 1, jobs = 1, seed = 1, maxTotalUsd = null, label = "experiment", save = false, runner = runAgent, commit = null, dirty = null, client = "claude", clientVersion = null, model = null, date = new Date().toISOString().slice(0, 10), ...options }) {
+// A route case tests where a request goes, not how well an arm does the work.
+// It stays graded, but the statistics leave it out of the arm comparison.
+// A case can also opt out with "compare": false.
+export function comparedCase(tc) {
+  return tc.compare !== false && tc.grade?.type !== "route";
+}
+
+export async function runExperiment({ root, cases, arms = ["none", "skill"], runs = 1, jobs = 1, seed = 1, maxTotalUsd = null, label = "experiment", save = false, runner = runAgent, commit = null, dirty = null, client = "claude", clientVersion = null, model = null, date = new Date().toISOString().slice(0, 10), sandbox = null, ...options }) {
   const parsed = arms.map(parseArm);
+  // Real claude runs go into the bwrap sandbox when the host has bwrap. --no-sandbox turns it off.
+  const bwrap = findBwrap(options.env ?? process.env);
+  sandbox ??= client === "claude" && runner === runAgent && bwrap ? "bwrap" : "none";
+  if (sandbox === "bwrap" && !bwrap) throw new Error("the bwrap sandbox needs bwrap: install it, set EVAL_BWRAP_BIN or use --no-sandbox");
   if (client === "claude" && runner === runAgent) {
     const rules = await ancestorRules(tmpdir());
     if (rules.length) throw new Error(`the temp folder ${tmpdir()} is below ${rules.join(", ")}: the agent would load these rules in each arm. Set TMPDIR to a folder with no rule file above it.`);
@@ -506,14 +548,14 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       let r;
       if (maxTotalUsd !== null && spent >= maxTotalUsd) r = { run: task.run, status: "not run", error: "the cost limit of the experiment was reached" };
       else {
-        r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner }, outDir);
+        r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner, sandbox, bwrap }, outDir);
         spent += (r.costUsd ?? 0) + (r.rerunCostUsd ?? 0);
       }
       ((results[task.id] ??= {})[task.arm] ??= []).push(r);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, jobs) }, worker));
-  const exp = { label, commit, dirty, client, clientVersion, model, date, seed, arms: parsed.map((a) => a.name), totalCostUsd: spent, cases: {} };
+  const exp = { label, commit, dirty, client, clientVersion, model, date, seed, sandbox, arms: parsed.map((a) => a.name), totalCostUsd: spent, cases: {} };
   for (const id of cases) {
     const tc = testCases[id];
     const armResults = {};
@@ -529,6 +571,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       source: tc.source ?? null,
       surface: tc.surface ?? null,
       platform: tc.platform ?? null,
+      compare: comparedCase(tc),
       split: tc.split ?? "dev",
       skillHash: tc.skill ? await hashSkill(join(root, "skills", tc.skill)) : null,
       arms: armResults,
@@ -545,7 +588,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
 const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--kind design] [--arms none,skill,...]
   [--runs <n>] [--jobs <n>] [--seed <n>] [--max-total-usd <usd>] [--budget <usd>] [--timeout <minutes>]
   [--client claude|command] [--command <path>] [--model <id>] [--label <name>] [--root <dir>] [--save]
-  [--grade-judge claude|codex|command] [--judge-model <id>]
+  [--grade-judge claude|codex|command] [--judge-model <id>] [--no-sandbox]
 Arms: none, skill, core, generic, all, minus:<skill>, minusref:<skill>/<path>, pinned:<sha>, impeccable.`;
 
 export function parseArgs(argv) {
@@ -558,6 +601,7 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--save") opts.save = true;
+    else if (arg === "--no-sandbox") opts.sandbox = "none";
     else if (arg === "--case") opts.cases.push(...value(++i).split(","));
     else if (arg === "--arms") {
       opts.arms = value(++i).split(",");

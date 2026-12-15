@@ -327,3 +327,22 @@ test("blind finds the files of an arm whose name has a colon and a slash", async
     await removeTree(dir);
   }
 });
+
+test("a case with compare: false stays in the case table but out of each arm comparison", () => {
+  const exp = experiment({
+    a: { category: "bugfix", arms: { none: arm(["fail"]), skill: arm(["pass"]) } },
+    r: { category: "routing", compare: false, arms: { none: arm(["pass"]), skill: arm(["fail"]) } },
+  });
+  assert.deepEqual(pairCases({ exp, arm: "none" }, { exp, arm: "skill" }).map((p) => p.id), ["a"]);
+  const text = report(exp, { iters: 100, seed: 1 });
+  assert.match(text, /\| r \| routing \| 1\/1/);
+  assert.match(text, /- none: 0\/1 runs pass/);
+  assert.match(text, /n = 1 case,/);
+  assert.match(text, /Left out of the arm comparison \(compare: false\): r\./);
+});
+
+test("a case with compare: false still counts in a gate of one arm across two experiments", () => {
+  const base = experiment({ r: { compare: false, arms: { skill: arm(["pass"]) } } });
+  const cand = experiment({ r: { compare: false, arms: { skill: arm(["fail"]) } } });
+  assert.deepEqual(pairCases({ exp: base, arm: "skill" }, { exp: cand, arm: "skill" }).map((p) => p.id), ["r"]);
+});

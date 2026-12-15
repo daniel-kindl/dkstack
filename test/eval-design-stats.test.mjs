@@ -258,3 +258,15 @@ test("the CLI passes --none to the verdict", async () => {
     await removeTree(dir);
   }
 });
+
+test("verdict leaves out a case with compare: false, in every criterion and in the coverage", () => {
+  const { exp, judgments } = build({ n: 20, cand: 4, rival: 4 });
+  // A route case that the candidate fails, with no judgment and a missing run: it must not count.
+  exp.cases.route = { split: "holdout", kind: "design", compare: false, rubric: ["fit"], arms: { all: { runs: [{ run: 1, status: "fail", tokens: tok(1e6) }] }, impeccable: { runs: [{ run: 1, status: "pass", tokens: tok(1) }] } } };
+  const v = verdict({ exp, judgments, iters: 200 });
+  const w = verdict({ ...build({ n: 20, cand: 4, rival: 4 }), iters: 200 });
+  assert.deepEqual(v.gaps, []);
+  assert.deepEqual([v.criteria.a.n, v.criteria.b.cases, v.criteria.d.candidate.runs], [w.criteria.a.n, w.criteria.b.cases, w.criteria.d.candidate.runs]);
+  assert.deepEqual(v.left, ["route"]);
+  assert.match(designReport(v), /Left out of the comparison \(compare: false\): route\./);
+});

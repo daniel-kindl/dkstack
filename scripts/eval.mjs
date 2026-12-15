@@ -12,6 +12,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { bwrapArgs, resolveBin } from "./eval-sandbox.mjs";
 
 // The verdict words of dk-review v2 and v3. true means the review recommends approval.
 export const VERDICTS = {
@@ -26,7 +27,7 @@ export const VERDICTS = {
 // The default test file names of node --test.
 const TEST_FILE = /(^|\/)(test\/.*\.[cm]?[jt]s|[^/]*[._-]test\.[cm]?[jt]s|test-[^/]*\.[cm]?[jt]s|test\.[cm]?[jt]s)$/;
 const TEST_TIMEOUT_MS = 60_000;
-const RUN_TIMEOUT_MS = 20 * 60_000;
+export const RUN_TIMEOUT_MS = 20 * 60_000;
 
 // Read the last ```json block of an answer. Return null if it is missing or not valid.
 export function parseAnswer(text) {
@@ -251,19 +252,26 @@ function execute(bin, args, { cwd, env, input, timeoutMs, onOutput }) {
 // Run the agent client in the workdir. The client gets no GitHub token and an
 // empty gh configuration, so it cannot act on a real repository with gh. It
 // also gets no variable that holds the repository path, such as INIT_CWD from npm.
-export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, system, session, onOutput, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
+export async function runAgent({ client, command, workdir, prompt, tools, model, budgetUsd, system, session, onOutput, sandbox = null, timeoutMs = RUN_TIMEOUT_MS, env = process.env }) {
   let bin;
   let args = [];
   if (client === "claude") {
     bin = env.EVAL_CLAUDE_BIN ?? "claude";
     args = claudeArgs({ tools, model, budgetUsd, system, session });
+    // In the sandbox the client runs from its real path, bound read-only (see eval-sandbox.mjs).
+    if (sandbox) {
+      const client = resolveBin(bin, env);
+      if (!client) return { ok: false, notRun: true, error: `the client ${bin} is not installed` };
+      args = [...bwrapArgs({ workdir, tmp: sandbox.tmp, tmpDir: sandbox.tmpDir, hide: sandbox.hide, readOnly: [client, ...sandbox.readOnly] }), client, ...args];
+      bin = sandbox.bwrap;
+    }
   } else if (client === "command") {
     if (!command) return { ok: false, notRun: true, error: "the command client needs --command" };
     bin = command;
   } else {
     return { ok: false, notRun: true, error: `unknown client "${client}"` };
   }
-  const ghConfig = await mkdtemp(join(tmpdir(), "dkstack-eval-gh-"));
+  const ghConfig = await mkdtemp(join(sandbox?.tmp ?? tmpdir(), "dkstack-eval-gh-"));
   const childEnv = isolatedEnv(env, { GH_CONFIG_DIR: ghConfig, PWD: workdir });
   try {
     const result = await execute(bin, args, { cwd: workdir, env: childEnv, input: prompt, timeoutMs, onOutput });

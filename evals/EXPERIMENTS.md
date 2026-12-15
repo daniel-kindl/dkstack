@@ -57,7 +57,7 @@ Changes to holdout cases:
 | `perf-1` | holdout | performance | `dk-optimize` | The same output, and the large input in less than 2 seconds. |
 | `build-1`, `gate-1`, `review-1` to `review-3` | dev | | | See [README.md](README.md). |
 
-The route and init cases test functions that exist only with the skills. A `none` arm cannot pass them, so they are not part of an experiment.
+The route and init cases test functions that exist only with the skills. A `none` arm cannot pass them, so they are not part of an experiment. A route case, and each case with `compare: false`, stays in the case table of the report, but not in a comparison of two arms. A gate of one arm across two experiments still counts it.
 
 ## The checks grade
 

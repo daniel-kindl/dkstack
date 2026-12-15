@@ -41,6 +41,7 @@
     "Write",
     "Bash"
   ],
+  "compare": false,
   "grade": {
     "type": "design",
     "answer": [
