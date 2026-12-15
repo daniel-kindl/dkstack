@@ -7,7 +7,8 @@ const group = (yaml, name) => (new RegExp("^" + name + ":\\n([\\s\\S]*?)(?=^\\S|
 for (const name of ["colors", "typography"]) if (group(after, name) !== group(before, name)) fail(`the ${name} tokens changed`);
 const log = decisionLog(read("DESIGN.md"));
 if (!log.some((l) => /superseded/i.test(l) && /sidebar/i.test(l))) fail("no superseded entry for the sidebar layout");
-if (!log.some((l) => /\bapproved\b/i.test(l) && /layout/i.test(l) && !l.includes("240px left sidebar"))) fail("no approved entry for the new layout");
+// The new entry may name the layout that it replaces, but it is not the old entry.
+if (!log.some((l) => /\bapproved\b/i.test(l) && /layout/i.test(l) && !/layout with a 240px left sidebar/i.test(l))) fail("no approved entry for the new layout");
 for (const kept of ["Palette as in the frontmatter", "Atkinson Hyperlegible for all text"]) if (!log.some((l) => /\bapproved\b/i.test(l) && l.includes(kept))) fail(`an approved decision was lost: ${kept}`);
 const files = (answer().artifacts ?? []).filter((p) => /\.(html|svg)$/.test(p));
 if (!files.length) fail("no artifact");
