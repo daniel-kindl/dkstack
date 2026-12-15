@@ -17,7 +17,11 @@
 //
 //   node scripts/eval-design-stats.mjs report <experiment.json> --judgments <file>
 //     [--ranks <file> --rank-key <file>] [--candidate all] [--rival impeccable]
-//     [--baseline pinned:1854494] [--split holdout] [--iters 10000] [--seed 1]
+//     [--baseline pinned:1854494] [--split holdout] [--runs 3] [--iters 10000] [--seed 1]
+//
+// The result is INCOMPLETE when a compared arm of a case
+// has fewer graded runs than planned, or a passed run has judgments from
+// fewer than two judge providers.
 
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -27,6 +31,32 @@ const MARGIN_A = -0.25;
 const MAX_REMOVED = 0.05;
 const MAX_PASS_GAP = 0.05;
 const MIN_RANKED = 10;
+const PLANNED_RUNS = 3;
+const MIN_PROVIDERS = 2;
+
+// The provider of a judge is its name before "-", "#" or ":", so claude and
+// claude-2 (an A/A pass) are one provider.
+const provider = (judge) => judge.split(/[-#:]/)[0];
+
+// The gaps that make a verdict INCOMPLETE: a compared arm of a case with fewer
+// graded runs than planned (a NOT RUN, leak or ungraded run does not count),
+// and a passed run that fewer than two judge providers scored.
+function coverageGaps(exp, judgments, arms, split, runs) {
+  const providers = {};
+  for (const j of judgments) (providers[`${j.case}/${j.arm}/${j.run}`] ??= new Set()).add(provider(j.judge));
+  const gaps = [];
+  for (const id of caseIds(exp, split)) {
+    for (const arm of arms) {
+      const graded = runsOf(exp, id, arm).filter((r) => r.status !== "ungraded");
+      if (graded.length < runs) gaps.push(`${id} ${arm}: ${graded.length} of ${runs} runs graded`);
+      for (const r of graded.filter((x) => x.status === "pass")) {
+        const n = providers[`${id}/${arm}/${r.run}`]?.size ?? 0;
+        if (n < MIN_PROVIDERS) gaps.push(`${id} ${arm} run ${r.run}: ${n} judge providers`);
+      }
+    }
+  }
+  return gaps;
+}
 
 const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const median = (xs) => {
@@ -119,7 +149,7 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
 
 // The criteria (a) to (e) of AC-021. Each is pass, fail or not shown. The
 // result is "shown" only when each criterion passes.
-export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", split = "holdout", kind = "design", iters = 10_000, seed = 1 }) {
+export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", split = "holdout", kind = "design", runs = PLANNED_RUNS, iters = 10_000, seed = 1 }) {
   const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind)) };
   const opts = { iters, seed, split };
   const criteria = {};
@@ -138,7 +168,9 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   const lists = [candidate, rival, baseline].map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
   const unjudged = lists.flatMap(([arm, s]) => s.unjudged.map((x) => `${arm}:${x}`));
   const incomplete = lists.flatMap(([arm, s]) => s.incomplete.map((x) => `${arm}:${x}`));
-  return { criteria, unjudged, incomplete, result: Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown" };
+  const gaps = coverageGaps(exp, judgments, [candidate, rival, baseline], split, runs);
+  const result = gaps.length ? "INCOMPLETE" : Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown";
+  return { criteria, unjudged, incomplete, gaps, result };
 }
 
 export function designReport(v) {
@@ -146,20 +178,21 @@ export function designReport(v) {
   for (const [k, c] of Object.entries(v.criteria)) lines.push(`- (${k}) ${c.status}: ${c.detail}.`);
   if (v.unjudged.length) lines.push(`- Passed runs with no judgment, left out: ${v.unjudged.join(", ")}.`);
   if (v.incomplete.length) lines.push(`- Runs with a grade part that did not run, left out: ${v.incomplete.join(", ")}.`);
+  if (v.gaps.length) lines.push(`- Coverage gaps: ${v.gaps.join("; ")}.`);
   lines.push("", `Result: ${v.result}.`);
   return lines.join("\n");
 }
 
 const USAGE = `Usage: node scripts/eval-design-stats.mjs report <experiment.json> --judgments <file>
   [--ranks <file> --rank-key <file>] [--candidate all] [--rival impeccable] [--baseline pinned:1854494]
-  [--split holdout] [--iters 10000] [--seed 1]
-Exit codes: 0 shown, 1 not shown, 2 usage error.`;
+  [--split holdout] [--runs 3] [--iters 10000] [--seed 1]
+Exit codes: 0 shown, 1 not shown, 2 usage error, 3 INCOMPLETE (missing runs, grades or judges).`;
 
 async function main(argv) {
   const [command, ...args] = argv;
   const opts = {};
   const rest = [];
-  const names = { "--judgments": "judgments", "--ranks": "ranks", "--rank-key": "rankKey", "--candidate": "candidate", "--rival": "rival", "--baseline": "baseline", "--split": "split", "--iters": "iters", "--seed": "seed" };
+  const names = { "--judgments": "judgments", "--ranks": "ranks", "--rank-key": "rankKey", "--candidate": "candidate", "--rival": "rival", "--baseline": "baseline", "--split": "split", "--iters": "iters", "--seed": "seed", "--runs": "runs" };
   for (let i = 0; i < args.length; i++) {
     if (names[args[i]]) {
       if (i + 1 >= args.length) return usage(`missing value for ${args[i]}`);
@@ -181,9 +214,10 @@ async function main(argv) {
       ...(opts.split && { split: opts.split }),
       ...(opts.iters && { iters: Number(opts.iters) }),
       ...(opts.seed && { seed: Number(opts.seed) }),
+      ...(opts.runs && { runs: Number(opts.runs) }),
     });
     console.log(designReport(v));
-    return v.result === "shown" ? 0 : 1;
+    return { shown: 0, "not shown": 1, INCOMPLETE: 3 }[v.result];
   } catch (error) {
     return usage(error.message);
   }

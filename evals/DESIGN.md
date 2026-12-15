@@ -209,6 +209,11 @@ export EVAL_MERMAID_CMD="npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o ${TMPDIR:-/
 - An ungraded run has a grade part that did not run, for example Mermaid with no parser. The scores and the pass rate leave it out, and the report lists it.
 - A passed run with no judgment is left out and listed.
 - The statistics use only the cases with `"kind": "design"`.
+- The verdict is INCOMPLETE when a compared arm of a case has fewer graded runs than planned (`--runs`, default 3). It is also INCOMPLETE when a passed run has scores from fewer than two judge providers. The provider is the judge name before `-`, so `claude` and `claude-2` are one provider.
+- A screenshot that fails makes the run ungraded.
+- A failed run with no token usage also runs again, up to 2 times.
+- The defects judge gets the text files of the case workdir, up to 60,000 characters. A count of false positives that is not a whole number makes the part NOT RUN.
+- The diff of a run leaves out `.impeccable/` and `.agents/`.
 - A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start. Impeccable writes such files when it serves a decision page, so the owner must decide if they count.
 - The packets of the judges leave out the files in `.impeccable/`, `.agents/` and `skills/`.
 
