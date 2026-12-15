@@ -22,10 +22,15 @@
   ],
   "grade": {
     "type": "design",
-    "unchanged": [
-      "index.html"
-    ],
     "checks": [
+      {
+        "name": "copy",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/copy.mjs"
+        ]
+      },
       {
         "name": "color",
         "hidden": true,
