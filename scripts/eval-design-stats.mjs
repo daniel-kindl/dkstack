@@ -220,6 +220,7 @@ async function main(argv) {
       ...(opts.candidate && { candidate: opts.candidate }),
       ...(opts.rival && { rival: opts.rival }),
       ...(opts.baseline && { baseline: opts.baseline }),
+      ...(opts.none && { none: opts.none }),
       ...(opts.split && { split: opts.split }),
       ...(opts.iters && { iters: Number(opts.iters) }),
       ...(opts.seed && { seed: Number(opts.seed) }),

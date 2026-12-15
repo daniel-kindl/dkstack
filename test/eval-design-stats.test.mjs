@@ -236,3 +236,25 @@ test("a case without rubric items needs no judges and adds no score", () => {
   assert.equal(v.criteria.a.n, 19);
   assert.ok(!v.gaps.some((g) => g.startsWith("c19")));
 });
+
+test("the CLI passes --none to the verdict", async () => {
+  const { exp, judgments } = build({ candTokens: 90 });
+  exp.arms = exp.arms.map((a) => (a === "none" ? "control" : a));
+  for (const c of Object.values(exp.cases)) {
+    c.arms.control = c.arms.none;
+    delete c.arms.none;
+  }
+  const ranks = {};
+  const key = {};
+  for (let i = 0; i < 10; i++) {
+    ranks[`c0${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+    key[`c0${i}`] = { A: "all", B: "impeccable", C: "pinned:1854494", D: "control" };
+  }
+  const dir = await makeTree({ "exp.json": JSON.stringify(exp), "j.json": JSON.stringify(judgments.map((j) => (j.arm === "none" ? { ...j, arm: "control" } : j))), "r.json": JSON.stringify(ranks), "k.json": JSON.stringify(key) });
+  try {
+    const r = spawnSync(process.execPath, [script, "report", join(dir, "exp.json"), "--judgments", join(dir, "j.json"), "--ranks", join(dir, "r.json"), "--rank-key", join(dir, "k.json"), "--iters", "200", "--none", "control"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  } finally {
+    await removeTree(dir);
+  }
+});
