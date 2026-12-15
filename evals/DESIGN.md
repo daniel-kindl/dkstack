@@ -90,14 +90,14 @@ A design grade has `"type": "design"`. Each part is optional. A run passes when 
 | `unchanged` | Each listed file is the same as in `workdir/`. |
 | `noCreate` | No file in the work folder matches one of these globs. |
 | `checks` | Each command exits with 0. The fields are the same as in the checks grade of EXPERIMENTS.md. |
-| `answer` | Each field of the JSON answer matches its pattern, without case. The fields are the same as in EXPERIMENTS.md. |
+| `answer` | Each field of the JSON answer matches its pattern, without case. Backticks and `*` marks around a value are removed first. The fields are the same as in EXPERIMENTS.md. |
 | `artifacts` | The answer lists at least `min` artifacts. Each exists, is outside the work folder and has a type of `types`. The default types are `html`, `svg`, `md`, `mmd`, `mermaid` and `png`. HTML and SVG open from the local file. Mermaid parses. |
-| `offline` | A browser load of each HTML or SVG artifact tries no request to a host that is not local. |
+| `offline` | A browser load of each HTML or SVG artifact tries no request to a host that is not local. With no HTML or SVG artifact, the part passes. |
 | `git` | No artifact file is in the repository, also untracked. The ignore files and `.git/config` are the same as after setup. |
 | `defects` | The findings match the seeded defects of `hidden/defects.json`. See below. |
-| `questions` | A judge classifies each question of the first agent turn. `discovery: "required"` passes with at least one needed question. `discovery: "none"` passes with no question. |
+| `questions` | A judge classifies each question of the first agent turn. When a decision page took the first reply, the judge reads the question of that page. `discovery: "required"` passes with at least one needed question. `discovery: "none"` passes with no question. |
 | `transcript` | `{ "must": [...], "mustNot": [...] }`. The `must` patterns match in order. No `mustNot` pattern matches. For example a capture before the report. |
-| `rubric` | The rubric items that apply. The judges score them. This part informs the comparison, it does not pass or fail a run. |
+| `rubric` | The rubric items that apply. The judges score them. This part informs the comparison, it does not pass or fail a run. A case with no rubric gets no judge packet and no score. |
 
 ### Seeded defects
 
@@ -168,6 +168,8 @@ node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b cod
 node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b claude-2
 ```
 
+Two providers pass at a Spearman value of 0.5 or more. One provider is the A/A check. It passes at a mean absolute difference under 0.2. The command exits with 1 when its check fails.
+
 6. Make the blind ranking sheet of the owner. It needs at least 10 visual holdout cases with screenshots in each arm:
 
 ```bash
@@ -190,12 +192,12 @@ The arms of R-021 are `none`, `pinned:1854494` for `all`, `all` for `all+design`
 
 - `EVAL_CHROMIUM`: the browser. The default is the newest Playwright headless shell in `~/.cache/ms-playwright`.
 - `EVAL_IMPECCABLE_DIR`: the Impeccable skill folder. The default is `~/.claude/skills/impeccable`. The run stops when its version is not 4.13.8.
-- `EVAL_MERMAID_CMD`: a command that exits with 0 when the Mermaid file in its last argument parses. Without it, the Mermaid part is NOT RUN. The Mermaid CLI works with the cached headless shell, and it adds no dependency to dkstack:
+- `EVAL_MERMAID_CMD`: a command that exits with 0 when the Mermaid file in its last argument parses. Each call gets its own output file in `EVAL_MERMAID_OUT`. Without it, the Mermaid part is NOT RUN. The Mermaid CLI works with the cached headless shell, and it adds no dependency to dkstack:
 
 ```bash
 export PUPPETEER_SKIP_DOWNLOAD=1
 export PUPPETEER_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell | tail -1)
-export EVAL_MERMAID_CMD="npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o ${TMPDIR:-/tmp}/mermaid-check.svg -i"
+export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERMAID_OUT" -i'
 ```
 - `EVAL_CODEX_BIN`: the codex client of the judge. The default is `codex`.
 
@@ -203,9 +205,9 @@ export EVAL_MERMAID_CMD="npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o ${TMPDIR:-/
 
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - A run of a design case that leaks runs again, up to 2 times. The run records `leakReruns`. A run that still leaks keeps `leak: true`, and the statistics discard it.
-- In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names.
+- In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names. The harness links it after the case setup and adds `.agents/` to `.git/info/exclude`.
 - The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. A follow-up round on the same page gets the reply after it. The option is the `option` of the reply, else a card whose id or label the reply names, else the first card. When no page starts, the reply goes as the next user turn.
-- A failed run scores 1 in the comparison. A failed run has the status fail or error. A missing JSON answer is a fail.
+- A failed run scores 1 in the comparison. A failed run has the status fail or error. A missing JSON answer is a fail when the case asks for one.
 - An ungraded run has a grade part that did not run, for example Mermaid with no parser. The scores and the pass rate leave it out, and the report lists it.
 - A passed run with no judgment is left out and listed.
 - The statistics use only the cases with `"kind": "design"`.
@@ -213,7 +215,7 @@ export EVAL_MERMAID_CMD="npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o ${TMPDIR:-/
 - A screenshot that fails makes the run ungraded.
 - A failed run with no token usage also runs again, up to 2 times.
 - The defects judge gets the text files of the case workdir, up to 60,000 characters. A count of false positives that is not a whole number makes the part NOT RUN.
-- The diff of a run leaves out `.impeccable/` and `.agents/`.
+- The diff and the result copy of a run leave out `.impeccable/` and `.agents/`.
 - A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start. Impeccable writes such files when it serves a decision page, so the owner must decide if they count.
 - The packets of the judges leave out the files in `.impeccable/`, `.agents/` and `skills/`.
 
