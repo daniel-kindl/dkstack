@@ -35,7 +35,10 @@ export async function runConversation({ runner, turns = [], prompt, driver = nul
     // The length of the output so far, so a page answer marks its place in the transcript.
     let seen = 0;
     const marks = [];
-    driver?.start(pending, channels, (answer) => marks.push({ ...answer, offset: seen }));
+    const onAnswer = ({ offset, ...answer }) => marks.push({ ...answer, offset: offset ?? seen });
+    // The driver reads the offset before it posts, so output after the answer stays after the mark.
+    onAnswer.offset = () => seen;
+    driver?.start(pending, channels, onAnswer);
     let r;
     try {
       r = await runner({ ...options, prompt: input, session: session ? { id: session, resume: calls.length > 0 } : undefined, onOutput: (chunk) => (seen += chunk.length) });
@@ -119,13 +122,14 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
     const names = (word) => word && new RegExp(`\\b${escape(word)}\\b`, "i").test(text);
     const optionId = reply.option ?? ids.find((id) => names(id)) ?? ids.find((id) => names(labels.get(id))) ?? ids[0];
     if (!optionId) return false;
+    const offset = onAnswer?.offset?.();
     const r = await fetch(`${url.replace(/\/?$/, "/")}answer?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ optionId, steer: text }) });
     if (!r.ok) return false;
     answered.add(round);
     pending.shift();
     channels.push("page");
     log.push({ key, round, optionId });
-    onAnswer?.({ text, question: pageText(page) });
+    onAnswer?.({ text, question: pageText(page), offset });
     return true;
   }
   async function poll(pending, channels, onAnswer) {

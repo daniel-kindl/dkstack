@@ -82,7 +82,7 @@ test("the claude client starts a named session, then resumes it, and keeps the s
 
 // A local server in the shape of the Impeccable decision page: GET gives the
 // cards, POST /answer takes the choice.
-async function fakePage(ids, labels = {}) {
+async function fakePage(ids, labels = {}, onPost = null) {
   const posts = [];
   const server = createServer((req, res) => {
     let body = "";
@@ -90,6 +90,8 @@ async function fakePage(ids, labels = {}) {
     req.on("end", () => {
       if (req.method === "POST" && req.url.startsWith("/answer?key=")) {
         posts.push({ url: req.url, body: JSON.parse(body) });
+        // The agent can write output before the driver reads the response.
+        onPost?.();
         res.end('{"ok":true}');
       } else res.end(ids.map((id) => `<div class="card" data-id="${id}"><h2>${labels[id] ?? ""}</h2><button data-id="${id}">Build</button></div>`).join("") + '<button id="canon" data-id="canon">');
     });
@@ -234,7 +236,9 @@ test("the page driver picks the first card when the reply names none, and does n
 
 test("a page answer keeps the page question and starts a new turn in the transcript", async () => {
   const work = await makeTree({});
-  const page = await fakePage(["a", "b"], { a: "Dense table", b: "Cards" });
+  const after = '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","input":{}}]}}\n{"type":"result"}\n';
+  let emit = null;
+  const page = await fakePage(["a", "b"], { a: "Dense table", b: "Cards" }, () => emit?.(after));
   try {
     const q = join(work, ".impeccable/questions");
     await mkdir(q, { recursive: true });
@@ -242,10 +246,9 @@ test("a page answer keeps the page question and starts a new turn in the transcr
     const runner = async ({ onOutput }) => {
       const out = ['{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{}}]}}\n'];
       onOutput(out[0]);
+      emit = onOutput;
       await writeFile(join(q, "k.state.json"), JSON.stringify({ url: page.url }));
       while (!page.posts.length) await new Promise((done) => setTimeout(done, 5));
-      const after = '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","input":{}}]}}\n{"type":"result"}\n';
-      onOutput(after);
       return { ok: true, answer: "built", tokens: usage(1), transcript: out[0] + after };
     };
     const r = await runConversation({ runner, prompt: "p", turns: ["cards"], driver, newId: () => "id" });
