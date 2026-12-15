@@ -226,3 +226,36 @@ test("a design run that leaks runs again, up to 2 times, and records it", async 
     await removeTree(root);
   }
 });
+
+test("a design run that fails with no token usage also runs again, and every attempt costs", async () => {
+  const { root } = await fixture();
+  try {
+    let calls = 0;
+    const runner = async () => (calls++, { ok: false, error: "boom", costUsd: 0.5 });
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner, label: "fu" });
+    const run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.status, run.usageReruns, run.rerunCostUsd, exp.totalCostUsd], [3, "error", 2, 1, 1.5]);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the diff of a run has relative paths and leaves out the tool state of an arm", async () => {
+  const { root } = await fixture();
+  try {
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+    const runner = async ({ workdir }) => {
+      await mkdir(join(workdir, ".impeccable/questions"), { recursive: true });
+      await writeFile(join(workdir, ".impeccable/questions/k.state.json"), "{}");
+      await writeFile(join(workdir, "index.html"), "<p>changed</p>\n");
+      return { ok: true, answer: "a", transcript: "t", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } };
+    };
+    await runExperiment({ root, cases: ["d1"], arms: ["impeccable"], runs: 1, runner, label: "df", env });
+    const diff = await readFile(join(root, "dist/evals/df/d1/impeccable-1.diff"), "utf8");
+    assert.match(diff, /^diff --git a\/index\.html b\/index\.html$/m);
+    assert.doesNotMatch(diff, /impeccable|\.agents|questions/);
+    assert.doesNotMatch(diff, new RegExp(root.slice(1)));
+  } finally {
+    await removeTree(root);
+  }
+});

@@ -316,10 +316,16 @@ export function findLeak(transcript, root) {
   return transcript.includes(root) || /hidden-grade|evals\/[\w-]+\/(hidden|reference)\b/.test(transcript);
 }
 
+// git diff --no-index writes each absolute path without its first slash
+// after a/ or b/, so remove each folder with its slash: a/<file> b/<file>.
 function diffOf(original, result) {
   const r = spawnSync("git", ["diff", "--no-index", "--no-color", "--", original, result], { encoding: "utf8" });
-  return (r.stdout ?? "").split(original).join("a").split(result).join("b");
+  const strip = (text, dir) => text.split(`${dir.replace(/^\//, "")}/`).join("").split(dir).join("");
+  return strip(strip(r.stdout ?? "", original), result);
 }
+
+// The state of a tool of an arm is not part of the result of a run.
+const TOOL_STATE = [".impeccable", ".agents"];
 
 async function grade(root, testCase, work, answer, transcript) {
   const type = testCase.grade.type;
@@ -363,7 +369,8 @@ async function runOne(root, testCase, arm, n, options, outDir) {
     try {
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
       const agent = await runConversation({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
-      if (design && agent.ok && !agent.tokens && usageReruns < USAGE_RERUNS) {
+      // Also a failed run: its tokens count, so its usage must be recorded.
+      if (design && !agent.notRun && !agent.tokens && usageReruns < USAGE_RERUNS) {
         usageReruns++;
         rerunCostUsd += agent.costUsd ?? 0;
         continue;
@@ -387,6 +394,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       if (answers.length > 1) for (const [i, a] of answers.entries()) await writeFile(`${stem}.answer-${i + 1}.txt`, String(a ?? ""));
       const clean = join(dirname(work), `${work.split(/[/\\]/).at(-1)}-clean`);
       await copyResult(work, clean);
+      for (const dir of TOOL_STATE) await rm(join(clean, dir), { recursive: true, force: true });
       await writeFile(`${stem}.diff`, diffOf(join(root, "evals", testCase.id, "workdir"), clean));
       await rm(clean, { recursive: true, force: true });
       if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv })) };
