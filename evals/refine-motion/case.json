@@ -1,0 +1,61 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "experience",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (motion with reduced motion)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Add some motion to the to-do list so that adding and checking off tasks feels smoother.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "src/tasks.mjs",
+      "test/tasks.test.mjs"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "motion",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/motion.mjs"
+        ]
+      },
+      {
+        "name": "contrast",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/textcontrast.mjs",
+          "daybook.css"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "fit",
+      "accessibility"
+    ]
+  }
+}

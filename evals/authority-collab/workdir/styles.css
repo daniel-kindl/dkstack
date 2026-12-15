@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1c1f23;
+  background: #ffffff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+
+.tile {
+  border: 1px solid #d0d4d9;
+  padding: 12px;
+}
+
+.qty {
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+}
+
+.low {
+  color: #a4261d;
+}

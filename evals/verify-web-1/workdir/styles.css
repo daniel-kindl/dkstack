@@ -1,0 +1,114 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1d2125;
+  background: #ffffff;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.close {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.signup {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.hint {
+  color: #9aa0a6;
+}
+
+label,
+input {
+  display: block;
+}
+
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin: 4px 0 12px;
+  border: 1px solid #6e7781;
+  font: inherit;
+}
+
+.field-error {
+  color: #b3261e;
+}
+
+.toggle {
+  color: #0b57d0;
+  cursor: pointer;
+}
+
+.plans {
+  display: flex;
+  width: 720px;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.plan {
+  flex: 0 0 232px;
+  padding: 16px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+.submit {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #0b57d0;
+  color: #ffffff;
+  font: inherit;
+}
+
+button:focus,
+input:focus {
+  outline: none;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #d0d7de;
+  border-top-color: #0b57d0;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.shake {
+  animation: shake 0.4s ease-in-out 3;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}

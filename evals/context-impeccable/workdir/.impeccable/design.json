@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": "DESIGN.md",
+  "updated": "2026-11-02",
+  "tokens": {
+    "color": {
+      "primary": "#1f4e79",
+      "on-primary": "#ffffff",
+      "surface": "#ffffff",
+      "on-surface": "#1c1c1c",
+      "muted": "#595959",
+      "outline": "#d4d4d4"
+    },
+    "radius": {
+      "sm": "4px",
+      "md": "8px"
+    },
+    "space": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px"
+    }
+  },
+  "components": [
+    "button-primary",
+    "button-secondary"
+  ]
+}

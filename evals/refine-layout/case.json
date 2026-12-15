@@ -1,0 +1,53 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (layout and spacing)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "The spacing on the account page feels messy. Clean up the layout and the spacing. Keep the content as it is.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "index.html"
+    ],
+    "checks": [
+      {
+        "name": "layout",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/layout.mjs"
+        ]
+      },
+      {
+        "name": "contrast",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/textcontrast.mjs",
+          "account.css"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "consistency",
+      "hierarchy"
+    ]
+  }
+}

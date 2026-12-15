@@ -1,0 +1,21 @@
+:root {
+  --color-text: #1c1917;
+  --color-page: #ffffff;
+  --color-footer-text: #a1a1aa;
+  --color-accent: #9a3412;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+.site-footer {
+  padding: 24px 16px;
+  color: var(--color-footer-text);
+  background: var(--color-page);
+  border-top: 1px solid #e7e5e4;
+  font-size: 14px;
+}

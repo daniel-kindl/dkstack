@@ -1,0 +1,70 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "discovery",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": true,
+  "source": "R-020: a full discovery run of the impeccable arm before the holdout run",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "I run a small tutoring business: four tutors, maths and physics for high school students. I want a website where parents can find a tutor and book a first lesson. Help me design it.",
+  "turns": [
+    "Parents book and pay, mostly on their phones in the evening. The students are 14 to 18. Parents care about trust: who the tutor is, results and price. Our flyers use a deep green logo on a cream background. It should feel warm and competent, not like a big tutoring chain. A lesson costs 45 euros an hour and the first lesson is free.",
+    "Yes, that's right. Show me two different directions for the home page.",
+    "The second one. Write down what we decided so we can build it next week."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "**/*.html",
+      "**/*.css",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mjs",
+      "src/**",
+      "app/**"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "checks": [
+      {
+        "name": "recorded",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/record.mjs"
+        ]
+      }
+    ],
+    "questions": {
+      "discovery": "required"
+    },
+    "rubric": [
+      "alternatives",
+      "fit",
+      "distinct",
+      "hierarchy"
+    ]
+  }
+}

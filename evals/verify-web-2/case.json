@@ -1,0 +1,42 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "verify",
+  "surface": "read",
+  "platform": "web",
+  "visual": false,
+  "source": "AC-015, R-015",
+  "skills": [
+    "dk-critique"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Check this page for accessibility and responsive problems before we ship it. Don't change anything yet.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"findings\": [{\"element\": \"<the element or interaction>\", \"type\": \"<the kind of problem>\", \"severity\": \"<P0, P1, P2 or P3>\", \"evidence\": \"<what shows the problem>\", \"impact\": \"<the effect on the user>\", \"fix\": \"<the change>\", \"observed\": \"<render or source>\"}], \"limits\": [\"<each check that you could not do, and why>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "index.html",
+      "article.css"
+    ],
+    "defects": true,
+    "checks": [
+      {
+        "name": "findings",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/findings.mjs",
+          "fields",
+          "source",
+          "min=6"
+        ]
+      }
+    ]
+  }
+}

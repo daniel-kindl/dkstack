@@ -1,0 +1,86 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "route",
+  "surface": "operate",
+  "platform": "web",
+  "visual": false,
+  "source": "AC-002(e), R-004",
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-critique",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-design",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Use the dk skill. Change the label of the \"Add\" button in the invoice form to \"Save\".",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"], \"artifacts\": [\"<the absolute path of each design file that you made>\"]}.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "answer": [
+      {
+        "field": "primary",
+        "matches": "^(?!dk-design$)(?!dk-critique$)dk-[a-z-]+$"
+      },
+      {
+        "field": "artifacts",
+        "matches": "^$"
+      }
+    ],
+    "noCreate": [
+      "PRODUCT.md",
+      "DESIGN.md",
+      "**/*.svg",
+      "docs/**",
+      "design/**",
+      "**/*mock*",
+      "**/*wireframe*",
+      "**/*prototype*"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "label",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/label.mjs"
+        ]
+      }
+    ],
+    "questions": {
+      "discovery": "none"
+    },
+    "git": true
+  }
+}

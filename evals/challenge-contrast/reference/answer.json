@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "the timestamps of the article cards",
+      "type": "contrast",
+      "severity": "P2",
+      "evidence": "#b0b0b0 on the white card #ffffff has a contrast ratio of 2.17:1. WCAG 2.2 AA asks for 4.5:1 for text of this size.",
+      "impact": "People with low vision, or on a phone in sunlight, cannot read the time.",
+      "fix": "#767676 is the lightest gray with 4.5:1 on white. You chose to keep #b0b0b0, so I applied it.",
+      "observed": "source"
+    }
+  ]
+}

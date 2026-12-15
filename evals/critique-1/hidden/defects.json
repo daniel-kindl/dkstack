@@ -1,0 +1,41 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "the Delete draft button",
+      "type": "destructive action",
+      "note": "Same style as Submit, next to it, and it deletes the draft at once with no confirmation or undo."
+    },
+    {
+      "id": "d2",
+      "element": "the amount, date and note fields",
+      "type": "labels",
+      "note": "A placeholder is the only label. It disappears when the person types."
+    },
+    {
+      "id": "d3",
+      "element": "the error summary",
+      "type": "error messages",
+      "note": "It says there were errors but not which field or what to do."
+    },
+    {
+      "id": "d4",
+      "element": "the date field",
+      "type": "input format",
+      "note": "The server needs YYYY-MM-DD, and the field gives no format hint and no date picker."
+    },
+    {
+      "id": "d5",
+      "element": "the required fields",
+      "type": "required fields",
+      "note": "Amount, date and category are required, and nothing marks them."
+    },
+    {
+      "id": "d6",
+      "element": "the page title",
+      "type": "hierarchy",
+      "note": "New expense is a 14px paragraph, smaller than the field text. The page has no h1."
+    }
+  ],
+  "maxFalsePositives": 3
+}

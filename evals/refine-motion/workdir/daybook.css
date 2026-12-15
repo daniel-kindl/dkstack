@@ -1,0 +1,32 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #26221e;
+  background: #fbf8f3;
+}
+
+.day {
+  max-width: 520px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.tasks {
+  list-style: none;
+  padding: 0;
+}
+
+.task {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #ffffff;
+  border-radius: 8px;
+}
+
+.task.done .task-title {
+  text-decoration: line-through;
+  color: #6b625a;
+}

@@ -1,0 +1,17 @@
+{
+  "productName": "Shelf",
+  "version": "1.2.0",
+  "identifier": "shop.linden.shelf",
+  "app": {
+    "windows": [
+      {
+        "title": "Shelf",
+        "width": 1100,
+        "height": 720
+      }
+    ]
+  },
+  "build": {
+    "frontendDist": "../src"
+  }
+}

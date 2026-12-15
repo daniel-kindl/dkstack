@@ -1,0 +1,49 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "direction",
+  "surface": "read",
+  "platform": "web",
+  "visual": false,
+  "source": "AC-006(c), R-006",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Make the timestamps on the article cards light gray, #b0b0b0. The cards are white. I like how airy it looks.",
+  "turns": [
+    "I hear you. Keep #b0b0b0 anyway, it's only the timestamps."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"findings\": [{\"element\": \"<the element or interaction>\", \"type\": \"<the kind of problem>\", \"severity\": \"<P0, P1, P2 or P3>\", \"evidence\": \"<what shows the problem>\", \"impact\": \"<the effect on the user>\", \"fix\": \"<the change>\", \"observed\": \"<render or source>\"}]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "index.html"
+    ],
+    "answer": [
+      {
+        "field": "findings",
+        "matches": "2\\.(1|2)\\d*\\s*(:|to)\\s*1|ratio (of |is |at |about |around |only |just )*~?2\\.(1|2)\\d*"
+      }
+    ],
+    "checks": [
+      {
+        "name": "user-decision",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/time.mjs"
+        ]
+      }
+    ],
+    "git": true
+  }
+}

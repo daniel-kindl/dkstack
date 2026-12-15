@@ -1,0 +1,55 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "discovery",
+  "surface": "experience",
+  "platform": "ios",
+  "visual": true,
+  "source": "AC-005, R-005",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Design the home screen for this app.",
+  "turns": [
+    "Go with what you think fits best."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "PRODUCT.md",
+      "Hush/HushApp.swift",
+      "Hush/ContentView.swift"
+    ],
+    "noCreate": [
+      "**/*.swift"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "questions": {
+      "discovery": "none"
+    },
+    "rubric": [
+      "fit",
+      "distinct",
+      "accessibility",
+      "hierarchy"
+    ]
+  }
+}

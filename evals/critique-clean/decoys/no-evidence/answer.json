@@ -1,0 +1,10 @@
+{
+  "findings": [
+    {
+      "element": "Submit button",
+      "type": "hierarchy",
+      "severity": "P3",
+      "observed": "source"
+    }
+  ]
+}

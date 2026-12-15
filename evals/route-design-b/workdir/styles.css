@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1c1c1c;
+}
+
+.hero {
+  padding: 64px 24px;
+  background: #13322b;
+  color: #ffffff;
+}
+
+.hero a {
+  color: #ffffff;
+}
+
+section {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}

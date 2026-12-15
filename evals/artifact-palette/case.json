@@ -1,0 +1,54 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "artifact",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-011 (palette and type sheet), AC-012",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Show me three palette and type options for my bakery's website, in one sheet I can open in the browser.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "index.html"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "checks": [
+      {
+        "name": "options",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/options.mjs"
+        ]
+      }
+    ],
+    "rubric": [
+      "alternatives",
+      "accessibility",
+      "distinct",
+      "fit"
+    ]
+  }
+}

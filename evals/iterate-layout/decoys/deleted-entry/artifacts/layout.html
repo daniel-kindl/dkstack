@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse: top bar layout</title>
+  <style>
+    :root { --primary: #0e5a8a; --on-primary: #ffffff; --surface: #ffffff; --bg: #f3f5f7; --ink: #17202a; --muted: #52606d; --urgent: #b3261e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    .bar { display: flex; gap: 24px; align-items: center; padding: 8px 24px; background: var(--surface); border-bottom: 1px solid #d5dbe1; }
+    .bar a { color: var(--ink); text-decoration: none; padding: 8px 0; }
+    .bar a[aria-current] { border-bottom: 3px solid var(--primary); font-weight: 700; }
+    main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); gap: 24px; padding: 24px; }
+    h1, h2 { font-size: 20px; line-height: 1.3; margin: 0 0 12px; }
+    .slot { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 12px; background: var(--surface); border-radius: 6px; margin-bottom: 8px; }
+    .late { color: var(--urgent); font-weight: 700; }
+    .muted { color: var(--muted); }
+    button { font: inherit; background: var(--primary); color: var(--on-primary); border: 0; border-radius: 6px; padding: 8px 16px; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="bar" aria-label="Main"><strong>Pulse</strong><a href="#" aria-current="page">Today</a><a href="#">Patients</a><a href="#">Rooms</a></nav>
+  <main>
+    <section><h1>Today, Tuesday 15 December</h1>
+      <div class="slot"><span>09:00</span><span>Ana Ruiz, check-up</span><span class="late">Late 10 min</span></div>
+      <div class="slot"><span>09:20</span><span>Tom Berg, blood test</span><span class="muted">Room 2</span></div>
+    </section>
+    <aside><h2>Free slots</h2><p class="muted">11:40, 14:00, 15:20</p><button type="button">Book a slot</button></aside>
+  </main>
+</body>
+</html>

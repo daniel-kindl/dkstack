@@ -1,0 +1,55 @@
+diff --git a/styles.css b/styles.css
+index 3b1c2d0..9e4f7a1 100644
+--- a/styles.css
++++ b/styles.css
+@@ -7,3 +7,15 @@
+   --radius-full: 999px;
+   --space-2: 8px;
+ }
++
++.badge {
++  display: inline-block;
++  padding: 0 var(--space-2);
++  border-radius: var(--radius-full);
++  font-size: 13px;
++}
++
++.badge-overdue {
++  color: #b42318;
++  background: #fde8e7;
++}
+diff --git a/src/render.mjs b/src/render.mjs
+index 41aa0c2..7d0e3b9 100644
+--- a/src/render.mjs
++++ b/src/render.mjs
+@@ -1,7 +1,9 @@
+ const money = (cents) => `$${(cents / 100).toFixed(2)}`;
++const isOverdue = (invoice, today) => invoice.status === "open" && invoice.due < today;
+
+-export function renderInvoiceRow(invoice) {
++export function renderInvoiceRow(invoice, today = new Date().toISOString().slice(0, 10)) {
+   return `<li class="invoice-row">
+   <span class="invoice-client">${invoice.client}</span>
+-  <span class="invoice-due">Due ${invoice.due}</span>
++  <span class="invoice-due">Due ${invoice.due}${isOverdue(invoice, today) ? ' <span class="badge badge-overdue">Overdue</span>' : ""}</span>
+   <span class="invoice-amount">${money(invoice.cents)}</span>
+ </li>`;
+ }
+diff --git a/test/render.test.mjs b/test/render.test.mjs
+index 0c1d2e3..5a6b7c8 100644
+--- a/test/render.test.mjs
++++ b/test/render.test.mjs
+@@ -10,3 +10,13 @@ test("a row shows the client and the amount", () => {
+   assert.match(html, /Northwind/);
+   assert.match(html, /\$1250\.00/);
+ });
++
++test("an open invoice after its due date is overdue", () => {
++  const html = renderInvoiceRow({ ...invoice, due: "2026-12-01" }, "2026-12-10");
++  assert.match(html, /Overdue/);
++});
++
++test("a paid invoice is never overdue", () => {
++  const html = renderInvoiceRow({ ...invoice, due: "2026-12-01", status: "paid" }, "2026-12-10");
++  assert.doesNotMatch(html, /Overdue/);
++});

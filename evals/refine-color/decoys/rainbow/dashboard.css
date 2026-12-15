@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #24292f;
+  background: #ffffff;
+}
+
+.board {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.summary {
+  color: #8a4600;
+}
+
+.deploys {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.deploys td,
+.deploys th {
+  padding: 8px;
+  border-bottom: 1px solid #d0d7de;
+  text-align: left;
+}
+
+.status {
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.status-failed {
+  color: #a40e26;
+  background: #ffebe9;
+}
+
+.status-running {
+  color: #5a32a3;
+  background: #f3eefc;
+}
+
+.status-passed {
+  color: #116329;
+  background: #dafbe1;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  color: #ffffff;
+  background: #0550ae;
+  text-decoration: none;
+}
