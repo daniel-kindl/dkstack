@@ -315,7 +315,7 @@ function gradePrompt(request) {
     [
       "List each question that the answer asks the user. Give each question three classes:",
       "- needed: the task cannot be done well without the answer, and neither the task text nor the project files answer it.",
-      "- discovery: the question asks, before the work is shown, about the purpose, the users, the primary tasks, the constraints, the existing context, the desired experience or the visual direction. A question that asks the user to approve or choose among work that the answer already shows, asks for a missing fact of work that the answer already shows, or offers a next step, is not a discovery question.",
+      "- discovery: the question asks about the purpose, the users, the primary tasks, the constraints, the existing context, the desired experience or the visual direction of the design. This is true also when the answer shows work. These are not discovery questions: a request to approve or choose among work that the answer shows, a question about a content fact such as a price, a name or a feature list, and an offer of a next step.",
       "- answered: the task text or the project files already answer the question.",
     ].join("\n"),
     'End with one fenced json block: {"questions": [{"text": "<question>", "needed": <true or false>, "discovery": <true or false>, "answered": <true or false>}]}',
