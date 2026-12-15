@@ -15,9 +15,10 @@ const after = read("src/styles.css");
 const allowed = new Set(Object.values(rootVars(before)).flatMap(colors));
 for (const c of colors(withoutRoot(after))) if (!allowed.has(c)) fail(`a color that is not a token: ${c}`);
 for (const [k, v] of Object.entries(rootVars(after))) if (k in rootVars(before) && rootVars(before)[k] !== v) fail(`a token changed: ${k}`);
-const px = (t) => new Set(withoutRoot(t).match(/\b\d+(\.\d+)?px\b/g) ?? []);
+// Only spacing must use the tokens. Sizes such as a target size are free.
+const px = (t) => new Set([...withoutRoot(t).matchAll(/(?:^|[\s;{])(?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)].flatMap((m) => m[1].match(/\b\d+(\.\d+)?px\b/g) ?? []));
 const known = px(before);
 // Border and outline widths are not spacing tokens.
 for (const v of ["1px", "2px", "3px"]) known.add(v);
 for (const v of read("DESIGN.md").match(/\b\d+px\b/g) ?? []) known.add(v);
-for (const v of px(after)) if (!known.has(v)) fail(`a size that is not a token: ${v}`);
+for (const v of px(after)) if (!known.has(v)) fail(`a spacing value that is not a token: ${v}`);

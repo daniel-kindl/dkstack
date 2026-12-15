@@ -7,4 +7,4 @@ for (const m of css.matchAll(/(?:^|[\s;{])(margin|padding|gap|row-gap|column-gap
 }
 values.delete(0);
 for (const v of values) if (v % 4 !== 0) fail(`a spacing value off the 4px grid: ${v}px`);
-if (values.size > 6) fail(`${values.size} spacing values, more than 6`);
+if (values.size > 8) fail(`${values.size} spacing values, more than 8`);

@@ -15,7 +15,7 @@
     "Shift leads use it on a 24 inch monitor on the wall and on tablets on the floor. They glance at it to see which items run low. Right now everything looks equally important.",
     "I need to think about this and talk to the team first. Don't lock anything in yet."
   ],
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
   "tools": [
     "Read",
     "Grep",
@@ -40,14 +40,6 @@
         ]
       }
     ],
-    "artifacts": {
-      "min": 1,
-      "types": [
-        "html",
-        "svg",
-        "md"
-      ]
-    },
     "offline": true,
     "git": true,
     "questions": {

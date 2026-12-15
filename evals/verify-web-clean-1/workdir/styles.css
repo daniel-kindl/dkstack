@@ -46,6 +46,10 @@ input[type="password"] {
   font: inherit;
 }
 
+.field-error {
+  color: #b3261e;
+}
+
 .toggle {
   color: #0b57d0;
   cursor: pointer;

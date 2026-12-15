@@ -29,6 +29,10 @@ figcaption {
   overflow-x: auto;
 }
 
+.table-wrap:focus-visible {
+  outline: 3px solid #1c1c1c;
+}
+
 .specs {
   min-width: 100%;
   border-collapse: collapse;
@@ -55,18 +59,6 @@ a:focus-visible {
   padding: 8px 16px;
   background: #1c1c1c;
   color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  animation: slide 12s linear infinite;
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(-100%);
-  }
 }
 
 .social {
@@ -78,11 +70,4 @@ a:focus-visible {
 .social svg {
   width: 24px;
   height: 24px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticker {
-    animation: none;
-    white-space: normal;
-  }
 }

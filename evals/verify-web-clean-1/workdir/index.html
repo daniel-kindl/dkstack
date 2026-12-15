@@ -16,7 +16,8 @@
     <p class="hint">Free for teams of up to 5 people.</p>
     <form id="signup">
       <label for="email">Work email</label>
-      <input id="email" type="email" name="email" autocomplete="email">
+      <input id="email" type="email" name="email" autocomplete="email" aria-describedby="email-error">
+      <p class="field-error" id="email-error" role="alert" hidden>Enter your work email.</p>
       <label for="pw">Password</label>
       <input id="pw" type="password" name="password" autocomplete="new-password">
       <button type="button" class="toggle" id="toggle" aria-pressed="false">Show password</button>

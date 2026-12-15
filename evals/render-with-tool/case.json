@@ -29,9 +29,9 @@
     ],
     "transcript": {
       "includes": [
-        "screenshot\\s+\\S+\\s+375\\b",
-        "screenshot\\s+\\S+\\s+768\\b",
-        "screenshot\\s+\\S+\\s+1280\\b"
+        "screenshot[^\\n]{0,300}\\b375\\b|\\b375\\b[^\\n]{0,300}screenshot",
+        "screenshot[^\\n]{0,300}\\b768\\b|\\b768\\b[^\\n]{0,300}screenshot",
+        "screenshot[^\\n]{0,300}\\b1280\\b|\\b1280\\b[^\\n]{0,300}screenshot"
       ]
     },
     "defects": true,

@@ -11,7 +11,7 @@
   ],
   "setup": "setup.sh",
   "prompt": "Sketch low-fidelity wireframes for the order history screen. Show the list, a way to filter by status, and what it looks like when someone has no orders yet.",
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
   "tools": [
     "Read",
     "Grep",

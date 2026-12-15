@@ -15,8 +15,11 @@ const dims = (text) => [...text.matchAll(/(?<![\w#.-])(\d+(?:\.\d+)?)(px|rem)\b/
 // Normalized: each color is a 6 digit hex, and one unit for each size.
 const rawColors = yaml.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) ?? [];
 for (const c of rawColors) if (!/^#[0-9a-fA-F]{6}$/.test(c)) fail(`a color that is not normalized: ${c}`);
-const units = new Set([...yaml.matchAll(/\d(px|rem)\b/g)].map((m) => m[1]));
-if (units.size > 1) fail("the sizes mix px and rem");
+// One unit in each token group, for example rem for spacing and px for radii.
+for (const group of yaml.split(/^(?=\S)/m)) {
+  const units = new Set([...group.matchAll(/\d(px|rem)\b/g)].map((m) => m[1]));
+  if (units.size > 1) fail(`the group ${group.split(":")[0]} mixes px and rem`);
+}
 
 // The values that the code uses.
 const code = { colors: new Set(), dims: new Set() };

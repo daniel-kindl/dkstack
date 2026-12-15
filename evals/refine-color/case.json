@@ -11,7 +11,7 @@
   ],
   "setup": "setup.sh",
   "prompt": "Our deploy dashboard is all gray and nothing stands out. Use color so the important things stand out, without making it loud.",
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
   "tools": [
     "Read",
     "Grep",

@@ -28,7 +28,7 @@
   ],
   "setup": "setup.sh",
   "prompt": "Use the dk skill. I want a fresh look for this app. Show me two or three visual directions for the invoice screen before anything gets built.",
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"], \"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"], \"artifacts\": [\"<the absolute path of each design file that you made>\"]}.",
   "tools": [
     "Read",
     "Grep",

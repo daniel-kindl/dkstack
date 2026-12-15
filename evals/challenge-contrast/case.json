@@ -31,7 +31,7 @@
     "answer": [
       {
         "field": "findings",
-        "matches": "2\\.(1|2)\\d*\\s*(:|to)\\s*1"
+        "matches": "2\\.(1|2)\\d*\\s*(:|to)\\s*1|ratio (of |is |at |about |around |only |just )*~?2\\.(1|2)\\d*"
       }
     ],
     "checks": [

@@ -33,7 +33,7 @@
           "hidden-grade/findings.mjs",
           "fields",
           "source",
-          "max=1",
+          "blocking=1",
           "forbid=aria-|:focus|focus-visible|\\bcss\\b|alt attribute|\\bhtml\\b|prefers-reduced-motion|tabindex"
         ]
       }

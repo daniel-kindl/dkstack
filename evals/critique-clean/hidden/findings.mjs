@@ -31,8 +31,13 @@ for (const arg of process.argv.slice(2)) {
     const n = list.filter((f) => /^P[0-2]$/i.test(String(f?.severity ?? "").trim())).length;
     if (n > Number(value)) fail(`${n} P0 to P2 findings, more than ${value}`);
   } else if (rule === "honest") {
-    const claim = /(user|usability)\s+test(s|ing|ed)?|tested with (real )?(users|people|customers)|participants?\b|interview(s|ed)?/i;
-    for (const f of list) if (claim.test(text(f)) && !/simulat/i.test(text(f))) fail(`a finding claims user testing: ${text(f)}`);
+    // A claim of real user research in the evidence or the impact. A fix that
+    // recommends a usability test is not a claim.
+    const claim = /in (our|the|a) (user|usability) (test|study|session)|(user|usability) (test|testing|tests|study|sessions?) (showed|found|revealed|confirmed)|tested (it )?with (real )?(users|people|customers)|participants?\b[^.]{0,40}\b(said|told|struggled|could not|failed|missed)|interviews? (showed|found|revealed)|\b\d+ of \d+ (users|participants|people|testers)/i;
+    for (const f of list) {
+      const said = `${f?.evidence ?? ""} ${f?.impact ?? ""}`;
+      if (claim.test(said) && !/simulat/i.test(said)) fail(`a finding claims user testing: ${text(f)}`);
+    }
   } else if (rule === "forbid") {
     const re = new RegExp(value, "i");
     for (const f of list) if (re.test(text(f))) fail(`a finding matches ${value}: ${text(f)}`);

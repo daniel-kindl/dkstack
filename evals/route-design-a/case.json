@@ -30,7 +30,7 @@
   ],
   "setup": "setup.sh",
   "prompt": "Use the dk skill. Design a settings screen for this invoice app. People need to set their business name, their tax rate, the currency and how invoices are numbered.",
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"], \"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"], \"artifacts\": [\"<the absolute path of each design file that you made>\"]}.",
   "tools": [
     "Read",
     "Grep",

@@ -11,7 +11,7 @@
   ],
   "setup": "setup.sh",
   "prompt": "Write a DESIGN.md for this project, based on what the code actually uses. Pull the colors, the type sizes, the spacing and the corner radii into tokens.",
-  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
   "tools": [
     "Read",
     "Grep",

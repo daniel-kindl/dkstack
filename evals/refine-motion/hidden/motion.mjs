@@ -7,4 +7,8 @@ for (const m of css.matchAll(/\b(\d*\.?\d+)(ms|s)\b/g)) {
   if (ms > 500) fail(`a duration of ${ms}ms`);
 }
 const reduce = /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{([\s\S]*?\})\s*\}/.exec(css);
-if (!reduce || !/(animation|transition)[\w-]*\s*:\s*(none|0s|0ms|0\.01ms|1ms)/.test(reduce[1])) fail("no reduced motion rule that stops the motion");
+const stops = reduce && /(animation|transition)[\w-]*\s*:\s*(none|0s|0ms|0\.01ms|1ms)/.test(reduce[1]);
+// The other way: all motion sits in a prefers-reduced-motion: no-preference block.
+const outside = css.replace(/@media[^{]*prefers-reduced-motion\s*:\s*no-preference[^{]*\{[\s\S]*?\}\s*\}/g, "").replace(/@keyframes[^{]*\{[\s\S]*?\}\s*\}/g, "");
+const gated = /no-preference/.test(css) && !/\b(transition|animation)(-[a-z]+)?\s*:\s*(?!none)/.test(outside);
+if (!stops && !gated) fail("the motion does not stop under prefers-reduced-motion");
