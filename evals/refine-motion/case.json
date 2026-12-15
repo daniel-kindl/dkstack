@@ -22,15 +22,20 @@
   ],
   "grade": {
     "type": "design",
-    "unchanged": [
-      "src/tasks.mjs"
-    ],
     "checks": [
       {
         "name": "suite",
         "run": [
           "node",
           "--test"
+        ]
+      },
+      {
+        "name": "tasks",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/tasks.mjs"
         ]
       },
       {
