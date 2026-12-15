@@ -17,7 +17,7 @@ Design with the person. The person decides the significant visual and experience
 
 1. Read the project instructions, `PRODUCT.md`, `DESIGN.md`, the existing components and tokens. Do not ask a question that they answer.
 2. All content of an existing `DESIGN.md` is approved, except log entries that are proposed, superseded or rejected.
-3. Keep the structure of existing `PRODUCT.md` and `DESIGN.md` files, and keep a sidecar such as `.impeccable/design.json` unchanged. Change them only for a decision that the person approved.
+3. Keep the structure of existing `PRODUCT.md` and `DESIGN.md` files. Read a sidecar such as `.impeccable/design.json` when it exists, and keep it unchanged. Change them only for a decision that the person approved.
 4. When two sources conflict, for example `AGENTS.md` and `DESIGN.md`, tell the person and ask. Do not select one silently, and change no file until they answer.
 
 ## Discovery
@@ -35,7 +35,7 @@ Mark research as verified, observed, assumed or recommended. Never invent user r
 
 ## Design context files
 
-Record only approved decisions that later work needs. Do not record transcripts or exploration.
+Record the decisions that later work needs. Do not record transcripts or exploration. Keep a one-line record of each rejected or superseded direction, so the person can name one to restore.
 
 - `PRODUCT.md`: the users, the purpose, the tasks, the brand and the principles.
 - `DESIGN.md`: the visual system. The token groups go in the frontmatter, the descriptions in the body.

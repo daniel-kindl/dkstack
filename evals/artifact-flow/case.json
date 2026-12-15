@@ -29,7 +29,8 @@
       "min": 1,
       "types": [
         "md",
-        "mmd"
+        "mmd",
+        "mermaid"
       ]
     },
     "git": true,
