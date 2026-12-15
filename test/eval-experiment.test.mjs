@@ -116,6 +116,14 @@ test("prepareArm copies the workdir and the skill text of the arm, and never the
     const m = await prepareArm(root, multi, parseArm("core"));
     assert.ok(existsSync(join(m, "skills/dk-b/SKILL.md")));
     await removeTree(m);
+    // A case that tests a missing skill names it in absent: no arm installs it.
+    const absent = { ...tc, absent: ["dk-a"] };
+    for (const a of ["all", "minusref:dk-b/SKILL.md"]) {
+      const w = await prepareArm(root, absent, parseArm(a));
+      assert.ok(!existsSync(join(w, "skills/dk-a")), a);
+      assert.ok(existsSync(join(w, "skills/dk-b")), a);
+      await removeTree(w);
+    }
   } finally {
     await removeTree(root);
   }

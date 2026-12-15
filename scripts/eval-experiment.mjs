@@ -134,6 +134,8 @@ export async function prepareArm(root, testCase, arm, { env = process.env } = {}
       await fail(work, error.message);
     }
   }
+  // A case that tests a missing skill, such as AC-002(f), names it in absent: no arm installs it.
+  for (const name of testCase.absent ?? []) await rm(join(work, "skills", name), { recursive: true, force: true });
   if (testCase.setup) await runSetup(root, testCase, work);
   if (arm.kind === "impeccable") await linkImpeccable(work);
   return work;

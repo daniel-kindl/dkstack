@@ -6,6 +6,10 @@
   "platform": "web",
   "visual": false,
   "source": "AC-002(f)",
+  "absent": [
+    "dk-design",
+    "dk-critique"
+  ],
   "skills": [
     "dk",
     "dk-architect",

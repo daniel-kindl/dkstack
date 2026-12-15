@@ -37,6 +37,7 @@ Each of these folders is the result of one agent run. `applyFixture` in `scripts
 | `platform` | `web`, `desktop`, `ios` or `android`. |
 | `visual` | `true` when the case has a visual output that the judges score from screenshots. |
 | `skills` | The skills of the `skill` arm. An experiment arm can replace them. |
+| `absent` | Optional. Skills that no arm installs, for a case that tests a missing skill, such as AC-002(f). |
 | `prompt` | The first message of the user. |
 | `turns` | Optional. The scripted replies of the user, in order. The harness sends reply n after agent turn n. A reply is a string, or `{ "text": "...", "option": "<card id>" }` for a decision page. |
 | `abAnswer` | The answer format. It is the same in each arm and names no skill. |
