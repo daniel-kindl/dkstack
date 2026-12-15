@@ -283,3 +283,39 @@ test("the render pages of the work folder get screenshots also in a case that is
     await removeTree(root);
   }
 });
+
+test("a failed screenshot capture makes the run ungraded", async () => {
+  const root = await fixture({}, {}, { render: ["index.html"] });
+  try {
+    const bin = await fakeChromium(root);
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const g = await gradeDesign(root, tc, work, { answer: "done" }, { snapshot, outDir: out, chromium: bin, env: { ...process.env, FAKE_FAIL: "1" } });
+    assert.equal(g.status, "ungraded");
+    assert.equal(g.parts.screenshots, null);
+    assert.deepEqual(g.notRun, ["screenshots"]);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the defects judge gets the fixture source files, with a size cap", async () => {
+  const big = "x".repeat(50_000);
+  const root = await fixture({ defects: true }, { "evals/d1/workdir/src/app.css": ".save { color: #aaa; }\n", "evals/d1/workdir/big.txt": big, "evals/d1/workdir/logo.png": "\u0000PNG" });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    let request;
+    await gradeDesign(root, tc, work, { answer: answerOf({ findings: [] }) }, { snapshot, outDir: out, judge: async (r) => ((request = r), null) });
+    const files = Object.fromEntries(request.fixture.map((f) => [f.path, f.text]));
+    assert.equal(files["src/app.css"], ".save { color: #aaa; }\n");
+    assert.ok(files["index.html"]);
+    assert.ok(!("logo.png" in files));
+    assert.ok(files["big.txt"].length < 50_000 && /truncated/.test(files["big.txt"]));
+    assert.ok(request.fixture.reduce((s, f) => s + f.text.length, 0) <= 60_000);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

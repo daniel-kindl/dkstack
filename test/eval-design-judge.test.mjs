@@ -177,6 +177,15 @@ test("gradeJudge asks for the defect matching and the question classes, and read
   assert.deepEqual(q, { questions: [{ text: "who?", needed: true }] });
   const bad = gradeJudge({ runner: async () => ({ ok: false, error: "x" }) });
   assert.equal(await bad({ kind: "defects", testCase: {}, findings: [], defects: [] }), null);
+  const fixture = [{ path: "src/app.css", text: ".save { color: #aaa; }" }];
+  await judge({ kind: "defects", testCase: { prompt: "Review it." }, findings: [], defects: [], fixture });
+  assert.match(prompts.at(-1).prompt, /src\/app\.css[\s\S]*\.save \{ color: #aaa; \}/);
+  for (const fp of [1.5, -1, "two", null]) {
+    const j = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ matched: ["d1"], falsePositives: fp }) }) });
+    assert.equal(await j({ kind: "defects", testCase: {}, findings: [], defects: [] }), null, String(fp));
+  }
+  const badIds = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ matched: [1], falsePositives: 0 }) }) });
+  assert.equal(await badIds({ kind: "defects", testCase: {}, findings: [], defects: [] }), null);
   const odd = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ other: 1 }) }) });
   assert.equal(await odd({ kind: "questions", testCase: {}, answer: "" }), null);
 });

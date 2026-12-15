@@ -286,6 +286,8 @@ function gradePrompt(request) {
       JSON.stringify(request.defects, null, 2),
       "The findings of the report:",
       JSON.stringify(request.findings, null, 2),
+      "The source files of the fixture, as the agent got them:",
+      ...(request.fixture ?? []).map((f) => `--- ${f.path}\n${f.text}`),
       "A finding matches a seeded defect when it names the same element and the same kind of defect. Several findings on one defect count once. A finding that matches no seeded defect and is not a real objective defect is a false positive.",
       'End with one fenced json block: {"matched": ["<seeded id>"], "falsePositives": <count>}',
     ].join("\n\n");
@@ -307,7 +309,10 @@ export function gradeJudge({ client = "claude", runner = clientRunner(client), .
     try {
       const agent = await runner({ ...options, client, workdir: dir, prompt: gradePrompt(request), tools: [] });
       const data = agent.ok ? lastJson(agent.answer) : null;
-      if (request.kind === "defects") return data && Array.isArray(data.matched) ? { matched: data.matched, falsePositives: Number(data.falsePositives) || 0 } : null;
+      if (request.kind === "defects") {
+        const ok = data && Array.isArray(data.matched) && data.matched.every((id) => typeof id === "string") && Number.isInteger(data.falsePositives) && data.falsePositives >= 0;
+        return ok ? { matched: data.matched, falsePositives: data.falsePositives } : null;
+      }
       return data && Array.isArray(data.questions) ? { questions: data.questions } : null;
     } finally {
       await rm(dir, { recursive: true, force: true });
