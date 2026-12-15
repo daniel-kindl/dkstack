@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { lstat, readlink, rm, writeFile, mkdir } from "node:fs/promises";
+import { lstat, readlink, rm, symlink, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { makeTree, removeTree, readFile } from "./helpers.mjs";
@@ -269,6 +269,39 @@ test("the diff of a run shows no deletion of tool state that the fixture has", a
     const runner = async () => ({ ok: true, answer: "a", transcript: "t", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } });
     await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, label: "keep" });
     assert.doesNotMatch(await readFile(join(root, "dist/evals/keep/d1/none-1.diff"), "utf8"), /design\.json/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the impeccable arm copies the skill files when the skill folder is a symlink", async () => {
+  const { root } = await fixture();
+  try {
+    // A host install is often a symlink, for example ~/.claude/skills/impeccable -> ~/.agents/skills/impeccable.
+    await symlink(join(root, "impeccable"), join(root, "linked-impeccable"));
+    const c = await tc(root);
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "linked-impeccable") };
+    const work = await prepareArm(root, c, parseArm("impeccable"), { env });
+    try {
+      const st = await lstat(join(work, "skills/impeccable"));
+      assert.ok(st.isDirectory() && !st.isSymbolicLink());
+      assert.ok(existsSync(join(work, "skills/impeccable/reference/critique.md")));
+    } finally {
+      await removeTree(work);
+    }
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("linksOutside names the links that leave the folder", async () => {
+  const { linksOutside } = await import("../scripts/eval-experiment.mjs");
+  const root = await makeTree({ "w/a/f.txt": "x", "other/g.txt": "y" });
+  try {
+    await symlink("../a/f.txt", join(root, "w/a/in"));
+    await mkdir(join(root, "w/b"));
+    await symlink(join(root, "other"), join(root, "w/b/out"));
+    assert.deepEqual(await linksOutside(join(root, "w")), ["b/out"]);
   } finally {
     await removeTree(root);
   }

@@ -17,7 +17,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, readlink, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -91,7 +91,7 @@ async function copyImpeccable(work, env) {
   if (text === null) throw new Error(`no Impeccable skill in ${dir}: set EVAL_IMPECCABLE_DIR`);
   const version = /^metadata:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:\s*["']?([\w.-]+)/m.exec(text)?.[1];
   if (version !== IMPECCABLE_VERSION) throw new Error(`the impeccable arm needs Impeccable ${IMPECCABLE_VERSION}, ${dir} has ${version ?? "no version"}`);
-  await cp(dir, join(work, "skills", "impeccable"), { recursive: true, filter: (src) => !/[/\\](\.git|node_modules)$/.test(src) });
+  await cp(await realpath(dir), join(work, "skills", "impeccable"), { recursive: true, dereference: true, filter: (src) => !/[/\\](\.git|node_modules)$/.test(src) });
 }
 
 // Impeccable finds itself in .agents/skills. Link it after the setup, so the
@@ -139,7 +139,29 @@ export async function prepareArm(root, testCase, arm, { env = process.env } = {}
   for (const name of testCase.absent ?? []) await rm(join(work, "skills", name), { recursive: true, force: true });
   if (testCase.setup) await runSetup(root, testCase, work);
   if (arm.kind === "impeccable") await linkImpeccable(work);
+  const outside = await linksOutside(work);
+  if (outside.length) {
+    await rm(work, { recursive: true, force: true });
+    throw new Error(`the work folder has links that point outside it, which a sandboxed run cannot follow: ${outside.join(", ")}`);
+  }
   return work;
+}
+
+// The symlinks below dir whose target is outside dir.
+export async function linksOutside(dir) {
+  const out = [];
+  const base = await realpath(dir);
+  async function walk(at) {
+    for (const entry of await readdir(at, { withFileTypes: true })) {
+      const path = join(at, entry.name);
+      if (entry.isSymbolicLink()) {
+        const target = resolve(dirname(path), await readlink(path));
+        if (target !== base && !target.startsWith(base + "/")) out.push(path.slice(base.length + 1));
+      } else if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") await walk(path);
+    }
+  }
+  await walk(base);
+  return out;
 }
 
 async function fail(work, message) {
