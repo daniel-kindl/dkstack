@@ -16,7 +16,8 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -90,8 +91,14 @@ async function copyImpeccable(work, env) {
   const version = /^metadata:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:\s*["']?([\w.-]+)/m.exec(text)?.[1];
   if (version !== IMPECCABLE_VERSION) throw new Error(`the impeccable arm needs Impeccable ${IMPECCABLE_VERSION}, ${dir} has ${version ?? "no version"}`);
   await cp(dir, join(work, "skills", "impeccable"), { recursive: true, filter: (src) => !/[/\\](\.git|node_modules)$/.test(src) });
+}
+
+// Impeccable finds itself in .agents/skills. Link it after the setup, so the
+// setup commit never holds it, and keep it out of git status.
+async function linkImpeccable(work) {
   await mkdir(join(work, ".agents", "skills"), { recursive: true });
   await symlink("../../skills/impeccable", join(work, ".agents", "skills", "impeccable"));
+  if (existsSync(join(work, ".git", "info"))) await appendFile(join(work, ".git", "info", "exclude"), "\n.agents/\n");
 }
 
 // Copy the workdir and the skill text of the arm to a new temp folder.
@@ -128,6 +135,7 @@ export async function prepareArm(root, testCase, arm, { env = process.env } = {}
     }
   }
   if (testCase.setup) await runSetup(root, testCase, work);
+  if (arm.kind === "impeccable") await linkImpeccable(work);
   return work;
 }
 
@@ -170,7 +178,7 @@ function runCommand(cwd, argv, timeoutMs) {
   return r.error ? null : r.status;
 }
 
-const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|node_modules|__pycache__|\.pytest_cache)$/.test(src.slice(from.length)) });
+const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|\.agents|node_modules|__pycache__|\.pytest_cache)$/.test(src.slice(from.length)) });
 
 // A glob of the scope: ** is any path, * is any part of a name.
 function globRe(glob) {
@@ -442,6 +450,10 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       ...(tc.skills ? { skills: tc.skills } : { skill: tc.skill }),
       category: tc.category ?? null,
       kind: tc.kind ?? null,
+      rubric: tc.grade?.rubric ?? [],
+      source: tc.source ?? null,
+      surface: tc.surface ?? null,
+      platform: tc.platform ?? null,
       split: tc.split ?? "dev",
       skillHash: tc.skill ? await hashSkill(join(root, "skills", tc.skill)) : null,
       arms: armResults,

@@ -259,3 +259,39 @@ test("the diff of a run has relative paths and leaves out the tool state of an a
     await removeTree(root);
   }
 });
+
+test("the impeccable arm keeps .agents out of the setup commit and out of the result copy", async () => {
+  const { root } = await fixture();
+  try {
+    await writeFile(join(root, "evals/d1/setup.sh"), "set -eu\ngit init -q\nprintf 'skills/\\n' >> .git/info/exclude\ngit -c user.name=t -c user.email=t@t -c commit.gpgsign=false add -A\ngit -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm init\n");
+    const c = { ...(await tc(root)), setup: "setup.sh" };
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+    const work = await prepareArm(root, c, parseArm("impeccable"), { env });
+    try {
+      const tracked = spawnSync("git", ["ls-files"], { cwd: work, encoding: "utf8" }).stdout;
+      assert.doesNotMatch(tracked, /\.agents|skills\//);
+      assert.equal(spawnSync("git", ["status", "--porcelain"], { cwd: work, encoding: "utf8" }).stdout, "");
+      assert.match(await readFile(join(work, ".git/info/exclude"), "utf8"), /^\.agents\/$/m);
+      assert.ok(existsSync(join(work, ".agents/skills/impeccable/SKILL.md")));
+      const { gradeChecks } = await import("../scripts/eval-experiment.mjs");
+      const g = await gradeChecks(root, { id: "d1", grade: { type: "checks", checks: [{ name: "no-agents", run: ["node", "-e", "process.exit(require('fs').existsSync('.agents') ? 1 : 0)"] }] } }, work, "");
+      assert.equal(g.parts["no-agents"], true);
+    } finally {
+      await removeTree(work);
+    }
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the experiment records the rubric, source, surface and platform of a case", async () => {
+  const { root } = await fixture();
+  try {
+    await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, source: "UC-1", surface: "operate", platform: "web", grade: { type: "design", rubric: ["fit"] } }));
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner: async () => ({ ok: true, answer: "a", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } }), label: "rec" });
+    const c = exp.cases.d1;
+    assert.deepEqual([c.rubric, c.source, c.surface, c.platform], [["fit"], "UC-1", "operate", "web"]);
+  } finally {
+    await removeTree(root);
+  }
+});
