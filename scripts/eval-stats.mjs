@@ -99,7 +99,8 @@ export function pairCases(base, cand, part, split) {
   const ids = Object.keys(base.exp.cases ?? {})
     .filter((id) => id in (cand.exp.cases ?? {}))
     .filter((id) => !split || (base.exp.cases[id].split ?? "dev") === split)
-    .filter((id) => base.exp.cases[id].compare !== false)
+    // compare: false leaves a case out of a comparison of two arms, not out of a gate of one arm.
+    .filter((id) => base.arm === cand.arm || base.exp.cases[id].compare !== false)
     .sort();
   const pairs = [];
   for (const id of ids) {

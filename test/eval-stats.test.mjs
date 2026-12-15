@@ -340,3 +340,9 @@ test("a case with compare: false stays in the case table but out of each arm com
   assert.match(text, /n = 1 case,/);
   assert.match(text, /Left out of the arm comparison \(compare: false\): r\./);
 });
+
+test("a case with compare: false still counts in a gate of one arm across two experiments", () => {
+  const base = experiment({ r: { compare: false, arms: { skill: arm(["pass"]) } } });
+  const cand = experiment({ r: { compare: false, arms: { skill: arm(["fail"]) } } });
+  assert.deepEqual(pairCases({ exp: base, arm: "skill" }, { exp: cand, arm: "skill" }).map((p) => p.id), ["r"]);
+});
