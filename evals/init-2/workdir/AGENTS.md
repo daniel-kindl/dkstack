@@ -20,6 +20,8 @@ The skills often run in this order:
 
 Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden` and `dk-optimize`. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
+Design skills: `dk-design` designs or refines a UI with the owner, and `dk-critique` critiques and verifies a UI.
+
 Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 
 ## Writing

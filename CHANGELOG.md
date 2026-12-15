@@ -10,6 +10,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Added
 
+- The `dk-design` and `dk-critique` skills for UI and UX design, from the approved specification `docs/specs/design-capabilities.md`. `dk`, `dk-build`, `dk-review`, `dk-deliver` and `dk-init` use the `DESIGN.md` design context.
 - The design evaluation harness: multi-turn runs with a scripted user, the `pinned:<sha>`, `impeccable` and `minusref:<skill>/<path>` arms, a headless browser with the `screenshot` command, the `design` grade, blind multimodal judges and the statistics of AC-021. See `evals/DESIGN.md`.
 
 ## [3.2.0] - 2026-12-11

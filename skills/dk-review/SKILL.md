@@ -19,8 +19,9 @@ Merge only with the owner's explicit OK, and only the head that you reviewed. Me
 4. Standards: check the change against the documented project rules. Link the rule for each finding.
 5. Blast radius: follow the callers and the contracts of the changed code as far as the risk needs. Find the one fact that makes the change safe, and prove it.
 6. Tests: each behavior change needs a test that fails when the behavior is wrong. Each bug fix needs a regression test.
-7. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests and checks of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
-8. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
+7. UI: when the change touches a UI, read `DESIGN.md` when it exists. A deviation from an approved decision is a finding, for example a hardcoded value that has a token. Check the changed UI for contrast, labels, focus, keyboard use, overflow and target size.
+8. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests and checks of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
+9. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
 
 Use more depth for security, permissions, money, stored data, concurrency, a public API, CI or release paths. Use less for docs, tests or a private helper.
 

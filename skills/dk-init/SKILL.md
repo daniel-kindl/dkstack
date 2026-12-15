@@ -95,6 +95,8 @@ Removing a copy removes a quality gate. Tell the owner which check stops. Remove
 
 ### Optional integrations
 
+When the project has a UI and no `PRODUCT.md`, you can offer to write one with the design skill. Do not write `DESIGN.md`.
+
 When the project has no tests, no CI or no quality checks, you can tell the owner and offer a tool. Do not install a tool or add a file for it without the owner's OK. Use a stable released version. Use a preview or experimental version only when the owner asks for it.
 
 ## Part 2 and part 3: labels and GitHub settings

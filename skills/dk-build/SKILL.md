@@ -34,6 +34,7 @@ Some work cannot start with a failing test, for example generated code or infras
 - Keep secrets and personal data out of code, logs and test data.
 - Ask the owner before a hard-to-reverse decision, a public API change that affects other consumers, or a change to an accepted ADR.
 - For a UI change, look at the rendered result. One screenshot of one state is not proof. Never invent a screenshot.
+- For a UI change, read `DESIGN.md` when it exists and use its approved tokens. Check the changed UI for contrast, labels, focus, keyboard use, overflow at narrow widths and target size. Do not write tests that only assert easily changed style values, such as pixel positions. Do not commit design artifacts unless the person asks.
 - You cannot approve your own change. Use the `dk-review` skill for an independent review when the change needs one.
 
 ## Report

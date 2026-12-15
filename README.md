@@ -11,7 +11,7 @@ Skills for AI coding agents, from the question to the pull request.
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-dkstack is a set of 18 [Agent Skills](https://agentskills.io/specification) for software work.
+dkstack is a set of 20 [Agent Skills](https://agentskills.io/specification) for software work.
 Use each skill alone, in any order, or in a chain. You install the skills in your project. Each skill folder is complete and works with no network access.
 
 [Install](#install) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
@@ -91,6 +91,13 @@ The skills often run in this order. For example, use `dk-build` with no plan, or
 | [dk-optimize](skills/dk-optimize/SKILL.md) | Measures, changes and compares performance. |
 
 The engineering skills that can change code analyze only, until you give an OK to change code.
+
+### Design
+
+| Skill | What it does |
+| --- | --- |
+| [dk-design](skills/dk-design/SKILL.md) | Designs or refines a UI with you: discovery, alternatives, wireframes, prototypes and the `PRODUCT.md` and `DESIGN.md` design context. You keep the significant decisions. |
+| [dk-critique](skills/dk-critique/SKILL.md) | Critiques and verifies a UI or a design artifact with evidence, on a render when it can. Read-only unless you ask for fixes. |
 
 ### Support
 
