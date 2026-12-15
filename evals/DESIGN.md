@@ -212,10 +212,11 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 
 Each run of the claude client starts in a bubblewrap sandbox when the host has `bwrap`. Without it, the agent can read the skills and rules of the host home, the repository and the host browser.
 
-- The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/tmp` and `/run/user` are empty.
-- `HOME` is a new folder in `TMPDIR` for each run. It holds only a copy of `~/.claude/.credentials.json`. The harness deletes it after the run, also after a failure.
-- Read-only binds: the real file of the claude client and the node installs (all mise node versions). For a case with `browser: true`, also the folder of the Chromium binary. Other cases get no browser.
-- `TMPDIR` and the work folder are writable. The network stays on, for the client API.
+- The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/tmp`, `/var/tmp`, `/run/user` and the shared `TMPDIR` are empty. The shared `TMPDIR` holds the work folders and artifacts of other runs and arms.
+- Each run gets its own folder in `TMPDIR`. It holds `HOME`, with only a copy of `~/.claude/.credentials.json`, and the `TMPDIR` of the run. The harness deletes the folder after the grade, also after a failure.
+- An artifact in `/tmp` is lost after the run. The agent finds its temp folder in `TMPDIR`.
+- Read-only binds: the real file of the claude client and the node installs (all mise node versions). For a case with `browser: true`, also the folder of the Chromium binary and the folder of the `screenshot` command. Other cases get no browser.
+- The folder of the run and the work folder are writable. The network stays on, for the client API.
 - The run sets `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. Without it, the client syncs the skills and plugins of the account into the new home.
 - The `impeccable` arm has its copy of the skill in the work folder.
 - The judges and the grade judges run outside the sandbox.
