@@ -212,14 +212,17 @@ export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERM
 
 Each run of the claude client starts in a bubblewrap sandbox when the host has `bwrap`. Without it, the agent can read the skills and rules of the host home, the repository and the host browser.
 
-- The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/tmp`, `/var/tmp`, `/run/user` and the shared `TMPDIR` are empty. The shared `TMPDIR` holds the work folders and artifacts of other runs and arms.
+- The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/var/tmp`, `/run/user` and the shared `TMPDIR` are empty. The shared `TMPDIR` holds the work folders and artifacts of other runs and arms.
 - Each run gets its own folder in `TMPDIR`. It holds `HOME`, with only a copy of `~/.claude/.credentials.json`, and the `TMPDIR` of the run. The harness deletes the folder after the grade, also after a failure.
-- An artifact in `/tmp` is lost after the run. The agent finds its temp folder in `TMPDIR`.
+- `/tmp` in the sandbox is the `TMPDIR` of the run. The grade reads an artifact path under `/tmp/` from that folder. The harness keeps the folder until the grade is done.
 - Read-only binds: the real file of the claude client and the node installs (all mise node versions). For a case with `browser: true`, also the folder of the Chromium binary and the folder of the `screenshot` command. Other cases get no browser.
 - The folder of the run and the work folder are writable. The network stays on, for the client API.
 - The run sets `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. Without it, the client syncs the skills and plugins of the account into the new home.
 - The `impeccable` arm has its copy of the skill in the work folder.
 - The judges and the grade judges run outside the sandbox.
+- The copy of the login must never refresh the token, because a refresh can end the login of the host. So before each call in the sandbox, the harness reads `expiresAt` of the host login file. It reads no other field and logs nothing. The login must last for the run timeout plus 15 minutes.
+- When it does not, the harness runs `claude -p ok --model claude-haiku-5-5` on the host, outside the sandbox, to refresh it. Then it reads the expiry again. It tries again each minute, for up to 30 minutes. Then the run is NOT RUN with an error.
+- One check runs at a time, also with parallel jobs. After the check, the fresh login file goes to the home of the run.
 - Each run records `sandbox`: `bwrap` or `none`. So does `experiment.json`.
 
 ### Rules of the harness
