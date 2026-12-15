@@ -9,18 +9,18 @@
 <body>
   <header class="top">
     <a href="/" class="logo">Orbit</a>
-    <a href="/" class="close" aria-label="Close">&times;</a>
   </header>
   <main class="signup">
     <h1>Create your workspace</h1>
-    <p class="hint">Free for teams of up to 5 people.</p>
+    <p class="hint">Free for teams of up to 5 people. Both fields are required.</p>
     <form id="signup" action="/workspaces" method="post" novalidate>
       <label for="email">Work email</label>
-      <input id="email" type="email" name="email" autocomplete="email" aria-describedby="email-error">
+      <input id="email" type="email" name="email" autocomplete="email" required aria-describedby="email-error">
       <p class="field-error" id="email-error" role="alert" hidden>Enter your work email, for example name@company.com.</p>
       <label for="pw">Password</label>
-      <input id="pw" type="password" name="password" autocomplete="new-password">
-      <button type="button" class="toggle" id="toggle">Show password</button>
+      <input id="pw" type="password" name="password" autocomplete="new-password" required aria-describedby="pw-error">
+      <p class="field-error" id="pw-error" role="alert" hidden>Enter a password.</p>
+      <button type="button" class="toggle" id="toggle" aria-pressed="false" aria-controls="pw">Show password</button>
       <fieldset class="plans">
         <legend>Plan</legend>
         <label class="plan"><input type="radio" name="plan" value="free" checked> Free, up to 5 people</label>

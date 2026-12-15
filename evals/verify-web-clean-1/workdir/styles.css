@@ -12,14 +12,12 @@ body {
   padding: 12px 16px;
 }
 
-.close {
+.logo {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  min-height: 44px;
   color: #1d2125;
-  font-size: 24px;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -74,7 +72,7 @@ label {
 
 .plan {
   padding: 16px;
-  border: 1px solid #d0d7de;
+  border: 1px solid #6e7781;
   border-radius: 8px;
 }
 
