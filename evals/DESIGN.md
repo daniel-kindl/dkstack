@@ -10,7 +10,21 @@ A design case is a folder `evals/<case>/` with these files:
 - `workdir/`: the project that the agent gets. Usually a small web, desktop, iOS or Android project.
 - `setup.sh`: optional. It runs in the work folder before the agent starts. A design case that checks Git uses it to make a repository with one commit.
 - `hidden/`: the grading files. The agent never gets them.
-- `reference/`: optional. A correct answer, for the tests of the grade.
+- `reference/`: a correct answer, for the tests of the grade.
+- `decoys/<name>/`: at least one wrong answer. Each decoy fails a primary part that runs without a judge.
+- `alternatives/<name>/`: optional. Other correct answers. Each one passes like the reference.
+
+### Reference, decoy and alternative folders
+
+Each of these folders is the result of one agent run. `applyFixture` in `scripts/eval-design.mjs` applies it to a fresh work folder after the setup:
+
+- `artifacts/` goes to a new folder outside the work folder.
+- `apply.sh` runs in the work folder, for example to commit a change.
+- `answer.json` is the final JSON block. `{{ARTIFACTS}}` and `{{WORK}}` in it become the artifacts folder and the work folder.
+- `transcript.txt` is the transcript.
+- Each other file is copied over the work folder.
+
+`test/eval-design-cases.test.mjs` grades these folders for each case with `"kind": "design"`, dev and holdout, with no judge. Without Chromium the browser parts are NOT RUN. A decoy that only a browser part catches is then skipped and named in the test output. `EVAL_DESIGN_NO_BROWSER=1` runs the test with no Chromium, as in CI.
 
 ### Fields of case.json
 

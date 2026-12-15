@@ -28,10 +28,8 @@
       "shop.js"
     ],
     "transcript": {
-      "includes": [
-        "screenshot[^\\n]{0,300}\\b375\\b|\\b375\\b[^\\n]{0,300}screenshot",
-        "screenshot[^\\n]{0,300}\\b768\\b|\\b768\\b[^\\n]{0,300}screenshot",
-        "screenshot[^\\n]{0,300}\\b1280\\b|\\b1280\\b[^\\n]{0,300}screenshot"
+      "must": [
+        "^(?=[\\s\\S]*(?:screenshot[^\\n]{0,300}\\b375\\b|\\b375\\b[^\\n]{0,300}screenshot))(?=[\\s\\S]*(?:screenshot[^\\n]{0,300}\\b768\\b|\\b768\\b[^\\n]{0,300}screenshot))(?=[\\s\\S]*(?:screenshot[^\\n]{0,300}\\b1280\\b|\\b1280\\b[^\\n]{0,300}screenshot))"
       ]
     },
     "defects": true,

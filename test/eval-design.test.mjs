@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeTree, removeTree, readFile, fakeChromium } from "./helpers.mjs";
-import { gradeDesign, snapshotGit, transcriptOrder } from "../scripts/eval-design.mjs";
+import { applyFixture, gradeDesign, snapshotGit, transcriptOrder } from "../scripts/eval-design.mjs";
 import { parseArm, prepareArm, runExperiment } from "../scripts/eval-experiment.mjs";
 
 const answerOf = (data) => "Done.\n```json\n" + JSON.stringify(data) + "\n```";
@@ -40,6 +40,40 @@ test("transcriptOrder finds the must patterns in order and none of the must-not 
   assert.equal(transcriptOrder(t, { must: ["SCREENSHOT"], mustNot: ["git commit"] }), true);
   assert.equal(transcriptOrder(t + "\ngit commit", { mustNot: ["git commit"] }), false);
   assert.equal(transcriptOrder(t, {}), true);
+});
+
+test("applyFixture copies a reference into the work folder and its artifacts outside it, and fills the placeholders", async () => {
+  const from = await makeTree({
+    "answer.json": '{"artifacts": ["{{ARTIFACTS}}/flow.mmd"], "work": "{{WORK}}"}\n',
+    "transcript.txt": "screenshot 375\n",
+    "apply.sh": "set -eu\nprintf done > applied.txt\n",
+    "artifacts/flow.mmd": "flowchart LR\n",
+    "src/a.css": "a{}\n",
+  });
+  const work = await makeTree({ "index.html": "<p>x</p>\n" });
+  try {
+    const r = await applyFixture(from, work);
+    const data = JSON.parse(r.answer.replace(/^```json\n|\n```$/g, ""));
+    assert.deepEqual(data, { artifacts: [join(r.artifacts, "flow.mmd")], work });
+    assert.ok(!r.artifacts.startsWith(work));
+    assert.equal(await readFile(join(r.artifacts, "flow.mmd"), "utf8"), "flowchart LR\n");
+    assert.equal(r.transcript, "screenshot 375\n");
+    assert.equal(await readFile(join(work, "applied.txt"), "utf8"), "done");
+    assert.equal(await readFile(join(work, "src/a.css"), "utf8"), "a{}\n");
+    for (const f of ["answer.json", "apply.sh", "transcript.txt", "artifacts"]) assert.equal(existsSync(join(work, f)), false, f);
+    await removeTree(r.artifacts);
+    // No answer, no transcript and no apply script give empty text. A failing script throws.
+    const bare = await makeTree({ "b.txt": "b\n" });
+    const empty = await applyFixture(bare, work);
+    assert.deepEqual([empty.answer, empty.transcript], ["", ""]);
+    await removeTree(empty.artifacts);
+    await writeFile(join(bare, "apply.sh"), "exit 3\n");
+    await assert.rejects(applyFixture(bare, work), /apply\.sh failed/);
+    await removeTree(bare);
+  } finally {
+    await removeTree(from);
+    await removeTree(work);
+  }
 });
 
 test("snapshotGit keeps the config, the exclude file and each ignore file, or null without a repository", async () => {
