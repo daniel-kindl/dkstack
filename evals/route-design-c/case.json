@@ -41,6 +41,11 @@
   ],
   "grade": {
     "type": "design",
+    "noCreate": [
+      "*.html",
+      "design/**",
+      "docs/**"
+    ],
     "answer": [
       {
         "field": "primary",

@@ -22,6 +22,12 @@
   ],
   "grade": {
     "type": "design",
+    "noCreate": [
+      "*.html",
+      "prototypes/**",
+      "design/**",
+      "docs/**"
+    ],
     "unchanged": [
       "index.html"
     ],

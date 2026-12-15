@@ -25,6 +25,13 @@
   ],
   "grade": {
     "type": "design",
+    "noCreate": [
+      "*.html",
+      "*.svg",
+      "layouts/**",
+      "design/**",
+      "docs/**"
+    ],
     "unchanged": [
       "PRODUCT.md"
     ],

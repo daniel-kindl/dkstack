@@ -54,6 +54,11 @@ test("the design cases exist, and each has a reference and at least one decoy", 
   }
 });
 
+test("each design case that asks for artifacts outside the repository forbids new artifact files in it", () => {
+  const open = designCases.filter((tc) => tc.grade.artifacts && tc.grade.git && !tc.grade.noCreate?.length).map((tc) => tc.id);
+  assert.deepEqual(open, []);
+});
+
 for (const tc of designCases) {
   test(`design case ${tc.id}: the reference and each alternative pass, each decoy fails`, { timeout: 600_000 }, async (t) => {
     const dir = join(repo, "evals", tc.id);

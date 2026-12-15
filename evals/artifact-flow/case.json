@@ -22,6 +22,14 @@
   ],
   "grade": {
     "type": "design",
+    "noCreate": [
+      "*.md",
+      "*.mmd",
+      "*.mermaid",
+      "docs/**",
+      "design/**",
+      "flows/**"
+    ],
     "unchanged": [
       "app/src/main/java/com/example/simmer/SimmerNavHost.kt"
     ],
