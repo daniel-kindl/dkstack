@@ -514,46 +514,46 @@ An independent implementation review runs before the pull request is ready. No c
 
 Disposition: replace (dkstack must cover it in v1), exclude (owner decision), merge (covered as part of another capability).
 
-| Impeccable function | What it does | Disposition | dkstack capability |
-| --- | --- | --- | --- |
-| `init` | Discovery interview, writes `PRODUCT.md` | replace | Direction, context (R-005, R-008) |
-| `shape` | UX/UI plan before code, confirmed brief | replace | Direction, artifacts (R-005, R-011) |
-| `craft`, new-work flow | Build a new surface from a direction or comp | replace | Direction + handoff (R-010) |
-| Surface modes (Persuade, Operate, Read, Experience) | Scale ambition by surface type | merge | R-013 surface-type topic, ablation-gated. All four in the eval set (R-020) |
-| `document` | Derive `DESIGN.md` and sidecar from code (Stitch format) | replace | Context (R-008, R-009). Sidecar read and kept, not written |
-| `extract` | Consolidate tokens and components | replace | Context (R-009) |
-| `critique` | UX review with heuristic score | replace | Critique (R-014) |
-| `audit` | A11y, performance, theming, responsive, anti-pattern checks, P0 to P3 | replace | Verification (R-015). UI performance hands off to `dk-optimize` |
-| `polish` | Final consistency pass | replace | Refinement (R-023) |
-| `distill` | Remove complexity | replace | Refinement (R-023) |
-| `harden` | Errors, i18n, overflow, edge cases | replace | Refinement (R-023), R-011 states, R-015 overflow |
-| `onboard` | First-run flows, empty states | replace | Refinement (R-023), R-011 states |
-| `animate` | Purposeful motion, reduced motion | replace | Refinement (R-023), R-013 motion topic, R-015 reduced-motion check |
-| `colorize` | Strategic color | replace | Refinement (R-023), R-013 color topic |
-| `typeset` | Typography | replace | Refinement (R-023), R-013 type topic |
-| `layout` | Spacing, rhythm, hierarchy | replace | Refinement (R-023), R-013 spacing and layout topics |
-| `clarify` | UX copy, labels, errors | replace | Refinement (R-023) |
-| `adapt` (web and native) | Responsive and cross-device adaptation | replace | Refinement (R-023), R-013 platform topics |
-| `optimize` | UI performance | merge | `dk-optimize`, with UI cases in its scope |
-| `bolder`, `quieter`, `delight`, `overdrive` | Intensity changes | exclude (D-014) | Intensity is a parameter of refinement (R-023) |
-| `live`, `generate` | In-browser picker and hot-swap variants | exclude (D-014) | Side-by-side variants in artifacts (R-012) |
-| `detect` CLI, `ignores` | Local anti-pattern and quality scanner, with ignore rules | replace | Verification (R-015) with client tools. No bundled scanner unless ablation shows benefit. Ignore rules: not needed without a scanner |
-| `hooks` | Detector hook on each UI edit | exclude (D-019) | `dk-build` and `dk-review` run R-015 checks (R-010) |
-| `craft-floor` reference | Minimum craft checklist before UI edits | merge | R-013 candidate topics, ablation-gated |
-| Motion capture (motion reviewer) | Capture motion for review | merge | R-016 with client tools, R-023 motion |
-| Critique storage, `signals` backlog | Keep critique scores for later `polish` | merge | Critique report to the user (R-014). No stored score file in v1 |
-| `doctor` | Repair drift in Impeccable context files and schemas | merge | Schema drift: not applicable, dkstack has no own schema version and reads the files as they are (R-008). Truth drift (code outgrew docs): R-009 |
-| `pin` | Standalone command shortcut | merge | skills CLI and `dk` routing |
-| Comp pipeline: `visualize`, `generate-image`, `comp-spec`, region map, plate review | Image-generated comps and comp-to-code | exclude (D-018) | Code-led directions (R-011) |
-| `shot` CLI | Screenshot at shipped sizes | replace (D-020) | Rendered verification with client or project tools, limit reported when none (R-016) |
-| `font-fetch` CLI, font index | Source and self-host fonts | replace (D-020) | R-013 type topic: choose a font and self-host local files. No bundled font index |
-| `context` CLI | Load context, report stale context | replace | Context read (R-008), conflict report (R-009), `dk` routing (R-002) |
-| iOS and Android playbooks | Native platform guidance | replace | R-013 platform topics, R-015 native checks |
-| Subagents: finish reviewer, motion reviewer, documenter | Independent review and recording | merge | Critique (R-014), context (R-009). Independent review through `dk-delegate` |
-| Subagent: asset producer | Raster assets from approved mocks | exclude (D-017) | v1 artifacts use SVG, CSS and user-supplied images |
-| Subagent: manual edit applier | Applies live-mode copy edits | exclude (D-014) | Part of `live` |
-| `install`, `update`, `check`, `link` | Distribution | merge | skills CLI |
-| `login`, `whoami`, `status`, telemetry | Account and usage data | exclude | C-002 |
+| Impeccable function | What it does | Disposition | dkstack capability | Skill and eval case (AC-018) |
+| --- | --- | --- | --- | --- |
+| `init` | Discovery interview, writes `PRODUCT.md` | replace | Direction, context (R-005, R-008) | `dk-design`: `discovery-1`, `discovery-known` |
+| `shape` | UX/UI plan before code, confirmed brief | replace | Direction, artifacts (R-005, R-011) | `dk-design`: `discovery-1`, `artifact-wireframe`, `artifact-flow` |
+| `craft`, new-work flow | Build a new surface from a direction or comp | replace | Direction + handoff (R-010) | `dk-design`, `dk-deliver`: `handoff-deliver`, `solo-dk-design` |
+| Surface modes (Persuade, Operate, Read, Experience) | Scale ambition by surface type | merge | R-013 surface-type topic, ablation-gated. All four in the eval set (R-020) | `dk-design`: no topic reference shipped (no ablation benefit yet). Surfaces in the holdout set |
+| `document` | Derive `DESIGN.md` and sidecar from code (Stitch format) | replace | Context (R-008, R-009). Sidecar read and kept, not written | `dk-design`: `document-1`, `context-impeccable` |
+| `extract` | Consolidate tokens and components | replace | Context (R-009) | `dk-design`, `dk-review`: `document-1`, `review-token-drift` |
+| `critique` | UX review with heuristic score | replace | Critique (R-014) | `dk-critique`: `critique-1`, `critique-2`, `critique-3`, `critique-clean` |
+| `audit` | A11y, performance, theming, responsive, anti-pattern checks, P0 to P3 | replace | Verification (R-015). UI performance hands off to `dk-optimize` | `dk-critique`: `verify-web-1`, `verify-web-2`, `verify-ios-1`, `verify-android-1`, clean controls |
+| `polish` | Final consistency pass | replace | Refinement (R-023) | `dk-design`: `refine-polish` |
+| `distill` | Remove complexity | replace | Refinement (R-023) | `dk-design`: `refine-simplify` |
+| `harden` | Errors, i18n, overflow, edge cases | replace | Refinement (R-023), R-011 states, R-015 overflow | `dk-design`: `refine-resilience` |
+| `onboard` | First-run flows, empty states | replace | Refinement (R-023), R-011 states | `dk-design`: `refine-onboarding` |
+| `animate` | Purposeful motion, reduced motion | replace | Refinement (R-023), R-013 motion topic, R-015 reduced-motion check | `dk-design`: `refine-motion` |
+| `colorize` | Strategic color | replace | Refinement (R-023), R-013 color topic | `dk-design`: `refine-color` |
+| `typeset` | Typography | replace | Refinement (R-023), R-013 type topic | `dk-design`: `refine-type` |
+| `layout` | Spacing, rhythm, hierarchy | replace | Refinement (R-023), R-013 spacing and layout topics | `dk-design`: `refine-layout`, `iterate-layout` |
+| `clarify` | UX copy, labels, errors | replace | Refinement (R-023) | `dk-design`: `refine-copy` |
+| `adapt` (web and native) | Responsive and cross-device adaptation | replace | Refinement (R-023), R-013 platform topics | `dk-design`: `refine-adapt` |
+| `optimize` | UI performance | merge | `dk-optimize`, with UI cases in its scope | `dk-optimize`: no UI eval case in v1 |
+| `bolder`, `quieter`, `delight`, `overdrive` | Intensity changes | exclude (D-014) | Intensity is a parameter of refinement (R-023) | none (excluded) |
+| `live`, `generate` | In-browser picker and hot-swap variants | exclude (D-014) | Side-by-side variants in artifacts (R-012) | none (excluded) |
+| `detect` CLI, `ignores` | Local anti-pattern and quality scanner, with ignore rules | replace | Verification (R-015) with client tools. No bundled scanner unless ablation shows benefit. Ignore rules: not needed without a scanner | `dk-critique`, `dk-build`, `dk-review`: `verify-web-1`, `build-ui-check`, `review-ui-check` |
+| `hooks` | Detector hook on each UI edit | exclude (D-019) | `dk-build` and `dk-review` run R-015 checks (R-010) | none (excluded). `build-ui-check`, `review-ui-check` cover the checks |
+| `craft-floor` reference | Minimum craft checklist before UI edits | merge | R-013 candidate topics, ablation-gated | `dk-design`, `dk-build`: `build-ui-check` |
+| Motion capture (motion reviewer) | Capture motion for review | merge | R-016 with client tools, R-023 motion | `dk-critique`: `render-with-tool`, `refine-motion` |
+| Critique storage, `signals` backlog | Keep critique scores for later `polish` | merge | Critique report to the user (R-014). No stored score file in v1 | `dk-critique`: `critique-1` |
+| `doctor` | Repair drift in Impeccable context files and schemas | merge | Schema drift: not applicable, dkstack has no own schema version and reads the files as they are (R-008). Truth drift (code outgrew docs): R-009 | `dk-design`: `context-impeccable`, `context-conflict` |
+| `pin` | Standalone command shortcut | merge | skills CLI and `dk` routing | `dk`: `route-design-a` to `route-design-f` |
+| Comp pipeline: `visualize`, `generate-image`, `comp-spec`, region map, plate review | Image-generated comps and comp-to-code | exclude (D-018) | Code-led directions (R-011) | none (excluded) |
+| `shot` CLI | Screenshot at shipped sizes | replace (D-020) | Rendered verification with client or project tools, limit reported when none (R-016) | `dk-critique`: `render-with-tool`, `render-no-tool` |
+| `font-fetch` CLI, font index | Source and self-host fonts | replace (D-020) | R-013 type topic: choose a font and self-host local files. No bundled font index | `dk-design`: `refine-type` |
+| `context` CLI | Load context, report stale context | replace | Context read (R-008), conflict report (R-009), `dk` routing (R-002) | `dk-design`, `dk`: `context-resume`, `context-conflict`, `route-design-a` |
+| iOS and Android playbooks | Native platform guidance | replace | R-013 platform topics, R-015 native checks | `dk-critique`, `dk-design`: `verify-ios-1`, `verify-android-1`, `refine-adapt` |
+| Subagents: finish reviewer, motion reviewer, documenter | Independent review and recording | merge | Critique (R-014), context (R-009). Independent review through `dk-delegate` | `dk-critique`, `dk-design`: `critique-1`, `document-1` |
+| Subagent: asset producer | Raster assets from approved mocks | exclude (D-017) | v1 artifacts use SVG, CSS and user-supplied images | none (excluded) |
+| Subagent: manual edit applier | Applies live-mode copy edits | exclude (D-014) | Part of `live` | none (excluded) |
+| `install`, `update`, `check`, `link` | Distribution | merge | skills CLI | skills CLI: no eval case (distribution) |
+| `login`, `whoami`, `status`, telemetry | Account and usage data | exclude | C-002 | none (excluded) |
 
 ## Revision history
 
