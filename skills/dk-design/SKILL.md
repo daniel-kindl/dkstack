@@ -49,12 +49,14 @@ Record the decisions that later work needs. Do not record transcripts or explora
 - Put artifacts in a temporary folder outside the repository, unless the person names a location. Do not commit them. Do not change a Git config or an ignore file for them.
 - An artifact loads nothing from the network. Put fonts, images and scripts inline, or use local files.
 - Mockups and prototypes show the states that apply: loading, empty, error, disabled and focus.
+- A first-run or empty state explains the screen in one short line and gives a primary action that starts the first task.
 - Give the absolute path of each artifact in your answer.
 
 ## Implementation and verification
 
 - An artifact is not an implementation. Change production code only with the person's OK for that change.
 - In code, use the approved tokens of `DESIGN.md`. Do not hardcode a value that has a token.
+- Put each margin, padding and gap on one spacing scale, also inside controls. Use the scale of `DESIGN.md`, else multiples of 4px.
 - Do not write tests that only assert easily changed style values, for example pixel positions or radii. Test accessibility and behavior rules.
 - Look at the rendered result of each visual change at the sizes that it ships at, when you can render. If you cannot render, say so. Never claim a visual check that did not happen. Use the `dk-critique` skill for a full check when it is installed.
 
