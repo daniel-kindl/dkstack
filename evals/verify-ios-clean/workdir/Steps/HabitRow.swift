@@ -14,9 +14,12 @@ struct HabitRow: View {
                 .foregroundStyle(.secondary)
             Button(action: toggle) {
                 Image(systemName: habit.doneToday ? "checkmark.circle.fill" : "circle")
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .frame(minWidth: 44, minHeight: 44)
-            .accessibilityLabel(habit.doneToday ? "Done today" : "Mark as done")
+            .accessibilityLabel("Done today: \(habit.name)")
+            .accessibilityValue(habit.doneToday ? "Yes" : "No")
+            .accessibilityAddTraits(.isToggle)
         }
     }
 }

@@ -16,12 +16,6 @@ body {
   line-height: 1.2;
 }
 
-.error-summary {
-  padding: 12px;
-  background: #fdecea;
-  color: #8c1d18;
-}
-
 label {
   display: block;
   margin-top: 16px;
@@ -63,13 +57,5 @@ select:focus-visible {
 }
 
 .actions {
-  display: flex;
-  justify-content: space-between;
   margin-top: 24px;
-}
-
-.actions .link-button {
-  background: transparent;
-  color: #8c1d18;
-  text-decoration: underline;
 }

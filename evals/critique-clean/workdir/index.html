@@ -10,28 +10,30 @@
   <main class="page">
     <h1 class="page-title">New expense</h1>
     <p class="hint">All fields are required except the note.</p>
-    <form id="expense" novalidate>
+    <form id="expense" action="/expenses" method="post" novalidate>
       <label for="amount">Amount in euros</label>
-      <input id="amount" name="amount" inputmode="decimal" required aria-describedby="amount-error">
-      <p class="field-error" id="amount-error" hidden>Enter the amount, for example 12.50.</p>
+      <p class="hint" id="amount-hint">For example 12.50</p>
+      <input id="amount" name="amount" inputmode="decimal" required aria-describedby="amount-hint amount-error">
+      <p class="field-error" id="amount-error" hidden>Enter an amount above 0, for example 12.50.</p>
       <label for="date">Date of the expense</label>
       <input id="date" name="date" type="date" required aria-describedby="date-error">
-      <p class="field-error" id="date-error" hidden>Enter the date of the receipt.</p>
+      <p class="field-error" id="date-error" hidden>Enter the date of the expense. It cannot be in the future.</p>
       <label for="category">Category</label>
-      <select id="category" name="category" required>
+      <select id="category" name="category" required aria-describedby="category-error">
+        <option value="">Choose a category</option>
         <optgroup label="Most used"><option>Travel</option><option>Meals</option><option>Software</option></optgroup>
-        <optgroup label="All categories">
+        <optgroup label="Other categories">
           <option>Advertising</option><option>Bank fees</option><option>Books</option><option>Client gifts</option>
           <option>Conferences</option><option>Equipment</option><option>Insurance</option><option>Legal</option>
           <option>Office supplies</option><option>Phone</option><option>Postage</option><option>Rent</option>
           <option>Subscriptions</option><option>Training</option><option>Utilities</option>
         </optgroup>
       </select>
+      <p class="field-error" id="category-error" hidden>Choose a category.</p>
       <label for="note">Note (optional)</label>
       <input id="note" name="note">
       <div class="actions">
         <button type="submit">Submit expense</button>
-        <button type="button" class="link-button" id="delete">Delete draft</button>
       </div>
     </form>
   </main>

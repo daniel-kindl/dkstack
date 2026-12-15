@@ -20,7 +20,7 @@ struct ContentView: View {
                 Button {
                     habits.append(Habit(name: "New habit", streak: 0, doneToday: false))
                 } label: {
-                    Image("add-habit")
+                    Image(systemName: "plus")
                 }
                 .accessibilityLabel("Add habit")
             }
