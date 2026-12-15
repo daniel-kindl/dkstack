@@ -1,0 +1,166 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { makeTree, removeTree } from "./helpers.mjs";
+import { totalTokens, caseScores, pairedBootstrap, tokenCriterion, passRate, ownerRanking, verdict, designReport } from "../scripts/eval-design-stats.mjs";
+
+const script = fileURLToPath(new URL("../scripts/eval-design-stats.mjs", import.meta.url));
+const tok = (n) => ({ input: n, output: 0, cacheRead: 0, cacheCreate: 0 });
+
+// An experiment of n holdout cases and three arms. The candidate scores
+// cand, the rival scores rival and the baseline scores base on every run.
+function build({ n = 20, cand = 4, rival = 4, base = 3, candTokens = 100, rivalTokens = 100, missing = 0 } = {}) {
+  const exp = { arms: ["all", "impeccable", "pinned:1854494"], cases: {} };
+  const judgments = [];
+  for (let i = 0; i < n; i++) {
+    const id = `c${String(i).padStart(2, "0")}`;
+    exp.cases[id] = { split: "holdout", kind: "design", arms: {} };
+    for (const [arm, score, tokens] of [["all", cand, candTokens], ["impeccable", rival, rivalTokens], ["pinned:1854494", base, 100]]) {
+      exp.cases[id].arms[arm] = { runs: [1, 2, 3].map((run) => ({ run, status: "pass", tokens: i < missing && arm === "impeccable" && run === 1 ? null : tok(tokens) })) };
+      for (const run of [1, 2, 3]) for (const judge of ["a", "b"]) judgments.push({ case: id, arm, run, judge, scores: { hierarchy: score, fit: score } });
+    }
+  }
+  return { exp, judgments };
+}
+
+test("totalTokens adds the four counts, or gives null", () => {
+  assert.equal(totalTokens({ input: 1, output: 2, cacheRead: 3, cacheCreate: 4 }), 10);
+  assert.equal(totalTokens(null), null);
+});
+
+test("caseScores averages runs, judges and items; a failed run scores 1; a leak run is discarded", () => {
+  const exp = {
+    cases: {
+      c1: { split: "holdout", arms: { all: { runs: [{ run: 1, status: "pass" }, { run: 2, status: "fail" }, { run: 3, status: "pass", leak: true }, { run: 4, status: "not run" }, { run: 5, status: "pass" }, { run: 6, status: "ungraded", notRun: ["artifacts:mermaid"] }] } } },
+      c2: { split: "dev", arms: { all: { runs: [{ run: 1, status: "pass" }] } } },
+    },
+  };
+  const judgments = [
+    { case: "c1", arm: "all", run: 1, judge: "a", scores: { hierarchy: 5, fit: 3 } },
+    { case: "c1", arm: "all", run: 1, judge: "b", scores: { hierarchy: 4, fit: 4 } },
+    { case: "c1", arm: "all", run: 2, judge: "a", scores: { hierarchy: 5, fit: 5 } },
+    { case: "c1", arm: "all", run: 3, judge: "a", scores: { hierarchy: 5, fit: 5 } },
+    { case: "c2", arm: "all", run: 1, judge: "a", scores: { hierarchy: 2 } },
+  ];
+  // Run 1: 4. Run 2 failed: 1. Run 3 leaked. Run 4 did not run. Run 5 has no
+  // judgment. Run 6 has a grade part that the harness could not run.
+  const s = caseScores(exp, judgments, "all");
+  assert.deepEqual(s.scores, { c1: 2.5, c2: 2 });
+  assert.deepEqual(s.unjudged, ["c1/5"]);
+  assert.deepEqual(s.incomplete, ["c1/6"]);
+  assert.deepEqual(caseScores(exp, judgments, "all", "holdout").scores, { c1: 2.5 });
+  assert.deepEqual(caseScores(exp, judgments, "none").scores, {});
+});
+
+test("pairedBootstrap resamples the cases with a seed", () => {
+  const a = pairedBootstrap([0.1, 0.2, 0.3, 0.4], { iters: 10000, seed: 5 });
+  const b = pairedBootstrap([0.1, 0.2, 0.3, 0.4], { iters: 10000, seed: 5 });
+  assert.deepEqual(a, b);
+  assert.equal(a.n, 4);
+  assert.ok(Math.abs(a.mean - 0.25) < 1e-9);
+  assert.ok(a.lo >= 0.1 && a.lo < 0.25 && a.hi > 0.25 && a.hi <= 0.4);
+  assert.deepEqual(pairedBootstrap([]), { n: 0, mean: null, lo: null, hi: null });
+});
+
+test("tokenCriterion removes a case with missing usage from all arms, and is not shown above 5%", () => {
+  let { exp } = build({ n: 20, candTokens: 90, rivalTokens: 100, missing: 1 });
+  let t = tokenCriterion(exp, ["all", "impeccable", "pinned:1854494"], "all", "impeccable");
+  assert.deepEqual([t.status, t.removed.length, t.cases, t.candidate, t.rival], ["pass", 1, 19, 90, 100]);
+  ({ exp } = build({ n: 20, candTokens: 90, rivalTokens: 100, missing: 2 }));
+  t = tokenCriterion(exp, ["all", "impeccable"], "all", "impeccable");
+  assert.equal(t.status, "not shown");
+  ({ exp } = build({ n: 4, candTokens: 120, rivalTokens: 100 }));
+  assert.equal(tokenCriterion(exp, ["all", "impeccable"], "all", "impeccable").status, "fail");
+  assert.equal(tokenCriterion({ cases: {} }, ["all"], "all", "impeccable").status, "not shown");
+});
+
+test("passRate counts pass runs and leaves out leak and not-run runs", () => {
+  const exp = { cases: { c: { split: "holdout", arms: { all: { runs: [{ status: "pass" }, { status: "fail" }, { status: "pass", leak: true }, { status: "not run" }, { status: "ungraded" }, { status: "error" }] } } } } };
+  assert.deepEqual(passRate(exp, "all"), { pass: 1, runs: 3, rate: 1 / 3 });
+  assert.deepEqual(passRate(exp, "none"), { pass: 0, runs: 0, rate: null });
+});
+
+test("ownerRanking reads the blind ranks through the key", () => {
+  const ranks = { c1: { A: 1, B: 2 }, c2: { A: 2, B: 1 }, c3: { A: 1, B: 1 } };
+  const key = { c1: { A: "all", B: "impeccable" }, c2: { A: "all", B: "impeccable" }, c3: { A: "all", B: "impeccable" }, c4: { A: "all" } };
+  assert.deepEqual(ownerRanking(ranks, key, "all", "impeccable"), { cases: 3, atOrAbove: 2 });
+  assert.throws(() => ownerRanking({ c9: { A: 1 } }, key, "all", "impeccable"), /no key/);
+});
+
+test("verdict gives each criterion pass, fail or not shown, and the overall result", () => {
+  const ranks = {};
+  const key = {};
+  for (let i = 0; i < 10; i++) {
+    ranks[`c${i}`] = { A: 1, B: 2 };
+    key[`c${i}`] = { A: "all", B: "impeccable" };
+  }
+  let { exp, judgments } = build({ cand: 4, rival: 4, base: 3, candTokens: 90, rivalTokens: 100 });
+  let v = verdict({ exp, judgments, ranks, rankKey: key, iters: 2000 });
+  assert.deepEqual(Object.fromEntries(Object.entries(v.criteria).map(([k, c]) => [k, c.status])), { a: "pass", b: "pass", c: "pass", d: "pass", e: "pass" });
+  assert.equal(v.result, "shown");
+  // Clearly worse than the rival: (a) fails. No gain over the baseline: (c) fails. No ranks: (e) is not shown.
+  ({ exp, judgments } = build({ cand: 3, rival: 4, base: 3 }));
+  v = verdict({ exp, judgments, iters: 2000 });
+  assert.deepEqual([v.criteria.a.status, v.criteria.c.status, v.criteria.e.status, v.result], ["fail", "fail", "not shown", "not shown"]);
+  // An interval that crosses the margin is too wide to decide.
+  ({ exp, judgments } = build({ n: 4, cand: 4, rival: 4 }));
+  judgments = judgments.map((j) => (j.arm === "all" && j.case === "c00" ? { ...j, scores: { hierarchy: 1, fit: 1 } } : j));
+  v = verdict({ exp, judgments, iters: 2000 });
+  assert.equal(v.criteria.a.status, "not shown");
+  // A lower pass rate by more than 5 points fails (d).
+  ({ exp, judgments } = build({ n: 20 }));
+  for (const c of Object.values(exp.cases)) c.arms.all.runs[0].status = "fail";
+  assert.equal(verdict({ exp, judgments, iters: 500 }).criteria.d.status, "fail");
+  // A case of another kind is not part of the comparison.
+  ({ exp, judgments } = build({ n: 20 }));
+  for (const c of Object.values(exp.cases)) c.kind = null;
+  assert.equal(verdict({ exp, judgments, iters: 100 }).criteria.a.n, 0);
+  // Missing usage in an arm outside the three compared arms also removes the case.
+  ({ exp, judgments } = build({ n: 20 }));
+  exp.arms.push("none");
+  for (const c of Object.values(exp.cases).slice(0, 2)) c.arms.none = { runs: [{ run: 1, status: "pass", tokens: null }] };
+  assert.equal(verdict({ exp, judgments, iters: 100 }).criteria.b.status, "not shown");
+  // No holdout cases: each criterion is not shown.
+  v = verdict({ exp: { cases: {} }, judgments: [], iters: 100 });
+  assert.ok(Object.values(v.criteria).every((c) => c.status === "not shown"));
+  // Fewer than half of the ranked cases at or above the rival fails (e).
+  const low = Object.fromEntries(Object.keys(ranks).map((k) => [k, { A: 2, B: 1 }]));
+  ({ exp, judgments } = build({}));
+  assert.equal(verdict({ exp, judgments, ranks: low, rankKey: key, iters: 100 }).criteria.e.status, "fail");
+});
+
+test("designReport and the CLI print each criterion; the exit code is 0 only when shown", async () => {
+  const { exp, judgments } = build({ n: 20, candTokens: 90 });
+  const text = designReport(verdict({ exp, judgments, iters: 500 }));
+  assert.match(text, /\(a\)/);
+  assert.match(text, /\(e\) not shown/);
+  assert.match(text, /Result: not shown/);
+  const dir = await makeTree({});
+  try {
+    await writeFile(join(dir, "exp.json"), JSON.stringify(exp));
+    await writeFile(join(dir, "j.json"), JSON.stringify(judgments));
+    const ranks = {};
+    const key = {};
+    for (let i = 0; i < 10; i++) {
+      ranks[`c0${i}`] = { A: 1, B: 2 };
+      key[`c0${i}`] = { A: "all", B: "impeccable" };
+    }
+    await writeFile(join(dir, "ranks.json"), JSON.stringify(ranks));
+    await writeFile(join(dir, "key.json"), JSON.stringify(key));
+    const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    let r = run("report", join(dir, "exp.json"), "--judgments", join(dir, "j.json"), "--iters", "500");
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stdout, /Result: not shown/);
+    r = run("report", join(dir, "exp.json"), "--judgments", join(dir, "j.json"), "--ranks", join(dir, "ranks.json"), "--rank-key", join(dir, "key.json"), "--iters", "500", "--seed", "3", "--candidate", "all", "--rival", "impeccable", "--baseline", "pinned:1854494", "--split", "holdout");
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /Result: shown/);
+    for (const bad of [[], ["report"], ["report", "x.json"], ["report", "x.json", "--judgments"], ["report", "x.json", "--judgments", "j", "--bogus", "1"]]) {
+      assert.equal(run(...bad).status, 2, bad.join(" "));
+    }
+  } finally {
+    await removeTree(dir);
+  }
+});

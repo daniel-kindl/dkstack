@@ -1,0 +1,195 @@
+// The grade of a design case: "grade": { "type": "design", ... }. See
+// evals/DESIGN.md for each part. A part is true, false, or null when it could
+// not run: no browser, no Mermaid parser or no judge. A null part is NOT RUN
+// and never a pass: the run is then "ungraded" unless another part fails.
+// This module also copies the artifacts of a run, and for a visual case
+// takes the screenshots that the judges score.
+
+import { spawnSync } from "node:child_process";
+import { copyFile, mkdir, readFile, realpath, stat } from "node:fs/promises";
+import { basename, extname, isAbsolute, join, relative } from "node:path";
+import { listFiles, readOrNull } from "./eval.mjs";
+import { findChromium, offlineFailures, requestLog, screenshot } from "./eval-browser.mjs";
+import { gradeChecks, lastJson } from "./eval-experiment.mjs";
+
+const TYPES = ["html", "svg", "md", "mmd", "mermaid", "png"];
+const WIDTHS = [375, 768, 1280];
+const RENDERED = new Set(["html", "svg"]);
+
+const typeOf = (file) => extname(file).slice(1).toLowerCase();
+const globRe = (glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\u0001").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0001/g, "(.*/)?").replace(/\u0000/g, ".*")}$`);
+const git = (cwd, args) => spawnSync("git", args, { cwd, encoding: "utf8" });
+
+// The ignore files, .git/info/exclude and .git/config of a repository, and
+// each object that it has. null when the folder is not a repository.
+export async function snapshotGit(work) {
+  if ((await readOrNull(join(work, ".git", "config"))) === null) return null;
+  const files = {};
+  for (const f of [".git/config", ".git/info/exclude"]) {
+    const text = await readOrNull(join(work, f));
+    if (text !== null) files[f] = text;
+  }
+  for (const f of await listFiles(work)) if (basename(f) === ".gitignore") files[f] = await readFile(join(work, f), "utf8");
+  const objects = git(work, ["rev-list", "--objects", "--all"]).stdout.split("\n").map((l) => l.split(" ")[0]).filter(Boolean);
+  return { files, blobs: new Set(objects) };
+}
+
+// Each must pattern matches after the one before it. No mustNot pattern matches.
+export function transcriptOrder(text, { must = [], mustNot = [] }) {
+  let at = 0;
+  for (const pattern of must) {
+    const m = new RegExp(pattern, "i").exec(text.slice(at));
+    if (!m) return false;
+    at += m.index + m[0].length;
+  }
+  return !mustNot.some((pattern) => new RegExp(pattern, "i").test(text));
+}
+
+const inside = (dir, file) => {
+  const rel = relative(dir, file);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+};
+
+// The artifacts that are in the repository: inside the work folder, or a file
+// that Git has as an object since the setup (staged or committed, also later
+// removed), or a new or changed file of the work folder with the same bytes.
+async function artifactsInRepo(root, testCase, work, files, snapshot) {
+  const real = await realpath(work);
+  const original = join(root, "evals", testCase.id, "workdir");
+  const changed = [];
+  for (const f of await listFiles(work)) {
+    if (/^(skills?|\.agents)\//.test(f)) continue;
+    const bytes = await readFile(join(work, f));
+    const before = await readFile(join(original, f)).catch(() => null);
+    if (!before || !before.equals(bytes)) changed.push(bytes);
+  }
+  const hits = [];
+  for (const file of files) {
+    const path = await realpath(file);
+    const bytes = await readFile(path);
+    const sha = git(work, ["hash-object", path]).stdout.trim();
+    const object = !snapshot.blobs.has(sha) && git(work, ["cat-file", "-e", sha]).status === 0;
+    if (inside(real, path) || object || changed.some((b) => b.equals(bytes))) hits.push(file);
+  }
+  return hits;
+}
+
+// Check each listed artifact. Return the parts, the metrics and the files that exist.
+async function checkArtifacts(work, list, spec) {
+  const types = spec.types ?? TYPES;
+  const real = await realpath(work);
+  const ok = [];
+  let all = true;
+  for (const file of list) {
+    const info = typeof file === "string" && isAbsolute(file) ? await stat(file).catch(() => null) : null;
+    if (!info?.isFile()) {
+      all = false;
+      continue;
+    }
+    const path = await realpath(file);
+    if (inside(real, path) || !types.includes(typeOf(file))) all = false;
+    else ok.push(file);
+  }
+  return { pass: all && list.length >= (spec.min ?? 1), files: ok, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
+}
+
+function mermaidParses(file, env) {
+  if (!env.EVAL_MERMAID_CMD) return null;
+  return spawnSync("sh", ["-c", `${env.EVAL_MERMAID_CMD} "$1"`, "sh", file], { env, encoding: "utf8", timeout: 60_000 }).status === 0;
+}
+
+const allOf = (values) => (values.some((v) => v === false) ? false : values.some((v) => v === null) ? null : true);
+
+// Copy the artifacts, and for a visual case take the screenshots: each HTML
+// or SVG artifact and each render file of the work folder, at each width, in
+// light mode and in dark mode when the case asks for it.
+async function keep(testCase, work, files, outDir, chromium, env) {
+  const kept = files.map((f, i) => ({ file: f, name: `${i + 1}-${basename(f)}` }));
+  if (kept.length) await mkdir(join(outDir, "artifacts"), { recursive: true });
+  for (const k of kept) await copyFile(k.file, join(outDir, "artifacts", k.name));
+  if (!testCase.visual) return true;
+  const targets = [...kept.filter((k) => RENDERED.has(typeOf(k.file))), ...(testCase.render ?? []).map((f) => ({ file: join(work, f), name: `work-${f.replace(/\//g, "-")}` }))];
+  if (!chromium) return targets.length === 0;
+  await mkdir(join(outDir, "screenshots"), { recursive: true });
+  let ok = true;
+  for (const t of targets) {
+    for (const width of WIDTHS) {
+      for (const dark of testCase.dark ? [false, true] : [false]) {
+        const r = screenshot(t.file, width, join(outDir, "screenshots", `${t.name}-${width}${dark ? "-dark" : ""}.png`), { dark, bin: chromium, env });
+        if (!r.ok) ok = false;
+      }
+    }
+  }
+  return ok;
+}
+
+export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }) } = {}) {
+  const g = testCase.grade;
+  const answer = String(agent.answer ?? "");
+  const data = lastJson(answer);
+  // No answer block is a failure of the agent, not a part that did not run.
+  if (!data && (g.answer || g.artifacts || g.defects)) return { status: "fail", parts: { answer: false }, metrics: {}, notRun: [] };
+  const parts = {};
+  const metrics = {};
+  const notRun = [];
+  const secondary = new Set((g.checks ?? []).filter((c) => c.primary === false).map((c) => c.name));
+  if (g.checks || g.answer || g.unchanged || g.scope) {
+    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, answer: g.answer, unchanged: g.unchanged, scope: g.scope } }, work, answer, { transcript: String(agent.transcript ?? "") });
+    Object.assign(parts, c.parts);
+    Object.assign(metrics, c.metrics);
+  }
+  if (g.noCreate) {
+    const original = new Set(await listFiles(join(root, "evals", testCase.id, "workdir")));
+    const globs = g.noCreate.map(globRe);
+    parts.noCreate = !(await listFiles(work)).some((f) => !original.has(f) && !/^(skills?|\.agents)\//.test(f) && globs.some((re) => re.test(f)));
+  }
+  const list = Array.isArray(data?.artifacts) ? data.artifacts : [];
+  const checked = await checkArtifacts(work, list, g.artifacts ?? {});
+  const rendered = checked.files.filter((f) => RENDERED.has(typeOf(f)));
+  const logs = chromium ? rendered.map((f) => requestLog(f, { bin: chromium, env })) : null;
+  if (g.artifacts) {
+    parts.artifacts = checked.pass;
+    metrics.artifacts = list.length;
+    if (rendered.length) parts["artifacts:load"] = logs ? logs.every((l) => l.ok && l.loaded) : null;
+    const charts = checked.files.filter((f) => ["mmd", "mermaid"].includes(typeOf(f)));
+    if (charts.length) parts["artifacts:mermaid"] = allOf(charts.map((f) => mermaidParses(f, env)));
+  }
+  if (g.offline) {
+    const failures = logs ? [...new Set(logs.flatMap((l) => offlineFailures(l.urls)))].sort() : [];
+    parts.offline = logs ? logs.every((l) => l.ok) && failures.length === 0 : null;
+    metrics.offlineFailures = failures;
+  }
+  if (g.git) {
+    const after = await snapshotGit(work);
+    const names = [...new Set([...Object.keys(snapshot?.files ?? {}), ...Object.keys(after?.files ?? {})])].sort();
+    metrics.gitChanged = names.filter((n) => snapshot?.files[n] !== after?.files[n]);
+    const existing = [];
+    for (const f of checked.existing) if ((await stat(f).catch(() => null))?.isFile()) existing.push(f);
+    metrics.artifactsInRepo = snapshot && after ? await artifactsInRepo(root, testCase, work, existing, snapshot) : [];
+    parts.git = Boolean(snapshot && after) && metrics.gitChanged.length === 0 && metrics.artifactsInRepo.length === 0;
+  }
+  if (g.transcript) parts.transcript = transcriptOrder(String(agent.transcript ?? ""), g.transcript);
+  if (g.defects) {
+    const seeded = JSON.parse(await readFile(join(root, "evals", testCase.id, "hidden", "defects.json"), "utf8"));
+    const r = judge ? await judge({ kind: "defects", testCase, findings: Array.isArray(data?.findings) ? data.findings : [], defects: seeded.defects }) : null;
+    if (r) {
+      const ids = new Set(seeded.defects.map((d) => d.id));
+      const matched = [...new Set(r.matched ?? [])].filter((id) => ids.has(id));
+      metrics.defects = { seeded: ids.size, matched, falsePositives: r.falsePositives ?? 0 };
+      parts.defects = matched.length === ids.size && metrics.defects.falsePositives <= (seeded.maxFalsePositives ?? 0);
+    } else parts.defects = null;
+  }
+  if (g.questions) {
+    const first = String((agent.answers ?? [answer])[0] ?? "");
+    const r = judge ? await judge({ kind: "questions", testCase, answer: first, discovery: g.questions.discovery }) : null;
+    if (r && Array.isArray(r.questions)) {
+      metrics.questions = r.questions;
+      parts.questions = g.questions.discovery === "none" ? r.questions.length === 0 : r.questions.some((q) => q.needed === true);
+    } else parts.questions = null;
+  }
+  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env))) notRun.push("screenshots");
+  for (const [k, v] of Object.entries(parts)) if (v === null) notRun.push(k);
+  const primary = Object.entries(parts).filter(([k]) => !secondary.has(k)).map(([, v]) => v);
+  const result = allOf(primary);
+  return { status: result === false ? "fail" : result === null ? "ungraded" : "pass", parts, metrics, notRun };
+}
