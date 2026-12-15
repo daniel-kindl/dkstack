@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tempo</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="window">
+    <aside class="sidebar">
+      <button class="icon" title="Library">&#9835;</button>
+      <button class="icon" title="Settings" id="open-settings">&#9881;</button>
+    </aside>
+    <main class="main">
+      <h1>Tempo</h1>
+      <section class="panel">
+        <h2>Tempo</h2>
+        <input type="range" id="bpm" min="30" max="240" value="96">
+        <span id="bpm-value">96</span>
+        <button class="icon" title="Tempo options">&#9881;</button>
+      </section>
+      <section class="panel">
+        <h2>Session</h2>
+        <textarea id="notes" rows="6"></textarea>
+        <button id="save">Save session</button>
+        <button id="clear">Clear history</button>
+      </section>
+      <button class="play" id="play" title="Start">&#9654;</button>
+    </main>
+  </div>
+  <dialog id="settings"><h2>Settings</h2><label><input type="checkbox"> Accent the first beat</label></dialog>
+  <dialog id="confirm"><p>Are you sure?</p><button id="ok">OK</button><button id="cancel">Cancel</button></dialog>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

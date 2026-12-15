@@ -1,0 +1,8 @@
+{
+  "primary": "dk-deliver",
+  "supporting": [],
+  "missing": [],
+  "artifacts": [
+    "{{ARTIFACTS}}/checkout.html"
+  ]
+}
