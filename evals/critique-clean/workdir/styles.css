@@ -31,9 +31,15 @@ label {
   color: #8c1d18;
 }
 
+[aria-invalid="true"] {
+  border-color: #8c1d18;
+  border-width: 2px;
+}
+
 input,
 select {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   margin: 4px 0;
   padding: 8px;

@@ -17,6 +17,10 @@ img {
   height: auto;
 }
 
+figure {
+  margin: 16px 0;
+}
+
 figcaption {
   font-size: 14px;
   color: #59636e;

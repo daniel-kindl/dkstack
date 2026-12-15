@@ -25,7 +25,10 @@ form.addEventListener("submit", (event) => {
   if (results.includes(false)) {
     event.preventDefault();
     form.querySelector("[aria-invalid=true]").focus();
+    return;
   }
+  // Send one format: 12,50 € becomes 12.50.
+  form.amount.value = Number(form.amount.value.replace(/\s|€/g, "").replace(",", ".")).toFixed(2);
 });
 
 // After a failed submit, an error goes away as soon as the field is valid.
