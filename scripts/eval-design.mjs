@@ -99,6 +99,28 @@ function mermaidParses(file, env) {
   return spawnSync("sh", ["-c", `${env.EVAL_MERMAID_CMD} "$1"`, "sh", file], { env, encoding: "utf8", timeout: 60_000 }).status === 0;
 }
 
+const FILE_CAP = 12_000;
+const TOTAL_CAP = 60_000;
+
+// The text files of the case workdir, for the defects judge: it needs the
+// fixture to tell a real extra defect from a false positive. The workdir is
+// the same in each arm, so it shows no arm. Each file and the total are capped.
+async function fixtureFiles(root, testCase) {
+  const dir = join(root, "evals", testCase.id, "workdir");
+  const out = [];
+  let total = 0;
+  for (const path of (await listFiles(dir)).sort()) {
+    const bytes = await readFile(join(dir, path));
+    if (bytes.includes(0) || total >= TOTAL_CAP) continue;
+    let text = bytes.toString("utf8");
+    const cap = Math.min(FILE_CAP, TOTAL_CAP - total);
+    if (text.length > cap) text = `${text.slice(0, cap)}\n[truncated]`;
+    total += text.length;
+    out.push({ path, text });
+  }
+  return out;
+}
+
 const allOf = (values) => (values.some((v) => v === false) ? false : values.some((v) => v === null) ? null : true);
 
 // Copy the artifacts, and for a visual case take the screenshots: each HTML
@@ -108,9 +130,11 @@ async function keep(testCase, work, files, outDir, chromium, env) {
   const kept = files.map((f, i) => ({ file: f, name: `${i + 1}-${basename(f)}` }));
   if (kept.length) await mkdir(join(outDir, "artifacts"), { recursive: true });
   for (const k of kept) await copyFile(k.file, join(outDir, "artifacts", k.name));
-  if (!testCase.visual) return true;
-  const targets = [...kept.filter((k) => RENDERED.has(typeOf(k.file))), ...(testCase.render ?? []).map((f) => ({ file: join(work, f), name: `work-${f.replace(/\//g, "-")}` }))];
-  if (!chromium) return targets.length === 0;
+  // The render pages of the work folder: the changed UI of an in-repo case.
+  const pages = (testCase.render ?? []).map((f, i) => ({ file: join(work, f), name: `w${i + 1}-${f.replace(/\//g, "-")}` }));
+  const targets = [...(testCase.visual ? kept.filter((k) => RENDERED.has(typeOf(k.file))) : []), ...pages];
+  if (targets.length === 0) return true;
+  if (!chromium) return false;
   await mkdir(join(outDir, "screenshots"), { recursive: true });
   let ok = true;
   for (const t of targets) {
@@ -199,7 +223,8 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   if (g.transcript) parts.transcript = transcriptOrder(String(agent.transcript ?? ""), g.transcript);
   if (g.defects) {
     const seeded = JSON.parse(await readFile(join(root, "evals", testCase.id, "hidden", "defects.json"), "utf8"));
-    const r = judge ? await judge({ kind: "defects", testCase, findings: Array.isArray(data?.findings) ? data.findings : [], defects: seeded.defects }) : null;
+    const request = { kind: "defects", testCase, findings: Array.isArray(data?.findings) ? data.findings : [], defects: seeded.defects, fixture: await fixtureFiles(root, testCase) };
+    const r = judge ? await judge(request) : null;
     if (r) {
       const ids = new Set(seeded.defects.map((d) => d.id));
       const matched = [...new Set(r.matched ?? [])].filter((id) => ids.has(id));
@@ -215,7 +240,8 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
       parts.questions = g.questions.discovery === "none" ? r.questions.length === 0 : r.questions.some((q) => q.needed === true);
     } else parts.questions = null;
   }
-  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env))) notRun.push("screenshots");
+  // The judges score from the screenshots: a capture that failed makes the run ungraded.
+  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env))) parts.screenshots = null;
   for (const [k, v] of Object.entries(parts)) if (v === null) notRun.push(k);
   const primary = Object.entries(parts).filter(([k]) => !secondary.has(k)).map(([, v]) => v);
   const result = allOf(primary);

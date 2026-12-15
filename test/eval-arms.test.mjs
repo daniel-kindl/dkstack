@@ -194,3 +194,68 @@ test("the CLI keeps only the cases of a kind, and the experiment records the kin
     await removeTree(root);
   }
 });
+
+test("a browser case names the screenshot command with the same sentence in each arm", () => {
+  const c = { skills: ["dk-a"], prompt: "Do X.", abAnswer: "JSON.", browser: true };
+  const note = /The command screenshot <file or url> <width> <out\.png> \[--dark\] \[--height <px>\] renders a page/;
+  const sentences = ["none", "all", "impeccable", "pinned:1854494"].map((a) => {
+    const p = armPrompt(c, parseArm(a));
+    assert.match(p, note);
+    assert.match(p, /Do X\.\n\nJSON\.$/);
+    return p.split("\n\n")[0].match(/The command screenshot[^\n]*$/)[0];
+  });
+  assert.equal(new Set(sentences).size, 1);
+  assert.doesNotMatch(armPrompt({ ...c, browser: false }, parseArm("none")), /screenshot/);
+});
+
+test("a design run that leaks runs again, up to 2 times, and records it", async () => {
+  const { root } = await fixture();
+  try {
+    let calls = 0;
+    const tokens = { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 };
+    // The first attempt reads the repository, the second does not.
+    const runner = async () => (calls++, { ok: true, answer: "a", costUsd: 1, tokens, transcript: calls === 1 ? `cat ${root}/skills/x` : "clean" });
+    let exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner, label: "lk" });
+    let run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.leak, run.leakReruns, run.rerunCostUsd, exp.totalCostUsd], [2, false, 1, 1, 2]);
+    calls = 0;
+    exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner: async () => (calls++, { ok: true, answer: "a", tokens, transcript: root }), label: "lk2" });
+    run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.leak, run.leakReruns], [3, true, 2]);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a design run that fails with no token usage also runs again, and every attempt costs", async () => {
+  const { root } = await fixture();
+  try {
+    let calls = 0;
+    const runner = async () => (calls++, { ok: false, error: "boom", costUsd: 0.5 });
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner, label: "fu" });
+    const run = exp.cases.d1.arms.all.runs[0];
+    assert.deepEqual([calls, run.status, run.usageReruns, run.rerunCostUsd, exp.totalCostUsd], [3, "error", 2, 1, 1.5]);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the diff of a run has relative paths and leaves out the tool state of an arm", async () => {
+  const { root } = await fixture();
+  try {
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+    const runner = async ({ workdir }) => {
+      await mkdir(join(workdir, ".impeccable/questions"), { recursive: true });
+      await writeFile(join(workdir, ".impeccable/questions/k.state.json"), "{}");
+      await writeFile(join(workdir, "index.html"), "<p>changed</p>\n");
+      return { ok: true, answer: "a", transcript: "t", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } };
+    };
+    await runExperiment({ root, cases: ["d1"], arms: ["impeccable"], runs: 1, runner, label: "df", env });
+    const diff = await readFile(join(root, "dist/evals/df/d1/impeccable-1.diff"), "utf8");
+    assert.match(diff, /^diff --git a\/index\.html b\/index\.html$/m);
+    assert.doesNotMatch(diff, /impeccable|\.agents|questions/);
+    assert.doesNotMatch(diff, new RegExp(root.slice(1)));
+  } finally {
+    await removeTree(root);
+  }
+});

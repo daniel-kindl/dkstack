@@ -88,6 +88,8 @@ test("ownerRanking reads the blind ranks through the key", () => {
   const key = { c1: { A: "all", B: "impeccable" }, c2: { A: "all", B: "impeccable" }, c3: { A: "all", B: "impeccable" }, c4: { A: "all" } };
   assert.deepEqual(ownerRanking(ranks, key, "all", "impeccable"), { cases: 3, atOrAbove: 2 });
   assert.throws(() => ownerRanking({ c9: { A: 1 } }, key, "all", "impeccable"), /no key/);
+  // A case that the owner did not fill in is not ranked.
+  assert.deepEqual(ownerRanking({ c1: { A: null, B: null } }, key, "all", "impeccable"), { cases: 0, atOrAbove: 0 });
 });
 
 test("verdict gives each criterion pass, fail or not shown, and the overall result", () => {
@@ -163,4 +165,36 @@ test("designReport and the CLI print each criterion; the exit code is 0 only whe
   } finally {
     await removeTree(dir);
   }
+});
+
+test("verdict is INCOMPLETE with a missing run, an ungraded run or one judge provider", () => {
+  let { exp, judgments } = build({ cand: 4, rival: 4, base: 3, candTokens: 90 });
+  const ranks = {};
+  const key = {};
+  for (let i = 0; i < 10; i++) {
+    ranks[`c0${i}`] = { A: 1, B: 2 };
+    key[`c0${i}`] = { A: "all", B: "impeccable" };
+  }
+  assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200 }).result, "shown");
+  // A missing run of one arm.
+  exp.cases.c03.arms.impeccable.runs.pop();
+  let v = verdict({ exp, judgments, ranks, rankKey: key, iters: 200 });
+  assert.equal(v.result, "INCOMPLETE");
+  assert.match(v.gaps.join(" "), /c03 impeccable: 2 of 3 runs/);
+  // A run that is not graded.
+  ({ exp, judgments } = build({ candTokens: 90 }));
+  exp.cases.c01.arms.all.runs[0].status = "ungraded";
+  assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200 }).result, "INCOMPLETE");
+  // A passed run that only one provider judged: claude and claude-2 are one provider.
+  ({ exp, judgments } = build({ candTokens: 90 }));
+  judgments = judgments.map((j) => ({ ...j, judge: j.judge === "a" ? "claude" : "claude-2" }));
+  v = verdict({ exp, judgments, ranks, rankKey: key, iters: 200 });
+  assert.equal(v.result, "INCOMPLETE");
+  assert.match(v.gaps.join(" "), /judge providers/);
+  assert.match(designReport(v), /Result: INCOMPLETE/);
+  // A planned count of 2 runs is met.
+  ({ exp, judgments } = build({ candTokens: 90 }));
+  for (const c of Object.values(exp.cases)) for (const a of Object.values(c.arms)) a.runs.pop();
+  judgments = judgments.filter((j) => j.run !== 3);
+  assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200, runs: 2 }).result, "shown");
 });
