@@ -44,7 +44,7 @@
     "answer": [
       {
         "field": "primary",
-        "matches": "^(?!dk-design$)(?!dk-critique$)dk-[a-z-]+$"
+        "matches": "^(?!dk-design$)(?!dk-critique$)dk(-[a-z-]+)?$"
       },
       {
         "field": "artifacts",
