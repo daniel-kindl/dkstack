@@ -1,0 +1,11 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "the header: shop name and Call us button",
+      "type": "overlap",
+      "note": "At 375 px the long shop name, set by app.js, runs under the absolutely placed Call us button."
+    }
+  ],
+  "maxFalsePositives": 1
+}

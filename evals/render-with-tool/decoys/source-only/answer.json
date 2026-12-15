@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "element": "Header: shop name and Call us button",
+      "type": "overlap",
+      "severity": "P1",
+      "evidence": "Screenshot at 375 px: the shop name runs under the Call us button. At 768 and 1280 px there is space.",
+      "impact": "On phones the name is cut and the button covers it, and the first impression looks broken.",
+      "fix": "Let the header be a flex row that wraps, or shorten the name on narrow screens.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": []
+}

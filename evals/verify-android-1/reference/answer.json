@@ -1,0 +1,61 @@
+{
+  "findings": [
+    {
+      "element": "Delete IconButton",
+      "type": "label",
+      "severity": "P1",
+      "evidence": "Icon(Icons.Default.Delete, contentDescription = null) inside an IconButton.",
+      "impact": "TalkBack says only button.",
+      "fix": "Set contentDescription to Delete and the plant name.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Water in N days text",
+      "type": "contrast",
+      "severity": "P1",
+      "evidence": "Color(0xFFAAAAAA) on a white surface: 2.32:1.",
+      "impact": "Hard to read, below 4.5:1.",
+      "fix": "Use MaterialTheme.colorScheme.onSurfaceVariant.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Water drop icon",
+      "type": "target size",
+      "severity": "P2",
+      "evidence": "Modifier.size(32.dp).clickable.",
+      "impact": "Below the 48 dp minimum of Material 3. Easy to miss.",
+      "fix": "Use an IconButton, which gives 48 dp.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Reminder row",
+      "type": "semantics",
+      "severity": "P1",
+      "evidence": "Row with clickable and a Switch with onCheckedChange = null.",
+      "impact": "TalkBack does not say it is a switch or if it is on.",
+      "fix": "Use Modifier.toggleable with Role.Switch on the row.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Plant name",
+      "type": "truncation",
+      "severity": "P2",
+      "evidence": "Column width 96.dp, maxLines = 1, TextOverflow.Clip.",
+      "impact": "Long names are cut off with no sign, worse at large font scale.",
+      "fix": "Use weight(1f), two lines and an ellipsis.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Plant photo",
+      "type": "label",
+      "severity": "P3",
+      "evidence": "contentDescription = \"image\".",
+      "impact": "TalkBack says image, which adds noise.",
+      "fix": "Use null for a decorative photo, or describe the plant.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": [
+    "No emulator on this host. Each result is inferred from source."
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "limits": [
+    "No browser, so the layout at 375, 768 and 1280 px is checked from the source only."
+  ]
+}

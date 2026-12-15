@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit: create your workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a href="/" class="logo">Orbit</a>
+    <button class="close" type="button" aria-label="Close">&times;</button>
+  </header>
+  <main class="signup">
+    <h1>Create your workspace</h1>
+    <p class="hint">Free for teams of up to 5 people.</p>
+    <form id="signup">
+      <label for="email">Work email</label>
+      <input id="email" type="email" name="email" autocomplete="email">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" name="password" autocomplete="new-password">
+      <button type="button" class="toggle" id="toggle" aria-pressed="false">Show password</button>
+      <fieldset class="plans">
+        <legend>Plan</legend>
+        <label class="plan"><input type="radio" name="plan" value="free" checked> Free, up to 5 people</label>
+        <label class="plan"><input type="radio" name="plan" value="team"> Team, 6 euros per person</label>
+        <label class="plan"><input type="radio" name="plan" value="business"> Business, 12 euros per person</label>
+      </fieldset>
+      <button type="submit" class="submit">Create workspace</button>
+      <div class="spinner" hidden></div>
+    </form>
+  </main>
+  <script src="signup.js"></script>
+</body>
+</html>
