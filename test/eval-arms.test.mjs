@@ -1,0 +1,153 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { lstat, readlink, rm, writeFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { makeTree, removeTree, readFile } from "./helpers.mjs";
+import { parseArm, armPrompt, prepareArm, runExperiment } from "../scripts/eval-experiment.mjs";
+import { listFiles } from "../scripts/eval.mjs";
+
+const git = (cwd, ...args) => {
+  const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+};
+
+const IMPECCABLE_SKILL = "---\nname: impeccable\ndescription: d\nmetadata:\n  version: 4.13.8\n---\nBody.\n";
+
+// A repository with two committed skills, then changes that are not committed,
+// and an Impeccable folder outside it.
+async function fixture() {
+  const root = await makeTree({
+    "skills/dk-a/SKILL.md": "a v1\n",
+    "skills/dk-a/references/r.md": "ref\n",
+    "skills/dk-a/references/keep.md": "keep\n",
+    "skills/dk-b/SKILL.md": "b v1\n",
+    "evals/d1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Design it.", abAnswer: "Answer in JSON.", grade: { type: "design" } }),
+    "evals/d1/workdir/index.html": "<p>x</p>\n",
+    "impeccable/SKILL.md": IMPECCABLE_SKILL,
+    "impeccable/scripts/impeccable": "#!/bin/sh\n",
+    "impeccable/reference/critique.md": "c\n",
+    "old-impeccable/SKILL.md": IMPECCABLE_SKILL.replace("4.13.8", "4.12.0"),
+  });
+  git(root, "init", "-q");
+  git(root, "add", "skills", "evals");
+  git(root, "commit", "-qm", "init");
+  const sha = git(root, "rev-parse", "--short", "HEAD");
+  // Changes after the commit: the pinned arm must not see them.
+  await writeFile(join(root, "skills/dk-a/SKILL.md"), "a v2\n");
+  await writeFile(join(root, "skills/dk-a/new.md"), "new\n");
+  await mkdir(join(root, "skills/dk-c"), { recursive: true });
+  await writeFile(join(root, "skills/dk-c/SKILL.md"), "c\n");
+  return { root, sha };
+}
+
+const tc = async (root) => ({ id: "d1", ...JSON.parse(await readFile(join(root, "evals/d1/case.json"), "utf8")) });
+
+async function contents(dir) {
+  const out = {};
+  for (const f of (await listFiles(join(dir, "skills"))).sort()) out[f] = await readFile(join(dir, "skills", f), "utf8");
+  return out;
+}
+
+test("parseArm reads the pinned, impeccable and reference-ablation arms and rejects bad ones", () => {
+  assert.deepEqual(parseArm("pinned:1854494"), { name: "pinned:1854494", kind: "pinned", sha: "1854494" });
+  assert.deepEqual(parseArm("impeccable"), { name: "impeccable", kind: "impeccable", env: { IMPECCABLE_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" } });
+  assert.deepEqual(parseArm("minusref:dk-a/references/r.md"), { name: "minusref:dk-a/references/r.md", kind: "minusref", skill: "dk-a", path: "references/r.md" });
+  for (const bad of ["pinned:", "pinned:xyz", "pinned:12", "minusref:dk-a", "minusref:dk-a/../x.md", "minusref:dk-a/SKILL.md/..", "minusref:../x/y"]) {
+    assert.throws(() => parseArm(bad), /unknown arm/, bad);
+  }
+});
+
+test("armPrompt gives the new arms the installed-skills intro and the same task", () => {
+  const c = { skills: ["dk-a"], prompt: "Do X.", abAnswer: "JSON." };
+  for (const a of ["pinned:1854494", "impeccable", "minusref:dk-a/r.md"]) {
+    assert.match(armPrompt(c, parseArm(a)), /skills\/ holds the installed skills[\s\S]*Do X\.\n\nJSON\.$/);
+  }
+});
+
+test("each arm contains exactly its pinned skills", async () => {
+  const { root, sha } = await fixture();
+  const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+  const dirs = [];
+  const make = async (spec) => {
+    const d = await prepareArm(root, await tc(root), parseArm(spec), { env });
+    dirs.push(d);
+    return d;
+  };
+  try {
+    // all: the current tree, with the changes that are not committed.
+    assert.deepEqual(await contents(await make("all")), {
+      "dk-a/SKILL.md": "a v2\n",
+      "dk-a/new.md": "new\n",
+      "dk-a/references/keep.md": "keep\n",
+      "dk-a/references/r.md": "ref\n",
+      "dk-b/SKILL.md": "b v1\n",
+      "dk-c/SKILL.md": "c\n",
+    });
+    // pinned: the skills of the commit only.
+    assert.deepEqual(await contents(await make(`pinned:${sha}`)), {
+      "dk-a/SKILL.md": "a v1\n",
+      "dk-a/references/keep.md": "keep\n",
+      "dk-a/references/r.md": "ref\n",
+      "dk-b/SKILL.md": "b v1\n",
+    });
+    // minusref: the current tree without one reference file.
+    assert.deepEqual(Object.keys(await contents(await make("minusref:dk-a/references/r.md"))), ["dk-a/SKILL.md", "dk-a/new.md", "dk-a/references/keep.md", "dk-b/SKILL.md", "dk-c/SKILL.md"]);
+    // impeccable: Impeccable only, and the path that its text names.
+    const imp = await make("impeccable");
+    assert.deepEqual(await contents(imp), { "impeccable/SKILL.md": IMPECCABLE_SKILL, "impeccable/reference/critique.md": "c\n", "impeccable/scripts/impeccable": "#!/bin/sh\n" });
+    assert.ok((await lstat(join(imp, ".agents/skills/impeccable"))).isSymbolicLink());
+    assert.equal(await readlink(join(imp, ".agents/skills/impeccable")), "../../skills/impeccable");
+    assert.ok(existsSync(join(imp, ".agents/skills/impeccable/SKILL.md")));
+    assert.ok(existsSync(join(imp, "index.html")));
+  } finally {
+    for (const d of dirs) await removeTree(d);
+    await removeTree(root);
+  }
+});
+
+test("an arm that cannot be made exactly stops the run", async () => {
+  const { root } = await fixture();
+  try {
+    const c = await tc(root);
+    await assert.rejects(prepareArm(root, c, parseArm("pinned:abcdef1"), { env: process.env }), /pinned/);
+    await assert.rejects(prepareArm(root, c, parseArm("minusref:dk-a/references/none.md")), /minusref/);
+    await assert.rejects(prepareArm(root, c, parseArm("impeccable"), { env: { EVAL_IMPECCABLE_DIR: join(root, "old-impeccable") } }), /4\.13\.8/);
+    await assert.rejects(prepareArm(root, c, parseArm("impeccable"), { env: { EVAL_IMPECCABLE_DIR: join(root, "nothing") } }), /Impeccable/);
+    await assert.rejects(prepareArm(root, c, parseArm("impeccable"), { env: { HOME: join(root, "nohome") } }), /Impeccable/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("the impeccable arm runs with telemetry off, and a browser case gets the screenshot command", async () => {
+  const { root } = await fixture();
+  const seen = [];
+  const runner = async ({ env }) => {
+    const dir = env.PATH.split(":")[0];
+    seen.push({ telemetry: env.IMPECCABLE_NO_TELEMETRY, track: env.DO_NOT_TRACK, shot: existsSync(join(dir, "screenshot")), tool: dir });
+    return { ok: true, answer: "done", transcript: "t" };
+  };
+  try {
+    await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, browser: true }));
+    const env = { ...process.env, EVAL_IMPECCABLE_DIR: join(root, "impeccable") };
+    delete env.IMPECCABLE_NO_TELEMETRY;
+    delete env.DO_NOT_TRACK;
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["impeccable", "all"], runs: 1, runner, label: "t", env });
+    const runs = [...seen];
+    assert.equal(runs.length, 2);
+    assert.deepEqual(runs.map((r) => `${r.telemetry}/${r.track}`).sort(), ["1/1", "undefined/undefined"]);
+    assert.ok(runs.every((r) => r.shot && !r.tool.startsWith(root)));
+    assert.ok(runs.every((r) => !existsSync(r.tool)), "the tool folder is removed after the run");
+    assert.ok(exp.cases.d1.arms.impeccable);
+    await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, browser: false }));
+    seen.length = 0;
+    await runExperiment({ root, cases: ["d1"], arms: ["all"], runs: 1, runner, label: "t2", env });
+    assert.equal(seen[0].shot, false);
+  } finally {
+    await rm(join(root, "dist"), { recursive: true, force: true });
+    await removeTree(root);
+  }
+});

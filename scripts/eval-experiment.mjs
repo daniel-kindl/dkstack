@@ -7,29 +7,42 @@
 //   generic     a placebo: evals/arms/generic/SKILL.md, short generic advice.
 //   all         all skills of skills/, as an installation gives them.
 //   minus:<s>   all skills except <s>. An ablation.
+//   minusref:<s>/<path>  all skills except one reference file. An ablation.
+//   pinned:<sha>  all skills of skills/ at a commit, from git archive.
+//   impeccable  only Impeccable 4.13.8 from EVAL_IMPECCABLE_DIR, telemetry off.
 // The runs of all arms go in one seeded random order, so a change of the
 // service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
 // See evals/EXPERIMENTS.md. This script calls a paid agent client.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildPrompt, gradeBuild, gradeFiles, gradeReview, gradeRoute, isolatedEnv, listCases, listFiles, loadCase, readOrNull, runAgent, summarize } from "./eval.mjs";
 import { report } from "./eval-stats.mjs";
+import { installScreenshotTool } from "./eval-browser.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
 const ARM_KINDS = new Set(["none", "skill", "core", "generic", "all"]);
 
+const IMPECCABLE_VERSION = "4.13.8";
+
 export function parseArm(spec) {
   if (ARM_KINDS.has(spec)) return { name: spec, kind: spec };
-  const m = /^minus:([\w-]+)$/.exec(spec);
+  if (spec === "impeccable") return { name: spec, kind: "impeccable", env: { IMPECCABLE_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" } };
+  let m = /^minus:([\w-]+)$/.exec(spec);
   if (m) return { name: spec, kind: "minus", skill: m[1] };
+  m = /^pinned:([0-9a-f]{7,40})$/.exec(spec);
+  if (m) return { name: spec, kind: "pinned", sha: m[1] };
+  m = /^minusref:([\w-]+)\/([\w./-]+)$/.exec(spec);
+  if (m && !m[2].split("/").some((part) => part === ".." || part === "." || part === "")) return { name: spec, kind: "minusref", skill: m[1], path: m[2] };
   throw new Error(`unknown arm "${spec}"`);
 }
+
+const SET_KINDS = new Set(["all", "minus", "minusref", "pinned", "impeccable"]);
 
 // The prompt of an arm. Each arm gets the same task and the same answer format.
 // A case can give abAnswer: an answer format with no skill words, for all arms.
@@ -37,7 +50,7 @@ export function armPrompt(testCase, arm) {
   const answer = testCase.abAnswer ?? testCase.answer;
   const shared = { ...testCase, answer };
   if (arm.kind === "none") return [NONE_INTRO, testCase.prompt, answer].filter(Boolean).join("\n\n");
-  const set = arm.kind === "all" || arm.kind === "minus" || testCase.skills;
+  const set = SET_KINDS.has(arm.kind) || testCase.skills;
   return buildPrompt(set ? { ...shared, skills: shared.skills ?? ["all"] } : { ...shared, skills: undefined });
 }
 
@@ -45,8 +58,31 @@ async function skillNames(root) {
   return (await readdir(join(root, "skills"), { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
 
+// Copy skills/ of a commit to work/skills with git archive. A change that is
+// not committed never reaches the arm.
+function copyPinned(root, sha, work) {
+  const archive = spawnSync("git", ["archive", "--format=tar", sha, "--", "skills"], { cwd: root, maxBuffer: 256 * 1024 * 1024 });
+  if (archive.status !== 0) throw new Error(`the pinned arm cannot read skills/ at ${sha}: ${String(archive.stderr).trim()}`);
+  const tar = spawnSync("tar", ["-x", "-C", work], { input: archive.stdout });
+  if (tar.status !== 0) throw new Error(`the pinned arm cannot unpack skills/ at ${sha}: ${String(tar.stderr).trim()}`);
+}
+
+// Copy Impeccable as the only installed skill, after a check of its version.
+// Its text names .agents/skills/impeccable/scripts/impeccable, so that path
+// links to the copy.
+async function copyImpeccable(work, env) {
+  const dir = env.EVAL_IMPECCABLE_DIR ?? join(env.HOME ?? homedir(), ".claude", "skills", "impeccable");
+  const text = await readOrNull(join(dir, "SKILL.md"));
+  if (text === null) throw new Error(`no Impeccable skill in ${dir}: set EVAL_IMPECCABLE_DIR`);
+  const version = /^metadata:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:\s*["']?([\w.-]+)/m.exec(text)?.[1];
+  if (version !== IMPECCABLE_VERSION) throw new Error(`the impeccable arm needs Impeccable ${IMPECCABLE_VERSION}, ${dir} has ${version ?? "no version"}`);
+  await cp(dir, join(work, "skills", "impeccable"), { recursive: true, filter: (src) => !/[/\\](\.git|node_modules)$/.test(src) });
+  await mkdir(join(work, ".agents", "skills"), { recursive: true });
+  await symlink("../../skills/impeccable", join(work, ".agents", "skills", "impeccable"));
+}
+
 // Copy the workdir and the skill text of the arm to a new temp folder.
-export async function prepareArm(root, testCase, arm) {
+export async function prepareArm(root, testCase, arm, { env = process.env } = {}) {
   const work = await mkdtemp(join(tmpdir(), "work-"));
   await cp(join(root, "evals", testCase.id, "workdir"), work, { recursive: true });
   const listed = testCase.skills ?? [testCase.skill];
@@ -61,13 +97,30 @@ export async function prepareArm(root, testCase, arm) {
   } else if (arm.kind === "generic") {
     const to = testCase.skills ? join(work, "skills", "generic") : join(work, "skill");
     await cp(join(root, "evals", "arms", "generic"), to, { recursive: true });
-  } else if (arm.kind === "all" || arm.kind === "minus") {
+  } else if (arm.kind === "all" || arm.kind === "minus" || arm.kind === "minusref") {
     for (const name of await skillNames(root)) {
-      if (name !== arm.skill) await cp(join(root, "skills", name), join(work, "skills", name), { recursive: true });
+      if (arm.kind !== "minus" || name !== arm.skill) await cp(join(root, "skills", name), join(work, "skills", name), { recursive: true });
+    }
+    if (arm.kind === "minusref") {
+      const file = join(work, "skills", arm.skill, arm.path);
+      if ((await readOrNull(file)) === null) await fail(work, `the minusref arm finds no file skills/${arm.skill}/${arm.path}`);
+      await rm(file);
+    }
+  } else if (arm.kind === "pinned" || arm.kind === "impeccable") {
+    try {
+      if (arm.kind === "pinned") copyPinned(root, arm.sha, work);
+      else await copyImpeccable(work, env);
+    } catch (error) {
+      await fail(work, error.message);
     }
   }
   if (testCase.setup) await runSetup(root, testCase, work);
   return work;
+}
+
+async function fail(work, message) {
+  await rm(work, { recursive: true, force: true });
+  throw new Error(message);
 }
 
 // Run the setup script of a case with bash in the work folder, for example to
@@ -264,10 +317,24 @@ async function grade(root, testCase, work, answer, transcript) {
   return gradeReview(answer, testCase.grade);
 }
 
+// The environment of the agent in an arm. A case with browser: true puts the
+// screenshot command first on the PATH. The tool folder is outside the
+// repository and the work folder.
+async function armEnv(testCase, arm, base) {
+  const env = { ...base, ...(arm.env ?? {}) };
+  if (!testCase.browser) return { env, tools: null };
+  const tools = await mkdtemp(join(tmpdir(), "eval-tools-"));
+  await installScreenshotTool(tools);
+  env.PATH = [tools, env.PATH].filter(Boolean).join(":");
+  return { env, tools };
+}
+
 async function runOne(root, testCase, arm, n, options, outDir) {
-  const work = await prepareArm(root, testCase, arm);
+  const baseEnv = options.env ?? process.env;
+  const work = await prepareArm(root, testCase, arm, { env: baseEnv });
+  const { env, tools } = await armEnv(testCase, arm, baseEnv);
   try {
-    const agent = await options.runner({ ...options, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [] });
+    const agent = await options.runner({ ...options, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [] });
     const base = { run: n, model: agent.model ?? null, costUsd: agent.costUsd ?? null, durationMs: agent.durationMs ?? null, numTurns: agent.numTurns ?? null, tokens: agent.tokens ?? null };
     const dir = join(outDir, testCase.id);
     await mkdir(dir, { recursive: true });
@@ -283,6 +350,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
     return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
   } finally {
     await rm(work, { recursive: true, force: true });
+    if (tools) await rm(tools, { recursive: true, force: true });
   }
 }
 
