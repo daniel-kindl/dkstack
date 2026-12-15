@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "element": "x",
+      "type": "x",
+      "severity": "P3",
+      "evidence": "x",
+      "impact": "x",
+      "fix": "x",
+      "observed": "source"
+    },
+    {
+      "element": "x",
+      "type": "x",
+      "severity": "P2",
+      "evidence": "x",
+      "impact": "x",
+      "fix": "x",
+      "observed": "source"
+    }
+  ],
+  "limits": []
+}

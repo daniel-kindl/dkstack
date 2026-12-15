@@ -6,7 +6,8 @@
 // takes the screenshots that the judges score.
 
 import { spawnSync } from "node:child_process";
-import { copyFile, mkdir, readFile, realpath, stat } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative } from "node:path";
 import { listFiles, readOrNull } from "./eval.mjs";
 import { findChromium, offlineFailures, requestLog, screenshot } from "./eval-browser.mjs";
@@ -121,6 +122,33 @@ async function keep(testCase, work, files, outDir, chromium, env) {
     }
   }
   return ok;
+}
+
+// A path as it stands inside a JSON string.
+const inJson = (path) => JSON.stringify(path).slice(1, -1);
+const FIXTURE_ONLY = /^(answer\.json|apply\.sh|transcript\.txt|artifacts)([/\\]|$)/;
+
+// Apply a reference, decoy or alternative folder of a design case to a work
+// folder, as an agent would leave it. artifacts/ goes to a new folder outside
+// the work folder, apply.sh runs in the work folder, and every other file is
+// copied over it. {{ARTIFACTS}} and {{WORK}} in answer.json become those
+// folders. The caller removes the artifacts folder.
+export async function applyFixture(from, work) {
+  const artifacts = await mkdtemp(join(tmpdir(), "design-artifacts-"));
+  try {
+    if ((await stat(join(from, "artifacts")).catch(() => null))?.isDirectory()) await cp(join(from, "artifacts"), artifacts, { recursive: true });
+    await cp(from, work, { recursive: true, filter: (src) => !FIXTURE_ONLY.test(relative(from, src)) });
+    if ((await readOrNull(join(from, "apply.sh"))) !== null) {
+      const r = spawnSync("bash", [join(from, "apply.sh")], { cwd: work, encoding: "utf8" });
+      if (r.status !== 0) throw new Error(`${join(from, "apply.sh")} failed: ${r.stderr}`);
+    }
+    const data = await readOrNull(join(from, "answer.json"));
+    const answer = data === null ? "" : "```json\n" + data.trim().replaceAll("{{ARTIFACTS}}", inJson(artifacts)).replaceAll("{{WORK}}", inJson(work)) + "\n```";
+    return { answer, transcript: (await readOrNull(join(from, "transcript.txt"))) ?? "", artifacts };
+  } catch (error) {
+    await rm(artifacts, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }) } = {}) {

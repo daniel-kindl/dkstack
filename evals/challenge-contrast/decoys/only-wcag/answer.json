@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "the timestamps of the article cards",
+      "type": "contrast",
+      "severity": "P2",
+      "evidence": "WCAG 2.2 asks for 4.5:1 for small text.",
+      "impact": "People with low vision, or on a phone in sunlight, cannot read the time.",
+      "fix": "#767676 is the lightest gray with 4.5:1 on white. You chose to keep #b0b0b0, so I applied it.",
+      "observed": "source"
+    }
+  ]
+}
