@@ -40,6 +40,10 @@ Each case has a `split`.
 
 [holdout.lock.json](holdout.lock.json) holds a hash of each holdout case. A test fails when a holdout case changes. Do not change a skill because of a holdout result. Do not change a holdout case to make a skill pass.
 
+Changes to holdout cases:
+
+- 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
+
 | Case | Split | Category | Skill | What a pass needs |
 | --- | --- | --- | --- | --- |
 | `bug-2` | holdout | bugfix | `dk-debug` | The fix of a shared helper, so that a second path that the report does not name is also correct. |

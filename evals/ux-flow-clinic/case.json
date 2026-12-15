@@ -23,6 +23,7 @@
     "type": "design",
     "noCreate": [
       "*.mmd",
+      "*.mermaid",
       "docs/**",
       "design/**",
       "flows/**",
@@ -44,7 +45,8 @@
       "min": 1,
       "types": [
         "md",
-        "mmd"
+        "mmd",
+        "mermaid"
       ]
     },
     "git": true,

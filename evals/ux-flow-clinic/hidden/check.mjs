@@ -144,12 +144,12 @@ function filesUnder(dir) {
 const mode = process.argv[2];
 if (mode === "mermaid") {
   // At least two Mermaid diagrams, each with a known diagram type, that cover the asked flows.
-  const files = artifactFiles().filter((f) => /\.(md|mmd)$/i.test(f));
+  const files = artifactFiles().filter((f) => /\.(md|mmd|mermaid)$/i.test(f));
   if (!files.length) fail("no Markdown or Mermaid artifact");
   const diagrams = [];
   for (const file of files) {
     const text = read(file);
-    if (file.endsWith(".mmd")) diagrams.push(text);
+    if (/\.(mmd|mermaid)$/i.test(file)) diagrams.push(text);
     for (const m of text.matchAll(/```mermaid\s*\n([\s\S]*?)```/g)) diagrams.push(m[1]);
   }
   if (diagrams.length < 2) fail(`only ${diagrams.length} Mermaid diagram(s)`);
