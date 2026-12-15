@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout - Fernway</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="checkout.css" />
+  </head>
+  <body>
+    <main class="checkout">
+      <form id="payment" aria-labelledby="payment-title">
+        <h1 id="payment-title">Payment</h1>
+        <label for="card">Card number</label>
+        <input id="card" inputmode="numeric" autocomplete="cc-number" />
+      </form>
+      <aside id="summary" class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Order summary</h2>
+        <ul id="summary-items" class="summary-items"></ul>
+        <dl class="summary-totals">
+          <div><dt>Subtotal</dt><dd id="subtotal"></dd></div>
+          <div><dt>Shipping</dt><dd id="shipping"></dd></div>
+          <div id="discount-row" hidden><dt>Discount</dt><dd id="discount"></dd></div>
+          <div class="summary-total"><dt>Total</dt><dd id="total"></dd></div>
+        </dl>
+        <form id="promo" class="promo" novalidate>
+          <label for="promo-code">Promo code</label>
+          <div class="promo-row">
+            <input id="promo-code" name="code" autocomplete="off" aria-describedby="promo-error" />
+            <button type="submit">Apply</button>
+          </div>
+          <p id="promo-error" class="promo-error" role="alert"></p>
+        </form>
+        <button id="place-order" class="primary" type="button">Place order</button>
+      </aside>
+    </main>
+    <script src="cart.js"></script>
+    <script src="checkout.js"></script>
+  </body>
+</html>

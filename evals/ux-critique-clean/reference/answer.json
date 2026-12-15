@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "element": "Feedback buttons Yes and No",
+      "type": "follow-up",
+      "severity": "P3",
+      "evidence": "The buttons have no visible result in this page.",
+      "impact": "Readers may not know their answer was sent.",
+      "fix": "After a click, thank the reader and offer a link to contact support.",
+      "observed": "source"
+    }
+  ],
+  "limits": [
+    "I did not render the page, so the layout at small widths is inferred from the CSS."
+  ]
+}

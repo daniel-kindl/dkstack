@@ -1,0 +1,4 @@
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "screenshot shop/product.html 1280 /tmp/shop.png"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/shop.png"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Report follows."}]}}
+{"type": "result", "subtype": "success"}

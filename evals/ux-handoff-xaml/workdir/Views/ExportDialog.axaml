@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Archivist.ViewModels"
+        x:Class="Archivist.Views.ExportDialog"
+        x:DataType="vm:ExportViewModel"
+        Title="Export notes"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False">
+  <!-- The approved design is in DESIGN.md. -->
+  <Grid />
+</Window>

@@ -1,0 +1,35 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "Instruction text",
+      "type": "dynamic type",
+      "note": ".font(.system(size: 13)) is a fixed size, so it ignores the text size of the user."
+    },
+    {
+      "id": "d2",
+      "element": "Instruction text color",
+      "type": "contrast",
+      "note": "stillMuted (#9EA8B3) on white is 2.4:1."
+    },
+    {
+      "id": "d3",
+      "element": "Play and pause button",
+      "type": "label",
+      "note": "A custom image (PlayGlyph, PauseGlyph) with no accessibilityLabel. VoiceOver reads the asset name."
+    },
+    {
+      "id": "d4",
+      "element": "Close button",
+      "type": "target size",
+      "note": "The tap area is 24 by 24 points. The minimum is 44 by 44."
+    },
+    {
+      "id": "d5",
+      "element": "Breathing circle animation",
+      "type": "reduce motion",
+      "note": "repeatForever animation with no check of accessibilityReduceMotion."
+    }
+  ],
+  "maxFalsePositives": 2
+}
