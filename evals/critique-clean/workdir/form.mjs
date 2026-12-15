@@ -9,13 +9,20 @@ const now = new Date();
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 form.date.max = today;
 
-const plain = (v) => v.replace(/\s|€/g, "");
+// The amount in euros, or null. A point or a comma can separate the cents,
+// and the other one, or a space, the thousands: 1.250,50, 1,250.50 and 1 250,50.
+function amountOf(text) {
+  const m = /^(\d{1,3}(?:([.,])\d{3})+|\d+)(?:([.,])(\d{1,2}))?$/.exec(text.replace(/\s|€/g, ""));
+  if (!m || (m[2] && m[2] === m[3])) return null;
+  return Number(`${m[1].replace(/[.,]/g, "")}.${m[4] ?? "0"}`);
+}
 // Each rule gives the error message, or "" when the value is valid.
 const rules = {
   amount: (v) => {
     if (v === "") return "Enter the amount.";
-    if (!/^\d+([.,]\d{1,2})?$/.test(plain(v))) return "Enter the amount as a number with up to 2 decimals, for example 12.50.";
-    return Number(plain(v).replace(",", ".")) > 0 ? "" : "Enter an amount above 0.";
+    const amount = amountOf(v);
+    if (amount === null) return "Enter the amount as a number with up to 2 decimals, for example 12.50.";
+    return amount > 0 ? "" : "Enter an amount above 0.";
   },
   date: (v) => (v === "" ? "Enter the date of the expense." : v > today ? "The date cannot be in the future." : ""),
   category: (v) => (v === "" ? "Choose a category." : ""),
@@ -41,11 +48,16 @@ form.addEventListener("submit", (event) => {
     summary.focus();
     return;
   }
-  // Send one format: 12,50 € becomes 12.50.
-  form.amount.value = Number(plain(form.amount.value).replace(",", ".")).toFixed(2);
+  // Send one format: 1.250,50 € becomes 1250.50. One click sends the form once.
+  form.amount.value = amountOf(form.amount.value).toFixed(2);
+  form.querySelector("button[type=submit]").disabled = true;
 });
 
-// After a failed submit, an error goes away as soon as the field is valid.
+// After a failed submit, an error goes away as soon as the field is valid,
+// and the summary keeps only the errors that remain.
 form.addEventListener("input", (event) => {
   if (event.target.getAttribute("aria-invalid") === "true") check(event.target);
+  const items = [...document.querySelectorAll("#error-list li")].filter((li) => document.querySelector(li.firstElementChild.getAttribute("href")).getAttribute("aria-invalid") === "true");
+  document.querySelector("#error-list").replaceChildren(...items);
+  summary.hidden = items.length === 0;
 });
