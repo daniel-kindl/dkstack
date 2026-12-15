@@ -473,8 +473,24 @@ async function runOne(root, testCase, arm, n, options, outDir) {
   }
 }
 
+// The rule files that an agent client loads from the folders above its work
+// folder, such as CLAUDE.md, AGENTS.md or .claude/CLAUDE.md. A work folder in
+// the home folder gets the user rules of the host this way, in every arm.
+const RULE_FILES = ["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude/CLAUDE.md"];
+export async function ancestorRules(dir) {
+  const found = [];
+  for (let at = resolve(dir); ; at = dirname(at)) {
+    for (const f of RULE_FILES) if (existsSync(join(at, f))) found.push(join(at, f));
+    if (dirname(at) === at) return found;
+  }
+}
+
 export async function runExperiment({ root, cases, arms = ["none", "skill"], runs = 1, jobs = 1, seed = 1, maxTotalUsd = null, label = "experiment", save = false, runner = runAgent, commit = null, dirty = null, client = "claude", clientVersion = null, model = null, date = new Date().toISOString().slice(0, 10), ...options }) {
   const parsed = arms.map(parseArm);
+  if (client === "claude" && runner === runAgent) {
+    const rules = await ancestorRules(tmpdir());
+    if (rules.length) throw new Error(`the temp folder ${tmpdir()} is below ${rules.join(", ")}: the agent would load these rules in each arm. Set TMPDIR to a folder with no rule file above it.`);
+  }
   const testCases = {};
   for (const id of cases) testCases[id] = await loadCase(root, id);
   const outDir = join(root, "dist", "evals", label);

@@ -203,6 +203,7 @@ export PUPPETEER_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium_headles
 export EVAL_MERMAID_CMD='npx -y @mermaid-js/mermaid-cli@12.2.0 -q -o "$EVAL_MERMAID_OUT" -i'
 ```
 - `EVAL_CODEX_BIN`: the codex client of the judge. The default is `codex`.
+- `TMPDIR`: the folder of the work folders. The claude client loads each `CLAUDE.md`, `AGENTS.md` and `.claude/CLAUDE.md` in the folders above its work folder. A work folder in the home folder so gets the user rules of the host in each arm. So a run with the claude client stops when the temp folder has such a file above it. Use a folder outside the home folder, for example `/var/tmp/dkstack-eval`.
 - `EVAL_HOST_PATHS`: more host paths that a run must not read, separated by `:`. See the rules of the harness.
 
 ### Rules of the harness

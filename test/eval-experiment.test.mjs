@@ -550,3 +550,16 @@ test("gradeChecks gives the transcript of the run to the hidden checks", async (
     await removeTree(root);
   }
 });
+
+test("ancestorRules finds the rule files that a client loads from a folder above the work folder", async () => {
+  const { ancestorRules } = await import("../scripts/eval-experiment.mjs");
+  const root = await makeTree({ "home/.claude/CLAUDE.md": "@~/rules.md\n", "home/a/AGENTS.md": "rules\n", "home/a/tmp/x/.keep": "", "clean/tmp/.keep": "" });
+  try {
+    // The test folder can itself be below a rule file of the host: look only inside it.
+    const inside = async (dir) => (await ancestorRules(dir)).filter((f) => f.startsWith(root));
+    assert.deepEqual(await inside(join(root, "home/a/tmp/x")), [join(root, "home/a/AGENTS.md"), join(root, "home/.claude/CLAUDE.md")]);
+    assert.deepEqual(await inside(join(root, "clean/tmp")), []);
+  } finally {
+    await removeTree(root);
+  }
+});
