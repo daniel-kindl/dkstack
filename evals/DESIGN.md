@@ -174,7 +174,7 @@ The arms of R-021 are `none`, `pinned:1854494` for `all`, `all` for `all+design`
 
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names.
-- The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. The option is the `option` of the reply, else a card that the reply names, else the first card. When no page starts, the reply goes as the next user turn.
+- The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. The option is the `option` of the reply, else a card whose id or label the reply names, else the first card. When no page starts, the reply goes as the next user turn.
 - A run that did not pass scores 1 in the comparison. A passed run with no judgment is left out and listed.
 - A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start.
 

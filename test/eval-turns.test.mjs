@@ -82,7 +82,7 @@ test("the claude client starts a named session, then resumes it, and keeps the s
 
 // A local server in the shape of the Impeccable decision page: GET gives the
 // cards, POST /answer takes the choice.
-async function fakePage(ids) {
+async function fakePage(ids, labels = {}) {
   const posts = [];
   const server = createServer((req, res) => {
     let body = "";
@@ -91,7 +91,7 @@ async function fakePage(ids) {
       if (req.method === "POST" && req.url.startsWith("/answer?key=")) {
         posts.push({ url: req.url, body: JSON.parse(body) });
         res.end('{"ok":true}');
-      } else res.end(ids.map((id) => `<div class="card" data-id="${id}"></div>`).join("") + '<button id="canon" data-id="canon">');
+      } else res.end(ids.map((id) => `<div class="card" data-id="${id}"><h2>${labels[id] ?? ""}</h2><button data-id="${id}">Build</button></div>`).join("") + '<button id="canon" data-id="canon">');
     });
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
@@ -126,6 +126,23 @@ test("the page driver posts the scripted reply to a served decision page, once p
     assert.equal(r.answers.length, 2);
     assert.deepEqual(driver.log.map((x) => x.key), ["k1", "k2"]);
     assert.equal(channels.length, 0);
+  } finally {
+    page.server.close();
+    await removeTree(work);
+  }
+});
+
+test("the page driver picks the card that the reply names by its label", async () => {
+  const work = await makeTree({});
+  const page = await fakePage(["a", "b"], { a: "Dense table", b: "Cards" });
+  try {
+    await mkdir(join(work, ".impeccable/questions"), { recursive: true });
+    await writeFile(join(work, ".impeccable/questions/k.state.json"), JSON.stringify({ url: page.url }));
+    const driver = pageDriver(work, { intervalMs: 5 });
+    driver.start(["I prefer the cards layout"], []);
+    while (!page.posts.length) await new Promise((done) => setTimeout(done, 5));
+    await driver.stop();
+    assert.deepEqual(page.posts[0].body, { optionId: "b", steer: "I prefer the cards layout" });
   } finally {
     page.server.close();
     await removeTree(work);

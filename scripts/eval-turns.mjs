@@ -65,8 +65,9 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Watch <workdir>/.impeccable/questions for a served decision page. The
 // state file <key>.state.json holds the local URL. The page lists its cards
 // as data-id attributes, and it posts { optionId, steer } to /answer?key=<key>.
-// The option is the one that the reply names, else the card that the reply
-// text names, else the first card. The reply text goes as the steer.
+// The option is the one that the reply names, else the card whose id or
+// label the reply text names, else the first card. The reply text goes as
+// the steer.
 export function pageDriver(workdir, { intervalMs = 500 } = {}) {
   const answered = new Set();
   const log = [];
@@ -74,10 +75,18 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
   let busy = null;
   async function answer(key, url, pending, channels) {
     const page = await (await fetch(`${url.replace(/\/?$/, "/")}?key=${encodeURIComponent(key)}`)).text();
-    const ids = [...new Set([...page.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]))].filter((id) => id !== "reroll" && id !== "canon");
+    // Each card has its data-id first, then its label in an h2.
+    const labels = new Map();
+    let current = null;
+    for (const m of page.matchAll(/data-id="([^"]+)"|<h2[^>]*>([^<]*)<\/h2>/g)) {
+      if (m[1]) labels.set((current = m[1]), labels.get(m[1]) ?? "");
+      else if (current && !labels.get(current)) labels.set(current, m[2].trim());
+    }
+    const ids = [...labels.keys()].filter((id) => id !== "reroll" && id !== "canon");
     const reply = pending[0];
     const text = replyText(reply);
-    const optionId = reply.option ?? ids.find((id) => new RegExp(`\\b${escape(id)}\\b`, "i").test(text)) ?? ids[0];
+    const names = (word) => word && new RegExp(`\\b${escape(word)}\\b`, "i").test(text);
+    const optionId = reply.option ?? ids.find((id) => names(id)) ?? ids.find((id) => names(labels.get(id))) ?? ids[0];
     if (!optionId) return false;
     const r = await fetch(`${url.replace(/\/?$/, "/")}answer?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ optionId, steer: text }) });
     if (!r.ok) return false;
