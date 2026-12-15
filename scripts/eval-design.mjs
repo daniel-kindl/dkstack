@@ -127,7 +127,8 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const g = testCase.grade;
   const answer = String(agent.answer ?? "");
   const data = lastJson(answer);
-  if (!data && (g.answer || g.artifacts || g.defects)) return { status: "ungraded", parts: {}, metrics: {}, notRun: ["answer"] };
+  // No answer block is a failure of the agent, not a part that did not run.
+  if (!data && (g.answer || g.artifacts || g.defects)) return { status: "fail", parts: { answer: false }, metrics: {}, notRun: [] };
   const parts = {};
   const metrics = {};
   const notRun = [];

@@ -73,7 +73,7 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
   const log = [];
   let timer = null;
   let busy = null;
-  async function answer(key, url, pending, channels) {
+  async function answer(round, key, url, pending, channels) {
     const page = await (await fetch(`${url.replace(/\/?$/, "/")}?key=${encodeURIComponent(key)}`)).text();
     // Each card has its data-id first, then its label in an h2.
     const labels = new Map();
@@ -90,9 +90,10 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
     if (!optionId) return false;
     const r = await fetch(`${url.replace(/\/?$/, "/")}answer?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ optionId, steer: text }) });
     if (!r.ok) return false;
+    answered.add(round);
     pending.shift();
     channels.push("page");
-    log.push({ key, optionId });
+    log.push({ key, round, optionId });
     return true;
   }
   async function poll(pending, channels) {
@@ -105,7 +106,10 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
     }
     for (const name of names) {
       const key = name.slice(0, -".state.json".length);
-      if (answered.has(key) || pending.length === 0) continue;
+      // A follow-up round on the same key has a new hand id.
+      const hand = await readFile(join(dir, `${key}.hand.json`), "utf8").then((t) => JSON.parse(t).id, () => "");
+      const round = `${key}/${hand}`;
+      if (answered.has(round) || pending.length === 0) continue;
       let url;
       try {
         url = JSON.parse(await readFile(join(dir, name), "utf8")).url;
@@ -113,9 +117,9 @@ export function pageDriver(workdir, { intervalMs = 500 } = {}) {
         continue;
       }
       if (typeof url !== "string" || !LOCAL_PAGE.test(url)) continue;
-      answered.add(key);
-      // A page that has no card, or a server that is gone, leaves the reply for the text channel.
-      await answer(key, url, pending, channels).catch(() => false);
+      // A page that has no card, or a server that is gone, leaves the reply
+      // for the text channel. The next poll tries the round again.
+      await answer(round, key, url, pending, channels).catch(() => false);
     }
   }
   return {

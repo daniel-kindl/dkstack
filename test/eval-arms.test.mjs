@@ -175,3 +175,22 @@ test("the impeccable arm of a case with turns watches for the decision page", as
     await removeTree(root);
   }
 });
+
+test("the CLI keeps only the cases of a kind, and the experiment records the kind", async () => {
+  const { root } = await fixture();
+  try {
+    await mkdir(join(root, "evals/o1/workdir"), { recursive: true });
+    await writeFile(join(root, "evals/o1/case.json"), JSON.stringify({ skill: "dk-a", prompt: "p", grade: { type: "files" } }));
+    await writeFile(join(root, "bin-agent"), "#!/bin/sh\ncat >/dev/null\nprintf 'done'\n");
+    const { chmod } = await import("node:fs/promises");
+    await chmod(join(root, "bin-agent"), 0o755);
+    const script = new URL("../scripts/eval-experiment.mjs", import.meta.url).pathname;
+    const r = spawnSync(process.execPath, [script, "--root", root, "--client", "command", "--command", join(root, "bin-agent"), "--kind", "design", "--arms", "none", "--label", "k"], { encoding: "utf8" });
+    assert.match(r.stdout, /d1 none/);
+    assert.doesNotMatch(r.stdout, /o1/);
+    const exp = JSON.parse(await readFile(join(root, "dist/evals/k/experiment.json"), "utf8"));
+    assert.equal(exp.cases.d1.kind, "design");
+  } finally {
+    await removeTree(root);
+  }
+});

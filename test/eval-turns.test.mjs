@@ -132,6 +132,43 @@ test("the page driver posts the scripted reply to a served decision page, once p
   }
 });
 
+test("the page driver answers a new round on the same key, and tries again after a failed post", async () => {
+  const work = await makeTree({});
+  let fail = 1;
+  const posts = [];
+  const server = createServer((req, res) => {
+    if (req.method === "POST") {
+      if (fail-- > 0) {
+        res.statusCode = 500;
+        return res.end("{}");
+      }
+      posts.push(req.url);
+      return res.end("{}");
+    }
+    res.end('<div data-id="a"><h2>A</h2></div>');
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  try {
+    const q = join(work, ".impeccable/questions");
+    await mkdir(q, { recursive: true });
+    await writeFile(join(q, "k.state.json"), JSON.stringify({ url: `http://127.0.0.1:${server.address().port}/` }));
+    await writeFile(join(q, "k.hand.json"), JSON.stringify({ id: "round1" }));
+    const driver = pageDriver(work, { intervalMs: 5 });
+    const pending = ["first", "second", "third"];
+    driver.start(pending, []);
+    while (posts.length < 1) await new Promise((done) => setTimeout(done, 5));
+    await writeFile(join(q, "k.hand.json"), JSON.stringify({ id: "round2" }));
+    while (posts.length < 2) await new Promise((done) => setTimeout(done, 5));
+    await new Promise((done) => setTimeout(done, 30));
+    await driver.stop();
+    assert.deepEqual(pending, ["third"]);
+    assert.deepEqual(driver.log.map((x) => x.round), ["k/round1", "k/round2"]);
+  } finally {
+    server.close();
+    await removeTree(work);
+  }
+});
+
 test("the page driver picks the card that the reply names by its label", async () => {
   const work = await makeTree({});
   const page = await fakePage(["a", "b"], { a: "Dense table", b: "Cards" });

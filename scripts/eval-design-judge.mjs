@@ -34,8 +34,11 @@ export const RUBRIC = {
 };
 
 // Words that can show the arm of a run. The style of an answer can still show it.
-const REDACT = /\bdk(-[a-z]+)?\b|\bskills?\b\/?|SKILL\.md|\bdkstack\b|\bimpeccable\b/gi;
+const REDACT = /\bdk(-[a-z]+)?\b|\bskills?\b\/?|SKILL\.md|\bdkstack\b|\.?\bimpeccable\b/gi;
 const redact = (text) => text.replace(REDACT, "[redacted]");
+// The tool state of an arm is not part of the result: leave out its files.
+const TOOL_STATE = /^diff --git a\/(\.impeccable|\.agents|skills?)\//;
+const withoutToolState = (diff) => diff.split(/^(?=diff --git )/m).filter((chunk) => !TOOL_STATE.test(chunk)).join("");
 const readText = (path) => readFile(path, "utf8").catch(() => "");
 
 const caseItems = (testCase) => (testCase.grade?.rubric ?? Object.keys(RUBRIC)).filter((item) => item in RUBRIC);
@@ -65,7 +68,7 @@ export async function makePackets(root, dir, { seed = 1, out = join(dir, "judge-
         const task = ["# Task", "", testCase.prompt, "", ...(turns.length ? ["## Replies of the user", "", ...turns, ""] : []), "## Rubric items", "", ...items.map((i) => `- ${i}: ${RUBRIC[i]}`), ""];
         await writeFile(join(to, "task.md"), redact(task.join("\n")));
         await writeFile(join(to, "answer.md"), redact(await readText(`${stem}.answer.txt`)));
-        await writeFile(join(to, "diff.txt"), redact(await readText(`${stem}.diff`)));
+        await writeFile(join(to, "diff.txt"), redact(withoutToolState(await readText(`${stem}.diff`))));
         // A screenshot keeps only its artifact number, width and mode, so no file name shows the arm.
         const shots = await readdir(join(stem, "screenshots")).catch(() => []);
         for (const name of shots.sort()) {

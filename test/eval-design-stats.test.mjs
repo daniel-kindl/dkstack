@@ -17,7 +17,7 @@ function build({ n = 20, cand = 4, rival = 4, base = 3, candTokens = 100, rivalT
   const judgments = [];
   for (let i = 0; i < n; i++) {
     const id = `c${String(i).padStart(2, "0")}`;
-    exp.cases[id] = { split: "holdout", arms: {} };
+    exp.cases[id] = { split: "holdout", kind: "design", arms: {} };
     for (const [arm, score, tokens] of [["all", cand, candTokens], ["impeccable", rival, rivalTokens], ["pinned:1854494", base, 100]]) {
       exp.cases[id].arms[arm] = { runs: [1, 2, 3].map((run) => ({ run, status: "pass", tokens: i < missing && arm === "impeccable" && run === 1 ? null : tok(tokens) })) };
       for (const run of [1, 2, 3]) for (const judge of ["a", "b"]) judgments.push({ case: id, arm, run, judge, scores: { hierarchy: score, fit: score } });
@@ -34,7 +34,7 @@ test("totalTokens adds the four counts, or gives null", () => {
 test("caseScores averages runs, judges and items; a failed run scores 1; a leak run is discarded", () => {
   const exp = {
     cases: {
-      c1: { split: "holdout", arms: { all: { runs: [{ run: 1, status: "pass" }, { run: 2, status: "fail" }, { run: 3, status: "pass", leak: true }, { run: 4, status: "not run" }, { run: 5, status: "pass" }] } } },
+      c1: { split: "holdout", arms: { all: { runs: [{ run: 1, status: "pass" }, { run: 2, status: "fail" }, { run: 3, status: "pass", leak: true }, { run: 4, status: "not run" }, { run: 5, status: "pass" }, { run: 6, status: "ungraded", notRun: ["artifacts:mermaid"] }] } } },
       c2: { split: "dev", arms: { all: { runs: [{ run: 1, status: "pass" }] } } },
     },
   };
@@ -45,10 +45,12 @@ test("caseScores averages runs, judges and items; a failed run scores 1; a leak 
     { case: "c1", arm: "all", run: 3, judge: "a", scores: { hierarchy: 5, fit: 5 } },
     { case: "c2", arm: "all", run: 1, judge: "a", scores: { hierarchy: 2 } },
   ];
-  // Run 1: 4. Run 2 failed: 1. Run 3 leaked. Run 4 did not run. Run 5 has no judgment.
+  // Run 1: 4. Run 2 failed: 1. Run 3 leaked. Run 4 did not run. Run 5 has no
+  // judgment. Run 6 has a grade part that the harness could not run.
   const s = caseScores(exp, judgments, "all");
   assert.deepEqual(s.scores, { c1: 2.5, c2: 2 });
   assert.deepEqual(s.unjudged, ["c1/5"]);
+  assert.deepEqual(s.incomplete, ["c1/6"]);
   assert.deepEqual(caseScores(exp, judgments, "all", "holdout").scores, { c1: 2.5 });
   assert.deepEqual(caseScores(exp, judgments, "none").scores, {});
 });
@@ -76,7 +78,7 @@ test("tokenCriterion removes a case with missing usage from all arms, and is not
 });
 
 test("passRate counts pass runs and leaves out leak and not-run runs", () => {
-  const exp = { cases: { c: { split: "holdout", arms: { all: { runs: [{ status: "pass" }, { status: "fail" }, { status: "pass", leak: true }, { status: "not run" }, { status: "ungraded" }] } } } } };
+  const exp = { cases: { c: { split: "holdout", arms: { all: { runs: [{ status: "pass" }, { status: "fail" }, { status: "pass", leak: true }, { status: "not run" }, { status: "ungraded" }, { status: "error" }] } } } } };
   assert.deepEqual(passRate(exp, "all"), { pass: 1, runs: 3, rate: 1 / 3 });
   assert.deepEqual(passRate(exp, "none"), { pass: 0, runs: 0, rate: null });
 });
@@ -112,6 +114,15 @@ test("verdict gives each criterion pass, fail or not shown, and the overall resu
   ({ exp, judgments } = build({ n: 20 }));
   for (const c of Object.values(exp.cases)) c.arms.all.runs[0].status = "fail";
   assert.equal(verdict({ exp, judgments, iters: 500 }).criteria.d.status, "fail");
+  // A case of another kind is not part of the comparison.
+  ({ exp, judgments } = build({ n: 20 }));
+  for (const c of Object.values(exp.cases)) c.kind = null;
+  assert.equal(verdict({ exp, judgments, iters: 100 }).criteria.a.n, 0);
+  // Missing usage in an arm outside the three compared arms also removes the case.
+  ({ exp, judgments } = build({ n: 20 }));
+  exp.arms.push("none");
+  for (const c of Object.values(exp.cases).slice(0, 2)) c.arms.none = { runs: [{ run: 1, status: "pass", tokens: null }] };
+  assert.equal(verdict({ exp, judgments, iters: 100 }).criteria.b.status, "not shown");
   // No holdout cases: each criterion is not shown.
   v = verdict({ exp: { cases: {} }, judgments: [], iters: 100 });
   assert.ok(Object.values(v.criteria).every((c) => c.status === "not shown"));

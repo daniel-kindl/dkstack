@@ -25,7 +25,7 @@ function fixture() {
     "evals/v1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Design the settings page.", turns: ["dense"], grade: { type: "design", rubric: ["hierarchy", "states"] } }),
     "dist/evals/x/experiment.json": JSON.stringify(exp),
     "dist/evals/x/v1/impeccable-1.answer.txt": "I used the impeccable skill. See SKILL.md.",
-    "dist/evals/x/v1/impeccable-1.diff": "diff --git a/x b/x\n+dk-build\n",
+    "dist/evals/x/v1/impeccable-1.diff": "diff --git a/x b/x\n+dk-build\ndiff --git a/.impeccable/questions/k.log b/.impeccable/questions/k.log\n+state\ndiff --git a/.agents/skills/impeccable b/.agents/skills/impeccable\n+link\n",
     "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-375.png": "png375",
     "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-1280-dark.png": "png1280d",
     "dist/evals/x/v1/all-1.answer.txt": "Done with dkstack.",
@@ -55,7 +55,8 @@ test("makePackets writes blind packets with random ids, no arm names, and the ke
     assert.deepEqual(files, ["answer.md", "diff.txt", "screenshots", "task.md"]);
     assert.deepEqual((await readdir(join(out, imp, "screenshots"))).sort(), ["s1-1280-dark.png", "s1-375.png"]);
     const all = [await readFile(join(out, imp, "answer.md"), "utf8"), await readFile(join(out, imp, "diff.txt"), "utf8"), await readFile(join(out, imp, "task.md"), "utf8")].join("\n");
-    assert.doesNotMatch(all, /impeccable|dkstack|SKILL\.md|dk-build/i);
+    assert.doesNotMatch(all, /impeccable|dkstack|SKILL\.md|dk-build|questions|\.agents/i);
+    assert.match(await readFile(join(out, imp, "diff.txt"), "utf8"), /^diff --git a\/x b\/x/);
     const task = await readFile(join(out, imp, "task.md"), "utf8");
     assert.match(task, /Design the settings page\./);
     assert.match(task, /dense/);

@@ -413,6 +413,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
     exp.cases[id] = {
       ...(tc.skills ? { skills: tc.skills } : { skill: tc.skill }),
       category: tc.category ?? null,
+      kind: tc.kind ?? null,
       split: tc.split ?? "dev",
       skillHash: tc.skill ? await hashSkill(join(root, "skills", tc.skill)) : null,
       arms: armResults,
@@ -426,7 +427,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
   return exp;
 }
 
-const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--arms none,skill,...]
+const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--kind design] [--arms none,skill,...]
   [--runs <n>] [--jobs <n>] [--seed <n>] [--max-total-usd <usd>] [--budget <usd>] [--timeout <minutes>]
   [--client claude|command] [--command <path>] [--model <id>] [--label <name>] [--root <dir>] [--save]
   [--grade-judge claude|codex|command] [--judge-model <id>]
@@ -454,7 +455,7 @@ export function parseArgs(argv) {
       opts.gradeJudgeClient = value(++i);
       if (!["claude", "codex", "command"].includes(opts.gradeJudgeClient)) throw new Error("bad --grade-judge: claude, codex or command");
     } else if (arg === "--judge-model") opts.judgeModel = value(++i);
-    else if (["--client", "--command", "--model", "--label", "--root", "--split"].includes(arg)) opts[arg.slice(2)] = value(++i);
+    else if (["--client", "--command", "--model", "--label", "--root", "--split", "--kind"].includes(arg)) opts[arg.slice(2)] = value(++i);
     else throw new Error(`unknown argument ${arg}`);
   }
   return opts;
@@ -470,9 +471,12 @@ async function main() {
   }
   const root = resolve(opts.root ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   let cases = opts.cases.length ? opts.cases : await listCases(root);
-  if (opts.split) {
+  if (opts.split || opts.kind) {
     const keep = [];
-    for (const id of cases) if (((await loadCase(root, id)).split ?? "dev") === opts.split) keep.push(id);
+    for (const id of cases) {
+      const tc = await loadCase(root, id);
+      if ((!opts.split || (tc.split ?? "dev") === opts.split) && (!opts.kind || tc.kind === opts.kind)) keep.push(id);
+    }
     cases = keep;
   }
   const git = (args) => spawnSync("git", args, { cwd: root, encoding: "utf8" });

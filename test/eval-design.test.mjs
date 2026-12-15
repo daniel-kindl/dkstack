@@ -116,9 +116,9 @@ test("a design run fails for a network request, an artifact in the repository an
     assert.equal(g.parts.git, false);
     assert.deepEqual(g.metrics.gitChanged, [".impeccable/questions/.gitignore"]);
     assert.deepEqual(g.metrics.artifactsInRepo, [join(work, "inside.html")]);
-    // No answer block: ungraded.
+    // No answer block is a failure of the agent, not a part that did not run.
     g = await gradeDesign(root, tc, work, { answer: "no json" }, { snapshot, outDir: out, chromium: bin });
-    assert.equal(g.status, "ungraded");
+    assert.deepEqual([g.status, g.parts, g.notRun], ["fail", { answer: false }, []]);
     await removeTree(art);
     await removeTree(work);
     await removeTree(out);

@@ -5,9 +5,12 @@
 //
 // - The unit is the case. A case score is the mean over its runs; a run
 //   score is the mean over its judges and rubric items.
-// - A run that did not pass (fail, error or ungraded) scores 1. A leak run
-//   is discarded. A NOT RUN run is left out. A passed run with no judgment is
-//   left out and listed as unjudged.
+// - Only the cases of one kind count, by default "design".
+// - A run that failed (fail or error) scores 1. A leak run is discarded. A
+//   NOT RUN run is left out. An ungraded run has a grade part that the
+//   harness could not run: it is left out of the scores and the pass rate,
+//   and listed as incomplete. A passed run with no judgment is left out and
+//   listed as unjudged.
 // - The interval is a paired bootstrap over the cases, 10,000 resamples, seeded.
 // - The token value of a case is the mean total tokens of its runs. A case
 //   with a run with no usage in any arm leaves criterion (b) in all arms.
@@ -45,16 +48,18 @@ export function caseScores(exp, judgments, arm, split) {
   for (const j of judgments.filter((x) => x.arm === arm)) (byRun[`${j.case}/${j.run}`] ??= []).push(...Object.values(j.scores));
   const scores = {};
   const unjudged = [];
+  const incomplete = [];
   for (const id of caseIds(exp, split)) {
     const values = [];
     for (const r of runsOf(exp, id, arm)) {
-      if (r.status !== "pass") values.push(1);
+      if (r.status === "ungraded") incomplete.push(`${id}/${r.run}`);
+      else if (r.status !== "pass") values.push(1);
       else if (byRun[`${id}/${r.run}`]) values.push(mean(byRun[`${id}/${r.run}`]));
       else unjudged.push(`${id}/${r.run}`);
     }
     if (values.length) scores[id] = mean(values);
   }
-  return { scores, unjudged };
+  return { scores, unjudged, incomplete };
 }
 
 // The mean of the case differences, with a 95% interval: resample the cases.
@@ -90,7 +95,7 @@ export function tokenCriterion(exp, arms, candidate, rival, split) {
 }
 
 export function passRate(exp, arm, split) {
-  const runs = caseIds(exp, split).flatMap((id) => runsOf(exp, id, arm));
+  const runs = caseIds(exp, split).flatMap((id) => runsOf(exp, id, arm)).filter((r) => r.status !== "ungraded");
   const pass = runs.filter((r) => r.status === "pass").length;
   return { pass, runs: runs.length, rate: runs.length ? pass / runs.length : null };
 }
@@ -114,13 +119,14 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
 
 // The criteria (a) to (e) of AC-021. Each is pass, fail or not shown. The
 // result is "shown" only when each criterion passes.
-export function verdict({ exp, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", split = "holdout", iters = 10_000, seed = 1 }) {
+export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", split = "holdout", kind = "design", iters = 10_000, seed = 1 }) {
+  const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind)) };
   const opts = { iters, seed, split };
   const criteria = {};
   const a = scoreDiff(exp, judgments, candidate, rival, opts);
   criteria.a = { ...a, status: a.n === 0 ? "not shown" : a.lo > MARGIN_A ? "pass" : a.hi <= MARGIN_A ? "fail" : "not shown" };
   criteria.a.detail = `${candidate} minus ${rival}: ${f(a.mean)} [${f(a.lo)}, ${f(a.hi)}], n = ${a.n}, margin ${MARGIN_A}${criteria.a.status === "not shown" && a.n ? ", the interval is too wide to decide" : ""}`;
-  const b = tokenCriterion(exp, [candidate, rival, baseline], candidate, rival, split);
+  const b = tokenCriterion(exp, exp.arms ?? [candidate, rival, baseline], candidate, rival, split);
   criteria.b = { ...b, detail: `median tokens ${candidate} ${f(b.candidate, 0)}, ${rival} ${f(b.rival, 0)}, ${b.cases} cases, ${b.removed.length} removed for missing usage` };
   const c = scoreDiff(exp, judgments, candidate, baseline, opts);
   criteria.c = { ...c, status: c.n === 0 ? "not shown" : c.lo > 0 ? "pass" : "fail", detail: `${candidate} minus ${baseline}: ${f(c.mean)} [${f(c.lo)}, ${f(c.hi)}], n = ${c.n}` };
@@ -129,14 +135,17 @@ export function verdict({ exp, judgments, ranks = null, rankKey = null, candidat
   criteria.d.detail = `objective pass rate ${candidate} ${pc.pass}/${pc.runs}, ${rival} ${pr.pass}/${pr.runs}`;
   const e = ranks && rankKey ? ownerRanking(ranks, rankKey, candidate, rival) : { cases: 0, atOrAbove: 0 };
   criteria.e = { ...e, status: e.cases < MIN_RANKED ? "not shown" : e.atOrAbove * 2 >= e.cases ? "pass" : "fail", detail: `${candidate} at or above ${rival} in ${e.atOrAbove} of ${e.cases} ranked cases (at least ${MIN_RANKED} needed)` };
-  const unjudged = [candidate, rival, baseline].flatMap((arm) => caseScores(exp, judgments, arm, split).unjudged.map((x) => `${arm}:${x}`));
-  return { criteria, unjudged, result: Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown" };
+  const lists = [candidate, rival, baseline].map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
+  const unjudged = lists.flatMap(([arm, s]) => s.unjudged.map((x) => `${arm}:${x}`));
+  const incomplete = lists.flatMap(([arm, s]) => s.incomplete.map((x) => `${arm}:${x}`));
+  return { criteria, unjudged, incomplete, result: Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown" };
 }
 
 export function designReport(v) {
   const lines = ["# Design comparison (AC-021)", ""];
   for (const [k, c] of Object.entries(v.criteria)) lines.push(`- (${k}) ${c.status}: ${c.detail}.`);
   if (v.unjudged.length) lines.push(`- Passed runs with no judgment, left out: ${v.unjudged.join(", ")}.`);
+  if (v.incomplete.length) lines.push(`- Runs with a grade part that did not run, left out: ${v.incomplete.join(", ")}.`);
   lines.push("", `Result: ${v.result}.`);
   return lines.join("\n");
 }

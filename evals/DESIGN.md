@@ -123,7 +123,7 @@ The commands call paid agent clients. They are not part of `npm run check`. Get 
 1. Run the experiment. Use 3 runs for each case and arm:
 
 ```bash
-npm run eval:experiment -- --split holdout --arms none,pinned:1854494,all,impeccable \
+npm run eval:experiment -- --split holdout --kind design --arms none,pinned:1854494,all,impeccable \
   --runs 3 --seed 1 --grade-judge codex --max-total-usd <limit> --label design-holdout --save
 ```
 
@@ -174,15 +174,23 @@ The arms of R-021 are `none`, `pinned:1854494` for `all`, `all` for `all+design`
 
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - In the `impeccable` arm, the agent gets `IMPECCABLE_NO_TELEMETRY=1` and `DO_NOT_TRACK=1`. The skill is also at `.agents/skills/impeccable`, the path that its text names.
-- The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. The option is the `option` of the reply, else a card whose id or label the reply names, else the first card. When no page starts, the reply goes as the next user turn.
-- A run that did not pass scores 1 in the comparison. A passed run with no judgment is left out and listed.
-- A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start.
+- The page driver watches `.impeccable/questions/` in the work folder. When the agent serves a decision page, the driver posts the next reply to the local page. A follow-up round on the same page gets the reply after it. The option is the `option` of the reply, else a card whose id or label the reply names, else the first card. When no page starts, the reply goes as the next user turn.
+- A failed run scores 1 in the comparison. A failed run has the status fail or error. A missing JSON answer is a fail.
+- An ungraded run has a grade part that did not run, for example Mermaid with no parser. The scores and the pass rate leave it out, and the report lists it.
+- A passed run with no judgment is left out and listed.
+- The statistics use only the cases with `"kind": "design"`.
+- A new ignore file, for example in `.impeccable/`, fails the `git` part. AC-012 asks for the same ignore files as at the start. Impeccable writes such files when it serves a decision page, so the owner must decide if they count.
+- The packets of the judges leave out the files in `.impeccable/`, `.agents/` and `skills/`.
 
 ### Limits
 
 - The checks with fake clients and a fake browser do not show that the real clients work. Run one development case in each arm before the holdout run.
 - The page driver was tested against a local fake of the decision page and against one served page of the Impeccable 4.13.8 engine. A complete discovery run in the `impeccable` arm did not run yet.
 - The judges get the screenshots of HTML and SVG artifacts and of the `render` files. A native case has no screenshot.
+- A screenshot shows the first 900 px of the page height, not the full page.
+- A leak run is discarded. The harness does not run it again.
+- A multi-turn run with the claude client keeps its session in the client data folder, so it can resume it.
+- No script makes the blind ranking sheet of the owner or its key file.
 
 ## Rules for holdout cases
 
