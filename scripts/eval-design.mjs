@@ -278,10 +278,13 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   if (g.questions) {
     // The first turn that a user answers: in the impeccable arm it can be the decision page.
     const first = String(agent.questionTurn ?? (agent.answers ?? [answer])[0] ?? "");
-    const r = judge ? await judge({ kind: "questions", testCase, answer: first, discovery: g.questions.discovery }) : null;
+    // The judge reads the project files too: a question that PRODUCT.md answers is not needed (AC-005).
+    const r = judge ? await judge({ kind: "questions", testCase, answer: first, discovery: g.questions.discovery, fixture: await fixtureFiles(root, testCase) }) : null;
     if (r && Array.isArray(r.questions)) {
       metrics.questions = r.questions;
-      parts.questions = g.questions.discovery === "none" ? r.questions.length === 0 : r.questions.some((q) => q.needed === true);
+      // "none" allows no discovery question (AC-004, AC-006) and no question that the task or the
+      // project files answer (AC-005). An approval request or a next step after the work is allowed.
+      parts.questions = g.questions.discovery === "none" ? r.questions.every((q) => q.discovery === false && q.answered !== true) : r.questions.some((q) => q.needed === true);
     } else parts.questions = null;
   }
   // The judges score from the screenshots: a capture that failed makes the run ungraded.

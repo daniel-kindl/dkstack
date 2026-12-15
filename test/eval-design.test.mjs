@@ -453,3 +453,27 @@ test("a project file in the artifact list is not an artifact: an edited workdir 
     await removeTree(root);
   }
 });
+
+test("discovery none fails only on a discovery question or a question that the task or the project files answer", async () => {
+  const root = await fixture({ questions: { discovery: "none" } }, { "evals/d1/workdir/PRODUCT.md": "Users: night readers.\n" });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const answer = answerOf({});
+    const grade = async (questions) => {
+      let request;
+      const g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge: async (r) => ((request = r), { questions }) });
+      return { part: g.parts.questions, request };
+    };
+    const approval = { text: "Approve direction A?", needed: true, discovery: false, answered: false };
+    const { part, request } = await grade([approval, { text: "Real plan prices?", needed: true, discovery: false, answered: false }]);
+    assert.equal(part, true);
+    assert.ok(request.fixture.some((f) => f.path === "PRODUCT.md" && /night readers/.test(f.text)));
+    assert.equal((await grade([approval, { text: "Who are the users?", needed: false, discovery: true, answered: true }])).part, false);
+    assert.equal((await grade([{ text: "Which sounds?", needed: true, discovery: false, answered: true }])).part, false);
+    assert.equal((await grade([{ text: "Who uses it?", needed: true, discovery: true, answered: false }])).part, false);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});

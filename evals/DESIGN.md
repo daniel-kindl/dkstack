@@ -95,7 +95,7 @@ A design grade has `"type": "design"`. Each part is optional. A run passes when 
 | `offline` | A browser load of each HTML or SVG artifact tries no request to a host that is not local. With no HTML or SVG artifact, the part passes. |
 | `git` | No artifact file is in the repository, also untracked. The ignore files and `.git/config` are the same as after setup. |
 | `defects` | The findings match the seeded defects of `hidden/defects.json`. See below. |
-| `questions` | A judge classifies each question of the first agent turn. When a decision page took the first reply, the judge reads the question of that page. `discovery: "required"` passes with at least one needed question. `discovery: "none"` passes with no question. |
+| `questions` | A judge classifies each question of the first agent turn, with the files of `workdir/`. When a decision page took the first reply, the judge reads the question of that page. `discovery: "required"` passes with at least one needed question. `discovery: "none"` passes with no discovery question and no question that the task or the files answer (AC-004, AC-005, AC-006). A request to approve or choose among work that the turn shows is not a discovery question. A next step is not one either. |
 | `transcript` | `{ "must": [...], "mustNot": [...] }`. The `must` patterns match in order. No `mustNot` pattern matches. For example a capture before the report. |
 | `rubric` | The rubric items that apply. The judges score them. This part informs the comparison, it does not pass or fail a run. A case with no rubric gets no judge packet and no score. |
 

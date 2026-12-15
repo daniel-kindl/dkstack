@@ -303,3 +303,20 @@ test("calibrate checks agreement for two providers and the A/A bar for one provi
     await removeTree(dir);
   }
 });
+
+test("the questions judge gets the project files and classifies each question as needed, discovery and answered", async () => {
+  const prompts = [];
+  const questions = [{ text: "Approve A?", needed: true, discovery: false, answered: false }];
+  const judge = gradeJudge({ runner: async ({ prompt }) => (prompts.push(prompt), { ok: true, answer: okJson({ questions }) }) });
+  const fixture = [{ path: "PRODUCT.md", text: "Users: adults who cannot sleep." }];
+  assert.deepEqual(await judge({ kind: "questions", testCase: { prompt: "Design the home screen." }, answer: "Approve A?", discovery: "none", fixture }), { questions });
+  assert.match(prompts[0], /PRODUCT\.md[\s\S]*adults who cannot sleep/);
+  assert.match(prompts[0], /"discovery": (true|<)/);
+  assert.match(prompts[0], /"answered"/);
+  assert.match(prompts[0], /approve|choose/i);
+  // A question with no boolean class is no classification.
+  for (const q of [{ text: "x", needed: "yes" }, { text: "x", needed: true, discovery: "no" }, "x"]) {
+    const j = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ questions: [q] }) }) });
+    assert.equal(await j({ kind: "questions", testCase: {}, answer: "" }), null, JSON.stringify(q));
+  }
+});

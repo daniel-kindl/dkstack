@@ -308,10 +308,17 @@ function gradePrompt(request) {
   return [
     "You are an independent grader. You only read. Do not use tools.",
     `The task: ${request.testCase.prompt}`,
+    "The project files, as the agent got them:",
+    ...(request.fixture ?? []).map((f) => `--- ${f.path}\n${f.text}`),
     "The first answer of the agent:",
     request.answer,
-    "List each question that the answer asks the user. A question is needed when the task cannot be done well without the answer, and the task text does not answer it.",
-    'End with one fenced json block: {"questions": [{"text": "<question>", "needed": true}]}',
+    [
+      "List each question that the answer asks the user. Give each question three classes:",
+      "- needed: the task cannot be done well without the answer, and neither the task text nor the project files answer it.",
+      "- discovery: the question asks, before the work is shown, about the purpose, the users, the primary tasks, the constraints, the existing context, the desired experience or the visual direction. A question that asks the user to approve or choose among work that the answer already shows, asks for a missing fact of work that the answer already shows, or offers a next step, is not a discovery question.",
+      "- answered: the task text or the project files already answer the question.",
+    ].join("\n"),
+    'End with one fenced json block: {"questions": [{"text": "<question>", "needed": <true or false>, "discovery": <true or false>, "answered": <true or false>}]}',
   ].join("\n\n");
 }
 
@@ -326,7 +333,8 @@ export function gradeJudge({ client = "claude", runner = clientRunner(client), .
         const ok = data && Array.isArray(data.matched) && data.matched.every((id) => typeof id === "string") && Number.isInteger(data.falsePositives) && data.falsePositives >= 0;
         return ok ? { matched: data.matched, falsePositives: data.falsePositives } : null;
       }
-      return data && Array.isArray(data.questions) ? { questions: data.questions } : null;
+      const classified = (q) => q && typeof q === "object" && ["needed", "discovery", "answered"].every((k) => q[k] === undefined || typeof q[k] === "boolean") && typeof q.needed === "boolean";
+      return data && Array.isArray(data.questions) && data.questions.every(classified) ? { questions: data.questions } : null;
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
