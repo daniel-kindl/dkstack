@@ -49,7 +49,7 @@ Parse the host from the URL. A URL such as `https://git.example.com/github/app.g
 1. If the cause of a failure is not known, find it first.
 2. Start with a failing test for testable behavior. For a fix, see the test fail before the fix and pass after it.
 3. Make the smallest correct change. For runtime or UI behavior, run the application and look at the result. Green mocked tests are not sufficient.
-   For a UI change, follow the approved decisions of `DESIGN.md` when it exists. Never commit design artifacts unless the person asks.
+   For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 4. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full project checks.
 5. Commit with the conventions of the project, or a conventional commit title.
 

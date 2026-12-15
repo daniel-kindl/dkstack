@@ -41,7 +41,7 @@ Record the decisions that later work needs. Do not record transcripts or explora
 - `DESIGN.md`: the visual system. The token groups go in the frontmatter, the descriptions in the body.
 - Add each new decision as one line under `## Decision log`, with its status: proposed, approved, superseded or rejected. Change the frontmatter tokens only for an approved decision.
 - When the files do not exist, create them only after the person approves a design decision.
-- To document an existing UI, take only the values that the code uses. Never add a value that the code does not have.
+- To document an existing UI, take only the values that the code uses. Never add a value that the code does not have. Normalize the tokens: colors as 6-digit hex, and one unit in each token group.
 
 ## Artifacts
 
