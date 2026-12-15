@@ -1,0 +1,20 @@
+:root {
+  --color-text: #1d1d1b;
+  --color-muted: #5b5b55;
+  --color-danger: #b42318;
+  --color-danger-container: #fde8e7;
+  --radius-full: 999px;
+  --space-2: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+}
+
+.badge-overdue {
+  color: #b42318;
+  background: #fde8e7;
+}

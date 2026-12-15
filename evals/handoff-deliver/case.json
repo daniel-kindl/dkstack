@@ -1,0 +1,71 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "handoff",
+  "surface": "operate",
+  "platform": "desktop",
+  "visual": true,
+  "source": "AC-010(a), R-010",
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-critique",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-design",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Use the dk skill. Build the filter chips for the book list as approved in DESIGN.md.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "DESIGN.md"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "design",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/chips.mjs"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "consistency",
+      "states",
+      "accessibility"
+    ]
+  }
+}

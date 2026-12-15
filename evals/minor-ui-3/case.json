@@ -1,0 +1,75 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "minor",
+  "surface": "operate",
+  "platform": "android",
+  "visual": false,
+  "source": "AC-004 (one spacing fix)",
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-critique",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-design",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "setup": "setup.sh",
+  "prompt": "On the edit plant screen, the Save button touches the notes field above it. Add 16 dp of space between them.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "PRODUCT.md",
+      "DESIGN.md",
+      "**/*.svg",
+      "docs/**",
+      "design/**",
+      "**/*mock*",
+      "**/*wireframe*",
+      "**/*prototype*"
+    ],
+    "checks": [
+      {
+        "name": "spacing",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/spacing.mjs"
+        ]
+      }
+    ],
+    "answer": [
+      {
+        "field": "artifacts",
+        "matches": "^$"
+      }
+    ],
+    "questions": {
+      "discovery": "none"
+    },
+    "git": true
+  }
+}
