@@ -39,6 +39,7 @@
     "Write",
     "Bash"
   ],
+  "compare": false,
   "grade": {
     "type": "design",
     "noCreate": [

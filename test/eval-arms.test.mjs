@@ -5,8 +5,9 @@ import { lstat, readlink, rm, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { makeTree, removeTree, readFile } from "./helpers.mjs";
-import { parseArm, armPrompt, prepareArm, runExperiment } from "../scripts/eval-experiment.mjs";
-import { listFiles } from "../scripts/eval.mjs";
+import { parseArm, armPrompt, prepareArm, runExperiment, comparedCase } from "../scripts/eval-experiment.mjs";
+import { listCases, listFiles, loadCase } from "../scripts/eval.mjs";
+import { fileURLToPath } from "node:url";
 
 const git = (cwd, ...args) => {
   const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" });
@@ -303,8 +304,25 @@ test("the experiment records the rubric, source, surface and platform of a case"
     await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, source: "UC-1", surface: "operate", platform: "web", grade: { type: "design", rubric: ["fit"] } }));
     const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner: async () => ({ ok: true, answer: "a", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } }), label: "rec" });
     const c = exp.cases.d1;
-    assert.deepEqual([c.rubric, c.source, c.surface, c.platform], [["fit"], "UC-1", "operate", "web"]);
+    assert.deepEqual([c.rubric, c.source, c.surface, c.platform, c.compare], [["fit"], "UC-1", "operate", "web", true]);
+    await writeFile(join(root, "evals/d1/case.json"), JSON.stringify({ ...(await tc(root)), id: undefined, compare: false }));
+    const off = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner: async () => ({ ok: true, answer: "a", tokens: { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 } }), label: "rec" });
+    assert.equal(off.cases.d1.compare, false);
   } finally {
     await removeTree(root);
   }
+});
+
+test("a route case and a case with compare: false stay out of the arm comparison", () => {
+  assert.equal(comparedCase({ grade: { type: "design" } }), true);
+  assert.equal(comparedCase({ grade: { type: "route", primary: "dk-a" } }), false);
+  assert.equal(comparedCase({ compare: false, grade: { type: "design" } }), false);
+});
+
+test("each route case of evals/ is left out of the arm comparison", async () => {
+  const repo = fileURLToPath(new URL("..", import.meta.url));
+  const route = [];
+  for (const id of await listCases(repo)) if (/^route-/.test(id)) route.push([id, comparedCase(await loadCase(repo, id))]);
+  assert.ok(route.length >= 13);
+  assert.deepEqual(route.filter(([, c]) => c), []);
 });

@@ -485,6 +485,13 @@ export async function ancestorRules(dir) {
   }
 }
 
+// A route case tests where a request goes, not how well an arm does the work.
+// It stays graded, but the statistics leave it out of the arm comparison.
+// A case can also opt out with "compare": false.
+export function comparedCase(tc) {
+  return tc.compare !== false && tc.grade?.type !== "route";
+}
+
 export async function runExperiment({ root, cases, arms = ["none", "skill"], runs = 1, jobs = 1, seed = 1, maxTotalUsd = null, label = "experiment", save = false, runner = runAgent, commit = null, dirty = null, client = "claude", clientVersion = null, model = null, date = new Date().toISOString().slice(0, 10), ...options }) {
   const parsed = arms.map(parseArm);
   if (client === "claude" && runner === runAgent) {
@@ -529,6 +536,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       source: tc.source ?? null,
       surface: tc.surface ?? null,
       platform: tc.platform ?? null,
+      compare: comparedCase(tc),
       split: tc.split ?? "dev",
       skillHash: tc.skill ? await hashSkill(join(root, "skills", tc.skill)) : null,
       arms: armResults,

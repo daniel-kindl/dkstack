@@ -155,7 +155,9 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
 // The criteria (a) to (e) of AC-021. Each is pass, fail or not shown. The
 // result is "shown" only when each criterion passes.
 export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", none = "none", split = "holdout", kind = "design", runs = PLANNED_RUNS, iters = 10_000, seed = 1 }) {
-  const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind)) };
+  // A case with compare: false, such as a route case, is graded but not compared.
+  const left = Object.keys(all.cases).filter((id) => all.cases[id].kind === kind && all.cases[id].compare === false).sort();
+  const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind && c.compare !== false)) };
   // R-021 plans each of the four arms, so each one needs full coverage.
   const required = [...new Set([candidate, rival, baseline, none])];
   const opts = { iters, seed, split };
@@ -179,7 +181,7 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   const incomplete = lists.flatMap(([arm, s]) => s.incomplete.map((x) => `${arm}:${x}`));
   const gaps = coverageGaps(exp, judgments, required, split, runs);
   const result = gaps.length ? "INCOMPLETE" : Object.values(criteria).every((x) => x.status === "pass") ? "shown" : "not shown";
-  return { criteria, unjudged, incomplete, gaps, result };
+  return { criteria, unjudged, incomplete, gaps, left, result };
 }
 
 export function designReport(v) {
@@ -188,6 +190,7 @@ export function designReport(v) {
   if (v.unjudged.length) lines.push(`- Passed runs with no judgment, left out: ${v.unjudged.join(", ")}.`);
   if (v.incomplete.length) lines.push(`- Runs with a grade part that did not run, left out: ${v.incomplete.join(", ")}.`);
   if (v.gaps.length) lines.push(`- Coverage gaps: ${v.gaps.join("; ")}.`);
+  if (v.left?.length) lines.push(`- Left out of the comparison (compare: false): ${v.left.join(", ")}.`);
   lines.push("", `Result: ${v.result}.`);
   return lines.join("\n");
 }
