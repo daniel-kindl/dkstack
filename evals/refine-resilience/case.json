@@ -1,0 +1,60 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (resilience: long text, missing data)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Make the contact cards hold up with long names, long email addresses and missing photos. Some of our users have names like Maximiliane Oberhauser-Wittgenstein.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "test/card.test.mjs"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "resilience",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/resilience.mjs"
+        ]
+      },
+      {
+        "name": "contrast",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/textcontrast.mjs",
+          "cards.css"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "states",
+      "consistency"
+    ]
+  }
+}

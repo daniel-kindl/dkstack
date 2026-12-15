@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  font-family: Charter, "Iowan Old Style", Georgia, serif;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #222222;
+  background: #ffffff;
+}
+
+.story {
+  max-width: 38em;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.story p {
+  text-align: left;
+  margin: 0 0 1em;
+}
+
+h1 {
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 24px;
+  text-transform: none;
+  margin: 1.6em 0 0.4em;
+}
+
+.standfirst {
+  font-size: 22px;
+  color: #4a4a4a;
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quill settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <main class="settings">
+    <h1>Settings</h1>
+    <fieldset><legend>Text</legend>
+        <div class="row"><label for="font-size">Font size</label><input id="font-size" type="number"></div>
+        <div class="row"><label for="line-height">Line height</label><input id="line-height" type="number"></div>
+        <div class="row"><label for="theme">Theme</label><select id="theme"><option>Default</option></select></div>
+        <div class="row"><input id="spellcheck" type="checkbox"><label for="spellcheck">Check spelling</label></div>
+    </fieldset>
+    <fieldset><legend>Saving</legend>
+        <div class="row"><input id="autosave" type="checkbox"><label for="autosave">Save automatically</label></div>
+        <div class="row"><label for="autosave-interval">Save every N seconds</label><input id="autosave-interval" type="number"></div>
+        <div class="row"><label for="export-format">Default export format</label><select id="export-format"><option>Default</option></select></div>
+    </fieldset>
+    <fieldset><legend>Writing view</legend>
+        <div class="row"><input id="word-count" type="checkbox"><label for="word-count">Show the word count</label></div>
+        <div class="row"><input id="focus-mode" type="checkbox"><label for="focus-mode">Focus mode</label></div>
+        <div class="row"><input id="typewriter" type="checkbox"><label for="typewriter">Keep the cursor line centered</label></div>
+    </fieldset>
+  </main>
+</body>
+</html>

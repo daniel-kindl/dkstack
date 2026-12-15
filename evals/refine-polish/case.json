@@ -1,0 +1,52 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (final polish)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "We launch the pricing page tomorrow. Give it a final polish pass. Don't change the plans, the prices or the wording.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made, or none>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "checks": [
+      {
+        "name": "polish",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/polish.mjs"
+        ]
+      },
+      {
+        "name": "contrast",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/textcontrast.mjs",
+          "pricing.css"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "consistency",
+      "hierarchy",
+      "states",
+      "accessibility"
+    ]
+  }
+}
