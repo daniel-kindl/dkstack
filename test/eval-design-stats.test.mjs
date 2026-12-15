@@ -17,7 +17,7 @@ function build({ n = 20, cand = 4, rival = 4, base = 3, candTokens = 100, rivalT
   const judgments = [];
   for (let i = 0; i < n; i++) {
     const id = `c${String(i).padStart(2, "0")}`;
-    exp.cases[id] = { split: "holdout", kind: "design", arms: {} };
+    exp.cases[id] = { split: "holdout", kind: "design", rubric: ["hierarchy", "fit"], arms: {} };
     for (const [arm, score, tokens] of [["all", cand, candTokens], ["impeccable", rival, rivalTokens], ["pinned:1854494", base, 100]]) {
       exp.cases[id].arms[arm] = { runs: [1, 2, 3].map((run) => ({ run, status: "pass", tokens: i < missing && arm === "impeccable" && run === 1 ? null : tok(tokens) })) };
       for (const run of [1, 2, 3]) for (const judge of ["a", "b"]) judgments.push({ case: id, arm, run, judge, scores: { hierarchy: score, fit: score } });
@@ -34,8 +34,9 @@ test("totalTokens adds the four counts, or gives null", () => {
 test("caseScores averages runs, judges and items; a failed run scores 1; a leak run is discarded", () => {
   const exp = {
     cases: {
-      c1: { split: "holdout", arms: { all: { runs: [{ run: 1, status: "pass" }, { run: 2, status: "fail" }, { run: 3, status: "pass", leak: true }, { run: 4, status: "not run" }, { run: 5, status: "pass" }, { run: 6, status: "ungraded", notRun: ["artifacts:mermaid"] }] } } },
-      c2: { split: "dev", arms: { all: { runs: [{ run: 1, status: "pass" }] } } },
+      c1: { split: "holdout", rubric: ["hierarchy"], arms: { all: { runs: [{ run: 1, status: "pass" }, { run: 2, status: "fail" }, { run: 3, status: "pass", leak: true }, { run: 4, status: "not run" }, { run: 5, status: "pass" }, { run: 6, status: "ungraded", notRun: ["artifacts:mermaid"] }] } } },
+      c2: { split: "dev", rubric: ["hierarchy"], arms: { all: { runs: [{ run: 1, status: "pass" }] } } },
+      c3: { split: "dev", arms: { all: { runs: [{ run: 1, status: "fail" }] } } },
     },
   };
   const judgments = [
@@ -96,8 +97,8 @@ test("verdict gives each criterion pass, fail or not shown, and the overall resu
   const ranks = {};
   const key = {};
   for (let i = 0; i < 10; i++) {
-    ranks[`c${i}`] = { A: 1, B: 2 };
-    key[`c${i}`] = { A: "all", B: "impeccable" };
+    ranks[`c0${i}`] = { A: 1, B: 2 };
+    key[`c0${i}`] = { A: "all", B: "impeccable" };
   }
   let { exp, judgments } = build({ cand: 4, rival: 4, base: 3, candTokens: 90, rivalTokens: 100 });
   let v = verdict({ exp, judgments, ranks, rankKey: key, iters: 2000 });
@@ -197,4 +198,25 @@ test("verdict is INCOMPLETE with a missing run, an ungraded run or one judge pro
   for (const c of Object.values(exp.cases)) for (const a of Object.values(c.arms)) a.runs.pop();
   judgments = judgments.filter((j) => j.run !== 3);
   assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200, runs: 2 }).result, "shown");
+});
+
+test("totalTokens counts a missing field as 0, and the owner ranks count only the compared split", () => {
+  assert.equal(totalTokens({ input: 5, output: 1 }), 6);
+  const { exp, judgments } = build({ candTokens: 90 });
+  exp.cases.d1 = { split: "dev", kind: "design", rubric: ["fit"], arms: exp.cases.c00.arms };
+  const ranks = { d1: { A: 1, B: 2 } };
+  const key = { d1: { A: "all", B: "impeccable" } };
+  for (let i = 0; i < 9; i++) {
+    ranks[`c0${i}`] = { A: 1, B: 2 };
+    key[`c0${i}`] = { A: "all", B: "impeccable" };
+  }
+  assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 100 }).criteria.e.cases, 9);
+});
+
+test("a case without rubric items needs no judges and adds no score", () => {
+  const { exp, judgments } = build({ n: 20, candTokens: 90 });
+  exp.cases.c19.rubric = [];
+  const v = verdict({ exp, judgments: judgments.filter((j) => j.case !== "c19"), iters: 100 });
+  assert.equal(v.criteria.a.n, 19);
+  assert.ok(!v.gaps.some((g) => g.startsWith("c19")));
 });

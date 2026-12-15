@@ -42,7 +42,8 @@ const TOOL_STATE = /^diff --git a\/(\.impeccable|\.agents|skills?)\//;
 const withoutToolState = (diff) => diff.split(/^(?=diff --git )/m).filter((chunk) => !TOOL_STATE.test(chunk)).join("");
 const readText = (path) => readFile(path, "utf8").catch(() => "");
 
-const caseItems = (testCase) => (testCase.grade?.rubric ?? Object.keys(RUBRIC)).filter((item) => item in RUBRIC);
+// The rubric items of a case. A case with no rubric gets no blind score.
+const caseItems = (testCase) => (testCase.grade?.rubric ?? []).filter((item) => item in RUBRIC);
 
 // Write one folder for each judged run of the experiment in dir. A run that
 // did not run, failed with an error or leaked is not judged: the statistics
@@ -55,9 +56,11 @@ export async function makePackets(root, dir, { seed = 1, out = join(dir, "judge-
   for (const id of Object.keys(exp.cases).sort()) {
     const testCase = JSON.parse(await readFile(join(root, "evals", id, "case.json"), "utf8"));
     const items = caseItems(testCase);
+    if (items.length === 0) continue;
     for (const arm of Object.keys(exp.cases[id].arms).sort()) {
       for (const run of exp.cases[id].arms[arm].runs) {
-        if (run.leak || run.status === "not run" || run.status === "error") continue;
+        // Only a passed run is judged: the statistics give a failed run the score 1.
+        if (run.leak || run.status !== "pass") continue;
         let rid;
         do rid = Math.floor(rand() * 2 ** 32).toString(16).padStart(8, "0");
         while (key[rid]);
@@ -202,7 +205,8 @@ export async function judgePackets(dir, { name, client = "claude", runner = clie
       await cp(join(dir, rid), packet, { recursive: true });
       const shots = (await readdir(join(packet, "screenshots")).catch(() => [])).sort().map((f) => `screenshots/${f}`);
       const task = await readText(join(packet, "task.md"));
-      const items = [...task.matchAll(/^- (\w+): /gm)].map((m) => m[1]).filter((i) => i in RUBRIC);
+      const section = task.split(/^## Rubric items$/m)[1] ?? "";
+      const items = [...section.matchAll(/^- (\w+): /gm)].map((m) => m[1]).filter((i) => i in RUBRIC);
       for (const f of ["task.md", "answer.md", "diff.txt", ...shots]) await chmod(join(packet, f), 0o444);
       const agent = await runner({ ...options, client, workdir: packet, prompt: rubricPrompt(items, shots), tools: ["Read"], images: shots.map((s) => join(packet, s)) });
       const judged = agent.ok ? parseJudgment(agent.answer, items) : null;
@@ -267,14 +271,23 @@ function unitScores(judgments, judge) {
   return Object.fromEntries(Object.entries(sums).map(([k, v]) => [k, v.reduce((s, x) => s + x, 0) / v.length]));
 }
 
+// The provider of a judge is its name before "-", "#" or ":": claude and claude-2 are one provider.
+const provider = (judge) => judge.split(/[-#:]/)[0];
+
 // Compare two judges, or one judge twice (A/A), on the same development runs.
+// Two providers pass on the Spearman agreement (at least 0.5). One provider
+// is an A/A check: it passes on the mean absolute difference (under 0.2).
+// Identical A/A scores pass, also when the Spearman value is not defined.
 export function calibrate(judgments, a, b) {
   const sa = unitScores(judgments, a);
   const sb = unitScores(judgments, b);
   const units = Object.keys(sa).filter((k) => k in sb).sort();
   const rho = spearman(units.map((k) => sa[k]), units.map((k) => sb[k]));
   const meanAbsDiff = units.length ? units.reduce((s, k) => s + Math.abs(sa[k] - sb[k]), 0) / units.length : null;
-  return { cases: units.length, spearman: rho, meanAbsDiff, spearmanPass: rho !== null && rho >= 0.5, aaPass: meanAbsDiff !== null && meanAbsDiff < 0.2 };
+  const spearmanPass = rho !== null && rho >= 0.5;
+  const aaPass = meanAbsDiff !== null && meanAbsDiff < 0.2;
+  const aa = provider(a) === provider(b);
+  return { cases: units.length, spearman: rho, meanAbsDiff, spearmanPass, aaPass, aa, pass: aa ? aaPass : spearmanPass };
 }
 
 function gradePrompt(request) {
@@ -370,8 +383,8 @@ async function main(argv) {
   if (command === "calibrate" && rest.length === 1 && opts.a && opts.b && existsSync(rest[0])) {
     const r = calibrate(JSON.parse(await readFile(rest[0], "utf8")), opts.a, opts.b);
     const f = (x) => (x === null ? "n/a" : x.toFixed(3));
-    console.log(`Units: ${r.cases}. Spearman ${f(r.spearman)} (pass at 0.5: ${r.spearmanPass}). Mean absolute difference ${f(r.meanAbsDiff)} (A/A pass under 0.2: ${r.aaPass}).`);
-    return r.spearmanPass ? 0 : 1;
+    console.log(`Units: ${r.cases}. Spearman ${f(r.spearman)} (pass at 0.5: ${r.spearmanPass}). Mean absolute difference ${f(r.meanAbsDiff)} (A/A pass under 0.2: ${r.aaPass}). ${r.aa ? "A/A check" : "Agreement check"}: ${r.pass ? "pass" : "fail"}.`);
+    return r.pass ? 0 : 1;
   }
   return usage("bad command");
 }

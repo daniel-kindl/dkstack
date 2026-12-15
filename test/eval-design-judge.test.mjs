@@ -18,12 +18,16 @@ function fixture() {
     label: "x",
     arms: ["impeccable", "all"],
     cases: {
-      v1: { arms: { impeccable: { runs: [run(1), run(2, { leak: true })] }, all: { runs: [run(1), run(2, { status: "error" })] } } },
+      v1: { arms: { impeccable: { runs: [run(1), run(2, { leak: true })] }, all: { runs: [run(1), run(2, { status: "error" }), run(3, { status: "fail" })] } } },
+      v2: { arms: { all: { runs: [run(1)] } } },
     },
   };
   return makeTree({
     "evals/v1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Design the settings page.", turns: ["dense"], grade: { type: "design", rubric: ["hierarchy", "states"] } }),
     "dist/evals/x/experiment.json": JSON.stringify(exp),
+    "evals/v2/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "Critique it.", grade: { type: "design" } }),
+    "dist/evals/x/v2/all-1.answer.txt": "no rubric",
+    "dist/evals/x/v1/all-3.answer.txt": "failed",
     "dist/evals/x/v1/impeccable-1.answer.txt": "I used the impeccable skill. See SKILL.md.",
     "dist/evals/x/v1/impeccable-1.diff": "diff --git a/x b/x\n+dk-build\ndiff --git a/.impeccable/questions/k.log b/.impeccable/questions/k.log\n+state\ndiff --git a/.agents/skills/impeccable b/.agents/skills/impeccable\n+link\n",
     "dist/evals/x/v1/impeccable-1/screenshots/1-impeccable-mock.html-375.png": "png375",
@@ -263,5 +267,36 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
     assert.equal(spawnSync(process.execPath, [script, "ranking", dir, "--root", root], { encoding: "utf8" }).status, 0);
   } finally {
     await removeTree(root);
+  }
+});
+
+test("judgePackets reads the rubric items only under the rubric heading", async () => {
+  const { makeTree: mt } = await import("./helpers.mjs");
+  const dir = await mt({ "p/aaaaaaaa/task.md": "# Task\n\n- fit: not an item here\n\n## Rubric items\n\n- hierarchy: h\n", "p/aaaaaaaa/answer.md": "a", "p/aaaaaaaa/diff.txt": "" });
+  try {
+    let prompt;
+    await judgePackets(join(dir, "p"), { name: "j", runner: async (o) => ((prompt = o.prompt), { ok: false }) });
+    assert.match(prompt, /"hierarchy"/);
+    assert.doesNotMatch(prompt, /"fit"/);
+  } finally {
+    await removeTree(dir);
+  }
+});
+
+test("calibrate checks agreement for two providers and the A/A bar for one provider, also with identical scores", async () => {
+  const j = (judge, c, s) => ({ judge, case: c, arm: "all", run: 1, scores: { hierarchy: s } });
+  const same = [j("claude", "c1", 3), j("claude-2", "c1", 3), j("claude", "c2", 3), j("claude-2", "c2", 3)];
+  let r = calibrate(same, "claude", "claude-2");
+  assert.deepEqual([r.aa, r.spearman, r.meanAbsDiff, r.pass], [true, null, 0, true]);
+  r = calibrate([j("claude", "c1", 5), j("claude-2", "c1", 3), j("claude", "c2", 3), j("claude-2", "c2", 1)], "claude", "claude-2");
+  assert.deepEqual([r.aa, r.spearman, r.pass], [true, 1, false]);
+  r = calibrate([j("claude", "c1", 5), j("codex", "c1", 3), j("claude", "c2", 3), j("codex", "c2", 1)], "claude", "codex");
+  assert.deepEqual([r.aa, r.pass], [false, true]);
+  const dir = await makeTree({ "j.json": JSON.stringify(same), "k.json": JSON.stringify([j("claude", "c1", 5), j("claude-2", "c1", 3), j("claude", "c2", 3), j("claude-2", "c2", 1)]) });
+  try {
+    assert.equal(spawnSync(process.execPath, [script, "calibrate", join(dir, "j.json"), "--a", "claude", "--b", "claude-2"], { encoding: "utf8" }).status, 0);
+    assert.equal(spawnSync(process.execPath, [script, "calibrate", join(dir, "k.json"), "--a", "claude", "--b", "claude-2"], { encoding: "utf8" }).status, 1);
+  } finally {
+    await removeTree(dir);
   }
 });

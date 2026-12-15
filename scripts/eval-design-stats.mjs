@@ -49,7 +49,7 @@ function coverageGaps(exp, judgments, arms, split, runs) {
     for (const arm of arms) {
       const graded = runsOf(exp, id, arm).filter((r) => r.status !== "ungraded");
       if (graded.length < runs) gaps.push(`${id} ${arm}: ${graded.length} of ${runs} runs graded`);
-      for (const r of graded.filter((x) => x.status === "pass")) {
+      for (const r of hasRubric(exp, id) ? graded.filter((x) => x.status === "pass") : []) {
         const n = providers[`${id}/${arm}/${r.run}`]?.size ?? 0;
         if (n < MIN_PROVIDERS) gaps.push(`${id} ${arm} run ${r.run}: ${n} judge providers`);
       }
@@ -64,7 +64,10 @@ const median = (xs) => {
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
-export const totalTokens = (t) => (t ? t.input + t.output + t.cacheRead + t.cacheCreate : null);
+export const totalTokens = (t) => (t ? (t.input ?? 0) + (t.output ?? 0) + (t.cacheRead ?? 0) + (t.cacheCreate ?? 0) : null);
+
+// Only a case with rubric items has blind scores.
+const hasRubric = (exp, id) => (exp.cases[id].rubric?.length ?? 0) > 0;
 
 // The runs of an arm that count: no leak, and not NOT RUN.
 function runsOf(exp, id, arm) {
@@ -79,7 +82,7 @@ export function caseScores(exp, judgments, arm, split) {
   const scores = {};
   const unjudged = [];
   const incomplete = [];
-  for (const id of caseIds(exp, split)) {
+  for (const id of caseIds(exp, split).filter((x) => hasRubric(exp, x))) {
     const values = [];
     for (const r of runsOf(exp, id, arm)) {
       if (r.status === "ungraded") incomplete.push(`${id}/${r.run}`);
@@ -163,7 +166,9 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   const [pc, pr] = [passRate(exp, candidate, split), passRate(exp, rival, split)];
   criteria.d = { candidate: pc, rival: pr, status: pc.rate === null || pr.rate === null ? "not shown" : pc.rate >= pr.rate - MAX_PASS_GAP ? "pass" : "fail" };
   criteria.d.detail = `objective pass rate ${candidate} ${pc.pass}/${pc.runs}, ${rival} ${pr.pass}/${pr.runs}`;
-  const e = ranks && rankKey ? ownerRanking(ranks, rankKey, candidate, rival) : { cases: 0, atOrAbove: 0 };
+  // Only the ranks of the compared cases count: the kind and the split of the verdict.
+  const ranked = ranks ? Object.fromEntries(Object.entries(ranks).filter(([id]) => caseIds(exp, split).includes(id))) : null;
+  const e = ranked && rankKey ? ownerRanking(ranked, rankKey, candidate, rival) : { cases: 0, atOrAbove: 0 };
   criteria.e = { ...e, status: e.cases < MIN_RANKED ? "not shown" : e.atOrAbove * 2 >= e.cases ? "pass" : "fail", detail: `${candidate} at or above ${rival} in ${e.atOrAbove} of ${e.cases} ranked cases (at least ${MIN_RANKED} needed)` };
   const lists = [candidate, rival, baseline].map((arm) => [arm, caseScores(exp, judgments, arm, split)]);
   const unjudged = lists.flatMap(([arm, s]) => s.unjudged.map((x) => `${arm}:${x}`));
