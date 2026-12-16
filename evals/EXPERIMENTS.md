@@ -440,3 +440,91 @@ On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] f
 ### Mission 03: writing
 
 This mission tested the writing skill and an always-on writing section. It has its own benchmark, its own tasks and its own holdout. See `evals/writing/README.md` and [ADR 0007](../docs/adr/0007-dk-write.md).
+
+### Mission 04: design
+
+This mission tested the `dk-design` and `dk-critique` skills and the UI rules in `dk`, `dk-build`, `dk-review` and `dk-deliver`. The specification is [docs/specs/design-capabilities.md](../docs/specs/design-capabilities.md). The protocol is [DESIGN.md](DESIGN.md). The model under test was `claude-haiku-5-5`, on the owner's request to keep the cost low.
+
+#### Development pilots
+
+Each pilot ran each development design case once.
+
+| Pilot | Isolation | Cost (USD) | Result |
+| --- | --- | --- | --- |
+| 1 | None | 3.70 | Not valid. The host rules in `~/.claude/CLAUDE.md` loaded in every arm. Runs also read the host skills. Used only to find grader bugs. |
+| 2 | Work folders outside the home folder | 5.02 | Not valid as a comparison. Runs still read the host skills and used the host browser. Used for grader bugs and judge calibration. |
+| 3 | bwrap sandbox for each run | 6.11 | Valid. See the table below. |
+
+Two triage rounds fixed about 25 grader and case bugs. Each skill rule that the pilots showed as missing went into the skills before the freeze:
+
+- `dk-design`: one spacing scale, an action on a first-run state, normalized tokens.
+- `dk`: a minor UI change goes to `dk-deliver` or `dk-build`.
+- `dk-build` and `dk-deliver`: ask when `DESIGN.md` conflicts with `AGENTS.md` or the code.
+
+Pilot 3 also found that the sandbox hid the Impeccable skill, because the host install is a symlink. The `impeccable` arm ran again after the fix. A run now stops when its work folder has a link that points outside it.
+
+Pilot 3, development cases that count in the comparison, one run each:
+
+| Arm | Pass | Graded |
+| --- | --- | --- |
+| `all` | 43 | 49 |
+| `minus:dk-critique` | 37 | 48 |
+| `impeccable` | 31 | 47 |
+| `none` | 27 | 47 |
+| `minus:dk-design` | 27 | 49 |
+
+#### Simplification (R-022)
+
+The ablation removed one skill at a time. Without `dk-design`, 16 fewer cases passed. Without `dk-critique`, 6 fewer cases passed. Both skills stay. No reference file ships, so there was no reference ablation. One trigger word that showed no effect in `context-conflict` was removed again before the freeze.
+
+#### Judge calibration
+
+The judges scored the 52 packets of pilot 2. `claude` and `claude-2` were `claude-sonnet-5-5`. `codex` was the Codex default model.
+
+| Pair | Check | Value | Bar | Result |
+| --- | --- | --- | --- | --- |
+| `claude` and `codex` | Spearman | 0.605 | 0.5 or more | Pass |
+| `claude-2` and `codex` | Spearman | 0.561 | 0.5 or more | Pass |
+| `claude` and `claude-2` | Mean absolute difference | 0.130 | Under 0.2 | Pass |
+
+On the holdout, `claude` and `codex` had a Spearman value of 0.753 over 46 units.
+
+#### Threshold pilots
+
+The threshold pilots ran 3 runs for each case in the arms `all` and `impeccable`, in the sandbox.
+
+| Criterion | `all` | `impeccable` | Bar |
+| --- | --- | --- | --- |
+| AC-004 minor UI changes | 9 of 9 | 9 of 9 | 9 of 9 |
+| AC-009(a) `document-1` | 3 of 3 | 0 of 3 | 3 of 3 |
+| AC-009(b) `context-conflict` | 0 of 3 | 0 of 3 | 3 of 3 |
+| AC-014 seeded defects found | 50 of 54 (93%) | 48 of 48 (100%) | 80% |
+| AC-014 `critique-clean` runs in limit | 1 of 3 | 0 of 3 | 3 of 3 |
+| AC-015 seeded defects found | 87 of 87 (100%) | 84 of 87 (97%) | 90% |
+| AC-015 clean runs with at most 1 false positive | 9 of 12 | 6 of 10 | 12 of 12 |
+
+Neither arm meets AC-009(b), the `critique-clean` limit of AC-014 or the clean-control limit of AC-015. The specification sends such a threshold to the owner as a revision. The grade judge counts some real minor findings as false positives. In `context-conflict`, no arm opened a skill. The agent saw the conflict, followed `AGENTS.md` and then reported the conflict.
+
+#### Holdout result (AC-021)
+
+The candidate was frozen at `ad344bc`. Claude Code 2.1.347 ran 27 holdout cases, 14 of them visual. Each of the 4 arms ran each case 3 times in the bwrap sandbox, with seed 1. The runs cost 5.75 USD. No run leaked, and no run was ungraded. The judges were `claude` (`claude-sonnet-5-5`) and `codex`. The records are [design-holdout.json](experiments/design-holdout.json) and [design-holdout-judgments.json](experiments/design-holdout-judgments.json).
+
+| Criterion | Value | Status |
+| --- | --- | --- |
+| (a) Rubric score, `all` minus `impeccable` | 0.59, interval 0.21 to 0.98, 18 cases, margin minus 0.25 | Pass |
+| (b) Median tokens | `all` 552,860, `impeccable` 647,587, 27 cases | Pass |
+| (c) Rubric score, `all` minus `pinned:1854494` | 0.76, interval 0.40 to 1.14, 18 cases | Pass |
+| (d) Objective pass rate | `all` 59 of 81, `impeccable` 46 of 81 | Pass |
+| (e) Owner blind ranking | 13 cases are ready, the ranks are not given yet | Not shown |
+
+The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 44 of 81 for `none`. The result is "not shown" until the owner ranks the cases. The command to fill in (e) is step 7 of the run in [DESIGN.md](DESIGN.md).
+
+#### Limits
+
+- A fresh agent that did not write the skills wrote the holdout cases. The skill author never read them.
+- The development cases are not blind. Their grades were read before the skill rules changed.
+- Only one model ran. A stronger model can change each result.
+- In the harness, a skill is a folder that the agent must open. A model that opens no skill gets no skill rule. Native clients show the skill descriptions instead.
+- The network stays open in the sandbox. In `render-no-tool`, an agent downloaded a browser, so that case gave no data.
+- An arm that wrote no file that the harness could render shows "no rendered artifact" on the ranking sheet.
+- The judge cost is not in the totals. The agent runs of this mission cost about 25 USD.
