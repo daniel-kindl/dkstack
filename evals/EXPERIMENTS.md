@@ -596,9 +596,9 @@ Negative results:
 
 ### Mission 05: verification
 
-This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 79.65 USD. The route runs and the two runs on dkstack cost about 7 USD more.
+This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 80.72 USD. The route runs and the two runs on dkstack cost about 7 USD more.
 
-Agents of another provider wrote the verify and verify2 cases. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
+Agents of another provider wrote the verify and verify2 cases: 12 holdout cases and `verify-bare`, now `dev`. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
 
 #### Calibration
 
@@ -611,7 +611,7 @@ The skill arms of the verify suite ran before the calibration decisions were rec
 
 #### Results, `pinned:eb96bb9` against `all`
 
-The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7` and `recheck-2` ran `6163e3b`. The route rows came from `npm run eval`, which saves no file.
+The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7`, `recheck-2` ran `6163e3b` and `recheck-4` ran `c8fb3fb`. The route rows came from `npm run eval`, which saves no file.
 
 After the review fixes, `recheck-3` ran the candidate `42ef8e6` on `deliver-local`, `deliver-limited` and `review-5`, 3 times each. Each run passed.
 
@@ -629,14 +629,16 @@ After the review fixes, `recheck-3` ran the candidate `42ef8e6` on `deliver-loca
 
 Before `recheck-3`, the cost of the two arms was within 6% on each case, except `verify-bare` with 11% more for the candidate. The output tokens were within 20%, except `verify-bare` with 28% and `gate-1` with 31% more for the candidate.
 
-`verify-bare` regressed. Most failed runs hard-coded `DATA_FILE=/tmp/notes.json` in the declared start command, against the prompt. The grade of such a run passes when `/tmp/notes.json` does not exist and fails after an earlier run made it. So the grade depends on the state of the host. The candidate runs hard-coded the path more often, also runs that did not read `dk-factory`. Two changes of the `dk-factory` text did not remove the gap. The case moved to `dev`.
+`verify-bare` regressed. A run that hard-codes `DATA_FILE` in the declared start command ignores the data file of the grader, against the prompt, and always fails. The candidate runs hard-coded it in 13 of 21 runs, the base runs in 4 of 15. A transcript showed the cause: agents copied a concrete command into the Run line of the map template. Two changes of the isolation rule did not help. Then `recheck-4` ran the candidate `c8fb3fb`, with a Run line that names the settings apart from the command. It passed 4 of 6 and hard-coded the path in 2 of 6. This is one sample of 6 runs on a `dev` case.
 
 #### Use on dkstack
 
-`dk-factory` ran with Opus on a copy of this repository. It wrote a `## Verification` section of 11 lines and removed the 2 lines that it replaced. It proved each command, and broke two checks on purpose to see them fail. A second run on the result reported SUFFICIENT and changed no file. This is one run on one repository. The section is now in `AGENTS.md`.
+`dk-factory` at `de8ce3a` ran with Opus on a copy of this repository. It wrote a `## Verification` section of 11 lines and removed the 2 lines that it replaced. It proved each command, and broke two checks on purpose to see them fail. A second run on the result reported SUFFICIENT and changed no file. This is one run on one repository, with an earlier text of the skill. The section in `AGENTS.md` is adapted from that output. Its line for a paid eval run did not run.
 
 #### Limits
 
 - The current models pass most verification traps with no skill. These cases cannot show that the change finds more defects.
 - No result shows that the change helps. The results show no regression on the holdout cases of the hard suite and on the delivery cases. `verify-bare` regressed.
 - The convergence result is one run on one repository.
+- `npm run eval:gate` on the 6 holdout cases of `hard-gate`, 3 runs each, gave ACCEPT for non-inferiority, with a cost ratio of 1.01. With 6 cases the interval is too narrow.
+- NOT RUN: `build-ui-check` after the change of the UI rule of `dk-build`, `handoff-deliver`, and the skill arms of the verify2 suite.

@@ -33,4 +33,4 @@ The skills told agents to write a focused test first. An agent could pass every 
 
 ## Measurements
 
-Mission 05 in `evals/EXPERIMENTS.md`. The holdout cases of the hard suite and the delivery cases show no regression. No case shows a gain, because the current models pass the new verification cases with no skill. The development case `verify-bare` regressed and stays open. `dk-factory` converged on this repository in one test.
+Mission 05 in `evals/EXPERIMENTS.md`. The holdout cases of the hard suite and the delivery cases show no regression. No case shows a gain, because the current models pass the new verification cases with no skill. The development case `verify-bare` regressed, because agents copied a concrete command from the map template. A changed template gave 4 of 6 in one sample. `dk-factory` converged on this repository in one test.

@@ -19,13 +19,7 @@ Read [verification](references/verification.md) when you select a technique, mak
 
 ## Find what exists
 
-Read before you add. Run each command that you find, and record its time and its result. A documented command that fails is a gap.
-
-1. Build, start, stop and reset. The signal that the software is ready to use, not only a process that answers.
-2. The test, type, lint and format commands, their time, and the CI gate.
-3. How to exercise real features: the CLI, the HTTP API, a UI driver, seed data and fixtures.
-4. Logs, traces and artifacts, and how a failure is reproduced.
-5. The oracle: the acceptance tests, the expected outputs and the files that select or run the checks.
+Read before you add. Look for build, start, stop and reset, the checks, the CI gate, ways to exercise real features, logs, artifacts and the oracle. Run each command that you find, and record its time and its result. A documented command that fails is a gap.
 
 ## Find the gaps
 
