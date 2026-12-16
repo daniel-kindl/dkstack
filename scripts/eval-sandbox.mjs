@@ -135,13 +135,13 @@ export function bwrapArgs({ workdir, tmp, tmpDir = null, hide, readOnly }) {
 }
 
 // The path on the host of an artifact that the agent named in the sandbox:
-// its /tmp is the temp folder of the run. A path in the run folder (the
-// parent of tmp) or in a folder of keep, such as the work folder, is the same
-// on the host: with TMPDIR=/tmp these are under /tmp too.
+// its /tmp is the temp folder of the run (tmp). A path in tmp or in a folder
+// of keep, such as the run folder and the work folder, is the same on the
+// host: with TMPDIR=/tmp these are under /tmp too. The caller names them.
 export function mapTmp(file, tmp, keep = []) {
   if (!tmp || typeof file !== "string") return file;
   const inside = (dir) => file === dir || file.startsWith(`${dir}/`);
-  if ([dirname(tmp), ...keep].some(inside)) return file;
+  if ([tmp, ...keep].some(inside)) return file;
   if (file === "/tmp") return tmp;
   return file.startsWith("/tmp/") ? join(tmp, file.slice(5)) : file;
 }

@@ -300,7 +300,9 @@ test("mapTmp maps an artifact path under /tmp to the temp folder of the run", ()
   assert.equal(mapTmp(7, "/t/run/tmp"), 7);
   // With TMPDIR=/tmp, the run and work folders are under /tmp on the host and in the sandbox alike.
   assert.equal(mapTmp("/tmp/run/tmp/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/tmp/a.html");
-  assert.equal(mapTmp("/tmp/run/eval-home-1/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/eval-home-1/a.html");
+  assert.equal(mapTmp("/tmp/run/eval-home-1/a.html", "/tmp/run/tmp", ["/tmp/run", "/tmp/work-1"]), "/tmp/run/eval-home-1/a.html");
+  // No guess from the parent of tmp: with TMPDIR=/tmp that parent is /tmp itself.
+  assert.equal(mapTmp("/tmp/x/a.html", "/tmp/run-tmp-1"), "/tmp/run-tmp-1/x/a.html");
   assert.equal(mapTmp("/tmp/work-1/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/work-1/a.html");
   assert.equal(mapTmp("/tmp/x/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/tmp/x/a.html");
 });

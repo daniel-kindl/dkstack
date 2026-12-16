@@ -500,7 +500,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       for (const dir of TOOL_STATE) if (!existsSync(join(original, dir))) await rm(join(clean, dir), { recursive: true, force: true });
       await writeFile(`${stem}.diff`, redactText(options.redact, diffOf(original, clean)));
       await rm(clean, { recursive: true, force: true });
-      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null, redact: options.redact })) };
+      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null, runDir: box, redact: options.redact })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
     } finally {
       // Each removal runs, also when another one fails: the run folder holds a login copy.

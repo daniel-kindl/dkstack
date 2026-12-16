@@ -222,7 +222,7 @@ export async function applyFixture(from, work) {
   }
 }
 
-export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }), tmp = null, redact = null } = {}) {
+export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }), tmp = null, runDir = null, redact = null } = {}) {
   const g = testCase.grade;
   // Only the first prompt has the answer format, so a later turn can end with
   // no JSON block. Grade the last answer that has one.
@@ -244,7 +244,7 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const blocks = answers
     .map((a) => lastJson(a))
     .filter(Boolean)
-    .map((b) => (Array.isArray(b.artifacts) ? { ...b, artifacts: b.artifacts.map((f) => mapTmp(f, tmp, [work])) } : b));
+    .map((b) => (Array.isArray(b.artifacts) ? { ...b, artifacts: b.artifacts.map((f) => mapTmp(f, tmp, [runDir, work].filter(Boolean))) } : b));
   const listed = [...new Set(blocks.flatMap((b) => (Array.isArray(b.artifacts) ? b.artifacts : [])))];
   const project = [];
   for (const f of listed) project.push(await isProjectFile(root, testCase, work, f));
