@@ -7,7 +7,7 @@ description: "Writes or updates a pull request title and body from the real diff
 
 You own the title and the body of a pull request. This skill gives no verdict and never merges.
 
-A draft in the chat or in a local file needs no OK. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `dk-deliver` skill gives it for the task branch. Open a draft pull request only with an OK, and never call incomplete work ready.
+A draft in the chat or in a local file, a local check of the branch and a readiness check need no OK. A readiness check changes nothing. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `dk-deliver` skill gives it for the task branch. Open a draft pull request only with an OK, and never call incomplete work ready.
 
 ## Before you write
 
