@@ -4,10 +4,10 @@
 - Complexity: High (new skill family, routing change, new evaluation type)
 - Specification version: 0.5
 - Status: APPROVED
-- Author: ChatGPT (v0.1), Claude Opus 5.5 (v0.2 to v0.4 revisions)
+- Author: ChatGPT (v0.1), Claude Opus 5.5 (v0.2 to v0.5 revisions)
 - Revision date: 2026-12-16
 - Approval reference: owner, in the agent session, 2026-12-15, for v0.4 with SHA-256 `0949b7a72e9f0b6896b50155ec5078259e390a4307412c01830e26cbcec3bd61`. Owner decisions D-021 to D-023 for v0.5, in the agent session, 2026-12-16
-- Independent review: v0.4 READY FOR OWNER APPROVAL by GPT-6.3 Astra (low) and Gemini 4 Neon, 2026-12-15. Rounds 1 to 3 gave REQUEST CHANGES. Claude Opus 5.5 revised v0.2 to v0.4, so its concurrence is not an independent review
+- Independent review: v0.4 READY FOR OWNER APPROVAL by GPT-6.3 Astra (low) and Gemini 4 Neon, 2026-12-15. Rounds 1 to 3 gave REQUEST CHANGES. Claude Opus 5.5 revised v0.2 to v0.4, so its concurrence is not an independent review. v0.5: review of the record in PR #521
 - Approved snapshot: v0.4 is commit `cc19a7c`, file `docs/specs/design-capabilities.md`. v0.5 adds only the owner decisions D-021 to D-023 and the changes to AC-009, AC-012, AC-015 and AC-021 that they cause
 - Supersedes: v0.4
 - Revision reason: record the owner decisions on the pilot thresholds and the holdout result (D-021 to D-023). Changed: AC-009, AC-012, AC-015, AC-021
