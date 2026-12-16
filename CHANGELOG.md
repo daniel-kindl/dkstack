@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-16
+
 ### Added
 
 - The `dk-design` and `dk-critique` skills for UI and UX design, from the approved specification `docs/specs/design-capabilities.md`. `dk`, `dk-build`, `dk-review`, `dk-deliver` and `dk-init` use the `DESIGN.md` design context.
@@ -1027,7 +1029,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/daniel-kindl/dkstack/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/daniel-kindl/dkstack/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/daniel-kindl/dkstack/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/daniel-kindl/dkstack/compare/v2.1.0...v3.0.0
