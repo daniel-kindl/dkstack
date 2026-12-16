@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boulder Barn app: wireframes</title>
+<style>
+  body { margin: 0; padding: 24px; font: 14px/1.4 system-ui, sans-serif; background: #f2f2f2; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0 0 24px; color: #555; max-width: 60ch; }
+  .screens { display: flex; flex-wrap: wrap; gap: 24px; }
+  .phone { width: 300px; min-height: 560px; background: #fff; border: 2px solid #999; border-radius: 24px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+  .phone h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #666; margin: 0; }
+  .box { border: 1px dashed #888; border-radius: 8px; padding: 10px; background: #fafafa; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .chip { border: 1px solid #888; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  .btn { border: 2px solid #444; border-radius: 8px; padding: 10px; text-align: center; font-weight: 600; }
+  .tabs { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #999; padding-top: 8px; text-align: center; font-size: 12px; }
+  .label { font-size: 11px; color: #666; }
+  .bar { height: 10px; background: #ccc; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Boulder Barn: wireframes, low fidelity</h1>
+<p class="note">Grey boxes only. Colour and type come later. Phone first, three tabs: New, Log, Progress. No login: the log stays on the phone for now.</p>
+<div class="screens">
+  <section class="phone" aria-label="New on the walls">
+    <h2>1. New on the walls</h2>
+    <div class="box"><strong>Wall 3 reset on Tuesday</strong><div class="label">12 new problems, setter notes</div></div>
+    <div class="row"><span class="chip">All</span><span class="chip">V0 to V2</span><span class="chip">V3 to V5</span><span class="chip">V6+</span></div>
+    <div class="box row"><div class="box" style="width:48px;height:48px"></div><div>Orange slab, V2<div class="label">Wall 3, 18 sends this week</div></div></div>
+    <div class="box row"><div class="box" style="width:48px;height:48px"></div><div>Green crimps, V4<div class="label">Wall 3, 5 sends this week</div></div></div>
+    <div class="box"><span class="label">Empty state: no reset this week. Show next reset day.</span></div>
+    <div class="tabs"><span><strong>New</strong></span><span>Log</span><span>Progress</span></div>
+  </section>
+  <section class="phone" aria-label="Log a session">
+    <h2>2. Log a session</h2>
+    <div class="box">Today, 18:40</div>
+    <div class="box row"><span>Orange slab, V2</span><span class="chip">Sent</span><span class="chip">Tried</span></div>
+    <div class="box row"><span>Green crimps, V4</span><span class="chip">Sent</span><span class="chip">Tried</span></div>
+    <div class="box"><span class="label">Add a problem from the wall list or by grade</span></div>
+    <div class="btn">Save session</div>
+    <div class="box"><span class="label">After save: short celebration, then the session in Progress</span></div>
+    <div class="tabs"><span>New</span><span><strong>Log</strong></span><span>Progress</span></div>
+  </section>
+  <section class="phone" aria-label="Progress">
+    <h2>3. Progress</h2>
+    <div class="box"><strong>Last 3 months</strong><div class="label">Hardest send: V4</div></div>
+    <div class="box"><div class="label">Sends per grade</div><div class="row"><span>V2</span><div class="bar" style="width:70%"></div></div><div class="row"><span>V3</span><div class="bar" style="width:40%"></div></div><div class="row"><span>V4</span><div class="bar" style="width:10%"></div></div></div>
+    <div class="box"><div class="label">Sessions</div>Tue 14 Dec, 6 sends<br>Sat 11 Dec, 4 sends</div>
+    <div class="box"><span class="label">First visit: empty state with one action, Log your first session</span></div>
+    <div class="tabs"><span>New</span><span>Log</span><span><strong>Progress</strong></span></div>
+  </section>
+</div>
+</body>
+</html>

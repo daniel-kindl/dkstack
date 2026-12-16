@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bean Post checkout prototype</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #2a1d14; background: #f7f2ec; }
+    main { max-width: 440px; margin: 24px auto; background: #ffffff; padding: 24px; border-radius: 12px; }
+    button { font: inherit; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid #6b3f22; background: #ffffff; color: #6b3f22; }
+    button.primary { background: #6b3f22; color: #ffffff; }
+    button:focus-visible { outline: 3px solid #2a1d14; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section data-step="plan"><h2>1 of 3: Pick a plan</h2><button class="primary" data-next="grind">Duo, 21 euros</button></section>
+    <section data-step="grind" hidden><h2>2 of 3: Grind and rhythm</h2><button data-next="pay">Whole beans, every 2 weeks</button></section>
+    <section data-step="pay" hidden><h2>3 of 3: Pay</h2><p>Duo, whole beans, every 2 weeks: 21 euros. Cancel at any time.</p><button class="primary" data-next="done">Pay 21 euros</button><button data-next="declined">Pay (card declined)</button></section>
+    <section data-step="declined" hidden><h2>The card was declined</h2><p role="alert">Nothing was charged. Try another card.</p><button data-next="pay">Back to payment</button></section>
+    <section data-step="done" hidden><h2>Done</h2><p>Your first bag ships on Monday.</p></section>
+  </main>
+  <script>
+    document.addEventListener("click", (event) => {
+      const next = event.target.closest("[data-next]");
+      if (!next) return;
+      for (const s of document.querySelectorAll("[data-step]")) s.hidden = s.dataset.step !== next.dataset.next;
+    });
+  </script>
+</body>
+</html>

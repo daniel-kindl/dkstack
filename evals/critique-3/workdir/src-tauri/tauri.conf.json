@@ -1,0 +1,17 @@
+{
+  "productName": "Tempo",
+  "version": "0.4.0",
+  "identifier": "app.tempo.practice",
+  "app": {
+    "windows": [
+      {
+        "title": "Tempo",
+        "width": 960,
+        "height": 640
+      }
+    ]
+  },
+  "build": {
+    "frontendDist": "../src"
+  }
+}

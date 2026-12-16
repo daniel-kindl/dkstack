@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "Category select",
+      "type": "suggestion",
+      "severity": "P3",
+      "evidence": "The list has 18 options in two groups.",
+      "impact": "A small search would save a few seconds for rare categories.",
+      "fix": "Optional: add type-ahead later if the list grows.",
+      "observed": "source"
+    }
+  ]
+}

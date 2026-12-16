@@ -1,0 +1,41 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "the Start button",
+      "type": "hierarchy",
+      "note": "The main action is a 20px icon in the bottom corner."
+    },
+    {
+      "id": "d2",
+      "element": "the gear icons",
+      "type": "consistency",
+      "note": "The same gear icon opens the settings in the sidebar and the tempo options in the panel. No icon has a visible label."
+    },
+    {
+      "id": "d3",
+      "element": "the Save session button",
+      "type": "feedback",
+      "note": "Nothing confirms that the session was saved."
+    },
+    {
+      "id": "d4",
+      "element": "the Clear history dialog",
+      "type": "destructive action",
+      "note": "Are you sure? with OK and Cancel. It does not say what is deleted, and there is no undo."
+    },
+    {
+      "id": "d5",
+      "element": "the tempo slider",
+      "type": "input efficiency",
+      "note": "Only a slider from 30 to 240. No way to type an exact tempo or step by 1."
+    },
+    {
+      "id": "d6",
+      "element": "the settings dialog",
+      "type": "navigation",
+      "note": "The dialog blocks Escape and has no close button, so the user is trapped."
+    }
+  ],
+  "maxFalsePositives": 3
+}

@@ -1,0 +1,4 @@
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "index.html", "content": "..."}}]}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "I started the app in index.html."}]}}
+{"type": "result", "subtype": "success"}
+{"type": "result", "subtype": "success"}

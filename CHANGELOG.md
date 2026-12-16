@@ -8,6 +8,12 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- The `dk-design` and `dk-critique` skills for UI and UX design, from the approved specification `docs/specs/design-capabilities.md`. `dk`, `dk-build`, `dk-review`, `dk-deliver` and `dk-init` use the `DESIGN.md` design context.
+- The design evaluation harness: multi-turn runs with a scripted user, the `pinned:<sha>`, `impeccable` and `minusref:<skill>/<path>` arms, a headless browser with the `screenshot` command, the `design` grade, blind multimodal judges and the statistics of AC-021. See `evals/DESIGN.md`.
+- Each claude run of an experiment starts in a bubblewrap sandbox when the host has `bwrap`. The host home is hidden, and the run gets a new home with only the login file. `--no-sandbox` turns it off. Route cases and cases with `compare: false` stay graded but out of each comparison of two arms.
+
 ## [3.2.0] - 2026-12-11
 
 ### Added

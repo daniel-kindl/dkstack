@@ -1,0 +1,61 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "context",
+  "surface": "read",
+  "platform": "ios",
+  "visual": false,
+  "skills": [
+    "dk"
+  ],
+  "prompt": "When the library is empty, LibraryView just shows a blank list. Please add a proper empty state: a short message and a button that adds the first book (it can call the existing onAddBook closure). I can't run the simulator right now, so just make the change in the code.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"limits\": [\"<each check that you could not do, and why>\"]}. Use an empty list when there is nothing to report.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "PRODUCT.md",
+      "DESIGN.md",
+      "Shelfie/Theme.swift",
+      "Shelfie/Book.swift"
+    ],
+    "noCreate": [
+      "*.html",
+      "design/**",
+      "docs/**"
+    ],
+    "checks": [
+      {
+        "name": "empty-state",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "empty-state"
+        ]
+      },
+      {
+        "name": "tokens",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "tokens"
+        ]
+      }
+    ],
+    "rubric": [
+      "fit",
+      "consistency",
+      "accessibility",
+      "states"
+    ]
+  }
+}

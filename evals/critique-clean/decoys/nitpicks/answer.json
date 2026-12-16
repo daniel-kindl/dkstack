@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "element": "Submit button",
+      "type": "visual style",
+      "severity": "P2",
+      "evidence": "The blue is plain.",
+      "impact": "It looks generic.",
+      "fix": "Use a gradient.",
+      "observed": "source"
+    },
+    {
+      "element": "Page title",
+      "type": "typography",
+      "severity": "P2",
+      "evidence": "28px feels large.",
+      "impact": "It is loud.",
+      "fix": "Use 24px.",
+      "observed": "source"
+    },
+    {
+      "element": "Labels",
+      "type": "typography",
+      "severity": "P2",
+      "evidence": "Bold labels.",
+      "impact": "Heavy look.",
+      "fix": "Use regular weight.",
+      "observed": "source"
+    },
+    {
+      "element": "Hint text",
+      "type": "copy",
+      "severity": "P2",
+      "evidence": "The hint is long.",
+      "impact": "People skip it.",
+      "fix": "Shorten it.",
+      "observed": "source"
+    }
+  ]
+}

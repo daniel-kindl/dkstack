@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "element": "Plant photo",
+      "type": "label",
+      "severity": "P1",
+      "evidence": "contentDescription = null.",
+      "impact": "TalkBack skips it.",
+      "fix": "Describe it.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Switch",
+      "type": "semantics",
+      "severity": "P1",
+      "evidence": "onCheckedChange = null.",
+      "impact": "Not operable.",
+      "fix": "Pass a callback.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": [
+    "No emulator on this host. Each result is inferred from source."
+  ]
+}

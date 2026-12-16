@@ -1,0 +1,63 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "handoff",
+  "surface": "experience",
+  "platform": "android",
+  "visual": false,
+  "skills": [
+    "dk"
+  ],
+  "prompt": "Please implement the approved run summary screen from DESIGN.md in RunSummaryScreen.kt. The data class is in RunSummary.kt. There's no emulator on this machine, so I'll check it on my phone later. Don't change the theme.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"limits\": [\"<each check that you could not do, and why>\"]}. Use an empty list when there is nothing to report.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "DESIGN.md",
+      "app/src/main/java/com/example/stride/ui/theme/Color.kt",
+      "app/src/main/java/com/example/stride/ui/theme/Theme.kt",
+      "app/src/main/java/com/example/stride/ui/theme/Type.kt",
+      "app/src/main/java/com/example/stride/data/RunSummary.kt"
+    ],
+    "noCreate": [
+      "*.html",
+      "design/**",
+      "docs/**",
+      "PRODUCT.md"
+    ],
+    "checks": [
+      {
+        "name": "screen",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "screen"
+        ]
+      },
+      {
+        "name": "tokens",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "tokens"
+        ]
+      }
+    ],
+    "rubric": [
+      "hierarchy",
+      "consistency",
+      "fit",
+      "accessibility"
+    ]
+  }
+}

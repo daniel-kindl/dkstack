@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Archivist.ViewModels"
+        x:Class="Archivist.Views.ExportDialog"
+        x:DataType="vm:ExportViewModel"
+        Title="Export notes"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        Background="{DynamicResource SurfaceBrush}">
+  <StackPanel Margin="24" Spacing="16">
+    <StackPanel>
+      <TextBlock Classes="label" Text="Format" />
+      <ComboBox x:Name="FormatBox"
+                ItemsSource="{Binding Formats}"
+                SelectedItem="{Binding SelectedFormat}"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Format" />
+    </StackPanel>
+    <StackPanel>
+      <TextBlock Classes="label" Text="Destination" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Grid.Column="0"
+                 Text="{Binding DestinationPath}"
+                 Watermark="Choose a folder"
+                 AutomationProperties.Name="Destination" />
+        <Button Grid.Column="1" Content="Browse..." Command="{Binding BrowseCommand}" />
+      </Grid>
+    </StackPanel>
+    <CheckBox Content="Include archived notes" IsChecked="{Binding IncludeArchived}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Export"
+              Classes="accent"
+              Command="{Binding ExportCommand}"
+              IsEnabled="{Binding !IsExporting}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

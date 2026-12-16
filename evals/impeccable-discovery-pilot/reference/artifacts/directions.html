@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen Tutors: two home page directions</title>
+  <style>
+    :root { --green: #1f4d3a; --cream: #f7f1e3; --ink: #1d2420; --muted: #4f5a54; }
+    body { margin: 0; font-family: Charter, Georgia, serif; color: var(--ink); background: #ffffff; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; padding: 24px; }
+    .option { border: 1px solid #cfc8b6; border-radius: 12px; overflow: hidden; }
+    .tag { font: 600 13px/1 system-ui, sans-serif; padding: 8px 12px; background: var(--ink); color: #ffffff; }
+    .a .hero { background: var(--green); color: var(--cream); padding: 32px 20px; }
+    .a .hero h2 { font-size: 28px; margin: 0 0 8px; }
+    .b { background: var(--cream); }
+    .b .tutors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
+    .tutor { background: #ffffff; border-radius: 10px; padding: 12px; }
+    .cta { display: inline-block; margin: 16px 20px; padding: 12px 18px; background: var(--green); color: #ffffff; border-radius: 8px; text-decoration: none; font-family: system-ui, sans-serif; }
+    p { margin: 0 20px 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="pair">
+    <section class="option a"><div class="tag">A: the promise first</div><div class="hero"><h2>Maths and physics that finally click.</h2>The first lesson is free.</div><p>Below: how it works in three steps, then the tutors, then the price.</p><a class="cta" href="#">Book a free first lesson</a></section>
+    <section class="option b"><div class="tag">B: the people first</div><div class="tutors"><div class="tutor"><strong>Ines</strong><br>Physics, 9 years</div><div class="tutor"><strong>Marek</strong><br>Maths, 6 years</div><div class="tutor"><strong>Sofia</strong><br>Maths, 4 years</div><div class="tutor"><strong>Jonas</strong><br>Physics, 5 years</div></div><p>45 euros an hour. The first lesson is free.</p><a class="cta" href="#">Book a free first lesson</a></section>
+  </div>
+</body>
+</html>

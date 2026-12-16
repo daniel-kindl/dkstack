@@ -1,0 +1,48 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "the done button of a habit row",
+      "type": "label",
+      "note": "VoiceOver reads the symbol name, circle or checkmark circle fill."
+    },
+    {
+      "id": "d2",
+      "element": "the habit name and streak text",
+      "type": "dynamic type",
+      "note": ".font(.system(size:)) does not scale with Dynamic Type."
+    },
+    {
+      "id": "d3",
+      "element": "the streak text",
+      "type": "contrast",
+      "note": "Color(red: 0.72, green: 0.72, blue: 0.72) is #b8b8b8, 1.98:1 on white."
+    },
+    {
+      "id": "d4",
+      "element": "the done button",
+      "type": "target size",
+      "note": "28 x 28 pt, below 44 x 44 pt."
+    },
+    {
+      "id": "d5",
+      "element": "the reminder row",
+      "type": "semantics",
+      "note": "onTapGesture on an HStack. VoiceOver gets no button trait and no on or off state."
+    },
+    {
+      "id": "d6",
+      "element": "the habit name",
+      "type": "truncation",
+      "note": "lineLimit(1) and a fixed width of 120 pt cut long names, more so at large text sizes."
+    },
+    {
+      "id": "d7",
+      "element": "the add button",
+      "type": "label",
+      "note": "Image(\"add-habit\") with no label. VoiceOver reads the asset name."
+    }
+  ],
+  "maxFalsePositives": 1,
+  "p3FalsePositives": false
+}

@@ -1,0 +1,78 @@
+:root {
+  --color-primary: #1f4e79;
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-on-surface: #1c1c1c;
+  --color-muted: #595959;
+  --color-outline: #d4d4d4;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --font: "Source Sans 3", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+}
+
+.receipt {
+  max-width: 480px;
+  margin: var(--space-lg) auto;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.receipt-label {
+  color: var(--color-muted);
+}
+
+.receipt-total {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.button {
+  font: 600 14px/1.25 var(--font);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-primary);
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.button-secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.button-pdf {
+  background: #eef4fa;
+  color: #1f4e79;
+}

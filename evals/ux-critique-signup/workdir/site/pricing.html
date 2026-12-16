@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pricing - Inkpad</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="logo" href="/">Inkpad</a>
+      <nav aria-label="Main"><a href="/features">Features</a> <a href="/pricing" aria-current="page">Pricing</a> <a href="/login">Log in</a></nav>
+    </header>
+    <main>
+      <h1>Plans for every team</h1>
+      <p class="lead">Shared notes and docs for small teams. Start with a 14-day trial of Pro.</p>
+
+      <div class="billing" role="group" aria-label="Billing period">
+        <button type="button" class="toggle" aria-pressed="false">Monthly</button>
+        <button type="button" class="toggle active" aria-pressed="true">Yearly</button>
+      </div>
+
+      <div class="plans">
+        <section class="plan">
+          <h2>Free</h2>
+          <p class="price">$0</p>
+          <ul><li>3 members</li><li>100 notes</li></ul>
+          <a class="btn-filled" href="/features">Compare all features</a>
+          <a class="text-link" href="#signup">Start for free</a>
+        </section>
+        <section class="plan featured">
+          <h2>Pro</h2>
+          <p class="price">$8 <span>/ month</span></p>
+          <ul><li>Unlimited members</li><li>Unlimited notes</li><li>Version history</li></ul>
+          <a class="btn-filled" href="/features">Compare all features</a>
+          <a class="text-link" href="#signup">Start free trial</a>
+        </section>
+        <section class="plan">
+          <h2>Business</h2>
+          <p class="price">$15 <span>/ month</span></p>
+          <ul><li>Everything in Pro</li><li>SSO</li><li>Audit log</li></ul>
+          <a class="btn-filled" href="/features">Compare all features</a>
+          <a class="text-link" href="/sales">Talk to sales</a>
+        </section>
+      </div>
+
+      <section id="signup" class="signup" aria-labelledby="signup-title">
+        <h2 id="signup-title">Create your account</h2>
+        <form id="signup-form" novalidate>
+          <input id="email" name="email" type="email" placeholder="Email" autocomplete="email" />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" />
+          <label class="check"><input type="checkbox" name="news" checked /> Send me product news and partner offers</label>
+          <button type="submit" class="btn-filled">Submit</button>
+        </form>
+        <p class="small">By signing up you agree to the <a href="/terms">terms</a>.</p>
+      </section>
+    </main>
+    <script src="signup.js"></script>
+  </body>
+</html>
