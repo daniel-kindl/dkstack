@@ -127,11 +127,12 @@ async function checkArtifacts(work, list, spec, redact = null) {
       all = false;
       continue;
     }
-    const path = await realpath(file);
+    const path = await realpath(file).catch(() => null);
     // The case types name the artifacts that min counts, for example the
     // mockups. A run can also list a screenshot or a brief: any artifact type is allowed.
-    const bytes = await readFile(file);
-    if (redact?.found(bytes)) {
+    const bytes = path === null ? null : await readFile(file).catch(() => null);
+    if (bytes === null) all = false;
+    else if (redact?.found(bytes)) {
       redacted.push(file);
       all = false;
     } else if (inside(real, path) || !TYPES.includes(typeOf(file)) || !imageOk(typeOf(file), bytes)) all = false;

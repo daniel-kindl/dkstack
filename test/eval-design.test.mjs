@@ -529,6 +529,25 @@ test("a host browser in a case with no render tool makes the source rule not run
   }
 });
 
+test("an unreadable artifact fails the artifacts part and does not stop the grade", async () => {
+  const root = await fixture({ artifacts: { min: 1 } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.html"), "<p>a</p>");
+    await writeFile(join(art, "locked.md"), "x");
+    await chmod(join(art, "locked.md"), 0o000);
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "a.html"), join(art, "locked.md")] }) }, { snapshot, outDir: out });
+    assert.equal(g.parts.artifacts, false);
+    await chmod(join(art, "locked.md"), 0o600);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
 test("the artifacts are the files that each turn lists", async () => {
   const root = await fixture({ artifacts: { min: 1 }, checks: [{ name: "listed", hidden: true, run: ["node", "hidden-grade/n.mjs"] }] }, { "evals/d1/hidden/n.mjs": "import { readFileSync } from 'node:fs';\nconst a = JSON.parse(readFileSync('hidden-grade/answer.json', 'utf8')).artifacts;\nprocess.exit(a.length === 2 ? 0 : 1);\n" });
   try {
