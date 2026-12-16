@@ -59,7 +59,7 @@ The oracle is the evidence that decides if a change is correct. It includes acce
 
 ### Check it
 
-As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`. When no oracle commit is named, `O` is `B`. Do each step in a temporary worktree, not in your own work folder. Remove the worktrees at the end.
+As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`. When no oracle commit is named, `O` is `B`. Do each step in a temporary worktree, not in your own work folder. Remove the worktrees at the end. If you cannot create a worktree or run the tests, write steps 3 and 4 as NOT RUN.
 
 1. Run `git diff B H -- <oracle paths>` and `git log B..H -- <oracle paths>`. Each changed or removed line of an existing expectation is a finding, unless an approved `test(oracle)` commit has it. Added tests are allowed. After `O`, the acceptance tests of `O` do not change.
 2. Read the rest of the diff for an indirect change:

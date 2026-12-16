@@ -39,7 +39,7 @@ Add a supporting skill only for a gap that you can name:
 - The requirement is too unclear to test: the grill skill first.
 - High risk, or a pull request: an independent review after the work.
 
-Do not add a specification, a plan, docs or a review to a small, low-risk change only because the skills exist. Name each skill that the task needs and that is not installed. Then do the work with your normal abilities if it is safe. Never say that a missing skill ran.
+Do not add a specification, a plan or docs to a small, low-risk change only because the skills exist. `dk-deliver` keeps its own review. Name each skill that the task needs and that is not installed. Then do the work with your normal abilities if it is safe. Never say that a missing skill ran.
 
 ## Permission
 

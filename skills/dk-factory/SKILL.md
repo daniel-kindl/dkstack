@@ -19,7 +19,7 @@ Read [verification](references/verification.md) when you select a technique, mak
 
 ## Find what exists
 
-Read before you add. Look for build, start, stop and reset, the checks, the CI gate, ways to exercise real features, logs, artifacts and the oracle. Run each command that you find, and record its time and its result. A documented command that fails is a gap.
+Read before you add. Look for build, start, stop and reset, the checks, the CI gate, ways to exercise real features, logs, artifacts and the oracle. Run each command that you find, and record its time and its result. Do not run a command that deploys, deletes data or needs a credential that you do not have. Write it as NOT RUN. A documented command that fails is a gap.
 
 ## Find the gaps
 

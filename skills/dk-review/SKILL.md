@@ -34,7 +34,7 @@ Before you report a blocking finding, try to prove it wrong. Read the code at it
 
 ## 5. Verify the checks
 
-Read the state of each required check on the exact head. Before a pull request exists, the required checks are the ones that the project rules require before a handoff. A check that is green only on an earlier commit is not verified. Run the tests of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
+Read the state of each required check on the exact head. Before a pull request exists, the required checks are the ones that the project rules require before a handoff. A check that is green only on an earlier commit is not verified. Run the tests of the affected components, or use a result that CI or a command output recorded for the exact head SHA. The summary of the author is not such a result. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
 
 Before the outcome, read the head again. If it moved, say so. The outcome covers only the head that you reviewed.
 

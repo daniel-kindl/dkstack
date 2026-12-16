@@ -37,7 +37,7 @@ When a check passes too easily, suspect the observation first. Make sure that th
 
 ## 3. Prove the root cause
 
-The root cause explains each symptom, and the reproduction proves it. Change only that cause, and the failure stops. Change it back, and the failure returns. A correlation, or a fix that works with no explanation, is not a root cause.
+The root cause explains each symptom, and the reproduction proves it. Change only that cause in a scratch copy, and the failure stops. Change it back, and the failure returns. A correlation, or a fix that works with no explanation, is not a root cause.
 
 Then find why the existing checks missed it, for example a mock that hides the defect or an input that no test covers.
 
