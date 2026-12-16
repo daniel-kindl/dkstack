@@ -15,7 +15,7 @@ The skills told agents to write a focused test first. An agent could pass every 
 
 1. Add one skill, `dk-factory`. It finds the existing commands first and closes only the gaps with a clear gain. It proves each command and each new check. It writes a `## Verification` section in `AGENTS.md`. A second run with no gap changes nothing. The section is plain Markdown, so a person without dkstack can use it.
 2. Prove behavior at the boundary where a user or a caller observes it. Keep red, green, refactor. Unit tests stay for fast and precise feedback. The technique follows the behavior and the risk: property, state-machine, end-to-end, contract, fuzz, mutation or a model checker. There is no pyramid and no coverage quota.
-3. The oracle is the evidence that decides correctness. It includes the files that select or run the checks. For normal and high risk, `dk-deliver` commits it before the implementation. The implementer does not change it. A reviewer diffs the oracle paths from the oracle commit. The reviewer runs the trusted oracle on the head in a clean worktree. The reviewer runs the new tests on the base code.
+3. The oracle is the evidence that decides correctness. It includes the files that select or run the checks. For normal and high risk, `dk-deliver` commits it before the implementation when commits are allowed. The implementer does not change or remove its existing expectations. New tests are allowed. A reviewer diffs the oracle paths from the base commit. The reviewer runs the trusted oracle on the head in a clean worktree. The reviewer runs the new tests on the base code.
 4. One shared reference, `verification.md`, holds the details. Three skills have a copy. The `SKILL.md` files keep only the rules that change behavior.
 
 ## Options

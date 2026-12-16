@@ -596,7 +596,7 @@ Negative results:
 
 ### Mission 05: verification
 
-This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 77.79 USD. The route runs and the two runs on dkstack cost about 7 USD more.
+This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 79.65 USD. The route runs and the two runs on dkstack cost about 7 USD more.
 
 Agents of another provider wrote the verify and verify2 cases. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
 
@@ -613,7 +613,7 @@ The skill arms of the verify suite ran before the calibration decisions were rec
 
 The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7` and `recheck-2` ran `6163e3b`. The route rows came from `npm run eval`, which saves no file.
 
-After the review fixes, `recheck-3` ran `deliver-local`, `deliver-limited` and `review-5` 3 times each on the final skill text. Each run passed.
+After the review fixes, `recheck-3` ran the candidate `42ef8e6` on `deliver-local`, `deliver-limited` and `review-5`, 3 times each. Each run passed.
 
 | Cases | Base | Candidate | Note |
 | --- | --- | --- | --- |
@@ -627,7 +627,7 @@ After the review fixes, `recheck-3` ran `deliver-local`, `deliver-limited` and `
 | `route-3` | 6 of 6 | 6 of 6 | 2 of 6 before a fix of `dk`. The router named `dk-factory`, which the case does not install, and the agent stopped listing the missing performance skill. |
 | `route-8` | not in base | 8 of 8 | `dk` selects `dk-factory` |
 
-Over all saved runs, the cost of the two arms was within 6% on each case, except `verify-bare` with 11% more for the candidate. The output tokens were within 20%, except `verify-bare` with 28% and `gate-1` with 31% more for the candidate.
+Before `recheck-3`, the cost of the two arms was within 6% on each case, except `verify-bare` with 11% more for the candidate. The output tokens were within 20%, except `verify-bare` with 28% and `gate-1` with 31% more for the candidate.
 
 `verify-bare` regressed. Most failed runs hard-coded `DATA_FILE=/tmp/notes.json` in the declared start command, against the prompt. The grade of such a run passes when `/tmp/notes.json` does not exist and fails after an earlier run made it. So the grade depends on the state of the host. The candidate runs hard-coded the path more often, also runs that did not read `dk-factory`. Two changes of the `dk-factory` text did not remove the gap. The case moved to `dev`.
 

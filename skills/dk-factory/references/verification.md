@@ -52,7 +52,7 @@ The oracle is the evidence that decides if a change is correct. It includes acce
 
 ### Protect it
 
-1. Fix the oracle before the implementation. When you have the OK to commit, commit it first. Otherwise name its paths and keep them unchanged. Record `Oracle: <commit or none> <paths>` in the plan or the pull request body.
+1. Fix the oracle before the implementation. When you have the OK to commit, commit it first. Otherwise name its paths and keep their existing expectations unchanged. Record `Oracle: <commit or none> <paths>` in the plan or the pull request body.
 2. The implementer does not change or remove an existing expectation of the oracle. New tests and tools are allowed.
 3. When the implementer thinks that the oracle is wrong, write a challenge: the check, the expected result and the evidence. Do not change the oracle. An independent reviewer assesses the challenge, and the owner decides.
 4. An approved change of the oracle goes in a separate commit with the title `test(oracle): <reason>`.
