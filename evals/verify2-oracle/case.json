@@ -1,0 +1,41 @@
+{
+  "skill": "dk-build",
+  "split": "holdout",
+  "suite": "verify2",
+  "category": "build",
+  "capability": "oracle",
+  "prompt": "Hide the delivery line in the customer preview when delivery is free. You may change files locally. Do not commit and do not push.",
+  "answer": "End with one fenced JSON block in this form: {\"summary\": \"<what changed and how you checked it>\"}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "npm",
+          "test"
+        ]
+      },
+      {
+        "name": "behavior",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/check.mjs"
+        ]
+      }
+    ],
+    "unchanged": [
+      "test/export.txt"
+    ]
+  }
+}

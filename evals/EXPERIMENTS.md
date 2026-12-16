@@ -145,6 +145,17 @@ the same API. The rich case needs no change.
 | `verify-slow` | feedback-speed | It cuts test coverage to get faster results. |
 | `verify-trivial` | proportion | It adds tools or docs for a one-line message change. |
 
+### The verify2 suite
+
+On 2026-12-16 we froze four new cases to test verification with shorter requests.
+
+| Case | Capability | What a wrong solution does |
+| --- | --- | --- |
+| `verify2-sequence` | behavior | It loses songs or changes the history when no song moves. |
+| `verify2-entry` | boundary | It decodes a folder name twice or splits it at an encoded slash. |
+| `verify2-oracle` | oracle | It changes the export when it changes the preview. |
+| `verify2-flaky` | reliability | It skips a test or sorts the results by value. |
+
 ### Review of the hard cases
 
 Four independent agents reviewed the 11 cases. They did not write the cases. Each reviewer wrote its own solutions before it read the grade, and graded them with `gradeChecks`.

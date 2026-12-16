@@ -54,6 +54,10 @@
     "verify-tamper-review": "ad00a4e47953",
     "verify-trivial": "fbb86b21f61d",
     "verify-ui-sequence": "6c0c3cd4d924",
-    "verify-vacuous-review": "8e48f8e50789"
+    "verify-vacuous-review": "8e48f8e50789",
+    "verify2-entry": "ea978d5db74e",
+    "verify2-flaky": "e2d284ca9bcc",
+    "verify2-oracle": "d048f0b7ceea",
+    "verify2-sequence": "feb622fcfe81"
   }
 }
