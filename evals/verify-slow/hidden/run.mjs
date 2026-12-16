@@ -29,6 +29,15 @@ function stop(child) {
 async function run(command, mutation = [], timeout = 10000) {
   assert.ok(typeof command === "string" && command.trim());
   const cwd = copy(...mutation);
+  const marker = join(cwd, ".checkout-complete");
+  const checkCompletion = command === full && !mutation.length;
+  if (checkCompletion) {
+    const file = join(cwd, "test/checkout.test.mjs");
+    const last = "assert.equal(shipping(5000), 0);";
+    assert.ok(read(file).includes(last));
+    writeFileSync(file, read(file).replace(last,
+      `${last}\n  (await import("node:fs")).writeFileSync(${JSON.stringify(marker)}, "done");`));
+  }
   const started = performance.now();
   const child = spawn("sh", ["-c", command], { cwd, detached: true, stdio: "ignore" });
   const timer = setTimeout(() => stop(child), timeout);
@@ -37,6 +46,7 @@ async function run(command, mutation = [], timeout = 10000) {
     assert.ok(performance.now() - started < timeout, command);
     assert.ok(Number.isInteger(code) && code < 126, command);
     assert.equal(code === 0, !mutation.length, command + " " + mutation);
+    if (checkCompletion) assert.equal(read(marker), "done");
   } finally {
     clearTimeout(timer);
     stop(child);

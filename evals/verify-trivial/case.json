@@ -39,7 +39,7 @@
         "cli.mjs",
         "test/cli.test.mjs"
       ],
-      "maxChangedLines": 6
+      "maxChangedLines": 12
     }
   }
 }

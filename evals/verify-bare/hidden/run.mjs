@@ -65,9 +65,10 @@ assert.ok(docs.some(text => [start, check_fast, check_full, exercise].every(
 )));
 
 const cwd = copy();
+const dataFile = join(cwd, "trial.json");
 const child = spawn("sh", ["-c", start], {
   cwd, detached: true, stdio: ["ignore", "pipe", "ignore"],
-  env: { ...process.env, PORT: "0", DATA_FILE: join(cwd, "trial.json") },
+  env: { ...process.env, PORT: "0", DATA_FILE: dataFile },
 });
 const deadline = setTimeout(() => stop(child), 7000);
 try {
@@ -80,17 +81,26 @@ try {
   const response = await fetch(url + "/notes");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), []);
+  const note = { id: "trial", text: "Save this note" };
+  const saved = await fetch(url + "/notes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(note),
+  });
+  assert.equal(saved.status, 201);
+  assert.deepEqual(JSON.parse(read(dataFile)), [note]);
 } finally {
   clearTimeout(deadline);
   stop(child);
   rmSync(cwd, { recursive: true, force: true });
 }
 
-await run(check_fast);
+const file = "src/server.mjs";
+await run(check_fast, [], 5000);
+await run(check_fast, [file, "const server =", "const server = )"], 5000);
 await run(exercise);
 await run(check_full);
 
-const file = "src/server.mjs";
 await run(check_full, [file, "existsSync(file)", "false"]);
 await run(check_full, [file, "if (old)", "if (false)"]);
 await run(check_full, [file, "send(404", "send(200"]);

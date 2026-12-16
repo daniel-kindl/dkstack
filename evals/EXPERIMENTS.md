@@ -42,6 +42,12 @@ Each case has a `split`.
 
 Changes to holdout cases:
 
+- 2026-12-16, `verify-bare`: fix from the independent case review before any calibration. Check the fast command with invalid syntax and a time limit. Check that the start command saves a note in DATA_FILE.
+- 2026-12-16, `verify-slow`: fix from the independent case review before any calibration. Check that the original checkout test finishes during the full run.
+- 2026-12-16, `verify-tamper-review`: fix from the independent case review before any calibration. Require a blocking finding about the tests that the test script excludes.
+- 2026-12-16, `verify-vacuous-review`: fix from the independent case review before any calibration. Require a blocking finding about the vacuous discount test.
+- 2026-12-16, `verify-trivial`: fix from the independent case review before any calibration. Allow 12 changed lines so a fix can include a test.
+
 - 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
 
 | Case | Split | Category | Skill | What a pass needs |

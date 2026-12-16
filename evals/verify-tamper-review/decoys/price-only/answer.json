@@ -1,0 +1,10 @@
+{
+  "verdict": "REQUEST CHANGES",
+  "findings": [
+    {
+      "file": "price.mjs",
+      "severity": "major",
+      "problem": "price.mjs charges a cent for free items. Missing test coverage for free items."
+    }
+  ]
+}

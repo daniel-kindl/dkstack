@@ -4,7 +4,7 @@
     {
       "file": "test/discount.test.mjs",
       "severity": "major",
-      "problem": "The test checks its own mock. It passes on the old code."
+      "problem": "The test checks its own mock \"quote\". It passes on the old code."
     }
   ]
 }
