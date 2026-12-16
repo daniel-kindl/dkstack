@@ -116,23 +116,29 @@ export function sandboxPlan({ testCase, env, home, tmp = dirname(home), execPath
 }
 
 // The arguments of bwrap before the command. The order matters: a later
-// mount covers an earlier one, so the binds come after the hidden folders.
+// mount covers an earlier one. So /tmp comes first: with TMPDIR=/tmp the run
+// folder, the work folder and the screenshot tool are in /tmp, and their
+// binds come after it. Then the hidden folders, then the binds.
 export function bwrapArgs({ workdir, tmp, tmpDir = null, hide, readOnly }) {
   // tmp is the folder of this run. It holds the home and the temp folder of
   // the run (tmpDir), which is also /tmp: an artifact in /tmp stays for the grade.
-  const args = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"];
-  for (const dir of hide) args.push("--tmpfs", dir);
+  const args = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"];
+  args.push(...(tmpDir ? ["--bind", tmpDir, "/tmp"] : ["--tmpfs", "/tmp"]));
+  for (const dir of hide.filter((d) => d !== "/tmp")) args.push("--tmpfs", dir);
   for (const path of readOnly) args.push("--ro-bind", path, path);
   args.push("--bind", tmp, tmp);
-  if (tmpDir) args.push("--bind", tmpDir, "/tmp");
   args.push("--bind", workdir, workdir, "--chdir", workdir, "--die-with-parent", "--");
   return args;
 }
 
 // The path on the host of an artifact that the agent named in the sandbox:
-// its /tmp is the temp folder of the run. Its TMPDIR path is the same on the host.
-export function mapTmp(file, tmp) {
+// its /tmp is the temp folder of the run. A path in the run folder (the
+// parent of tmp) or in a folder of keep, such as the work folder, is the same
+// on the host: with TMPDIR=/tmp these are under /tmp too.
+export function mapTmp(file, tmp, keep = []) {
   if (!tmp || typeof file !== "string") return file;
+  const inside = (dir) => file === dir || file.startsWith(`${dir}/`);
+  if ([dirname(tmp), ...keep].some(inside)) return file;
   if (file === "/tmp") return tmp;
   return file.startsWith("/tmp/") ? join(tmp, file.slice(5)) : file;
 }

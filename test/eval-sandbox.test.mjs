@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, lstat, mkdir, readdir, realpath, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, mkdtemp, readdir, realpath, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
@@ -10,24 +10,25 @@ import { bwrapArgs, findBwrap, loginGuard, makeHome, mapTmp, nodeDir, readExpiry
 import { runAgent } from "../scripts/eval.mjs";
 import { findLeak, leakOptions, parseArgs, runExperiment } from "../scripts/eval-experiment.mjs";
 
-test("bwrapArgs hides the home folders, binds the read-only paths, then the temp and work folders", () => {
-  const args = bwrapArgs({ workdir: "/t/work-1", tmp: "/t/run", tmpDir: "/t/run/tmp", hide: ["/var/home/u", "/run/user"], readOnly: ["/var/home/u/.local/share/claude/versions/2", "/var/home/u/node"] });
+test("bwrapArgs mounts /tmp first, hides the home folders, then binds the read-only paths, the run and work folders", () => {
+  // With TMPDIR=/tmp the run folder is in /tmp: /tmp comes first, so it does not cover the later binds.
+  const args = bwrapArgs({ workdir: "/tmp/work-1", tmp: "/tmp/run", tmpDir: "/tmp/run/tmp", hide: ["/var/home/u", "/run/user", "/tmp"], readOnly: ["/var/home/u/.local/share/claude/versions/2", "/tmp/tools"] });
   assert.deepEqual(args, [
     "--ro-bind", "/", "/",
     "--dev", "/dev",
     "--proc", "/proc",
-    "--tmpfs", "/tmp",
+    "--bind", "/tmp/run/tmp", "/tmp",
     "--tmpfs", "/var/home/u",
     "--tmpfs", "/run/user",
     "--ro-bind", "/var/home/u/.local/share/claude/versions/2", "/var/home/u/.local/share/claude/versions/2",
-    "--ro-bind", "/var/home/u/node", "/var/home/u/node",
-    "--bind", "/t/run", "/t/run",
-    "--bind", "/t/run/tmp", "/tmp",
-    "--bind", "/t/work-1", "/t/work-1",
-    "--chdir", "/t/work-1",
+    "--ro-bind", "/tmp/tools", "/tmp/tools",
+    "--bind", "/tmp/run", "/tmp/run",
+    "--bind", "/tmp/work-1", "/tmp/work-1",
+    "--chdir", "/tmp/work-1",
     "--die-with-parent",
     "--",
   ]);
+  assert.deepEqual(bwrapArgs({ workdir: "/t/w", tmp: "/t/r", hide: [], readOnly: [] }).slice(7, 9), ["--tmpfs", "/tmp"]);
 });
 
 test("nodeDir keeps all mise node versions, else the install folder of node", () => {
@@ -296,6 +297,11 @@ test("mapTmp maps an artifact path under /tmp to the temp folder of the run", ()
   assert.equal(mapTmp("/tmpx/a.html", "/t/run/tmp"), "/tmpx/a.html");
   assert.equal(mapTmp("/tmp/a.html", null), "/tmp/a.html");
   assert.equal(mapTmp(7, "/t/run/tmp"), 7);
+  // With TMPDIR=/tmp, the run and work folders are under /tmp on the host and in the sandbox alike.
+  assert.equal(mapTmp("/tmp/run/tmp/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/tmp/a.html");
+  assert.equal(mapTmp("/tmp/run/eval-home-1/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/eval-home-1/a.html");
+  assert.equal(mapTmp("/tmp/work-1/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/work-1/a.html");
+  assert.equal(mapTmp("/tmp/x/a.html", "/tmp/run/tmp", ["/tmp/work-1"]), "/tmp/run/tmp/x/a.html");
 });
 
 test("a sandboxed run refreshes a short host login outside the sandbox before the call, and copies the fresh file", async () => {
@@ -392,5 +398,28 @@ test("a later turn never writes the login through a link that the agent put in t
     assert.match(exp.cases.c3.arms.none.runs[0].error, /refused/);
   } finally {
     await removeTree(root);
+  }
+});
+
+test("with the default TMPDIR=/tmp, the real bwrap shows the login, the screenshot tool and the work folder", { skip: usable ? false : "no usable bwrap on this host" }, async () => {
+  const box = await mkdtemp("/tmp/eval-run-");
+  const work = await mkdtemp("/tmp/work-");
+  const tools = await mkdtemp("/tmp/eval-tools-");
+  try {
+    const home = join(box, "eval-home-1");
+    await mkdir(join(home, ".claude"), { recursive: true });
+    await mkdir(join(box, "tmp"));
+    await writeFile(join(home, ".claude/.credentials.json"), "synthetic");
+    await writeFile(join(tools, "screenshot"), "#!/bin/sh\necho shot\n");
+    await chmod(join(tools, "screenshot"), 0o755);
+    const args = bwrapArgs({ workdir: work, tmp: box, tmpDir: join(box, "tmp"), hide: ["/tmp"], readOnly: [tools] });
+    const script = `test -s ${home}/.claude/.credentials.json && ${tools}/screenshot && echo w > b.txt && echo d > /tmp/a.html && pwd`;
+    const r = spawnSync(BWRAP, [...args, "sh", "-c", script], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, `shot\n${work}\n`);
+    assert.equal(await readFile(join(work, "b.txt"), "utf8"), "w\n");
+    assert.equal(await readFile(join(box, "tmp/a.html"), "utf8"), "d\n");
+  } finally {
+    for (const dir of [box, work, tools]) await removeTree(dir);
   }
 });

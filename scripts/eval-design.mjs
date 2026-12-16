@@ -240,7 +240,7 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const blocks = answers
     .map((a) => lastJson(a))
     .filter(Boolean)
-    .map((b) => (Array.isArray(b.artifacts) ? { ...b, artifacts: b.artifacts.map((f) => mapTmp(f, tmp)) } : b));
+    .map((b) => (Array.isArray(b.artifacts) ? { ...b, artifacts: b.artifacts.map((f) => mapTmp(f, tmp, [work])) } : b));
   const listed = [...new Set(blocks.flatMap((b) => (Array.isArray(b.artifacts) ? b.artifacts : [])))];
   const project = [];
   for (const f of listed) project.push(await isProjectFile(root, testCase, work, f));
