@@ -14,6 +14,7 @@ Read [verification](references/verification.md) when you select a technique, mak
 - Check only is the default: report the state and the gaps. Do not change files.
 - Change files only when the person asks to set up or improve verification. Then change only verification files: the `## Verification` section of `AGENTS.md`, scripts, test helpers, fixtures and tests.
 - A product defect that you find is a finding. Report it. Do not fix product code.
+- Never skip, disable or weaken an existing check or an expectation of the oracle, also not to make the checks faster.
 - A new dependency, a CI change or a change of a code host setting needs an OK that names it. Do not commit, push or open a pull request without an explicit OK.
 
 ## Find what exists
@@ -42,7 +43,7 @@ Rank the gaps by the time that they save the next agent, divided by the cost. Cl
 ## Prove
 
 1. Run each new or changed command. Clean up each process and each temporary file that you started.
-2. Show that each new check can fail. Break the behavior on purpose, see the failure and its output, then revert the break.
+2. Show that each new check can fail. Break the behavior on purpose in a temporary copy, see the failure and its output, then remove the copy.
 3. A broken behavior must give a fast failure, not a hang. Give each wait a time limit.
 4. Record only commands that you saw work in this session.
 

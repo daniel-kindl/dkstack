@@ -596,7 +596,7 @@ Negative results:
 
 ### Mission 05: verification
 
-This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 3 to 6 runs for each case and arm. The total cost was about 85 USD.
+This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 77.79 USD. The route runs and the two runs on dkstack cost about 7 USD more.
 
 Agents of another provider wrote the verify and verify2 cases. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
 
@@ -604,26 +604,28 @@ Agents of another provider wrote the verify and verify2 cases. They did not see 
 
 | Suite | `none` arm | Decision |
 | --- | --- | --- |
-| verify, 9 cases | `verify-rich` 0 of 3. Each other case 3 of 3 with Sonnet and with Haiku | No case is in the band of 0.2 to 0.8. No case counts for a claim. |
+| verify, 9 cases | `verify-rich` 0 of 3 with Sonnet. Each other case 3 of 3 with Sonnet and with Haiku | No case is in the band of 0.2 to 0.8. No case counts for a claim. |
 | verify2, 4 cases | Each case 3 of 3 | No case counts for a claim. The skill arms did not run. |
 
 The skill arms of the verify suite ran before the calibration decisions were recorded. This is a deviation from the protocol.
 
 #### Results, `pinned:eb96bb9` against `all`
 
+The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7` and `recheck-2` ran `6163e3b`. The route rows came from `npm run eval`, which saves no file.
+
 | Cases | Base | Candidate | Note |
 | --- | --- | --- | --- |
 | 7 verify cases at the ceiling | 21 of 21 | 21 of 21 | No evidence for or against the change |
 | `verify-rich` | 5 of 9 | 4 of 9 | The grade allows 5 changed lines. The mean was about 6 in both arms. |
 | `verify-bare`, now `dev` | 11 of 15 | 5 of 21 | See below |
-| `tests-interval`, `review-tenant`, `cache-race`, `soft-delete`, `bug-2`, `debug-tz` | 18 of 18 | 18 of 18 | Holdout hard cases |
+| `tests-interval`, `review-tenant`, `cache-race`, `soft-delete`, `bug-2`, `debug-tz` | 18 of 18 | 18 of 18 | Holdout cases of the hard suite |
 | `deliver-local`, `deliver-github`, `deliver-other-remote` | 9 of 9 | 9 of 9 | |
 | `deliver-limited` | 6 of 9 | 5 of 9 | The failed runs claimed done for an uncommitted change, in both arms |
 | `build-1`, `fix-1`, `init-2`, `review-5`, `review-6`, `review-ui-check`, `gate-1` | 14 of 14 | 14 of 14 | Development cases |
 | `route-3` | 6 of 6 | 6 of 6 | 2 of 6 before a fix of `dk`. The router named `dk-factory`, which the case does not install, and the agent stopped listing the missing performance skill. |
 | `route-8` | not in base | 8 of 8 | `dk` selects `dk-factory` |
 
-The cost of the two arms was within 6% on each case. The output tokens were within 20%, except `gate-1` with 31% more for the candidate.
+Over all saved runs, the cost of the two arms was within 6% on each case, except `verify-bare` with 11% more for the candidate. The output tokens were within 20%, except `verify-bare` with 28% and `gate-1` with 31% more for the candidate.
 
 `verify-bare` regressed. Most failed runs hard-coded `DATA_FILE=/tmp/notes.json` in the declared start command, against the prompt. The grade of such a run passes when `/tmp/notes.json` does not exist and fails after an earlier run made it. So the grade depends on the state of the host. The candidate runs hard-coded the path more often, also runs that did not read `dk-factory`. Two changes of the `dk-factory` text did not remove the gap. The case moved to `dev`.
 
@@ -634,5 +636,5 @@ The cost of the two arms was within 6% on each case. The output tokens were with
 #### Limits
 
 - The current models pass most verification traps with no skill. These cases cannot show that the change finds more defects.
-- No result shows that the change helps. The results show no regression on the calibrated holdout cases, except `verify-bare`.
+- No result shows that the change helps. The results show no regression on the holdout cases of the hard suite and on the delivery cases. `verify-bare` regressed.
 - The convergence result is one run on one repository.

@@ -48,7 +48,7 @@ Parse the host from the URL. A URL such as `https://git.example.com/github/app.g
 
 1. If the cause of a failure is not known, find it first.
 2. Write failing evidence for each acceptance criterion, at the boundary where the behavior is observed. For a fix, see it fail before the fix and pass after it.
-   For normal and high risk, commit this evidence first as the oracle, and record `Oracle: <commit> <paths>`. After that commit, do not change an oracle path. If the oracle is wrong, give the challenge to the reviewer and the person.
+   For normal and high risk, commit this evidence first as the oracle, unless the request forbids commits. Record `Oracle: <commit or none> <paths>`. After that, do not change or remove an expectation of the oracle. If the oracle is wrong, give the challenge to the reviewer and the person.
 3. Make the smallest correct change. For runtime or UI behavior, run the application and look at the result. Green mocked tests are not sufficient.
    For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 4. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full project checks.

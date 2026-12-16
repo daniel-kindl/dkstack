@@ -21,7 +21,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Removed
 
-- The `## Subagents` and `## Rules` sections of `dk-init`. The other sections already give each rule.
+- The `## Rules` section of `dk-init`, which repeated the other sections, and its `## Subagents` section.
 
 ## [3.3.0] - 2026-12-16
 

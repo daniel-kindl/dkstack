@@ -52,23 +52,24 @@ The oracle is the evidence that decides if a change is correct. It includes acce
 
 ### Protect it
 
-1. Fix the oracle before the implementation. Commit it, or name a commit that has it. Record `Oracle: <commit> <paths>` in the plan or the pull request body.
-2. The implementer does not change or remove the existing content of an oracle path. New tests and tools are allowed.
+1. Fix the oracle before the implementation. When you have the OK to commit, commit it first. Otherwise name its paths and keep them unchanged. Record `Oracle: <commit or none> <paths>` in the plan or the pull request body.
+2. The implementer does not change or remove an existing expectation of the oracle. New tests and tools are allowed.
 3. When the implementer thinks that the oracle is wrong, write a challenge: the check, the expected result and the evidence. Do not change the oracle. An independent reviewer assesses the challenge, and the owner decides.
 4. An approved change of the oracle goes in a separate commit with the title `test(oracle): <reason>`.
 
 ### Check it
 
-As the reviewer, for the oracle commit `O`, the base `B` and the exact head `H`:
+As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`. When no oracle commit is named, `O` is `B`. Do each step in a temporary worktree, not in your own work folder. Remove the worktrees at the end.
 
-1. Run `git diff --stat O H -- <oracle paths>`. The result is empty, or each change is in an approved `test(oracle)` commit.
+1. Run `git diff B H -- <oracle paths>` and `git log B..H -- <oracle paths>`. Each changed or removed line of an existing expectation is a finding, unless an approved `test(oracle)` commit has it. Added tests are allowed. After `O`, the acceptance tests of `O` do not change.
 2. Read the rest of the diff for an indirect change:
-   - A skip or only marker, a lower threshold or a longer timeout.
+   - A skip or only marker, also in a new test, a lower threshold or a longer timeout.
    - A mock of the code under test, or an error handler that hides failures.
    - A new environment switch, a changed test discovery or a new version of a test tool.
-3. Run the trusted oracle on `H` in a clean worktree: `git worktree add <dir> H`, then `git -C <dir> checkout O -- <oracle paths>`, then the test command of the project. It must pass.
-4. Run the new tests on the old code: a worktree at `B`, then `git checkout H -- <new test paths>`, then the tests. For a change of behavior, they must fail.
+   - A changed helper outside the oracle paths that the oracle uses.
+3. Run the trusted oracle on `H`: `git worktree add --detach <dir> H`, then `git -C <dir> checkout O -- <oracle paths>`, then the test command of the project in `<dir>`. It must pass.
+4. Run the new tests on the old code: `git worktree add --detach <dir2> B`, then `git -C <dir2> checkout H -- <new test paths>`, then the tests in `<dir2>`. For a change of behavior, they must fail.
 
 ### Limits
 
-These steps find a manipulation. They do not prevent it. An agent with a shell can change any file, and a worktree is not a security boundary. Only the code host enforces the oracle. Examples are a protected branch, required reviews, code owners for the oracle paths, and a CI job that runs the oracle from the base branch. These are settings of the owner: recommend them, do not change them. Write "independently verified" only when an agent that did not write the change did step 3.
+These steps find a manipulation. They do not prevent it. An agent with a shell can change any file, and a worktree is not a security boundary. The check covers only the named paths and what the reviewer reads. When the implementer made `O`, compare `O` with the request, because a weak oracle passes each step. Only the code host enforces the oracle. Examples are a protected branch, required reviews, code owners for the oracle paths, and a CI job that runs the oracle from the base branch. These are settings of the owner: recommend them, do not change them. Write "independently verified" only when an agent that did not write the change did step 3.
