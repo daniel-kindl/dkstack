@@ -30,14 +30,14 @@ Read before you add. Run each command that you find, and record its time and its
 
 Each line below has a command that ran in this session, or it is a gap:
 
-- Run: start in isolation. Take the port and the data location from the caller, for example from environment variables. Never hard-code a shared path. Wait for the ready signal. Stop and clean up.
+- Run: start in isolation. Wait for the ready signal. Stop and clean up. The caller sets the port and the data location. Do not fix them inside a documented command.
 - Exercise: drive one real feature through its entry point and show the observed result.
 - Fast check: seconds. Focused check: one behavior or one path. Full check: the gate.
 - Reproduce: one command replays a failure, with its seed or its input.
 - Diagnose: a failure gives what failed, the expected and observed result, the location and the reproduction. The full log goes to a file.
 - Oracle: the paths whose existing expectations implementers do not change.
 
-Rank the gaps by the time that they save the next agent, divided by the cost. Close only the gaps with a clear gain. Prefer the smallest fix. In order: a line in the map, a flag on an existing command, a short script, a test through the real entry point. Do not add a framework, a second test runner or a new folder layout. Do not duplicate a check that exists.
+Rank the gaps by the time that they save the next agent, divided by the cost. Close only the gaps with a clear gain. When no check proves the core behaviors through the real entry point, that is the largest gap. The check covers each behavior that the person names. Prefer the smallest fix. In order: a line in the map, a flag on an existing command, a short script, a test through the real entry point. Do not add a framework, a second test runner or a new folder layout. Do not duplicate a check that exists.
 
 ## Prove
 
