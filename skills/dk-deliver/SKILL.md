@@ -7,7 +7,7 @@ description: "Use when the person asks to deliver or ship a change, uses dk deli
 
 Own the task from the request to a verified, independently reviewed result. The person gives the intent and keeps the final authority. Keep small tasks small: a one-line fix needs no specification, no plan and no extra subagent.
 
-Use the `dk-build`, `dk-debug`, `dk-review`, `dk-factory`, `dk-delegate` and `dk-pr` skills when they are installed. Without one, do its job yourself.
+Use the `dk-build`, `dk-debug`, `dk-review`, `dk-delegate` and `dk-pr` skills when they are installed. Without one, do its job yourself.
 
 ## Authority
 
