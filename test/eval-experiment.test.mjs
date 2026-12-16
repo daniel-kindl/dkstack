@@ -588,4 +588,7 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   // A number or a boolean stays, also under a key that often holds text.
   const kept = publicRecord({ cases: { c: { totals: { error: 0 }, parts: { answer: false, text: true }, error: null } } });
   assert.deepEqual(kept.cases.c, { totals: { error: 0 }, parts: { answer: false, text: true }, error: null });
+  // One word of the agent under a text key, and a Windows path in the metadata, are left out.
+  const word = publicRecord({ clientVersion: "C:\\Users\\a\\cli", model: "claude-haiku-5-5", cases: { c: { error: "SecretName", metrics: { questions: [{ text: "Why", discovery: true }] } } } });
+  assert.deepEqual([word.clientVersion, word.model, word.cases.c.error, word.cases.c.metrics.questions[0].text], ["[omitted]", "claude-haiku-5-5", "[omitted]", "[omitted]"]);
 });

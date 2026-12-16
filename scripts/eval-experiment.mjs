@@ -635,10 +635,18 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
 // letters, digits and . : @ + _ -, as a status, an arm, a part or a model name.
 const LABEL = /^[\w.:@+-]{1,64}$/;
 const TOP_TEXT = new Set(["label", "commit", "client", "clientVersion", "model", "date", "sandbox"]);
+// A string under these keys is text of the agent or a judge, also when it is one word.
+const FREE_TEXT = new Set(["text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message"]);
 export function publicRecord(value, top = true) {
   if (Array.isArray(value)) return value.map((v) => publicRecord(v, false));
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !v.includes("/") ? v : publicRecord(v, false)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => {
+        if (top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !/[/\\]/.test(v)) return [k, v];
+        if (FREE_TEXT.has(k) && typeof v === "string") return [k, "[omitted]"];
+        return [k, publicRecord(v, false)];
+      }),
+    );
   }
   if (typeof value === "string" && !LABEL.test(value) && value !== "not run") return "[omitted]";
   return value;
