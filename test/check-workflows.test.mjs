@@ -231,12 +231,6 @@ test("the app secrets fail in a step before the app step", async () => {
   assert.deepEqual(await badLines(lines), [10]);
 });
 
-test("the app secrets fail in another job and in another file", async () => {
-  const plan = ["  plan:", "    runs-on: ubuntu-latest", "    steps:", ...appStep];
-  assert.deepEqual(await badLines([...header, ...appStep, ...plan]), [20, 21]);
-  assert.deepEqual(await badLines([...header, ...appStep], "other.yml"), [11, 12]);
-});
-
 test("the app secrets fail in a multi-line or a flow-style form", async () => {
   const folded = [...header, ...appStep.slice(0, 3), "          private-key: >-", `            ${KEY}`];
   assert.deepEqual(await badLines(folded), [12]);

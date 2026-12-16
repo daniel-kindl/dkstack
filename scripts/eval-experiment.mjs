@@ -194,13 +194,17 @@ export function lastJson(text) {
 }
 
 // Run a command in cwd. Return the exit code, or null for a timeout. "node" is
-// this node. The command gets no token and no repository path.
+// this node. The command gets no token and no repository path. It runs async,
+// so that other gradings can run at the same time.
 function runCommand(cwd, argv, timeoutMs) {
   const env = isolatedEnv(process.env, { PWD: cwd, GH_CONFIG_DIR: join(dirname(cwd), "gh-config"), PYTHONDONTWRITEBYTECODE: "1" });
   delete env.NODE_TEST_CONTEXT;
   const [bin, ...args] = argv;
-  const r = spawnSync(bin === "node" ? process.execPath : bin, args, { cwd, env, encoding: "utf8", timeout: timeoutMs });
-  return r.error ? null : r.status;
+  return new Promise((done) => {
+    execFile(bin === "node" ? process.execPath : bin, args, { cwd, env, encoding: "utf8", timeout: timeoutMs, maxBuffer: 1024 * 1024 }, (error) => {
+      done(error === null ? 0 : typeof error.code === "number" && !error.killed ? error.code : null);
+    });
+  });
 }
 
 const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|\.agents|node_modules|__pycache__|\.pytest_cache)$/.test(src.slice(from.length)) });
@@ -283,7 +287,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
     }
     const checks = g.checks ?? [];
     for (const c of checks) if (c.primary === false) secondary.add(c.name);
-    for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+    for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = (await runCommand(result, c.run, timeoutMs)) === 0;
     for (const c of checks.filter((x) => x.mutants)) {
       const dir = join(root, "evals", testCase.id, "hidden", c.mutants);
       const ids = (await readdir(dir)).sort();
@@ -292,7 +296,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
         const copy = join(scratch, `mutant-${id}`);
         await cp(result, copy, { recursive: true });
         await cp(join(dir, id), copy, { recursive: true });
-        const code = runCommand(copy, c.run, timeoutMs);
+        const code = await runCommand(copy, c.run, timeoutMs);
         if (code !== 0 && code !== null) killed++;
         await rm(copy, { recursive: true, force: true });
       }
@@ -305,7 +309,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
       if (data) await writeFile(join(result, "hidden-grade", "answer.json"), JSON.stringify(data));
       // A hidden check can read what the agent did, for example each command that it ran.
       await writeFile(join(result, "hidden-grade", "transcript.txt"), transcript);
-      for (const c of hidden) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+      for (const c of hidden) parts[c.name] = (await runCommand(result, c.run, timeoutMs)) === 0;
     }
   } finally {
     await rm(scratch, { recursive: true, force: true });

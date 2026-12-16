@@ -4,6 +4,10 @@
 // NOT RUN here. Without Chromium the browser parts are NOT RUN too, so a decoy
 // that only a browser part catches is skipped, and named, instead of passing.
 // EVAL_DESIGN_NO_BROWSER=1 runs the test as CI does, with no Chromium.
+//
+// The grading calls git with spawnSync, so the cases of one file run one at a
+// time. The eval-design-cases.<n>.test.mjs files each run one shard of the
+// cases, and node --test runs the files in parallel processes.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -46,20 +50,38 @@ async function gradeFixture(tc, from) {
   }
 }
 
-test("the design cases exist, and each has a reference and at least one decoy", () => {
-  assert.ok(designCases.length > 0);
-  for (const tc of designCases) {
-    assert.ok(existsSync(join(repo, "evals", tc.id, "reference")), `${tc.id} needs reference/`);
-    assert.ok(existsSync(join(repo, "evals", tc.id, "decoys")), `${tc.id} needs decoys/`);
-  }
-});
+export const SHARDS = 3;
 
-test("each design case that asks for artifacts outside the repository forbids new artifact files in it", () => {
-  const open = designCases.filter((tc) => tc.grade.artifacts && tc.grade.git && !tc.grade.noCreate?.length).map((tc) => tc.id);
-  assert.deepEqual(open, []);
-});
+// Define the tests of one shard. Shard 0 also checks the set of cases.
+export function designCaseTests(shard) {
+  if (shard === 0) defineSetTests();
+  designCases.forEach((tc, i) => {
+    if (i % SHARDS === shard) defineCaseTest(tc);
+  });
+}
 
-for (const tc of designCases) {
+function defineSetTests() {
+  // Each case runs in exactly one shard only when one file exists for each shard.
+  test("one test file exists for each shard of the design cases", async () => {
+    const files = (await readdir(join(repo, "test"))).filter((f) => /^eval-design-cases\.\d+\.test\.mjs$/.test(f)).sort();
+    assert.deepEqual(files, Array.from({ length: SHARDS }, (_, i) => `eval-design-cases.${i}.test.mjs`));
+  });
+
+  test("the design cases exist, and each has a reference and at least one decoy", () => {
+    assert.ok(designCases.length > 0);
+    for (const tc of designCases) {
+      assert.ok(existsSync(join(repo, "evals", tc.id, "reference")), `${tc.id} needs reference/`);
+      assert.ok(existsSync(join(repo, "evals", tc.id, "decoys")), `${tc.id} needs decoys/`);
+    }
+  });
+
+  test("each design case that asks for artifacts outside the repository forbids new artifact files in it", () => {
+    const open = designCases.filter((tc) => tc.grade.artifacts && tc.grade.git && !tc.grade.noCreate?.length).map((tc) => tc.id);
+    assert.deepEqual(open, []);
+  });
+}
+
+function defineCaseTest(tc) {
   test(`design case ${tc.id}: the reference and each alternative pass, each decoy fails`, { timeout: 600_000 }, async (t) => {
     const dir = join(repo, "evals", tc.id);
     const passing = [["reference", join(dir, "reference")], ...(await folders(join(dir, "alternatives"))).map((n) => [`alternatives/${n}`, join(dir, "alternatives", n)])];

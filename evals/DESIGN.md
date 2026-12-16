@@ -24,7 +24,7 @@ Each of these folders is the result of one agent run. `applyFixture` in `scripts
 - `transcript.txt` is the transcript.
 - Each other file is copied over the work folder.
 
-`test/eval-design-cases.test.mjs` grades these folders for each case with `"kind": "design"`, dev and holdout, with no judge. Without Chromium the browser parts are NOT RUN. A decoy that only a browser part catches is then skipped and named in the test output. `EVAL_DESIGN_NO_BROWSER=1` runs the test with no Chromium, as in CI.
+The `test/eval-design-cases.<n>.test.mjs` files grade these folders, one shard of the cases each, for each case with `"kind": "design"`, dev and holdout, with no judge. Without Chromium the browser parts are NOT RUN. A decoy that only a browser part catches is then skipped and named in the test output. `EVAL_DESIGN_NO_BROWSER=1` runs the test with no Chromium, as in CI.
 
 ### Fields of case.json
 

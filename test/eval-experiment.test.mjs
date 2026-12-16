@@ -56,21 +56,6 @@ function fixture(extra = {}) {
   });
 }
 
-// Copy a reference or a decoy over a work folder. Its answer.json is the answer,
-// and its transcript.txt is the transcript of the run, not files. Its apply.sh, if
-// any, then runs in the work folder, for example to commit. Return the transcript.
-async function applyResult(from, work) {
-  const { cp } = await import("node:fs/promises");
-  await cp(from, work, { recursive: true, filter: (src) => !/(answer\.json|apply\.sh|transcript\.txt)$/.test(src) });
-  const script = join(from, "apply.sh");
-  if (existsSync(script)) {
-    const r = spawnSync("bash", [script], { cwd: work, encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} failed: ${r.stderr}`);
-  }
-  const transcript = join(from, "transcript.txt");
-  return existsSync(transcript) ? readFile(transcript, "utf8") : "";
-}
-
 test("parseArm reads each arm and rejects an unknown arm", () => {
   assert.deepEqual(parseArm("none"), { name: "none", kind: "none" });
   assert.deepEqual(parseArm("skill"), { name: "skill", kind: "skill" });
@@ -339,28 +324,6 @@ test("the CLI runs the cases of a split with a command client and prints the res
   }
 });
 
-test("each case of the checks type is valid: the workdir fails and the reference passes", { timeout: 600_000 }, async () => {
-  const { listCases, loadCase } = await import("../scripts/eval.mjs");
-  const { cp, rm } = await import("node:fs/promises");
-  for (const id of await listCases(repo)) {
-    const tc = await loadCase(repo, id);
-    if (tc.grade.type !== "checks") continue;
-    const reference = join(repo, "evals", id, "reference");
-    assert.ok(existsSync(reference), `${id} needs a reference folder`);
-    const answerFile = join(reference, "answer.json");
-    const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
-    const before = await prepareArm(repo, tc, parseArm("none"));
-    const given = await gradeChecks(repo, tc, before, tc.grade.answer ? "```json\n{}\n```" : "");
-    assert.notEqual(given.status, "pass", `${id}: the workdir as given must not pass`);
-    await rm(before, { recursive: true, force: true });
-    const after = await prepareArm(repo, tc, parseArm("none"));
-    const transcript = await applyResult(reference, after);
-    const fixed = await gradeChecks(repo, tc, after, answer, { transcript });
-    assert.equal(fixed.status, "pass", `${id}: the reference must pass: ${JSON.stringify(fixed.parts)}`);
-    await rm(after, { recursive: true, force: true });
-  }
-});
-
 test("prepareArm puts the placebo in skills/ for a case with a set of skills", async () => {
   const root = await fixture();
   try {
@@ -487,28 +450,27 @@ test("gradeChecks gives the answer to the hidden checks and reads objects in the
   }
 });
 
-test("each decoy of a checks case fails a primary check, and a code decoy passes the visible suite", { timeout: 900_000 }, async () => {
-  const { listCases, loadCase } = await import("../scripts/eval.mjs");
-  const { cp, rm, readdir: rd } = await import("node:fs/promises");
-  let count = 0;
-  for (const id of await listCases(repo)) {
-    const tc = await loadCase(repo, id);
-    const dir = join(repo, "evals", id, "decoys");
-    if (tc.grade.type !== "checks" || !existsSync(dir)) continue;
-    for (const name of await rd(dir)) {
-      const decoy = join(dir, name);
-      const answerFile = join(decoy, "answer.json");
-      const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
-      const work = await prepareArm(repo, tc, parseArm("none"));
-      const transcript = await applyResult(decoy, work);
-      const g = await gradeChecks(repo, tc, work, answer || (tc.grade.answer ? "```json\n{}\n```" : ""), { transcript });
-      await rm(work, { recursive: true, force: true });
-      assert.notEqual(g.status, "pass", `${id}/decoys/${name} must not pass: ${JSON.stringify(g.parts)}`);
-      if ("suite" in g.parts) assert.equal(g.parts.suite, true, `${id}/decoys/${name} must pass the visible suite`);
-      count++;
-    }
+// A check runs in a child process that does not block the event loop, so the
+// case tests below can grade many cases at the same time.
+test("gradeChecks does not block the event loop while a check runs", async () => {
+  const root = await fixture({
+    "evals/c6/case.json": "{}",
+    "evals/c6/workdir/x.txt": "x\n",
+  });
+  try {
+    const tc = { id: "c6", grade: { type: "checks", checks: [{ name: "slow", run: ["node", "-e", "setTimeout(() => {}, 800)"] }] } };
+    const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    const start = Date.now();
+    let late = null;
+    const timer = new Promise((done) => setTimeout(() => done((late = Date.now() - start - 50)), 50));
+    const g = await gradeChecks(root, tc, work, "");
+    await timer;
+    assert.equal(g.parts.slow, true);
+    assert.ok(late < 400, `the timer fired ${late} ms late`);
+    await removeTree(work);
+  } finally {
+    await removeTree(root);
   }
-  assert.ok(count >= 0);
 });
 
 test("prepareArm runs the setup script of a case in the work folder, after the skills are copied", async () => {
