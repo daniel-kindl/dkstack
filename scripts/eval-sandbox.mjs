@@ -6,7 +6,8 @@
 // stays on, because the client calls its API.
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { chmod, copyFile, mkdir, mkdtemp } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, open, readFile, rename } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { findChromium } from "./eval-browser.mjs";
@@ -56,11 +57,27 @@ export async function makeHome(hostHome, base = tmpdir()) {
 }
 
 // Copy each login file of the host to the home of a run, private to the user.
+// The agent can write in the home between turns, so the copy never follows a
+// link: each folder on the way must be a real folder of this user inside the
+// home, and the file goes to a new temp file that replaces the old one.
 export async function copyLogin(hostHome, home) {
+  const uid = process.getuid?.();
   for (const file of LOGIN_FILES) {
     if (!existsSync(join(hostHome, file))) continue;
-    await copyFile(join(hostHome, file), join(home, file));
-    await chmod(join(home, file), 0o600);
+    const dest = join(home, file);
+    for (let dir = dirname(dest); ; dir = dirname(dir)) {
+      const info = await lstat(dir);
+      if (info.isSymbolicLink() || !info.isDirectory() || (uid !== undefined && info.uid !== uid)) throw new Error(`refused to copy the login: ${dir} is not a real folder of this user`);
+      if (dir === home) break;
+    }
+    const temp = join(dirname(dest), `.login-${randomBytes(8).toString("hex")}`);
+    const handle = await open(temp, "wx", 0o600);
+    try {
+      await handle.writeFile(await readFile(join(hostHome, file)));
+    } finally {
+      await handle.close();
+    }
+    await rename(temp, dest);
   }
 }
 

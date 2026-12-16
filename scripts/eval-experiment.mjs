@@ -526,7 +526,11 @@ function guardedRunner(options, baseEnv, home) {
   return async (call) => {
     const guard = await withLoginLock(() => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }));
     if (!guard.ok) return { ok: false, notRun: true, error: guard.error };
-    await copyLogin(hostHome, home);
+    try {
+      await copyLogin(hostHome, home);
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
     return options.runner(call);
   };
 }

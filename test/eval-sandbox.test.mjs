@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, readdir, realpath, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, readdir, realpath, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
@@ -135,6 +135,8 @@ async function experimentRoot() {
     "evals/c2/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", browser: true, grade: { type: "route", primary: "dk-a" } }),
     "evals/c2/workdir/a.txt": "a\n",
     "home/.claude/.credentials.json": "{}",
+    "evals/c3/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", turns: ["next"], grade: { type: "route", primary: "dk-a" } }),
+    "evals/c3/workdir/a.txt": "a\n",
   });
 }
 
@@ -350,6 +352,44 @@ test("a sandboxed run that fails while it sets up its home leaves no run folder 
     const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap };
     const left = await inOwnTmp(() => assert.rejects(runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner: async () => ({ ok: true, answer: "x" }), env, sandbox: "bwrap", label: "sb" })));
     assert.deepEqual(left, []);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a later turn never writes the login through a link that the agent put in the run home", async () => {
+  const root = await experimentRoot();
+  try {
+    const bwrap = await fakeBwrap(root);
+    const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap };
+    await writeFile(join(root, "outside.json"), "untouched");
+    let calls = 0;
+    // Turn 1: the agent replaces its login file with a link to a file outside the run home.
+    const fileLink = async ({ env: e }) => {
+      if (++calls === 1) {
+        await removeTree(join(e.HOME, ".claude/.credentials.json"));
+        await symlink(join(root, "outside.json"), join(e.HOME, ".claude/.credentials.json"));
+      } else {
+        assert.equal((await lstat(join(e.HOME, ".claude/.credentials.json"))).isSymbolicLink(), false);
+      }
+      return { ok: true, answer: "x" };
+    };
+    await runExperiment({ root, cases: ["c3"], arms: ["none"], runs: 1, runner: fileLink, env, sandbox: "bwrap", label: "sb" });
+    assert.equal(calls, 2);
+    assert.equal(await readFile(join(root, "outside.json"), "utf8"), "untouched");
+    // Turn 1: the agent replaces its .claude folder with a link to a folder outside. The copy is refused.
+    await mkdir(join(root, "elsewhere"));
+    calls = 0;
+    const dirLink = async ({ env: e }) => {
+      calls++;
+      await removeTree(join(e.HOME, ".claude"));
+      await symlink(join(root, "elsewhere"), join(e.HOME, ".claude"));
+      return { ok: true, answer: "x" };
+    };
+    const exp = await runExperiment({ root, cases: ["c3"], arms: ["none"], runs: 1, runner: dirLink, env, sandbox: "bwrap", label: "sb" });
+    assert.equal(calls, 1);
+    assert.deepEqual(await readdir(join(root, "elsewhere")), []);
+    assert.match(exp.cases.c3.arms.none.runs[0].error, /refused/);
   } finally {
     await removeTree(root);
   }
