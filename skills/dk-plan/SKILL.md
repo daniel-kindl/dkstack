@@ -13,7 +13,7 @@ You own a plan that another agent can execute without the original conversation.
 2. Read the code, the test setup and the work that is done. Do not plan done work again.
 3. Cut the work into increments. Each one gives a result that you can verify alone, through the system from end to end where possible. Avoid layers that prove nothing until the last one is done.
 4. Order the increments by real dependencies. Mark the ones that can run in parallel without edits to the same files.
-5. Map each acceptance criterion to the evidence that proves it, at the boundary where it is observed.
+5. Map each acceptance criterion to the evidence that proves it, at the boundary where it is observed. Name the technique when an example test is not enough.
 6. For normal or high risk, the first increment fixes the acceptance evidence as the oracle.
 7. Name each missing verification capability as an increment. Remove each item that adds scope that nobody asked for.
 

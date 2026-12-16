@@ -19,7 +19,7 @@ A conventional commit of 50 characters or fewer, for example `fix: limit retries
 
 ## Body
 
-Follow the template of the project. Without one, use these sections, as short as the change allows. Remove an empty section. A pull request from a bot needs no sections. In each layout, the evidence and the visual verification below must be present.
+Follow the template of the project. Without one, use these sections, as short as the change allows. Remove an empty section. A pull request from a bot needs no sections. In each layout, the evidence and the visual verification below must be present. Use the `dk-write` skill for the text.
 
 - Summary: what changed, why, and who is affected. Name the places that need the most attention.
 - Evidence: the tests that prove the behavior, and the real state of each check: passed, failed, pending or NOT RUN. Keep verified, unverified and known risks apart. Verified means that you ran the check or read its result for this head.

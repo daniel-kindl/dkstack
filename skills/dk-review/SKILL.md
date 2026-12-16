@@ -26,7 +26,7 @@ Read the request, the issue, the pull request body and the project rules, for ex
 - Oracle: find each change that can make a check pass without correct code. Examples are a changed expectation, a skip, a lower threshold, a changed fixture, runner, test script, build or CI file. Each one is P1 unless an approved oracle change explains it. When the change names an oracle commit, or the risk is high, do the steps of [verification](references/verification.md#check-it).
 - UI: read `DESIGN.md` when it exists. A deviation from an approved decision is a finding, for example a hardcoded value that has a token. Tests check behavior, not incidental style values. Check labels, contrast, focus, keyboard use, narrow widths and target size. Without a simulator or an inspector, mark each result "inferred from source".
 
-Use more depth for security, permissions, money, stored data, concurrency, a public API, CI or release paths. Use less for docs, tests or a private helper.
+Use more depth for security, permissions, money, stored data, migrations, concurrency, a public API, CI, release or deploy paths. Use less for docs, tests or a private helper.
 
 ## 4. Try to disprove each finding
 

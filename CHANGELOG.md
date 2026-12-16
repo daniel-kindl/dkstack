@@ -32,6 +32,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Removed
 
 - The examples in the comments reference of `dk-write` that teach what a capable model knows.
+- The step of `dk-grill` that restates the request. The "Settled so far" line of each round does the same job.
 - The `## Rules` section of `dk-init`, which repeated the other sections, and its `## Subagents` section.
 - The eval harness: the `evals/` cases, the `eval*` scripts, their tests and the `npm run eval*` commands. dkstack is now Markdown skills and their repository checks. The eval paths and commands in earlier entries exist only at the tags of those releases.
 
