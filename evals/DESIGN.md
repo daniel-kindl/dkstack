@@ -214,7 +214,9 @@ Each run of the claude client starts in a bubblewrap sandbox when the host has `
 
 - The host home folder is hidden, with both names: `/home/<user>` and `/var/home/<user>`. `/var/tmp`, `/run/user` and the shared `TMPDIR` are empty. The shared `TMPDIR` holds the work folders and artifacts of other runs and arms.
 - Each run gets its own folder in `TMPDIR`. It holds `HOME`, with only a copy of `~/.claude/.credentials.json`, and the `TMPDIR` of the run. The harness deletes the folder after the grade, also after a failure.
-- `/tmp` in the sandbox is the `TMPDIR` of the run. The grade reads an artifact path under `/tmp/` from that folder. The harness keeps the folder until the grade is done.
+- `/tmp` in the sandbox is the `TMPDIR` of the run. The grade reads an artifact path under `/tmp/` from that folder. A path in the run folder or the work folder stays as it is. The harness keeps the folder until the grade is done.
+- The harness mounts `/tmp` first, so the default `TMPDIR=/tmp` works. `/tmp` does not cover the later binds of the run folder, the work folder and the `screenshot` command.
+- The harness removes the run folder after each run, also when the setup or another cleanup step fails.
 - Read-only binds: the real file of the claude client and the node installs (all mise node versions). For a case with `browser: true`, also the folder of the Chromium binary and the folder of the `screenshot` command. Other cases get no browser.
 - The folder of the run and the work folder are writable. The network stays on, for the client API.
 - The run sets `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. Without it, the client syncs the skills and plugins of the account into the new home.
@@ -222,12 +224,15 @@ Each run of the claude client starts in a bubblewrap sandbox when the host has `
 - The judges and the grade judges run outside the sandbox.
 - The copy of the login must never refresh the token, because a refresh can end the login of the host. So before each call in the sandbox, the harness reads `expiresAt` of the host login file. It reads no other field and logs nothing. The login must last for the run timeout plus 15 minutes.
 - When it does not, the harness runs `claude -p ok --model claude-haiku-5-5` on the host, outside the sandbox, to refresh it. Then it reads the expiry again. It tries again each minute, for up to 30 minutes. Then the run is NOT RUN with an error.
-- One check runs at a time, also with parallel jobs. After the check, the fresh login file goes to the home of the run.
+- One check and copy run at a time, also with parallel jobs. The fresh login file goes to the home of the run in the same lock.
+- The agent can write in its home between turns. So the copy follows no link: each folder from the home down must be a real folder of this user. The file goes to a new temp file that replaces the old one. Else the copy is refused, and the run is an error.
+- The agent can read its login copy. So each string of 20 or more characters in the login file is replaced with `[REDACTED]` before the harness saves or grades a text. This covers the transcripts, the answers, the errors, the diffs, the text artifacts and `experiment.json`. The judge packets come from these files. A screenshot is not redacted.
 - Each run records `sandbox`: `bwrap` or `none`. So does `experiment.json`.
 
 ### Rules of the harness
 
-- The grade judge of the `defects` and `questions` parts gets a second try when its call fails or its reply is not valid. After two failures the part is NOT RUN.
+- The grade judge of the `defects` and `questions` parts gets a second try when its call fails or its reply is not valid. A reply of the questions judge is valid only when each question has `needed`, `discovery` and `answered` as true or false. After two failures the part is NOT RUN.
+- The artifacts of a run are the files that any turn lists. A last turn that lists none still has those of the earlier turns, for the answer fields and the hidden checks.
 - A run of a design case with no token usage runs again, up to 2 times. The cost of each attempt counts toward the cost limit.
 - A run of a design case that leaks runs again, up to 2 times. The run records `leakReruns`. A run that still leaks keeps `leak: true`, and the statistics discard it.
 - A run leaks when the transcript shows the dkstack repository or the grading files. It also leaks when a tool call of the agent reads a skill or rule folder of the host. These folders are `~/.agents/skills`, `~/.claude/skills`, `~/.claude/plugins`, `~/.claude/CLAUDE.md`, `~/.codex`, `~/.gemini`, `~/.config/opencode` and `~/.grok`. The agent runs on the host, so without this check an arm could use skills or rules that are not its own. The `impeccable` arm may read its own skill folder. `EVAL_HOST_PATHS` adds host paths, separated by `:`, for example the folder of the global rules that `~/.claude/CLAUDE.md` imports.
