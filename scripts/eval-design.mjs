@@ -251,14 +251,15 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   const list = listed.filter((_, i) => !project[i]);
   if (project.some(Boolean)) metrics.projectFiles = listed.filter((_, i) => project[i]);
   // The answer fields see the artifacts without the project files. Hidden checks get the raw answer.
-  if (g.answer && data) Object.assign(parts, answerParts(plainFields(Array.isArray(data.artifacts) ? { ...data, artifacts: list } : data, g.answer), g.answer));
+  // A last turn that lists no artifacts still has those of the earlier turns.
+  if (g.answer && data) Object.assign(parts, answerParts(plainFields(Array.isArray(data.artifacts) || list.length ? { ...data, artifacts: list } : data, g.answer), g.answer));
   // A field with turn "any" passes when the JSON block of any turn matches, for
   // a fact that the agent states once, such as a measured ratio before the user decides.
   for (const f of (g.answer ?? []).filter((x) => x.turn === "any")) {
     parts[`answer:${f.field}`] = blocks.some((b) => answerParts(plainFields(b, [f]), [f])[`answer:${f.field}`]);
   }
   if (g.checks || g.unchanged || g.scope) {
-    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, Array.isArray(data?.artifacts) ? "```json\n" + JSON.stringify({ ...data, artifacts: listed }) + "\n```" : answer, { transcript: String(agent.transcript ?? "") });
+    const c = await gradeChecks(root, { ...testCase, grade: { type: "checks", checks: g.checks, unchanged: g.unchanged, scope: g.scope } }, work, data && (Array.isArray(data.artifacts) || listed.length) ? "```json\n" + JSON.stringify({ ...data, artifacts: listed }) + "\n```" : answer, { transcript: String(agent.transcript ?? "") });
     Object.assign(parts, c.parts);
     Object.assign(metrics, c.metrics);
     // The source rule of findings.mjs says that no finding was observed in a

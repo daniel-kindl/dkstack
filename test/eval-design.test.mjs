@@ -588,3 +588,21 @@ test("an artifact path under /tmp of the sandbox is read from the temp folder of
     await removeTree(root);
   }
 });
+
+test("the artifacts of an earlier turn reach the answer fields and the hidden checks when the last turn lists none", async () => {
+  const check = "const a = JSON.parse(require('fs').readFileSync('hidden-grade/answer.json', 'utf8')); process.exit(Array.isArray(a.artifacts) && a.artifacts.length === 1 ? 0 : 1);";
+  const root = await fixture({ answer: [{ field: "artifacts", matches: "^$" }], checks: [{ name: "seen", hidden: true, run: ["node", "hidden-grade/seen.js"] }] }, { "evals/d1/hidden/seen.js": check });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "a.html"), "<p>a</p>");
+    const answers = [answerOf({ artifacts: [join(art, "a.html")] }), answerOf({ approved: true })];
+    const g = await gradeDesign(root, tc, work, { answer: answers[1], answers }, { snapshot, outDir: out, chromium: null });
+    assert.deepEqual([g.parts["answer:artifacts"], g.parts.seen], [false, true]);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
