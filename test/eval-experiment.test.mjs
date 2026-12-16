@@ -591,4 +591,7 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   // One word of the agent under a text key, and a Windows path in the metadata, are left out.
   const word = publicRecord({ clientVersion: "C:\\Users\\a\\cli", model: "claude-haiku-5-5", cases: { c: { error: "SecretName", metrics: { questions: [{ text: "Why", discovery: true }] } } } });
   assert.deepEqual([word.clientVersion, word.model, word.cases.c.error, word.cases.c.metrics.questions[0].text], ["[omitted]", "claude-haiku-5-5", "[omitted]", "[omitted]"]);
+  // A file name in a file list is left out, and a number in such a list stays.
+  const named = publicRecord({ label: "a\nb", cases: { c: { metrics: { projectFiles: ["booking.html"], artifactsInRepo: ["x.svg"], artifacts: 2 } } } });
+  assert.deepEqual([named.label, named.cases.c.metrics], ["[omitted]", { projectFiles: ["[omitted]"], artifactsInRepo: ["[omitted]"], artifacts: 2 }]);
 });

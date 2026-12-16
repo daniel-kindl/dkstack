@@ -636,14 +636,16 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
 const LABEL = /^[\w.:@+-]{1,64}$/;
 const TOP_TEXT = new Set(["label", "commit", "client", "clientVersion", "model", "date", "sandbox"]);
 // A string under these keys is text of the agent or a judge, also when it is one word.
-const FREE_TEXT = new Set(["text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message"]);
+// File names can name the content of a case too.
+const FREE_TEXT = new Set(["text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message", "projectFiles", "artifactsInRepo", "artifacts", "files", "existing", "redactedArtifacts", "redacted"]);
+const omitText = (v) => (typeof v === "string" ? "[omitted]" : Array.isArray(v) ? v.map(omitText) : v);
 export function publicRecord(value, top = true) {
   if (Array.isArray(value)) return value.map((v) => publicRecord(v, false));
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([k, v]) => {
-        if (top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !/[/\\]/.test(v)) return [k, v];
-        if (FREE_TEXT.has(k) && typeof v === "string") return [k, "[omitted]"];
+        if (top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !/[/\\\r\n]/.test(v)) return [k, v];
+        if (FREE_TEXT.has(k) && (typeof v === "string" || Array.isArray(v))) return [k, omitText(v)];
         return [k, publicRecord(v, false)];
       }),
     );
