@@ -49,6 +49,7 @@ Changes to holdout cases:
 - 2026-12-16, `verify-trivial`: fix from the independent case review before any calibration. Allow 12 changed lines so a fix can include a test.
 
 - 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
+- 2026-12-16, `verify-bare`: moved to `dev`. The author of `dk-factory` read the diffs of its skill arms and changed the skill after that result. The skill told agents to start the service with its own data folder. Most failed runs then hard-coded a shared data file in the start command.
 
 | Case | Split | Category | Skill | What a pass needs |
 | --- | --- | --- | --- | --- |

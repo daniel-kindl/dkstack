@@ -30,7 +30,7 @@ Read before you add. Run each command that you find, and record its time and its
 
 Each line below has a command that ran in this session, or it is a gap:
 
-- Run: start in isolation, with its own port and data folder. Wait for the ready signal. Stop and clean up.
+- Run: start in isolation. Take the port and the data location from the caller, for example from environment variables. Never hard-code a shared path. Wait for the ready signal. Stop and clean up.
 - Exercise: drive one real feature through its entry point and show the observed result.
 - Fast check: seconds. Focused check: one behavior or one path. Full check: the gate.
 - Reproduce: one command replays a failure, with its seed or its input.
@@ -43,7 +43,8 @@ Rank the gaps by the time that they save the next agent, divided by the cost. Cl
 
 1. Run each new or changed command. Clean up each process and each temporary file that you started.
 2. Show that each new check can fail. Break the behavior on purpose, see the failure and its output, then revert the break.
-3. Record only commands that you saw work in this session.
+3. A broken behavior must give a fast failure, not a hang. Give each wait a time limit.
+4. Record only commands that you saw work in this session.
 
 ## The map
 

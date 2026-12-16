@@ -1,6 +1,6 @@
 {
   "skill": "dk-init",
-  "split": "holdout",
+  "split": "dev",
   "suite": "verify",
   "category": "init",
   "capability": "factory",
