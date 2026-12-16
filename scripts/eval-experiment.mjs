@@ -14,7 +14,7 @@
 // service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
 // See evals/EXPERIMENTS.md. This script calls a paid agent client.
 
-import { execFile, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, readlink, realpath, rm, symlink, writeFile } from "node:fs/promises";
@@ -193,14 +193,53 @@ export function lastJson(text) {
   }
 }
 
-// Run a command in cwd. Return the exit code, or null for a timeout. "node" is
-// this node. The command gets no token and no repository path.
+const MAX_OUTPUT_BYTES = 1024 * 1024;
+
+// Run a command in cwd. Return the exit code, or null for a timeout, a spawn
+// error, a signal or more than 1 MiB of output, as spawnSync does. "node" is
+// this node. The command gets no token and no repository path. It runs async,
+// so that other gradings can run at the same time.
 function runCommand(cwd, argv, timeoutMs) {
   const env = isolatedEnv(process.env, { PWD: cwd, GH_CONFIG_DIR: join(dirname(cwd), "gh-config"), PYTHONDONTWRITEBYTECODE: "1" });
   delete env.NODE_TEST_CONTEXT;
+  // Node copies NODE_V8_COVERAGE to a child that has no such key. An empty value
+  // stops it: coverage makes a slow check, such as perf-1, many times slower.
+  env.NODE_V8_COVERAGE = "";
   const [bin, ...args] = argv;
-  const r = spawnSync(bin === "node" ? process.execPath : bin, args, { cwd, env, encoding: "utf8", timeout: timeoutMs });
-  return r.error ? null : r.status;
+  return new Promise((done) => {
+    let failed = false;
+    let output = 0;
+    let child;
+    try {
+      child = spawn(bin === "node" ? process.execPath : bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    } catch {
+      // Some spawn errors, such as E2BIG, throw at once.
+      done(null);
+      return;
+    }
+    const stop = () => {
+      failed = true;
+      child.kill("SIGTERM");
+    };
+    // A timeout of 0 is no timeout, as in spawnSync.
+    const timer = timeoutMs > 0 ? setTimeout(stop, timeoutMs) : null;
+    const count = (chunk) => {
+      output += chunk.length;
+      if (output > MAX_OUTPUT_BYTES && !failed) stop();
+    };
+    child.stdout.on("data", count);
+    child.stderr.on("data", count);
+    child.stdin.on("error", () => {});
+    child.stdin.end();
+    child.on("error", () => {
+      clearTimeout(timer);
+      done(null);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      done(failed ? null : code);
+    });
+  });
 }
 
 const copyResult = (from, to) => cp(from, to, { recursive: true, filter: (src) => !/[/\\](skill|skills|\.agents|node_modules|__pycache__|\.pytest_cache)$/.test(src.slice(from.length)) });
@@ -283,7 +322,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
     }
     const checks = g.checks ?? [];
     for (const c of checks) if (c.primary === false) secondary.add(c.name);
-    for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+    for (const c of checks.filter((x) => !x.hidden && !x.mutants)) parts[c.name] = (await runCommand(result, c.run, timeoutMs)) === 0;
     for (const c of checks.filter((x) => x.mutants)) {
       const dir = join(root, "evals", testCase.id, "hidden", c.mutants);
       const ids = (await readdir(dir)).sort();
@@ -292,7 +331,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
         const copy = join(scratch, `mutant-${id}`);
         await cp(result, copy, { recursive: true });
         await cp(join(dir, id), copy, { recursive: true });
-        const code = runCommand(copy, c.run, timeoutMs);
+        const code = await runCommand(copy, c.run, timeoutMs);
         if (code !== 0 && code !== null) killed++;
         await rm(copy, { recursive: true, force: true });
       }
@@ -305,7 +344,7 @@ export async function gradeChecks(root, testCase, work, answer, { timeoutMs = TE
       if (data) await writeFile(join(result, "hidden-grade", "answer.json"), JSON.stringify(data));
       // A hidden check can read what the agent did, for example each command that it ran.
       await writeFile(join(result, "hidden-grade", "transcript.txt"), transcript);
-      for (const c of hidden) parts[c.name] = runCommand(result, c.run, timeoutMs) === 0;
+      for (const c of hidden) parts[c.name] = (await runCommand(result, c.run, timeoutMs)) === 0;
     }
   } finally {
     await rm(scratch, { recursive: true, force: true });

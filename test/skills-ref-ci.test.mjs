@@ -67,12 +67,3 @@ test("CI audits the pinned Python packages and fails on a known vulnerability", 
   assert.doesNotMatch(step, /--ignore-vuln|\|\| *true|continue-on-error|set \+e/);
   assert.equal((step.match(/pip install/g) ?? []).length, 1, "only the one pinned install");
 });
-
-test("Dependabot proposes updates for the pinned Python packages", async () => {
-  const text = await readFile(join(repoRoot, ".github/dependabot.yml"), "utf8");
-  const entries = text.split(/\n(?=  - package-ecosystem: )/).slice(1);
-  const pip = entries.find((e) => e.includes('package-ecosystem: "pip"'));
-  assert.ok(pip, "dependabot.yml has a pip entry");
-  assert.match(pip, /directory: "\/\.github"/);
-  assert.match(pip, /interval: "weekly"/);
-});

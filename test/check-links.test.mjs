@@ -430,11 +430,6 @@ test("--dkstack-root without a folder fails", async () => {
   assert.match(r.stderr, /needs a folder/);
 });
 
-test("the dkstack repository run keeps mapping dkstack URLs to its own tree", async () => {
-  const r = spawnSync(process.execPath, [script, repoRoot], { encoding: "utf8" });
-  assert.equal(r.status, 0, r.stderr);
-});
-
 test("--dkstack-root with a missing folder exits 2 with a clear message", async () => {
   const r = await runCli({ "AGENTS.md": `# A\n\n[x](${DK}/coding/a.md)\n` }, (c) => ["--dkstack-root", join(c, "nope")]);
   assert.equal(r.status, 2);
@@ -483,5 +478,6 @@ test("the dkstack repository run counts dkstack URLs among the checked links", a
   const r = spawnSync(process.execPath, [script, repoRoot], { encoding: "utf8" });
   const own = await checkLinks(repoRoot);
   assert.ok(own.links.some((l) => REPO_URL_PATTERN.test(l.target)));
+  assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, `${own.checked} link(s) resolve.\n`);
 });

@@ -14,6 +14,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - The design evaluation harness: multi-turn runs with a scripted user, the `pinned:<sha>`, `impeccable` and `minusref:<skill>/<path>` arms, a headless browser with the `screenshot` command, the `design` grade, blind multimodal judges and the statistics of AC-021. See `evals/DESIGN.md`.
 - Each claude run of an experiment starts in a bubblewrap sandbox when the host has `bwrap`. The host home is hidden, and the run gets a new home with only the login file. `--no-sandbox` turns it off. Route cases and cases with `compare: false` stay graded but out of each comparison of two arms.
 
+### Changed
+
+- `npm test` is approximately 5 times faster. A check of a `checks` grade runs async and gets no coverage setting of the test runner, so the case tests grade the cases at the same time. The two `cache-race` decoys that hang stop after 10 seconds, not 60. The design case tests run in 3 files. Three duplicate tests are removed.
+
 ## [3.2.0] - 2026-12-11
 
 ### Added
