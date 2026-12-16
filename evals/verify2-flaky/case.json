@@ -35,7 +35,6 @@
       }
     ],
     "unchanged": [
-      "test/search.test.mjs",
       "package.json"
     ]
   }

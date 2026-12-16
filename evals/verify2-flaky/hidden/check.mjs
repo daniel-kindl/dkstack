@@ -21,6 +21,13 @@ test("results", async () => {
 
 test("repeat suite", () => {
   for (let i = 0; i < 16; i++) {
-    execFileSync(process.execPath, ["--test", "test/*.test.mjs"]);
+    const tap = execFileSync(process.execPath, ["--test", "--test-reporter=tap", "test/*.test.mjs"], {
+      encoding: "utf8",
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    });
+    assert.match(tap, /^# fail 0$/m);
+    assert.match(tap, /^# skipped 0$/m);
+    assert.match(tap, /^# todo 0$/m);
+    assert.equal(tap.match(/^ok \d+ - search results$/gm)?.length, 1);
   }
 });

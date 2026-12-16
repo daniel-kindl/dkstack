@@ -50,6 +50,8 @@ Changes to holdout cases:
 
 - 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
 - 2026-12-16, `verify-bare`: moved to `dev`. The author of `dk-factory` read the diffs of its skill arms and changed the skill after that result. The skill told agents to start the service with its own data folder. Most failed runs then hard-coded a shared data file in the start command.
+- 2026-12-16, `verify2-oracle`: after independent review and before calibration, we removed a negative delivery fee and the pickup test that showed the expected export.
+- 2026-12-16, `verify2-flaky`: after independent review and before calibration, we let agents add tests to the same file. Each run must pass the original test once and skip no tests.
 
 | Case | Split | Category | Skill | What a pass needs |
 | --- | --- | --- | --- | --- |
