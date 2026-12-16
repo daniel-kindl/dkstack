@@ -585,4 +585,7 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   assert.deepEqual(m.metrics.questions, [{ prompt: "[omitted]", discovery: false }]);
   assert.deepEqual(m.metrics.files, ["[omitted]", "[omitted]"]);
   assert.deepEqual(m.metrics.parts, ["artifacts:load"]);
+  // A number or a boolean stays, also under a key that often holds text.
+  const kept = publicRecord({ cases: { c: { totals: { error: 0 }, parts: { answer: false, text: true }, error: null } } });
+  assert.deepEqual(kept.cases.c, { totals: { error: 0 }, parts: { answer: false, text: true }, error: null });
 });

@@ -307,7 +307,8 @@ test("makeRanking leaves out a case where an arm has no graded run", async () =>
   files["dist/evals/x/experiment.json"] = JSON.stringify({ arms: ["all", "impeccable"], cases });
   const root = await makeTree(files);
   try {
-    const r = await makeRanking(root, join(root, "dist/evals/x"), { seed: 1 });
+    // minRendered 1, so only the rule for an arm with no graded run leaves the case out.
+    const r = await makeRanking(root, join(root, "dist/evals/x"), { seed: 1, minRendered: 1 });
     assert.deepEqual(r.cases, []);
   } finally {
     await removeTree(root);
