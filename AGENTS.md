@@ -23,6 +23,8 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 - Write all text in ASD-STE100. Use the `dk-write` skill with its strict profile.
 - Write each commit title as a conventional commit of 50 characters or fewer.
 - Write a failing test before you change a script in `scripts/`.
+- When you set `TMPDIR` for `npm run check`, also run it once with the default `TMPDIR`. CI uses the default, and a test can depend on the temp path.
+- Run paid evaluations with `TMPDIR` outside the home folder, for example `/var/tmp/dkstack-eval`. See `evals/DESIGN.md`.
 
 ## Owner
 
