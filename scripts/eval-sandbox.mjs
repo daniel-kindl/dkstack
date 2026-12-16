@@ -6,10 +6,10 @@
 // stays on, because the client calls its API.
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { lstat, mkdir, mkdtemp, open, readFile, rename } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, open, readFile, rename, rm } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { findChromium } from "./eval-browser.mjs";
 
 export function findBwrap(env = process.env) {
@@ -60,7 +60,8 @@ export async function makeHome(hostHome, base = tmpdir(), redact = null) {
 // The agent can write in the home between turns, so the copy never follows a
 // link: each folder on the way must be a real folder of this user inside the
 // home, and the file goes to a new temp file that replaces the old one.
-export async function copyLogin(hostHome, home, redact = null) {
+export async function copyLogin(hostHome, rawHome, redact = null) {
+  const home = resolve(rawHome);
   const uid = process.getuid?.();
   for (const file of LOGIN_FILES) {
     if (!existsSync(join(hostHome, file))) continue;
@@ -69,6 +70,7 @@ export async function copyLogin(hostHome, home, redact = null) {
       const info = await lstat(dir);
       if (info.isSymbolicLink() || !info.isDirectory() || (uid !== undefined && info.uid !== uid)) throw new Error(`refused to copy the login: ${dir} is not a real folder of this user`);
       if (dir === home) break;
+      if (dirname(dir) === dir) throw new Error(`refused to copy the login: ${dest} is not in ${home}`);
     }
     const temp = join(dirname(dest), `.login-${randomBytes(8).toString("hex")}`);
     const text = await readFile(join(hostHome, file), "utf8");
@@ -76,11 +78,16 @@ export async function copyLogin(hostHome, home, redact = null) {
     redact?.add(secretStrings(text));
     const handle = await open(temp, "wx", 0o600);
     try {
-      await handle.writeFile(text);
-    } finally {
-      await handle.close();
+      try {
+        await handle.writeFile(text);
+      } finally {
+        await handle.close();
+      }
+      await rename(temp, dest);
+    } catch (error) {
+      await rm(temp, { force: true });
+      throw error;
     }
-    await rename(temp, dest);
   }
 }
 
@@ -141,7 +148,9 @@ export function bwrapArgs({ workdir, tmp, tmpDir = null, hide, readOnly }) {
 export function mapTmp(file, tmp, keep = []) {
   if (!tmp || typeof file !== "string") return file;
   const inside = (dir) => file === dir || file.startsWith(`${dir}/`);
-  if ([tmp, ...keep].some(inside)) return file;
+  // Never all of /tmp or /: then no /tmp path would map.
+  const kept = [tmp, ...keep].map((d) => resolve(d)).filter((d) => d !== "/" && d !== "/tmp");
+  if (kept.some(inside)) return file;
   if (file === "/tmp") return tmp;
   return file.startsWith("/tmp/") ? join(tmp, file.slice(5)) : file;
 }
@@ -235,7 +244,8 @@ export function makeRedactor() {
     found: (bytes) => [...secrets].some((s) => bytes.includes(s)),
     apply: (text) => {
       let out = String(text ?? "");
-      for (const s of secrets) out = out.split(s).join("[REDACTED]");
+      // The longest first: a secret can hold a shorter one.
+      for (const s of [...secrets].sort((a, b) => b.length - a.length)) out = out.split(s).join("[REDACTED]");
       return out;
     },
   };

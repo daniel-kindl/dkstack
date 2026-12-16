@@ -6,7 +6,7 @@ import { chmod, lstat, mkdir, mkdtemp, readdir, realpath, stat, symlink, writeFi
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
-import { bwrapArgs, findBwrap, loginGuard, loginLockHeld, loginStep, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, secretStrings, withLoginLock } from "../scripts/eval-sandbox.mjs";
+import { bwrapArgs, copyLogin, findBwrap, loginGuard, loginLockHeld, loginStep, makeHome, makeRedactor, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, secretStrings, withLoginLock } from "../scripts/eval-sandbox.mjs";
 import { runAgent } from "../scripts/eval.mjs";
 import { findLeak, leakOptions, parseArgs, runExperiment } from "../scripts/eval-experiment.mjs";
 
@@ -534,4 +534,36 @@ test("an artifact that holds a login secret, also one named .png, is not copied 
   } finally {
     await removeTree(root);
   }
+});
+
+test("mapTmp never keeps all of /tmp or /, also when a caller names them", () => {
+  assert.equal(mapTmp("/tmp/a.html", "/tmp/run-tmp"), "/tmp/run-tmp/a.html");
+  assert.equal(mapTmp("/tmp/a.html", "/tmp/run-tmp", ["/tmp", "/", "/tmp/"]), "/tmp/run-tmp/a.html");
+});
+
+test("copyLogin stops at the home also when its path ends with a slash", async () => {
+  const root = await makeTree({ "host/.claude/.credentials.json": "{}", "run/home/.claude/x": "" });
+  try {
+    await copyLogin(join(root, "host"), `${join(root, "run/home")}/`);
+    assert.equal(await readFile(join(root, "run/home/.claude/.credentials.json"), "utf8"), "{}");
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("copyLogin leaves no temp file when the rename fails", async () => {
+  const root = await makeTree({ "host/.claude/.credentials.json": "{}", "home/.claude/.credentials.json/inner": "x" });
+  try {
+    // A folder in place of the login file makes the rename fail.
+    await assert.rejects(copyLogin(join(root, "host"), join(root, "home")));
+    assert.deepEqual((await readdir(join(root, "home/.claude"))).sort(), [".credentials.json"]);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("makeRedactor replaces the longest secret first", () => {
+  const r = makeRedactor();
+  r.add(["synthetic-secret-0123456789", "synthetic-secret-0123456789-longer-part"]);
+  assert.equal(r.apply("a synthetic-secret-0123456789-longer-part b"), "a [REDACTED] b");
 });
