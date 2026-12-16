@@ -178,10 +178,35 @@ export async function loginGuard({ needMs, readExpiry: expiry, refresh, now = Da
 
 // One guard at a time in this process: parallel jobs must not refresh at once.
 let lock = Promise.resolve();
+let held = false;
 export function withLoginLock(fn) {
-  const run = lock.then(fn);
+  const run = lock.then(async () => {
+    held = true;
+    try {
+      return await fn();
+    } finally {
+      held = false;
+    }
+  });
   lock = run.catch(() => {});
   return run;
+}
+export const loginLockHeld = () => held;
+
+// The guard and the copy of the login before a sandboxed call, both in the
+// lock: a refresh of a parallel job cannot change the file during the copy.
+// A short login is NOT RUN. A refused copy is an error of the run.
+export function loginStep({ guard, copy }) {
+  return withLoginLock(async () => {
+    const g = await guard();
+    if (!g.ok) return { ok: false, notRun: true, error: g.error };
+    try {
+      await copy();
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  });
 }
 
 // The secrets of a login file: each string value of 20 or more characters,

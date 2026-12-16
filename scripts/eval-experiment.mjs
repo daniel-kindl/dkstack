@@ -27,7 +27,7 @@ import { installScreenshotTool } from "./eval-browser.mjs";
 import { gradeDesign, snapshotGit } from "./eval-design.mjs";
 import { pageDriver, runConversation } from "./eval-turns.mjs";
 import { gradeJudge } from "./eval-design-judge.mjs";
-import { copyLogin, makeRedactor, findBwrap, loginGuard, makeHome, readExpiry, sandboxPlan, withLoginLock } from "./eval-sandbox.mjs";
+import { copyLogin, makeRedactor, findBwrap, loginGuard, loginStep, makeHome, readExpiry, sandboxPlan } from "./eval-sandbox.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -535,13 +535,11 @@ function guardedRunner(options, baseEnv, home) {
       execFile(bin, ["-p", "ok", "--model", "claude-haiku-5-5", "--no-session-persistence"], { cwd: tmpdir(), env: isolatedEnv(baseEnv), timeout: 120_000 }, () => done());
     });
   return async (call) => {
-    const guard = await withLoginLock(() => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }));
-    if (!guard.ok) return { ok: false, notRun: true, error: guard.error };
-    try {
-      await copyLogin(hostHome, home, options.redact);
-    } catch (error) {
-      return { ok: false, error: error.message };
-    }
+    const step = await loginStep({
+      guard: () => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }),
+      copy: () => copyLogin(hostHome, home, options.redact),
+    });
+    if (!step.ok) return step;
     return options.runner(call);
   };
 }

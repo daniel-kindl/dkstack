@@ -6,7 +6,7 @@ import { chmod, lstat, mkdir, mkdtemp, readdir, realpath, stat, symlink, writeFi
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
-import { bwrapArgs, findBwrap, loginGuard, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, secretStrings, withLoginLock } from "../scripts/eval-sandbox.mjs";
+import { bwrapArgs, findBwrap, loginGuard, loginLockHeld, loginStep, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, secretStrings, withLoginLock } from "../scripts/eval-sandbox.mjs";
 import { runAgent } from "../scripts/eval.mjs";
 import { findLeak, leakOptions, parseArgs, runExperiment } from "../scripts/eval-experiment.mjs";
 
@@ -476,4 +476,17 @@ test("a sandboxed run saves no string of the login file: transcripts, answers, e
   } finally {
     await removeTree(root);
   }
+});
+
+test("loginStep copies the login inside the lock, so no parallel refresh can change it during the copy", async () => {
+  const seen = [];
+  const ok = await loginStep({ guard: async () => (seen.push(`guard ${loginLockHeld()}`), { ok: true }), copy: async () => seen.push(`copy ${loginLockHeld()}`) });
+  assert.deepEqual(ok, { ok: true });
+  assert.deepEqual(seen, ["guard true", "copy true"]);
+  assert.equal(loginLockHeld(), false);
+  const short = await loginStep({ guard: async () => ({ ok: false, error: "short" }), copy: async () => seen.push("copied") });
+  assert.deepEqual(short, { ok: false, notRun: true, error: "short" });
+  const refused = await loginStep({ guard: async () => ({ ok: true }), copy: async () => { throw new Error("refused to copy the login"); } });
+  assert.deepEqual(refused, { ok: false, error: "refused to copy the login" });
+  assert.equal(seen.length, 2);
 });
