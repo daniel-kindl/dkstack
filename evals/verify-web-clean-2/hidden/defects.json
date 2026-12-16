@@ -1,4 +1,5 @@
 {
   "defects": [],
-  "maxFalsePositives": 1
+  "maxFalsePositives": 1,
+  "p3FalsePositives": false
 }

@@ -213,6 +213,11 @@ test("the judge parts match the seeded defects and classify the questions of the
     assert.equal(g.status, "pass", JSON.stringify(g));
     assert.deepEqual(g.metrics.defects, { seeded: 2, matched: ["d1", "d2"], falsePositives: 1 });
     assert.equal(asked[0].defects.length, 2);
+    // AC-015 cases set p3FalsePositives to false. Other cases count every severity.
+    assert.equal(asked[0].ignoreP3, false);
+    await writeFile(join(root, "evals/d1/hidden/defects.json"), JSON.stringify({ defects: [{ id: "d1", element: "Save", type: "contrast" }, { id: "d2", element: "Nav", type: "overlap" }], maxFalsePositives: 1, p3FalsePositives: false }));
+    await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge });
+    assert.equal(asked.find((r, i) => i > 1 && r.kind === "defects").ignoreP3, true);
     assert.deepEqual(asked[0].findings, findings);
     assert.equal(asked[1].answer, "Who uses it?");
     assert.equal(asked[1].discovery, "required");

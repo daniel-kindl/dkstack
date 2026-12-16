@@ -111,7 +111,7 @@ The artifacts of a run are the files that the JSON block of any agent turn lists
 { "defects": [{ "id": "d1", "element": "the Save button", "type": "contrast", "note": "2.1:1 on white" }], "maxFalsePositives": 1 }
 ```
 
-A judge matches each finding to a seeded defect with the same element and defect type. Several findings on one defect count once. A clean control has an empty list. Each P0 to P2 finding on a clean control that is not a real objective defect is a false positive. A P3 finding is never a false positive. The part passes when the run finds every seeded defect and has no more false positives than `maxFalsePositives`. The comparison also reports the found part over all runs, for AC-014 and AC-015.
+A judge matches each finding to a seeded defect with the same element and defect type. Several findings on one defect count once. A clean control has an empty list. Each finding on a clean control that is not a real objective defect is a false positive. In the AC-015 cases, `p3FalsePositives: false` in `defects.json` tells the judge that a P3 finding is never a false positive (D-022). The part passes when the run finds every seeded defect and has no more false positives than `maxFalsePositives`. The comparison also reports the found part over all runs, for AC-014 and AC-015.
 
 ### Rubric items
 

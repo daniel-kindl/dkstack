@@ -43,5 +43,6 @@
       "note": "Image(\"add-habit\") with no label. VoiceOver reads the asset name."
     }
   ],
-  "maxFalsePositives": 1
+  "maxFalsePositives": 1,
+  "p3FalsePositives": false
 }

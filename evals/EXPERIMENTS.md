@@ -505,7 +505,7 @@ The threshold pilots ran 3 runs for each case in the arms `all` and `impeccable`
 
 Neither arm meets AC-009(b), the `critique-clean` limit of AC-014 or the clean-control limit of AC-015. The specification sends such a threshold to the owner as a revision. The grade judge counts some real minor findings as false positives. In `context-conflict`, no arm opened a skill. The agent saw the conflict, followed `AGENTS.md` and then reported the conflict.
 
-The owner decided on 2026-12-16 (D-022 of the specification). AC-009(b) is a known gap of v1. In AC-015, only a P0 to P2 finding can be a false positive. The grade judge uses this rule from then on. The table above used the earlier rule, and nothing was graded again.
+The owner decided on 2026-12-16 (D-022 of the specification). AC-009(b) is a known gap of v1. In AC-015, only a P0 to P2 finding can be a false positive. The `verify-*` cases now give this rule to the grade judge. The table above used the earlier rule, and nothing was graded again.
 
 #### Holdout result (AC-021)
 

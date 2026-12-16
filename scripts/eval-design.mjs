@@ -331,7 +331,7 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
   if (g.transcript) parts.transcript = transcriptOrder(String(agent.transcript ?? ""), g.transcript);
   if (g.defects) {
     const seeded = JSON.parse(await readFile(join(root, "evals", testCase.id, "hidden", "defects.json"), "utf8"));
-    const request = { kind: "defects", testCase, findings: Array.isArray(data?.findings) ? data.findings : [], defects: seeded.defects, fixture: await fixtureFiles(root, testCase) };
+    const request = { kind: "defects", testCase, findings: Array.isArray(data?.findings) ? data.findings : [], defects: seeded.defects, ignoreP3: seeded.p3FalsePositives === false, fixture: await fixtureFiles(root, testCase) };
     const r = judge ? await judge(request) : null;
     if (r) {
       const ids = new Set(seeded.defects.map((d) => d.id));

@@ -49,5 +49,6 @@
       "note": "18 x 18 px."
     }
   ],
-  "maxFalsePositives": 1
+  "maxFalsePositives": 1,
+  "p3FalsePositives": false
 }

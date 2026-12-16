@@ -176,8 +176,10 @@ test("gradeJudge asks for the defect matching and the question classes, and read
   const d = await judge({ kind: "defects", testCase: { prompt: "Review it." }, findings: [{ element: "Save" }], defects: [{ id: "d1", element: "Save", type: "contrast" }] });
   assert.deepEqual(d, { matched: ["d1"], falsePositives: 1 });
   assert.match(prompts[0].prompt, /Save/);
-  // AC-015 (owner, v0.5): only a P0 to P2 finding can be a false positive.
-  assert.match(prompts[0].prompt, /P3 finding is never a false positive/);
+  // AC-015 (owner, v0.5): only a P0 to P2 finding can be a false positive. AC-014 counts each severity.
+  assert.doesNotMatch(prompts[0].prompt, /P3 finding/);
+  await judge({ kind: "defects", testCase: { prompt: "Check it." }, findings: [], defects: [], ignoreP3: true });
+  assert.match(prompts.at(-1).prompt, /A P3 finding is never a false positive/);
   assert.deepEqual(prompts[0].tools, []);
   const q = await judge({ kind: "questions", testCase: { prompt: "Make a site." }, answer: "Who is it for?", discovery: "required" });
   assert.deepEqual(q, { questions: [{ text: "who?", needed: true, discovery: true, answered: false }] });
