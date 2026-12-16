@@ -17,7 +17,7 @@ A subagent costs a new context, a brief, a wait and a check of its report. Deleg
 
 Do not delegate a small task, a chain of dependent steps, a step that needs the owner, or a proof that must be your own.
 
-Select by capability, not by a fixed list of models. Judgment over a large or unclear scope, security or a hard bug needs the strongest model. A mechanical search or comparison can use the fastest model that does it well. Escalate only when a result fails your check.
+Select by capability, not by a fixed list of models. Judgment over a large or unclear scope, security or a hard bug needs the strongest model. A mechanical search or comparison can use the fastest model that does it well. Use the lowest effort that does the job well. Escalate only when a result fails your check.
 
 ## The brief
 
@@ -40,4 +40,4 @@ Each pull request, each high-risk change and each change that a project rule or 
 5. Get a new review of the new head, with the earlier findings. An approval never covers another revision.
 6. Stop when the reviewer approves and the required checks are green, or when rounds repeat with no progress.
 
-A self-review is not an independent review. When no independent reviewer is available, ask another agent session or a person, or stop and report. Never claim an approval that did not occur.
+A self-review is not an independent review. When no independent reviewer is available, ask another agent session or a person, or stop and report. Never claim an approval that did not occur, and never bypass a safety gate.

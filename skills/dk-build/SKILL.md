@@ -19,7 +19,7 @@ For each behavior, write evidence that fails when the behavior is wrong. Put it 
 
 Run it and see it fail for the expected reason. A test that never failed proves nothing.
 
-Read [verification](references/verification.md) when an example test is not enough, for example for a rule over many inputs, a sequence of actions or a UI.
+Read [verification](references/verification.md) before you select the evidence. It also says how to protect the oracle when you may commit.
 
 Watch for tests that cannot catch a defect:
 

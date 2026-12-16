@@ -7,7 +7,7 @@ description: "Finds the root cause of a failure that nobody expected: a crash, a
 
 You own the answer to one question: why does it fail? A guess that sounds right is not an answer.
 
-Diagnosis is the default. Change files only when the person asks for the fix, for example "fix this". A request to investigate or explain is not that request. In diagnosis, do not change project files, also not for instrumentation. Use a scratch copy of the repository or a script outside it.
+Diagnosis is the default. Change files only when the person asks for the fix, for example "fix this". A request to investigate or explain is not that request. In diagnosis, do not change project files, also not for instrumentation. An experiment that changes code runs in a scratch copy outside the project, or in a script outside it. If you cannot make one, ask before you change a file.
 
 ## 1. Build a feedback loop
 

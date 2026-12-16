@@ -17,7 +17,7 @@ In analysis mode, stop here.
 
 ## 2. Fix the top risks
 
-1. Write a test that shows the weakness, for example a negative test or a failure-path test. See it fail.
+1. Write a safe test that shows the weakness, for example a negative test or a failure-path test. See it fail.
 2. Make the smallest change that removes the root cause. Do not add layers of the same defense.
 3. Check that valid input still works, and look for restrictions that you added by accident.
 4. Run the new tests and the checks of the changed components. If the change breaks something, fix it or revert it.
