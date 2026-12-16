@@ -209,12 +209,20 @@ function runCommand(cwd, argv, timeoutMs) {
   return new Promise((done) => {
     let failed = false;
     let output = 0;
-    const child = spawn(bin === "node" ? process.execPath : bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    let child;
+    try {
+      child = spawn(bin === "node" ? process.execPath : bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    } catch {
+      // Some spawn errors, such as E2BIG, throw at once.
+      done(null);
+      return;
+    }
     const stop = () => {
       failed = true;
       child.kill("SIGTERM");
     };
-    const timer = setTimeout(stop, timeoutMs);
+    // A timeout of 0 is no timeout, as in spawnSync.
+    const timer = timeoutMs > 0 ? setTimeout(stop, timeoutMs) : null;
     const count = (chunk) => {
       output += chunk.length;
       if (output > MAX_OUTPUT_BYTES && !failed) stop();

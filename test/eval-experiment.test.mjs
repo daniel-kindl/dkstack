@@ -493,6 +493,8 @@ test("gradeChecks closes stdin, fails a timeout and fails more than 1 MiB of out
       { name: "output", run: ["node", "-e", "process.stdout.write('x'.repeat(700000)); process.stderr.write('y'.repeat(700000))"] },
       { name: "small", run: ["node", "-e", "process.stdout.write('x'.repeat(500000)); process.stderr.write('y'.repeat(500000))"] },
       { name: "coverage", run: ["node", "-e", "process.exit(process.env.NODE_V8_COVERAGE ? 1 : 0)"] },
+      // One argument over the limit of the kernel: the spawn fails with E2BIG.
+      { name: "e2big", run: ["node", "-e", "0", "x".repeat(140_000)] },
     ];
     const tc = { id: "c7", grade: { type: "checks", checks } };
     const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
@@ -502,7 +504,10 @@ test("gradeChecks closes stdin, fails a timeout and fails more than 1 MiB of out
       if (saved === undefined) delete process.env.NODE_V8_COVERAGE;
       else process.env.NODE_V8_COVERAGE = saved;
     });
-    assert.deepEqual(g.parts, { stdin: true, sigterm: false, output: false, small: true, coverage: true });
+    assert.deepEqual(g.parts, { stdin: true, sigterm: false, output: false, small: true, coverage: true, e2big: false });
+    // A timeout of 0 is no timeout.
+    const quick = { id: "c7", grade: { type: "checks", checks: [{ name: "late", run: ["node", "-e", "setTimeout(() => {}, 100)"] }] } };
+    assert.deepEqual((await gradeChecks(root, quick, work, "", { timeoutMs: 0 })).parts, { late: true });
     await removeTree(work);
   } finally {
     await removeTree(root);
