@@ -595,7 +595,7 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   const named = publicRecord({ label: "a\nb", cases: { c: { metrics: { projectFiles: ["booking.html"], artifactsInRepo: ["x.svg"], artifacts: 2 } } } });
   assert.deepEqual([named.label, named.cases.c.metrics], ["[omitted]", { projectFiles: ["[omitted]"], artifactsInRepo: ["[omitted]"], artifacts: 2 }]);
   // Any string at any depth under metrics or a text key is left out, and so is a key that is a file name.
-  const deep = publicRecord({ cases: { c: { metrics: { gitChanged: ["booking.html"], byFile: { "booking.html": 3, count: 1 }, defects: { seeded: 6, matched: ["d1"] } }, evidence: [{ text: "SecretName", path: "/private/case", n: 1 }] } } });
-  assert.deepEqual(deep.cases.c.metrics, { gitChanged: ["[omitted]"], byFile: { "[omitted-0]": 3, count: 1 }, defects: { seeded: 6, matched: ["[omitted]"] } });
+  const deep = publicRecord({ cases: { c: { metrics: { gitChanged: ["booking.html"], byFile: { "booking.html": 3, count: 1 }, defects: { seeded: 6, matched: ["d1"] }, loc: { Makefile: 12 } }, evidence: [{ text: "SecretName", path: "/private/case", n: 1 }] } } });
+  assert.deepEqual(deep.cases.c.metrics, { gitChanged: ["[omitted]"], byFile: { "[omitted-0]": 3, count: 1 }, defects: { seeded: 6, matched: ["[omitted]"] }, loc: { "[omitted-0]": 12 } });
   assert.deepEqual(deep.cases.c.evidence, [{ text: "[omitted]", path: "[omitted]", n: 1 }]);
 });

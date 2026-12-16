@@ -639,10 +639,11 @@ const TOP_TEXT = new Set(["label", "commit", "client", "clientVersion", "model",
 // judge, or a file name: all of it is left out, at any depth. An object key
 // that looks like a file name or a sentence is left out too. Numbers and booleans stay.
 const FREE_TEXT = new Set(["metrics", "text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message"]);
-const omitDeep = (v) => {
+// Every key under loc is a file name, also one with no extension.
+const omitDeep = (v, parent = "") => {
   if (typeof v === "string") return "[omitted]";
-  if (Array.isArray(v)) return v.map(omitDeep);
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x], i) => [/[.\/\\\s]/.test(k) ? `[omitted-${i}]` : k, omitDeep(x)]));
+  if (Array.isArray(v)) return v.map((x) => omitDeep(x));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x], i) => [parent === "loc" || /[.\/\\\s]/.test(k) ? `[omitted-${i}]` : k, omitDeep(x, k)]));
   return v;
 };
 export function publicRecord(value, top = true) {
