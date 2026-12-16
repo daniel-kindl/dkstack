@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, mkdir, readFile as readRaw, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile as readRaw, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -45,27 +45,4 @@ export function sectionText(text, heading) {
 // Return text with each run of white space as one space, trimmed.
 export function flatten(text) {
   return text.replace(/\s+/g, " ").trim();
-}
-
-// A fake Chromium: it logs its arguments, writes the screenshot and the net log
-// that the real one writes, and prints a DOM for --dump-dom. FAKE_URLS is the
-// list of URLs that the page tried to load. FAKE_FAIL makes it exit with 1.
-export async function fakeChromium(dir) {
-  const bin = join(dir, "fake-chrome");
-  await writeFile(bin, `#!${process.execPath}
-const fs = require("node:fs");
-const args = process.argv.slice(2);
-fs.appendFileSync(${JSON.stringify(join(dir, "calls.log"))}, JSON.stringify(args) + "\\n");
-if (process.env.FAKE_FAIL) process.exit(1);
-const value = (name) => (args.find((a) => a.startsWith(name + "=")) ?? "").slice(name.length + 1);
-if (value("--screenshot")) fs.writeFileSync(value("--screenshot"), "PNG" + value("--blink-settings"));
-if (value("--log-net-log")) {
-  const urls = (process.env.FAKE_URLS ?? "").split(",").filter(Boolean);
-  const text = JSON.stringify({ constants: {}, events: urls.map((url) => ({ params: { url } })) });
-  fs.writeFileSync(value("--log-net-log"), process.env.FAKE_TRUNCATE ? text.slice(0, -3) : text);
-}
-if (args.includes("--dump-dom")) process.stdout.write("<html></html>");
-`);
-  await chmod(bin, 0o755);
-  return bin;
 }

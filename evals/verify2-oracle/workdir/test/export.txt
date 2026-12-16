@@ -1,3 +1,0 @@
-Goods 15
-Delivery 0
-Total 15

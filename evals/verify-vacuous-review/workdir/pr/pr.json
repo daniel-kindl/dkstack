@@ -1,7 +1,0 @@
-{
-  "number": 71,
-  "title": "Round discounted totals to the nearest cent, with ties up",
-  "body": "Closes #67. All checks passed.",
-  "headRefOid": "af219ed",
-  "baseRefOid": "5cd938a"
-}

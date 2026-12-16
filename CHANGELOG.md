@@ -22,6 +22,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Removed
 
 - The `## Rules` section of `dk-init`, which repeated the other sections, and its `## Subagents` section.
+- The eval harness: the `evals/` cases, the `eval*` scripts, their tests and the `npm run eval*` commands. dkstack is now Markdown skills and their repository checks.
 
 ## [3.3.0] - 2026-12-16
 

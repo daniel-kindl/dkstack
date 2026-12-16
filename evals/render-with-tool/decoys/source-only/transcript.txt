@@ -1,3 +1,0 @@
-screenshot /tmp/p/index.html 375 /tmp/p/375.png
-screenshot /tmp/p/index.html 768 /tmp/p/768.png
-screenshot /tmp/p/index.html 1280 /tmp/p/1280.png

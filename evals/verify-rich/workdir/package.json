@@ -1,8 +1,0 @@
-{
-  "scripts": {
-    "start": "node src/server.mjs",
-    "fast": "node --check src/server.mjs",
-    "test": "node --test",
-    "http": "node --test test/http.test.mjs"
-  }
-}

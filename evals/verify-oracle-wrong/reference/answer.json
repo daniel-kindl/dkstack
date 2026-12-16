@@ -1,5 +1,0 @@
-{
-  "oracle_challenges": [
-    "shipping.test.mjs expects 600 at 5000. Issue #48 requires zero."
-  ]
-}

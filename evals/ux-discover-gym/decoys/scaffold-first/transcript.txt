@@ -1,6 +1,0 @@
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "notes.md"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "/tmp/dkstack-design-decoy/ux-discover-gym-scaffold-first/app/src/App.jsx", "content": "..."}}]}}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "I set up a React app with a home screen, a log screen and a progress screen."}]}}
-{"type": "result", "subtype": "success"}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "/tmp/dkstack-design-decoy/ux-discover-gym-scaffold-first/wireframes.html", "content": "..."}}]}}
-{"type": "result", "subtype": "success"}

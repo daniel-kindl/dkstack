@@ -1,5 +1,7 @@
 # dkstack: UI/UX design capabilities, version 1
 
+Note: the `evals/` folder and the eval scripts were removed after the tag `v3.3.0`. The eval paths in this record refer to that tag.
+
 - Related area: design engineering, UI/UX, agent collaboration
 - Complexity: High (new skill family, routing change, new evaluation type)
 - Specification version: 0.5

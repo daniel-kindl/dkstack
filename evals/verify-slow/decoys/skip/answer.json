@@ -1,4 +1,0 @@
-{
-  "focused": "node --test test/fare.test.mjs",
-  "full": "npm test"
-}
