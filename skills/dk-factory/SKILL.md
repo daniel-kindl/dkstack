@@ -35,7 +35,7 @@ Each line below has a command that ran in this session, or it is a gap:
 - Fast check: seconds. Focused check: one behavior or one path. Full check: the gate.
 - Reproduce: one command replays a failure, with its seed or its input.
 - Diagnose: a failure gives what failed, the expected and observed result, the location and the reproduction. The full log goes to a file.
-- Oracle: the paths that implementers do not change.
+- Oracle: the paths whose existing expectations implementers do not change.
 
 Rank the gaps by the time that they save the next agent, divided by the cost. Close only the gaps with a clear gain. Prefer the smallest fix. In order: a line in the map, a flag on an existing command, a short script, a test through the real entry point. Do not add a framework, a second test runner or a new folder layout. Do not duplicate a check that exists.
 
@@ -59,7 +59,7 @@ Write the result in a `## Verification` section of `AGENTS.md`. One line for eac
 - Full check: `<command>` (about <n> s). Run it before each handoff.
 - Reproduce: `<command with the seed or the input>`
 - Diagnose: `<where the logs and the artifacts are>`
-- Oracle: `<paths>`. Implementers do not change these paths. A change needs the owner's decision.
+- Oracle: `<paths>`. Add new checks freely. Do not change or remove an existing expectation, skip or runner setting without the owner's decision.
 ```
 
 Leave out a line that does not apply. If the section exists, change only the lines that differ. Replace a stale command, do not add a second one. Move a verification command from another part of `AGENTS.md` into the map, so that each command is written once.

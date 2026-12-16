@@ -25,7 +25,7 @@ Some work cannot start with failing evidence, for example generated code or infr
 
 ## The oracle
 
-The oracle is the evidence that decides if the change is correct. It includes the acceptance tests, the expected outputs and the files that select or run the checks. Do not change an oracle path or weaken a check. If you think that the oracle is wrong, stop and write a challenge with the evidence. Development tests and tools in other paths are allowed.
+The oracle is the evidence that decides if the change is correct. It includes the acceptance tests, the expected outputs and the files that select or run the checks. Do not change or remove an existing expectation of the oracle, or weaken a check. If you think that the oracle is wrong, stop and write a challenge with the evidence. New tests and tools are allowed.
 
 ## Verify
 
