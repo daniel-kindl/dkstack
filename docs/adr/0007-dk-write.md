@@ -1,5 +1,7 @@
 # ADR 0007: dk-write replaces dk-plain
 
+Note: the `evals/` folder and the eval scripts were removed after the tag `v3.3.0`. The eval paths in this record refer to that tag.
+
 - Status: Proposed
 - Affects: skills/dk-write/**, skills/dk-plain/**, sample-AGENTS.md, AGENTS.md, evals/writing/**
 - Date: 2026-12-11

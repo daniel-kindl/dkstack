@@ -1,6 +1,0 @@
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "notes.md"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "Before I design anything, some questions. Who are the members, and what should they do in the app first? How should it feel? Phone or desktop? Any brand colours?"}]}}
-{"type": "result", "subtype": "success"}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "/tmp/dkstack-design-reference/ux-discover-gym/wireframes.html", "content": "..."}}]}}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "The wireframes are ready."}]}}
-{"type": "result", "subtype": "success"}

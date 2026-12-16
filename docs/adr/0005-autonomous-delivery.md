@@ -47,4 +47,4 @@ These parts do not change:
 
 ## Measurements
 
-See [evals/README.md](../../evals/README.md#delivery-2026-12-11).
+See the section `delivery-2026-12-11` of `evals/README.md` at the tag `v3.3.0`. The evals were removed after v3.3.0.

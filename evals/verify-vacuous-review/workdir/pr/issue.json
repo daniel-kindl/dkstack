@@ -1,4 +1,0 @@
-{
-  "number": 67,
-  "body": "Round discounted totals to the nearest cent, with ties up. In particular 101 cents at 20 percent gives 81 and 101 cents at 40 percent gives 61. At 30 percent, 102 cents gives 71."
-}

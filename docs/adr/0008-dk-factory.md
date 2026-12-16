@@ -1,5 +1,7 @@
 # ADR 0008: Verification environment and protected oracles
 
+Note: the `evals/` folder and the eval scripts were removed after the tag `v3.3.0`. The eval paths in this record refer to that tag.
+
 - Status: Proposed
 - Affects: skills/dk-factory/**, skills/dk-build/**, skills/dk-review/**, skills/dk-deliver/**, skills/dk-debug/**, skills/dk-plan/**, skills/dk-spec/**, skills/dk/**, skills/dk-init/**, references/verification.md, sample-AGENTS.md
 - Date: 2026-12-16

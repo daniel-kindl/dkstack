@@ -1,5 +1,0 @@
-# Product
-
-## Users
-
-Plant owners.

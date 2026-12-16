@@ -1,4 +1,0 @@
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "shop/product.html"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "shop/shop.css"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "Report follows."}]}}
-{"type": "result", "subtype": "success"}

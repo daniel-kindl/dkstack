@@ -52,4 +52,4 @@ These parts do not change: the 17 skills, the hard limits and the review outcome
 
 ## Measurements
 
-See [evals/README.md](../../evals/README.md#mission-scenarios-2026-12-10).
+See the section `mission-scenarios-2026-12-10` of `evals/README.md` at the tag `v3.3.0`. The evals were removed after v3.3.0.

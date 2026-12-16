@@ -1,5 +1,7 @@
 # ADR 0006: Short skills with only the rules that change behavior
 
+Note: the `evals/` folder and the eval scripts were removed after the tag `v3.3.0`. The eval paths in this record refer to that tag.
+
 - Status: Proposed
 - Affects: skills/**, references/**, AGENTS.md, CONTRIBUTING.md
 - Date: 2026-12-11

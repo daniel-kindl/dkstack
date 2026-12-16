@@ -1,1 +1,0 @@
-screenshot /tmp/p/index.html 1280 /tmp/p/1280.png

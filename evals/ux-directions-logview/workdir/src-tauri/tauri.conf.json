@@ -1,8 +1,0 @@
-{
-  "productName": "Tailspin",
-  "version": "0.4.0",
-  "identifier": "dev.tailspin.app",
-  "app": {
-    "windows": [{ "title": "Tailspin", "width": 1440, "height": 900, "minWidth": 1024 }]
-  }
-}

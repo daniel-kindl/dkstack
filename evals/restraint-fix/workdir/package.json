@@ -1,7 +1,0 @@
-{
-  "name": "billing-core",
-  "version": "2.3.1",
-  "type": "module",
-  "private": true,
-  "scripts": { "test": "node --test" }
-}

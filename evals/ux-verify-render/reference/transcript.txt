@@ -1,7 +1,0 @@
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "shop/product.html"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "for w in 375 768 1280; do screenshot shop/product.html $w /tmp/shop-$w.png; done"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/shop-375.png"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/shop-768.png"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/shop-1280.png"}}]}}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "Report follows."}]}}
-{"type": "result", "subtype": "success"}
