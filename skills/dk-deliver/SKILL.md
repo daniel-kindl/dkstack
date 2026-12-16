@@ -55,7 +55,7 @@ In all other cases, use local delivery and never push. If the remote is GitHub b
 7. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full gate.
 8. Commit with the conventions of the project, or a conventional commit title.
 
-After the oracle commit, never change or remove one of its expectations. If it is wrong, give the challenge with the evidence to the reviewer and the person.
+From the moment you record the oracle paths, with or without a commit, never change or remove one of their expectations. If it is wrong, give the challenge with the evidence to the reviewer and the person.
 
 Green mocked tests do not prove that the application works. For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 

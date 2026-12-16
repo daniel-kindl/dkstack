@@ -27,7 +27,7 @@ Watch for tests that cannot catch a defect:
 - The test mocks the code that it should test.
 - The test breaks on a refactor that keeps the behavior.
 
-Fix such a test before you trust it. When failing evidence is not possible, for example for generated code, say why.
+Fix such a test before you trust it. When failing evidence is not possible, for example for generated code, say why. Add the evidence when the behavior is clear.
 
 ## 3. Make it pass
 
@@ -44,7 +44,7 @@ Do not change or remove an existing expectation of the oracle. The oracle is the
 
 Then compare what you proved with what the person asked for. A passing unit test proves only the path it runs. A build proves only that the code compiles. Close each gap, or name it.
 
-For a UI change, drive the real UI through each relevant state and look at the render. Check behavior properties, not pixel values. Use the approved tokens of `DESIGN.md` when it exists. Check labels, contrast, focus, keyboard use, narrow widths and target size. Without a way to render, mark each UI result "inferred from source". Never invent a screenshot.
+For a UI change, drive the real UI through each relevant state and look at the render. Check behavior properties, not pixel values. Use the approved tokens of `DESIGN.md` when it exists. Check labels, contrast, focus, keyboard use, narrow widths and target size. On native code without a simulator or an inspector, mark each UI result "inferred from source". Never invent a screenshot.
 
 When a check fails, find the cause and fix it. Never skip, disable or weaken a check to make it pass. Claim only what you saw run in this session.
 

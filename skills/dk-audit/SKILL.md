@@ -12,10 +12,11 @@ The audit is read-only. You can run checks that change nothing, for example the 
 ## Steps
 
 1. Write down the scope: the whole repository, a subsystem or one topic.
-2. Investigate the areas with the most likely and most serious risk first. Leave style for last.
-3. Go deep only where the risk is material. Use a focused test, a static check or a reproduction as evidence.
-4. Check each P0 to P2 finding at its source before you report it. A finding from a subagent is a claim.
-5. If an earlier audit exists, mark each finding resolved, persistent, new or regressed. Check the old evidence again.
+2. Read the structure, the stack, the project rules and the accepted decisions before you judge.
+3. Investigate the areas with the most likely and most serious risk first. Leave style for last.
+4. Go deep only where the risk is material. Use a focused test, a static check or a reproduction as evidence.
+5. Check each P0 to P2 finding at its source before you report it. A finding from a subagent is a claim.
+6. If an earlier audit exists, mark each finding resolved, persistent, new or regressed. Check the old evidence again.
 
 ## Findings
 
