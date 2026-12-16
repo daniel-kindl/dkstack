@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { CATALOG, checkCatalog } from "../scripts/check-catalog.mjs";
+import { codexPolicyOff, parseFrontmatter } from "../scripts/check-skills.mjs";
 import { makeTree, removeTree } from "./helpers.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,9 +22,10 @@ async function errorsFor(names) {
   }
 }
 
-test("the catalog has the 21 skill names", () => {
-  assert.equal(CATALOG.length, 21);
-  assert.equal(new Set(CATALOG).size, 21);
+test("the catalog has the 22 skill names", () => {
+  assert.equal(CATALOG.length, 22);
+  assert.equal(new Set(CATALOG).size, 22);
+  assert.ok(CATALOG.includes("dk-learn"));
   assert.ok(CATALOG.includes("dk-factory"));
   assert.ok(CATALOG.includes("dk-design"));
   assert.ok(CATALOG.includes("dk-critique"));
@@ -30,6 +33,14 @@ test("the catalog has the 21 skill names", () => {
   assert.ok(CATALOG.includes("dk"));
   assert.ok(CATALOG.includes("dk-init"));
   assert.ok(!CATALOG.includes("dk-setup"));
+});
+
+// Only a person starts dk-learn. An agent must not select it (ADR 0010).
+test("dk-learn is user-only in Claude Code and Codex", async () => {
+  const skill = await readFile(join(repoRoot, "skills", "dk-learn", "SKILL.md"), "utf8");
+  assert.equal(parseFrontmatter(skill)["disable-model-invocation"], true);
+  const policy = await readFile(join(repoRoot, "skills", "dk-learn", "agents", "openai.yaml"), "utf8");
+  assert.ok(codexPolicyOff(policy));
 });
 
 test("the repository has exactly the catalog skills", async () => {
@@ -65,7 +76,7 @@ test("a folder with no SKILL.md is not a skill", async () => {
 test("the CLI exits 0 on the repository and 1 on a missing skill", async () => {
   const ok = spawnSync(process.execPath, [script, repoRoot], { encoding: "utf8" });
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /21 catalog skill\(s\) present/);
+  assert.match(ok.stdout, /22 catalog skill\(s\) present/);
 
   const root = await makeTree({ "skills/dk/SKILL.md": "x\n" });
   try {
