@@ -130,7 +130,7 @@ export function bwrapArgs({ workdir, tmp, tmpDir = null, hide, readOnly }) {
   for (const dir of hide.filter((d) => d !== "/tmp")) args.push("--tmpfs", dir);
   for (const path of readOnly) args.push("--ro-bind", path, path);
   args.push("--bind", tmp, tmp);
-  args.push("--bind", workdir, workdir, "--chdir", workdir, "--die-with-parent", "--");
+  args.push("--bind", workdir, workdir, "--chdir", workdir, "--die-with-parent", "--unshare-pid", "--");
   return args;
 }
 

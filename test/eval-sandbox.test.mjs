@@ -26,6 +26,7 @@ test("bwrapArgs mounts /tmp first, hides the home folders, then binds the read-o
     "--bind", "/tmp/work-1", "/tmp/work-1",
     "--chdir", "/tmp/work-1",
     "--die-with-parent",
+    "--unshare-pid",
     "--",
   ]);
   assert.deepEqual(bwrapArgs({ workdir: "/t/w", tmp: "/t/r", hide: [], readOnly: [] }).slice(7, 9), ["--tmpfs", "/tmp"]);
