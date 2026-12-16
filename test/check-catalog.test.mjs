@@ -20,9 +20,10 @@ async function errorsFor(names) {
   }
 }
 
-test("the catalog has the 20 skill names", () => {
-  assert.equal(CATALOG.length, 20);
-  assert.equal(new Set(CATALOG).size, 20);
+test("the catalog has the 21 skill names", () => {
+  assert.equal(CATALOG.length, 21);
+  assert.equal(new Set(CATALOG).size, 21);
+  assert.ok(CATALOG.includes("dk-factory"));
   assert.ok(CATALOG.includes("dk-design"));
   assert.ok(CATALOG.includes("dk-critique"));
   assert.ok(CATALOG.includes("dk-deliver"));
@@ -64,7 +65,7 @@ test("a folder with no SKILL.md is not a skill", async () => {
 test("the CLI exits 0 on the repository and 1 on a missing skill", async () => {
   const ok = spawnSync(process.execPath, [script, repoRoot], { encoding: "utf8" });
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /20 catalog skill\(s\) present/);
+  assert.match(ok.stdout, /21 catalog skill\(s\) present/);
 
   const root = await makeTree({ "skills/dk/SKILL.md": "x\n" });
   try {

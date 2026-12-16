@@ -13,8 +13,9 @@ Define what must be built and how to prove it. Use the [template](references/spe
 2. Never invent a requirement or an owner decision. Label each unsupported claim as an assumption.
 3. Fill the template sections with depth in proportion to the risk. Keep a simple specification short.
 4. Give each requirement a stable ID, such as R-001, and testable acceptance criteria, such as AC-001.
-5. Define the observable behavior: inputs, outputs, state changes, validation and errors. Cover the edge cases that matter for the risk.
-6. State constraints and interfaces. Do not choose the internal design.
+5. Define the observable behavior: inputs, outputs, state changes, validation and errors. Name the invariants that must hold over each sequence of actions, and the failure modes that matter for the risk.
+6. Write each acceptance criterion so that another agent can check it through a public boundary.
+7. State constraints and interfaces. Do not choose the internal design.
 
 ## Review and approval
 

@@ -17,6 +17,7 @@ Select the smallest set of installed dkstack skills that gives a correct, verifi
    - A question, an analysis or a review: the skill for that work. Not `dk-deliver`.
    - Design work, for example a new screen, a redesign, a wireframe, a prototype or a palette: the design skill. Not `dk-deliver`. A critique or a check of a UI: the design critique skill.
    - A build of a design that the person approved: `dk-deliver` or `dk-build`, as for a finished change.
+   - Work on how agents run, exercise or verify the project, for example a verification setup, a faster feedback loop or flaky checks: `dk-factory`.
    - A minor UI change, for example one label: `dk-deliver` if it is installed, else `dk-build`. Add no design discovery.
    - A request that limits the work, for example "do not commit" or "only implement it": the skill that does only that work.
 5. `dk-deliver` builds, proves and reviews with the other skills itself. Do not add them as supporting skills.

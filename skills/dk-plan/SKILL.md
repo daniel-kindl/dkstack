@@ -14,7 +14,7 @@ Turn a goal into a plan that another agent can do without the original conversat
 3. Divide the work into small increments. Each increment has a result that you can verify alone. Write full details only where the facts support them.
 4. For each increment, give its dependencies, the first tests, the verification and each step that needs an OK.
 5. Order the increments by real dependencies. Mark the ones that can run in parallel without edits to the same files.
-6. Map each acceptance criterion to a test or a check. Remove each item that adds scope that nobody asked for.
+6. Map each acceptance criterion to the evidence that proves it, at the boundary where it is observed. Name the technique when an example test is not enough, for example a property or an end-to-end test. Name each missing verification capability as an increment. For normal or high risk, the first increment commits the acceptance evidence as the oracle. Remove each item that adds scope that nobody asked for.
 7. After each increment, change the later items when a new fact needs it. Keep the approved scope. Ask before a change with large consequences.
 
 ## Format
@@ -29,7 +29,7 @@ Issue: <reference or none>
 ## Increments
 ### 1. <short outcome>
 Depends on: none
-Tests first:
+Evidence first:
 Work:
 Verification:
 Needs OK: <action, or none>

@@ -8,6 +8,21 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- The `dk-factory` skill finds how agents run, exercise, verify, reproduce and diagnose a project. It adds only the smallest missing capability, proves each command, writes a `## Verification` section in `AGENTS.md`, and changes nothing when the setup is sufficient. ADR 0008 records the decision.
+- The shared reference `verification.md` in `dk-factory`, `dk-build` and `dk-review`: the selection of evidence, UI properties, progressive verification, failure output and the protection and check of the oracle.
+
+### Changed
+
+- `dk-build`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec` prove behavior at the boundary where it is observed, not only with unit tests. `dk-deliver` commits the acceptance evidence first as the oracle for normal and high risk.
+- `dk-review` finds tests that cannot fail and changes that weaken the oracle, such as a changed test script or a skip. Both are P1.
+- The hard limits of `sample-AGENTS.md` forbid a change of an acceptance test or its expected results to make a check pass. Consumer action: run the `dk-init` skill to update `AGENTS.md`.
+
+### Removed
+
+- The `## Subagents` and `## Rules` sections of `dk-init`. The other sections already give each rule.
+
 ## [3.3.0] - 2026-12-16
 
 ### Added

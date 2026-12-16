@@ -18,10 +18,11 @@ Merge only with the owner's explicit OK, and only the head that you reviewed. Me
 3. Specification: check that the change does what the intent asks, at the edges too, and fixes the root cause. Quote the line of the intent for each finding.
 4. Standards: check the change against the documented project rules. Link the rule for each finding.
 5. Blast radius: follow the callers and the contracts of the changed code as far as the risk needs. Find the one fact that makes the change safe, and prove it.
-6. Tests: each behavior change needs a test that fails when the behavior is wrong. Each bug fix needs a regression test.
-7. UI: when the change touches a UI, read `DESIGN.md` when it exists. A deviation from an approved decision is a finding, for example a hardcoded value that has a token. Check the changed UI with the applicable checks. Web: contrast, semantic structure, labels, focus visibility, keyboard reach, overflow at narrow widths, target size and reduced motion. Native: use the simulator or the accessibility inspector when available. Otherwise check the source for color contrast, labels, target size and dynamic type, and mark each result "inferred from source". Do not run web-only checks on native code.
-8. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests and checks of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
-9. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
+6. Evidence: each behavior change needs evidence that fails when the behavior is wrong. Put it where the behavior is observed. Each bug fix needs a regression test. Ask if the tests can pass with a broken implementation. A test that also passes on the base code proves nothing. A test of a mock of the code under test proves nothing. Look for a behavior or a failure mode that no check covers.
+7. Oracle: find each change that can make a check pass without correct code. Examples are a changed expectation, a skip, a lower threshold or a changed fixture. Other examples are a change of the runner, the test scripts, the build or CI. Each one is a P1 finding unless an approved oracle change explains it. When the change names an oracle commit, or the risk is high, do the checks of [verification](references/verification.md#check-it).
+8. UI: when the change touches a UI, read `DESIGN.md` when it exists. A deviation from an approved decision is a finding, for example a hardcoded value that has a token. Check that the tests check behavior, not incidental style values. Check the accessibility of the changed UI: labels, contrast, focus, keyboard reach, overflow at narrow widths and target size. On native code without a simulator or an inspector, mark each result "inferred from source".
+9. Verify: read the state of each required check on the exact head. A check that is green only on an earlier commit is not verified. Run the tests and checks of the affected components, or use a trustworthy result for the exact head. A relevant failing test blocks, also when it failed before the change. Never say that a check passed when it did not run.
+10. Before the outcome, check the head again. If it moved, say so. The outcome covers only the head that you reviewed.
 
 Use more depth for security, permissions, money, stored data, concurrency, a public API, CI or release paths. Use less for docs, tests or a private helper.
 
@@ -30,7 +31,7 @@ Use more depth for security, permissions, money, stored data, concurrency, a pub
 | Severity | Meaning | Blocks |
 | --- | --- | --- |
 | P0 | Security hole, data loss, a broken hard limit, a path to a deploy or a release without the owner's OK | Yes |
-| P1 | Wrong behavior, a missing acceptance criterion, no test for a behavior change, a failing required check, code that contradicts an Accepted ADR | Yes |
+| P1 | Wrong behavior, a missing acceptance criterion, no test for a behavior change, a test that cannot fail, an unapproved change of the oracle, a failing required check, code that contradicts an Accepted ADR | Yes |
 | P2 | A defect that will likely cause a bug soon, with a named path, or required behavior that no test or check proves | Yes |
 | P3 | Naming, style, a code smell or dead code with no named consequence, a preference | No |
 
