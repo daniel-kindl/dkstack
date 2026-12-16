@@ -49,10 +49,10 @@ const LOGIN_FILES = [".claude/.credentials.json"];
 
 // A new, empty home folder with a copy of each login file of the host. The
 // caller removes it after the run, also after a failure.
-export async function makeHome(hostHome, base = tmpdir()) {
+export async function makeHome(hostHome, base = tmpdir(), redact = null) {
   const home = await mkdtemp(join(base, "eval-home-"));
   await mkdir(join(home, ".claude"), { mode: 0o700 });
-  await copyLogin(hostHome, home);
+  await copyLogin(hostHome, home, redact);
   return home;
 }
 
@@ -60,7 +60,7 @@ export async function makeHome(hostHome, base = tmpdir()) {
 // The agent can write in the home between turns, so the copy never follows a
 // link: each folder on the way must be a real folder of this user inside the
 // home, and the file goes to a new temp file that replaces the old one.
-export async function copyLogin(hostHome, home) {
+export async function copyLogin(hostHome, home, redact = null) {
   const uid = process.getuid?.();
   for (const file of LOGIN_FILES) {
     if (!existsSync(join(hostHome, file))) continue;
@@ -71,9 +71,12 @@ export async function copyLogin(hostHome, home) {
       if (dir === home) break;
     }
     const temp = join(dirname(dest), `.login-${randomBytes(8).toString("hex")}`);
+    const text = await readFile(join(hostHome, file), "utf8");
+    // The agent can read its copy, so each secret of it is redacted in what the harness saves.
+    redact?.add(secretStrings(text));
     const handle = await open(temp, "wx", 0o600);
     try {
-      await handle.writeFile(await readFile(join(hostHome, file)));
+      await handle.writeFile(text);
     } finally {
       await handle.close();
     }
@@ -179,4 +182,34 @@ export function withLoginLock(fn) {
   const run = lock.then(fn);
   lock = run.catch(() => {});
   return run;
+}
+
+// The secrets of a login file: each string value of 20 or more characters,
+// such as the access and the refresh token.
+export function secretStrings(text) {
+  const out = [];
+  const walk = (v) => {
+    if (typeof v === "string") {
+      if (v.length >= 20) out.push(v);
+    } else if (v && typeof v === "object") for (const x of Object.values(v)) walk(x);
+  };
+  try {
+    walk(JSON.parse(text));
+  } catch {
+    return [];
+  }
+  return out;
+}
+
+// Replaces each known secret with [REDACTED] in a text that the harness saves.
+export function makeRedactor() {
+  const secrets = new Set();
+  return {
+    add: (list) => list.forEach((s) => secrets.add(s)),
+    apply: (text) => {
+      let out = String(text ?? "");
+      for (const s of secrets) out = out.split(s).join("[REDACTED]");
+      return out;
+    },
+  };
 }

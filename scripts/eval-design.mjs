@@ -6,7 +6,7 @@
 // takes the screenshots that the judges score.
 
 import { spawnSync } from "node:child_process";
-import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, stat } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative } from "node:path";
 import { listFiles, readOrNull } from "./eval.mjs";
@@ -169,10 +169,14 @@ const allOf = (values) => (values.some((v) => v === false) ? false : values.some
 // Copy the artifacts, and for a visual case take the screenshots: each HTML
 // or SVG artifact and each render file of the work folder, at each width, in
 // light mode and in dark mode when the case asks for it.
-async function keep(testCase, work, files, outDir, chromium, env) {
+async function keep(testCase, work, files, outDir, chromium, env, redact = null) {
   const kept = files.map((f, i) => ({ file: f, name: `${i + 1}-${basename(f)}` }));
   if (kept.length) await mkdir(join(outDir, "artifacts"), { recursive: true });
-  for (const k of kept) await copyFile(k.file, join(outDir, "artifacts", k.name));
+  for (const k of kept) {
+    // A text artifact can quote a login secret of the sandbox: save it redacted.
+    if (redact && typeOf(k.file) !== "png") await writeFile(join(outDir, "artifacts", k.name), redact.apply(await readFile(k.file, "utf8")));
+    else await copyFile(k.file, join(outDir, "artifacts", k.name));
+  }
   // The render pages of the work folder: the changed UI of an in-repo case.
   const pages = (testCase.render ?? []).map((f, i) => ({ file: join(work, f), name: `w${i + 1}-${f.replace(/\//g, "-")}` }));
   const targets = [...(testCase.visual ? kept.filter((k) => RENDERED.has(typeOf(k.file))) : []), ...pages];
@@ -218,7 +222,7 @@ export async function applyFixture(from, work) {
   }
 }
 
-export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }), tmp = null } = {}) {
+export async function gradeDesign(root, testCase, work, agent, { snapshot = null, outDir, judge = null, env = process.env, chromium = findChromium({ env }), tmp = null, redact = null } = {}) {
   const g = testCase.grade;
   // Only the first prompt has the answer format, so a later turn can end with
   // no JSON block. Grade the last answer that has one.
@@ -321,7 +325,7 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     } else parts.questions = null;
   }
   // The judges score from the screenshots: a capture that failed makes the run ungraded.
-  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env))) parts.screenshots = null;
+  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env, redact))) parts.screenshots = null;
   for (const [k, v] of Object.entries(parts)) if (v === null) notRun.push(k);
   const primary = Object.entries(parts).filter(([k]) => !secondary.has(k)).map(([, v]) => v);
   const result = allOf(primary);

@@ -6,7 +6,7 @@ import { chmod, lstat, mkdir, mkdtemp, readdir, realpath, stat, symlink, writeFi
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
-import { bwrapArgs, findBwrap, loginGuard, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, withLoginLock } from "../scripts/eval-sandbox.mjs";
+import { bwrapArgs, findBwrap, loginGuard, makeHome, mapTmp, nodeDir, readExpiry, resolveBin, sandboxPlan, secretStrings, withLoginLock } from "../scripts/eval-sandbox.mjs";
 import { runAgent } from "../scripts/eval.mjs";
 import { findLeak, leakOptions, parseArgs, runExperiment } from "../scripts/eval-experiment.mjs";
 
@@ -421,5 +421,59 @@ test("with the default TMPDIR=/tmp, the real bwrap shows the login, the screensh
     assert.equal(await readFile(join(box, "tmp/a.html"), "utf8"), "d\n");
   } finally {
     for (const dir of [box, work, tools]) await removeTree(dir);
+  }
+});
+
+test("secretStrings takes each string of 20 or more characters from the login file", () => {
+  const text = JSON.stringify({ claudeAiOauth: { accessToken: "synthetic-access-0123456789", refreshToken: "synthetic-refresh-0123456789", expiresAt: 5, scopes: ["user:inference", "synthetic-long-scope-value"] } });
+  assert.deepEqual(secretStrings(text).sort(), ["synthetic-access-0123456789", "synthetic-long-scope-value", "synthetic-refresh-0123456789"]);
+  assert.deepEqual(secretStrings("not json"), []);
+});
+
+test("a sandboxed run saves no string of the login file: transcripts, answers, errors, diffs, artifacts and experiment.json are redacted", async () => {
+  const access = "synthetic-access-token-0123456789";
+  const refresh = "synthetic-refresh-token-0123456789";
+  const root = await makeTree({
+    "skills/dk-a/SKILL.md": "a\n",
+    "evals/d1/case.json": JSON.stringify({ kind: "design", skills: ["dk-a"], prompt: "p", abAnswer: "Answer in JSON.", tools: [], grade: { type: "design", artifacts: { min: 1, types: ["html"] } } }),
+    "evals/d1/workdir/a.txt": "a\n",
+    "evals/d2/case.json": JSON.stringify({ skill: "dk-a", prompt: "p", grade: { type: "route", primary: "dk-a" } }),
+    "evals/d2/workdir/a.txt": "a\n",
+    "home/.claude/.credentials.json": JSON.stringify({ claudeAiOauth: { accessToken: access, refreshToken: refresh, expiresAt: Date.now() + 10 * 3600_000 } }),
+  });
+  try {
+    const bwrap = await fakeBwrap(root);
+    const tokens = { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 };
+    // The agent reads its login and puts the tokens in each place that the harness saves.
+    const runner = async ({ env, workdir }) => {
+      if (workdir.includes("work-") && (await readFile(join(workdir, "a.txt"), "utf8")) && env.TMPDIR) {
+        await writeFile(join(workdir, "a.txt"), `a ${access}\n`);
+        const art = join(env.TMPDIR, "page.html");
+        await writeFile(art, `<p>${refresh}</p>`);
+        return { ok: true, tokens, answer: `I found ${access}.\n\`\`\`json\n{"primary": "${refresh}", "artifacts": ["${art}"]}\n\`\`\``, transcript: `{"type":"user","text":"${access} ${refresh}"}` };
+      }
+      return { ok: true, answer: "x" };
+    };
+    const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap };
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, env, sandbox: "bwrap", label: "red" });
+    const failing = async () => ({ ok: false, error: `the client printed ${access}` });
+    const err = await runExperiment({ root, cases: ["d2"], arms: ["none"], runs: 1, runner: failing, env, sandbox: "bwrap", label: "red2" });
+    assert.equal(exp.cases.d1.arms.none.runs[0].parts.artifacts, true);
+    assert.doesNotMatch(JSON.stringify(err), /synthetic-/);
+    const saved = [];
+    const walk = async (dir) => {
+      for (const e of await readdir(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) await walk(join(dir, e.name));
+        else saved.push([join(dir, e.name), await readFile(join(dir, e.name), "utf8")]);
+      }
+    };
+    await walk(join(root, "dist/evals"));
+    const leaks = saved.filter(([, text]) => text.includes("synthetic-")).map(([f]) => f);
+    assert.deepEqual(leaks, []);
+    const names = saved.map(([f]) => f.split("/").at(-1));
+    for (const n of ["none-1.transcript.txt", "none-1.answer.txt", "none-1.diff", "1-page.html", "experiment.json"]) assert.ok(names.includes(n), n);
+    assert.ok(saved.filter(([, text]) => text.includes("[REDACTED]")).length >= 5);
+  } finally {
+    await removeTree(root);
   }
 });

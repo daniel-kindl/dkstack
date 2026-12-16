@@ -27,7 +27,7 @@ import { installScreenshotTool } from "./eval-browser.mjs";
 import { gradeDesign, snapshotGit } from "./eval-design.mjs";
 import { pageDriver, runConversation } from "./eval-turns.mjs";
 import { gradeJudge } from "./eval-design-judge.mjs";
-import { copyLogin, findBwrap, loginGuard, makeHome, readExpiry, sandboxPlan, withLoginLock } from "./eval-sandbox.mjs";
+import { copyLogin, makeRedactor, findBwrap, loginGuard, makeHome, readExpiry, sandboxPlan, withLoginLock } from "./eval-sandbox.mjs";
 
 const TEST_TIMEOUT_MS = 60_000;
 const NONE_INTRO = "You work in the current folder.";
@@ -460,7 +460,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       // A sandboxed run gets its own folder with a home, a copy of the login
       // file and a temp folder. It is removed below, also after a failure.
       box = options.sandbox === "bwrap" ? await mkdtemp(join(tmpdir(), "eval-run-")) : null;
-      const home = box ? await makeHome(baseEnv.HOME || homedir(), box) : null;
+      const home = box ? await makeHome(baseEnv.HOME || homedir(), box, options.redact) : null;
       const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
       if (plan) await mkdir(plan.env.TMPDIR);
       const prepared = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
@@ -469,7 +469,7 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       const sandbox = plan ? { bwrap: options.bwrap, tmp: box, tmpDir: plan.env.TMPDIR, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
       const runner = home ? guardedRunner(options, baseEnv, home) : options.runner;
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
-      const agent = await runConversation({ ...options, runner, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
+      const agent = redactAgent(options.redact, await runConversation({ ...options, runner, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver }));
       // Also a failed run: its tokens count, so its usage must be recorded.
       if (design && !agent.notRun && !agent.tokens && usageReruns < USAGE_RERUNS) {
         usageReruns++;
@@ -498,9 +498,9 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       const original = join(root, "evals", testCase.id, "workdir");
       // Tool state that the fixture already has stays, so the diff shows no false deletion.
       for (const dir of TOOL_STATE) if (!existsSync(join(original, dir))) await rm(join(clean, dir), { recursive: true, force: true });
-      await writeFile(`${stem}.diff`, diffOf(original, clean));
+      await writeFile(`${stem}.diff`, redactText(options.redact, diffOf(original, clean)));
       await rm(clean, { recursive: true, force: true });
-      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null })) };
+      if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null, redact: options.redact })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
     } finally {
       // Each removal runs, also when another one fails: the run folder holds a login copy.
@@ -509,6 +509,17 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       if (failed) throw failed.reason;
     }
   }
+}
+
+// The text of an agent run with each login secret replaced, before the
+// harness saves it, grades it or sends it to a judge.
+const redactText = (redact, text) => (redact ? redact.apply(text) : text);
+function redactAgent(redact, agent) {
+  if (!redact) return agent;
+  const out = { ...agent };
+  for (const key of ["answer", "transcript", "error", "questionTurn"]) if (typeof out[key] === "string") out[key] = redact.apply(out[key]);
+  if (Array.isArray(out.answers)) out.answers = out.answers.map((a) => (typeof a === "string" ? redact.apply(a) : a));
+  return out;
 }
 
 // Before each sandboxed call, the host login must outlive the call by 15
@@ -527,7 +538,7 @@ function guardedRunner(options, baseEnv, home) {
     const guard = await withLoginLock(() => loginGuard({ needMs: (call.timeoutMs ?? RUN_TIMEOUT_MS) + LOGIN_MARGIN_MS, readExpiry: () => readExpiry(hostHome), refresh, ...(options.loginWait ?? {}) }));
     if (!guard.ok) return { ok: false, notRun: true, error: guard.error };
     try {
-      await copyLogin(hostHome, home);
+      await copyLogin(hostHome, home, options.redact);
     } catch (error) {
       return { ok: false, error: error.message };
     }
@@ -559,6 +570,8 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
   // Real claude runs go into the bwrap sandbox when the host has bwrap. --no-sandbox turns it off.
   const bwrap = findBwrap(options.env ?? process.env);
   sandbox ??= client === "claude" && runner === runAgent && bwrap ? "bwrap" : "none";
+  // The secrets of each login copy, redacted in each file that the experiment saves.
+  const redact = makeRedactor();
   if (sandbox === "bwrap" && !bwrap) throw new Error("the bwrap sandbox needs bwrap: install it, set EVAL_BWRAP_BIN or use --no-sandbox");
   if (client === "claude" && runner === runAgent) {
     const rules = await ancestorRules(tmpdir());
@@ -579,7 +592,7 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       let r;
       if (maxTotalUsd !== null && spent >= maxTotalUsd) r = { run: task.run, status: "not run", error: "the cost limit of the experiment was reached" };
       else {
-        r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner, sandbox, bwrap }, outDir);
+        r = await runOne(root, testCases[task.id], arm, task.run, { ...options, client, model, runner, sandbox, bwrap, redact }, outDir);
         spent += (r.costUsd ?? 0) + (r.rerunCostUsd ?? 0);
       }
       ((results[task.id] ??= {})[task.arm] ??= []).push(r);
@@ -608,12 +621,14 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
       arms: armResults,
     };
   }
-  await writeFile(join(outDir, "experiment.json"), JSON.stringify(exp, null, 2) + "\n");
+  // A grade part or an error can quote the agent: no login secret is saved or returned.
+  const safe = JSON.parse(redact.apply(JSON.stringify(exp)));
+  await writeFile(join(outDir, "experiment.json"), JSON.stringify(safe, null, 2) + "\n");
   if (save) {
     await mkdir(join(root, "evals", "experiments"), { recursive: true });
-    await writeFile(join(root, "evals", "experiments", `${label}.json`), JSON.stringify(exp, null, 2) + "\n");
+    await writeFile(join(root, "evals", "experiments", `${label}.json`), JSON.stringify(safe, null, 2) + "\n");
   }
-  return exp;
+  return safe;
 }
 
 const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--kind design] [--arms none,skill,...]
