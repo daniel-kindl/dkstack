@@ -15,7 +15,7 @@ test("the repository Dependabot file updates the pinned actions and Python packa
   assert.deepEqual(ecosystems, ["github-actions", "pip"]);
   assert.match(file, /^ {4}directory: "\/"$/m);
   assert.match(file, /^ {4}schedule:\n {6}interval: "weekly"$/m);
-  const pip = file.split(/\n(?=  - package-ecosystem: )/).find((e) => e.includes('package-ecosystem: "pip"'));
+  const pip = file.split(/\n(?=  - package-ecosystem: )/).slice(1).find((e) => e.includes('package-ecosystem: "pip"'));
   assert.match(pip, /directory: "\/\.github"/);
   assert.match(pip, /interval: "weekly"/);
 });
