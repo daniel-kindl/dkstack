@@ -453,17 +453,21 @@ async function runOne(root, testCase, arm, n, options, outDir) {
   let leakReruns = 0;
   for (;;) {
     const work = await prepareArm(root, testCase, arm, { env: baseEnv });
-    const snapshot = design ? await snapshotGit(work) : null;
-    // A sandboxed run gets its own folder with a home, a copy of the login
-    // file and a temp folder. It is removed below, also after a failure.
-    const box = options.sandbox === "bwrap" ? await mkdtemp(join(tmpdir(), "eval-run-")) : null;
-    const home = box ? await makeHome(baseEnv.HOME || homedir(), box) : null;
-    const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
-    if (plan) await mkdir(plan.env.TMPDIR);
-    const { env, tools } = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
-    const sandbox = plan ? { bwrap: options.bwrap, tmp: box, tmpDir: plan.env.TMPDIR, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
-    const runner = home ? guardedRunner(options, baseEnv, home) : options.runner;
+    let box = null;
+    let tools = null;
     try {
+      const snapshot = design ? await snapshotGit(work) : null;
+      // A sandboxed run gets its own folder with a home, a copy of the login
+      // file and a temp folder. It is removed below, also after a failure.
+      box = options.sandbox === "bwrap" ? await mkdtemp(join(tmpdir(), "eval-run-")) : null;
+      const home = box ? await makeHome(baseEnv.HOME || homedir(), box) : null;
+      const plan = home ? sandboxPlan({ testCase, env: baseEnv, home }) : null;
+      if (plan) await mkdir(plan.env.TMPDIR);
+      const prepared = await armEnv(testCase, arm, plan ? { ...baseEnv, ...plan.env } : baseEnv);
+      const env = prepared.env;
+      tools = prepared.tools;
+      const sandbox = plan ? { bwrap: options.bwrap, tmp: box, tmpDir: plan.env.TMPDIR, hide: plan.hide, readOnly: [...plan.readOnly, ...(tools ? [tools] : [])] } : undefined;
+      const runner = home ? guardedRunner(options, baseEnv, home) : options.runner;
       const driver = arm.kind === "impeccable" && testCase.turns?.length ? pageDriver(work) : null;
       const agent = await runConversation({ ...options, runner, sandbox, env, workdir: work, prompt: armPrompt(testCase, arm), tools: testCase.tools ?? [], turns: testCase.turns ?? [], driver });
       // Also a failed run: its tokens count, so its usage must be recorded.
@@ -499,9 +503,10 @@ async function runOne(root, testCase, arm, n, options, outDir) {
       if (design) return { ...base, ...(await gradeDesign(root, testCase, work, agent, { snapshot, outDir: stem, judge: options.gradeJudge ?? null, env: baseEnv, tmp: plan?.env.TMPDIR ?? null })) };
       return { ...base, ...(await grade(root, testCase, work, agent.answer, String(agent.transcript ?? ""))) };
     } finally {
-      await rm(work, { recursive: true, force: true });
-      if (tools) await rm(tools, { recursive: true, force: true });
-      if (box) await rm(box, { recursive: true, force: true });
+      // Each removal runs, also when another one fails: the run folder holds a login copy.
+      const removed = await Promise.allSettled([box, tools, work].filter(Boolean).map((dir) => rm(dir, { recursive: true, force: true })));
+      const failed = removed.find((r) => r.status === "rejected");
+      if (failed) throw failed.reason;
     }
   }
 }

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, realpath, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, realpath, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { makeTree, readFile, removeTree } from "./helpers.mjs";
@@ -320,6 +320,36 @@ test("a sandboxed run refreshes a short host login outside the sandbox before th
     const r = exp.cases.c1.arms.none.runs[0];
     assert.deepEqual([r.status, called], ["not run", false]);
     assert.match(r.error, /host Claude login/);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+// Run fn with TMPDIR set to a new, empty folder, and return the names left in it.
+async function inOwnTmp(fn) {
+  const dir = await realpath(await makeTree({}));
+  const old = process.env.TMPDIR;
+  process.env.TMPDIR = dir;
+  try {
+    await fn();
+  } finally {
+    if (old === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = old;
+  }
+  const left = await readdir(dir);
+  await removeTree(dir);
+  return left;
+}
+
+test("a sandboxed run that fails while it sets up its home leaves no run folder and no login copy", async () => {
+  const root = await experimentRoot();
+  try {
+    const bwrap = await fakeBwrap(root);
+    // A login file that cannot be read makes the setup fail after the run folder exists.
+    await chmod(join(root, "home/.claude/.credentials.json"), 0o000);
+    const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap };
+    const left = await inOwnTmp(() => assert.rejects(runExperiment({ root, cases: ["c1"], arms: ["none"], runs: 1, runner: async () => ({ ok: true, answer: "x" }), env, sandbox: "bwrap", label: "sb" })));
+    assert.deepEqual(left, []);
   } finally {
     await removeTree(root);
   }
