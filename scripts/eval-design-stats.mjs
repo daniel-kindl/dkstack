@@ -156,7 +156,7 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
 // result is "shown" only when each criterion passes.
 export function verdict({ exp: all, judgments, ranks = null, rankKey = null, candidate = "all", rival = "impeccable", baseline = "pinned:1854494", none = "none", split = "holdout", kind = "design", runs = PLANNED_RUNS, iters = 10_000, seed = 1 }) {
   // A case with compare: false, such as a route case, is graded but not compared.
-  const left = Object.keys(all.cases).filter((id) => all.cases[id].kind === kind && all.cases[id].compare === false).sort();
+  const left = Object.keys(all.cases).filter((id) => all.cases[id].kind === kind && all.cases[id].compare === false && (!split || (all.cases[id].split ?? "dev") === split)).sort();
   const exp = { ...all, cases: Object.fromEntries(Object.entries(all.cases).filter(([, c]) => c.kind === kind && c.compare !== false)) };
   // R-021 plans each of the four arms, so each one needs full coverage.
   const required = [...new Set([candidate, rival, baseline, none])];

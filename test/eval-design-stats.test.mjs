@@ -269,4 +269,7 @@ test("verdict leaves out a case with compare: false, in every criterion and in t
   assert.deepEqual([v.criteria.a.n, v.criteria.b.cases, v.criteria.d.candidate.runs], [w.criteria.a.n, w.criteria.b.cases, w.criteria.d.candidate.runs]);
   assert.deepEqual(v.left, ["route"]);
   assert.match(designReport(v), /Left out of the comparison \(compare: false\): route\./);
+  // A dev route case is not part of a holdout verdict, so it is not listed either.
+  exp.cases.devroute = { ...exp.cases.route, split: "dev" };
+  assert.deepEqual(verdict({ exp, judgments, iters: 200 }).left, ["route"]);
 });
