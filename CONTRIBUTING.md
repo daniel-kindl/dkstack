@@ -12,6 +12,19 @@ This file tells you how a change gets into dkstack.
 
 Do not change dkstack from another project. Propose the change in an issue.
 
+## Write a skill
+
+dkstack prescribes the workflow, protects the invariants and trusts the implementation. A capable model already knows how to write code. A skill gives it what it does not do by default. That is the order of the work and the decisions on the way. It is also what to do when a step fails, and when the work is done.
+
+Test each sentence with one question: would a capable agent act differently because it read this? If not, delete it. Do not move it to a reference.
+
+- Keep: authority and permission, evidence for a claim, independent review, the done states, failure paths, and non-obvious techniques that change a decision.
+- Cut: generic advice such as "write clean code", repeated explanations, motivation and summaries.
+- Start with what the skill owns. Make the workflow visible in the order of the sections. End with the report.
+- Do not force one structure on each skill. A short skill can be excellent.
+- Put a long procedure that only some runs need in a reference, and say in `SKILL.md` when to read it.
+- When you remove a behavior on purpose, name it in the pull request and in `CHANGELOG.md`.
+
 ## Add or change a skill
 
 - Put the skill in `skills/<name>/SKILL.md`. The `name` in the frontmatter is the folder name.

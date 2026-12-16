@@ -1,31 +1,30 @@
 ---
 name: dk-optimize
-description: "Use when you make software faster or make it use fewer resources: speed, latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline first, finds the real bottleneck, and compares before and after under the same conditions. Analysis only, unless the request asks for the change. Triggers: optimize, make this faster, performance, reduce memory, profile."
+description: "Makes software faster or lighter: latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline, finds the real bottleneck with a profiler, changes one thing, measures again under the same conditions, and keeps only real gains. Analysis only, unless the person asks for the change. Not for slow tests or agent feedback loops: use dk-factory. Triggers: optimize, make this faster, performance, reduce memory, profile."
 ---
 
 # Optimize performance
 
-## Mode
+You own a measured improvement. A change that you did not measure is a guess.
 
-- Analysis only is the default. Do not change files.
-- Optimization only when the person in the session asks for the change, for example "make this faster". A request to find, assess or explain is not an OK to change code.
-- A destructive action, a dependency change, a deploy or a merge needs an explicit OK that names it. Do not commit, push or open a pull request without an explicit OK.
+Analysis is the default. Change files only when the person asks for the change, for example "make this faster". A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. A load test or a benchmark against a shared system or a paid service needs an explicit OK. So does a published result or a new tool.
 
-## Measure
+## 1. Measure
 
 1. Define the goal and the metric, for example latency at p95 or peak memory.
-2. Never run a load test or a benchmark against a shared system or a paid service without an explicit OK. Publishing a result or installing a tool also needs an OK.
-3. Measure a baseline on a realistic workload before you change anything. Record the conditions and the noise.
-4. Profile to find the real bottleneck. Do not guess.
+2. Measure a baseline on a realistic workload. Record the conditions and the noise across several runs.
+3. Profile to find where the time or the memory goes. Do not guess from the code.
 
-## Optimize
+In analysis mode, stop here and report the bottleneck with its evidence.
 
-1. Look first at the algorithm, the data access and work that is not necessary. Do micro-optimizations last.
-2. Add caching, parallelism or batching only when the measurement justifies it.
-3. Keep the behavior and the interfaces. Do not trade correctness, security or data integrity for speed.
-4. Make one change at a time. Run the tests, then measure again under the same conditions.
-5. Revert a change that gives no real gain.
+## 2. Change one thing
+
+Look first at the algorithm, the data access and work that is not necessary. Micro-optimizations come last. Add a cache, parallelism or batching only when the profile justifies it. Keep the behavior and the interfaces. Never trade correctness, security or data integrity for speed.
+
+## 3. Measure again
+
+Run the tests, then measure under the same conditions as the baseline. Keep the change only when the gain is larger than the noise. Otherwise revert it. Then repeat from step 2, or stop when the goal is met.
 
 ## Report
 
-The bottleneck and its evidence, the before and after values with the relative gain and the noise, and the trade-offs. Name each check that did not run.
+The bottleneck and its evidence. The before and after values, the relative gain and the noise. The trade-offs, and each check that did not run.

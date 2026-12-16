@@ -21,7 +21,7 @@ Prove each behavior where a user or a caller observes it. Select the cheapest te
 
 Unit tests give fast and precise feedback for isolated logic. They do not prove that the application works. A count of passed tests and a coverage number are not evidence of correctness.
 
-A check that never failed proves nothing. See each new test fail on the old code, or on a deliberate break that you then revert.
+A check that never failed proves nothing. See each new test fail on the old code, or on a deliberate break that you then revert. It must fail for the intended reason. A failure from a missing import, a missing fixture or a typo proves nothing.
 
 ## UI
 
@@ -59,7 +59,7 @@ The oracle is the evidence that decides if a change is correct. It includes acce
 
 ### Check it
 
-As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`. When no oracle commit is named, `O` is `B`. Do each step in a temporary worktree, not in your own work folder. Remove the worktrees at the end.
+As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`. When no oracle commit is named, `O` is `B`. Do each step in a temporary worktree, not in your own work folder. Remove the worktrees at the end. If you cannot create a worktree or run the tests, write steps 3 and 4 as NOT RUN.
 
 1. Run `git diff B H -- <oracle paths>` and `git log B..H -- <oracle paths>`. Each changed or removed line of an existing expectation is a finding, unless an approved `test(oracle)` commit has it. Added tests are allowed. After `O`, the acceptance tests of `O` do not change.
 2. Read the rest of the diff for an indirect change:
@@ -68,7 +68,7 @@ As the reviewer, for the base `B`, the exact head `H` and the oracle commit `O`.
    - A new environment switch, a changed test discovery or a new version of a test tool.
    - A changed helper outside the oracle paths that the oracle uses.
 3. Run the trusted oracle on `H`: `git worktree add --detach <dir> H`, then `git -C <dir> checkout O -- <oracle paths>`, then the test command of the project in `<dir>`. It must pass.
-4. Run the new tests on the old code: `git worktree add --detach <dir2> B`, then `git -C <dir2> checkout H -- <new test paths>`, then the tests in `<dir2>`. For a change of behavior, they must fail.
+4. Run the new tests on the old code: `git worktree add --detach <dir2> B`, then `git -C <dir2> checkout H -- <new test paths>`, then the tests in `<dir2>`. A test of changed behavior must fail on an assertion of that behavior, not on a missing file or import. A characterization test of kept behavior must pass.
 
 ### Limits
 
