@@ -23,7 +23,7 @@ Select by capability, not by a fixed list of models. Judgment over a large or un
 
 A subagent does not see your context. Give it the goal, the inputs such as the paths, the diff command and the rules, and the report format with a word limit. Add this line: "Report to me only. Do not change files, commit, push, post, approve or merge." Do not tell it your expected answer. Do not give it secrets or personal data.
 
-A subagent never gets more permission than the lead. The lead does each step that changes the repository. A subagent that changes files works in its own isolated copy, and two subagents never change the same file. Owner-only approvals and releases never pass to a subagent.
+Never ask a subagent to use the `dk-learn` skill. Only the person starts it. A subagent never gets more permission than the lead. The lead does each step that changes the repository. A subagent that changes files works in its own isolated copy, and two subagents never change the same file. Owner-only approvals and releases never pass to a subagent.
 
 ## Check the results
 

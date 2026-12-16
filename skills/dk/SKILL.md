@@ -14,6 +14,8 @@ Select one skill that owns the outcome, add another only for a gap that you can 
 3. If the person names an action, for example `dk review`, use that skill.
 4. Otherwise select by the outcome that the person wants, not by a keyword.
 
+Never select or add `dk-learn`, also not for "dk learn". Only the person starts it, as `/dk-learn`. Tell them that when they ask to learn.
+
 | The person wants | Skill |
 | --- | --- |
 | A finished change: "fix this", "implement X", "refactor Y" | `dk-deliver`, else `dk-build` |

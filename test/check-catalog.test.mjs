@@ -3,10 +3,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { readFile } from "node:fs/promises";
 import { CATALOG, checkCatalog } from "../scripts/check-catalog.mjs";
 import { codexPolicyOff, parseFrontmatter } from "../scripts/check-skills.mjs";
-import { makeTree, removeTree } from "./helpers.mjs";
+import { makeTree, readFile, removeTree } from "./helpers.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(repoRoot, "scripts", "check-catalog.mjs");

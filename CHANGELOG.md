@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Added
+
+- The `dk-learn` skill runs a learning session on real code: the learner thinks first, proves claims and applies the idea alone. It has optional private notes in `~/.dkstack/learning.md`. Only a person starts it. `dk`, `dk-delegate` and `sample-AGENTS.md` exclude it from agent selection. It recovers the evidence rules of the v1 `learn` skill and drops its modes, levels and progress block. ADR 0010 records the decision.
+
 ## [3.4.0] - 2026-12-16
 
 ### Added
