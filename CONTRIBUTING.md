@@ -14,7 +14,7 @@ Do not change dkstack from another project. Propose the change in an issue.
 
 ## Write a skill
 
-dkstack prescribes the workflow, protects the invariants and trusts the implementation. A capable model already knows how to write code. A skill gives it what it does not do by default: the order of the work, the decisions on the way, what to do when a step fails, and when the work is done.
+dkstack prescribes the workflow, protects the invariants and trusts the implementation. A capable model already knows how to write code. A skill gives it what it does not do by default. That is the order of the work and the decisions on the way. It is also what to do when a step fails, and when the work is done.
 
 Test each sentence with one question: would a capable agent act differently because it read this? If not, delete it. Do not move it to a reference.
 
