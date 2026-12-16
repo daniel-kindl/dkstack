@@ -11,10 +11,18 @@ Skills for AI coding agents, from the question to the pull request.
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-dkstack is a set of 21 [Agent Skills](https://agentskills.io/specification) for software work.
-Use each skill alone, in any order, or in a chain. You install the skills in your project. Each skill folder is complete and works with no network access.
+dkstack is a set of 21 [Agent Skills](https://agentskills.io/specification) that give a coding agent the workflows of a careful engineering team. The agent already knows how to write code. dkstack tells it how to finish the job. Understand the problem first. Prove the result where the user sees it. Get an independent review. Stop only at a real end state.
 
-[Install](#install) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
+Each skill owns one responsibility, has a clear end, and works alone. A typo fix stays as fast as a typo fix. A hard bug or a risky change gets the investigation and the proof that it needs.
+
+[Install](#install) · [Use](#use) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
+
+## What changes
+
+- **The agent proves before it claims.** It writes evidence that fails before the change and passes after it. The evidence sits where a user or a caller sees the behavior. A build or a green unit test is not proof that the feature works.
+- **It finds the cause before the fix.** `dk-debug` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
+- **It cannot grade its own work.** An agent that did not write the change reviews the exact head. The implementer does not change the acceptance tests to make them pass. It challenges them with evidence.
+- **It owns the task to a real end state.** `dk-deliver` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
 
 ## Install
 
@@ -31,82 +39,79 @@ The CLI asks which skills and which agents to use. To install all skills without
 npx skills add daniel-kindl/dkstack --skill '*' -y
 ```
 
-To see the skills before you install them, run:
-
-```bash
-npx skills add daniel-kindl/dkstack --list
-```
-
-To pin a release, use its tag in a tree URL, for example:
+To see the skills before you install them, run `npx skills add daniel-kindl/dkstack --list`. To pin a release, use its tag in a tree URL:
 
 ```bash
 npx skills add https://github.com/daniel-kindl/dkstack/tree/v3.0.0
 ```
 
-The command installs from `main` when you give no tag. `main` can have changes that are not released yet.
+With no tag, the command installs from `main`, which can have changes that are not released yet.
 
-Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It does these steps:
+Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows each change first and applies it only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
 
-- It proposes `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md), with the skills, the hard limits and the facts of your project. For a project that has a dkstack setup, it proposes only the differences.
-- It makes each agent client read `AGENTS.md`.
-- Only when you ask, it applies the type and priority labels and the GitHub settings: squash merge, rulesets, secret scanning and more.
+## Use
 
-The skill shows each change first and applies it only after your OK. It changes a label or a setting only after you name it. It does not commit or open a pull request without your OK.
+Describe the outcome. You do not need to name a skill. The agent reads the skill descriptions and loads the one that fits, for example:
+
+| You say | The agent uses | You get |
+| --- | --- | --- |
+| "Why does the March report show the wrong total?" | `dk-debug` | The root cause with a reproduction command. No files change. |
+| "dk fix the negative price bug" | `dk-deliver` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
+| "Implement the CSV export, do not commit" | `dk-build` | The change with red and green evidence and the checks that ran. |
+| "Review this branch" | `dk-review` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
+| "Make the tests faster for agents" | `dk-factory` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
+
+To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. A client that supports slash commands shows it as `/dk`. Name a skill to use it directly, for example `/dk-review`.
 
 ## Skills
 
-Each skill works alone. Use only the skills that your task needs. No skill is a required step before another skill.
+Each skill works alone. No skill is a required step before another skill, and no skill needs another skill to be installed.
 
-To let the agent select the skill, use [dk](skills/dk/SKILL.md). A client that supports slash commands can show it as `/dk`.
+### Deliver
 
-### Delivery
+[dk-deliver](skills/dk-deliver/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `dk-build` or say "do not commit".
 
-[dk-deliver](skills/dk-deliver/SKILL.md) owns a task from the request to a verified result. It builds the change, proves it, gets an independent review and fixes the findings. On GitHub it ends with an open pull request that is ready to merge. For any other remote, or no remote, it ends with local commits. It never merges, force-pushes or pushes to the default branch.
+### Build and fix
 
-`dk` sends a request for a finished change, for example `/dk fix this` or `/dk implement X`, to `dk-deliver`. To get only the code change, use `/dk build` or say "do not commit".
-
-### Workflow
-
-The skills often run in this order. For example, use `dk-build` with no plan, or `dk-review` with no specification.
-
-| Skill | What it does |
+| Skill | What it owns |
 | --- | --- |
-| [dk-grill](skills/dk-grill/SKILL.md) | Asks grouped questions until the intent and the terms are clear. |
-| [dk-spec](skills/dk-spec/SKILL.md) | Writes a testable specification for review and owner approval. |
-| [dk-plan](skills/dk-plan/SKILL.md) | Splits the work into small increments that you can verify. |
-| [dk-build](skills/dk-build/SKILL.md) | Builds the change, normally with a failing test first. |
-| [dk-review](skills/dk-review/SKILL.md) | Reviews one revision and gives one outcome: approve, request changes or incomplete. |
-| [dk-docs](skills/dk-docs/SKILL.md) | Updates the docs for users, developers and operators, from verified behavior. |
-| [dk-pr](skills/dk-pr/SKILL.md) | Writes the pull request body with the evidence and the risk. It never merges. |
+| [dk-build](skills/dk-build/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
+| [dk-debug](skills/dk-debug/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
+| [dk-review](skills/dk-review/SKILL.md) | One verdict on one exact revision. It checks that the tests can fail and that the acceptance tests were not weakened. |
+| [dk-simplify](skills/dk-simplify/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
+| [dk-optimize](skills/dk-optimize/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
+| [dk-harden](skills/dk-harden/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
+| [dk-factory](skills/dk-factory/SKILL.md) | How agents run, exercise and verify the project. Changes nothing when the setup is sufficient. |
 
-### Engineering
+### Decide before you build
 
-| Skill | What it does |
+| Skill | What it owns |
 | --- | --- |
-| [dk-audit](skills/dk-audit/SKILL.md) | Assesses the health and the risks of an existing system. Read-only. |
-| [dk-debug](skills/dk-debug/SKILL.md) | Reproduces a failure and finds the root cause. Fixes it only with your OK. |
-| [dk-architect](skills/dk-architect/SKILL.md) | Compares design options and recommends one. Read-only by default. |
-| [dk-simplify](skills/dk-simplify/SKILL.md) | Refactors to make code simpler and keeps the behavior. |
-| [dk-harden](skills/dk-harden/SKILL.md) | Ranks security and reliability risks and fixes them with failure-path tests. |
-| [dk-optimize](skills/dk-optimize/SKILL.md) | Measures, changes and compares performance. |
-| [dk-factory](skills/dk-factory/SKILL.md) | Sets up how agents run, exercise and verify the project, with fast checks and protected acceptance tests. Changes nothing when the setup is sufficient. |
-
-The engineering skills that can change code analyze only, until you give an OK to change code.
+| [dk-grill](skills/dk-grill/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. |
+| [dk-spec](skills/dk-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
+| [dk-plan](skills/dk-plan/SKILL.md) | Small increments that each give a verifiable result, in the order of their dependencies. |
+| [dk-architect](skills/dk-architect/SKILL.md) | A recommendation between realistic options, or an ADR. |
+| [dk-audit](skills/dk-audit/SKILL.md) | An honest picture of the risks in an existing system. Read-only. |
 
 ### Design
 
-| Skill | What it does |
+| Skill | What it owns |
 | --- | --- |
-| [dk-design](skills/dk-design/SKILL.md) | Designs or refines a UI with you: discovery, alternatives, wireframes, prototypes and the `PRODUCT.md` and `DESIGN.md` design context. You keep the significant decisions. |
-| [dk-critique](skills/dk-critique/SKILL.md) | Critiques and verifies a UI or a design artifact with evidence, on a render when it can. Read-only unless you ask for fixes. |
+| [dk-design](skills/dk-design/SKILL.md) | A UI design made with you: discovery, alternatives, prototypes and the `PRODUCT.md` and `DESIGN.md` context. You keep the significant decisions. |
+| [dk-critique](skills/dk-critique/SKILL.md) | Findings about a UI or a design artifact, with evidence from a render when one is possible. |
 
 ### Support
 
-- [dk-init](skills/dk-init/SKILL.md) sets up a project, checks a setup, or moves a project from v1 or v2. See [Install](#install).
-- [dk-write](skills/dk-write/SKILL.md) writes and edits text that people read: reports, pull requests, issues, docs and messages. It leads with the point, keeps each risk and cuts the rest. A project rule can require the strict ASD-STE100 profile.
-- [dk-delegate](skills/dk-delegate/SKILL.md) says when to start a subagent, what brief to give it and which model tier to use.
+| Skill | What it owns |
+| --- | --- |
+| [dk](skills/dk/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
+| [dk-pr](skills/dk-pr/SKILL.md) | A pull request body that tells the reviewer the truth about the evidence and the risk. |
+| [dk-docs](skills/dk-docs/SKILL.md) | Docs that match verified behavior, for users, developers and operators. |
+| [dk-write](skills/dk-write/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
+| [dk-delegate](skills/dk-delegate/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
+| [dk-init](skills/dk-init/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
 
-A skill names another skill in text. It does not link to a file outside its own folder.
+The skills that can change code analyze only, until you ask for the change.
 
 ## Update
 

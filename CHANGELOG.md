@@ -18,9 +18,21 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `dk-build`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec` prove behavior at the boundary where it is observed, not only with unit tests. `dk-deliver` commits the acceptance evidence first as the oracle for normal and high risk.
 - `dk-review` finds tests that cannot fail and changes that weaken the oracle, such as a changed test script or a skip. Both are P1.
 - The hard limits of `sample-AGENTS.md` forbid a change of an acceptance test or its expected results to make a check pass. Consumer action: run the `dk-init` skill to update `AGENTS.md`.
+- Each skill states what it owns and shows its workflow: the decision points, the failure paths and the done condition. Generic advice and repeated permission text are removed. ADR 0009 records the decision.
+- `dk-debug` builds a reproduction before it forms a hypothesis, disproves hypotheses, and questions the premise after two failed fixes.
+- `dk-deliver` lists what makes evidence invalid, merges the target branch before the review, and gives a reviewer brief.
+- `dk-review` tries to disprove each blocking finding before it reports it, and asks for a test only when it can name the regression.
+- `dk-build` leaves a disputed oracle check red, finishes the other behaviors and writes a challenge.
+- The router `dk` has a table that separates neighbor skills, for example debug and build, review and simplify, and factory and optimize.
+- `dk-init` loads its migration and GitHub settings procedures from references only when a run needs them.
+- `verification.md`: a new test must fail for the intended reason, and a characterization test passes on the old code.
+- `dk-delegate` selects a model by capability. The tier table is removed.
+- The README shows what changes for the user and example requests. `CONTRIBUTING.md` has a section on how to write a skill.
 
 ### Removed
 
+- The examples in the comments reference of `dk-write` that teach what a capable model knows.
+- In `dk-build`, the rule to keep secrets out of test data, which a capable model follows by default.
 - The `## Rules` section of `dk-init`, which repeated the other sections, and its `## Subagents` section.
 - The eval harness: the `evals/` cases, the `eval*` scripts, their tests and the `npm run eval*` commands. dkstack is now Markdown skills and their repository checks. The eval paths and commands in earlier entries exist only at the tags of those releases.
 
