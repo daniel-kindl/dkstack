@@ -174,7 +174,7 @@ node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b cla
 
 Two providers pass at a Spearman value of 0.5 or more. One provider is the A/A check. It passes at a mean absolute difference under 0.2. The command exits with 1 when its check fails.
 
-6. Make the blind ranking sheet of the owner. It needs at least 10 visual holdout cases with screenshots in each arm:
+6. Make the blind ranking sheet of the owner. It needs at least 10 visual holdout cases with a screenshot in at least one arm. An arm with no screenshot shows "no rendered artifact", and the owner ranks it too:
 
 ```bash
 node scripts/eval-design-judge.mjs ranking dist/evals/design-holdout --arms none,pinned:1854494,all,impeccable --seed 1

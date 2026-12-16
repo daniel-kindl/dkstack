@@ -253,15 +253,17 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
   // An ungraded run with partial screenshots is not shown: run 2 is.
   cases.h0.arms.impeccable.runs[0].status = "ungraded";
   files["dist/evals/x/h0/impeccable-1/screenshots/1-impeccable.html-375.png"] = "partial";
-  // h9 has no screenshot in one arm, so it cannot be ranked.
+  // h9 has no screenshot in one arm: that letter shows no rendered artifact,
+  // and the owner still ranks it. h8 has no screenshot in any arm: it is left out.
   delete files["dist/evals/x/h9/all-2/screenshots/1-all.html-375.png"];
+  for (const arm of ["all", "impeccable"]) delete files[`dist/evals/x/h8/${arm}-2/screenshots/1-${arm}.html-375.png`];
   files["dist/evals/x/experiment.json"] = JSON.stringify({ arms: ["all", "impeccable"], cases });
   const root = await makeTree(files);
   try {
     const dir = join(root, "dist/evals/x");
     const r = await makeRanking(root, dir, { seed: 4 });
     assert.equal(r.cases.length, 9);
-    assert.ok(!r.cases.includes("h9") && !r.cases.includes("h10"));
+    assert.ok(r.cases.includes("h9") && !r.cases.includes("h8") && !r.cases.includes("h10"));
     const out = join(dir, "owner-ranking");
     const template = JSON.parse(await readFile(join(out, "ranks.json"), "utf8"));
     assert.deepEqual(template.h0, { A: null, B: null });
@@ -269,6 +271,9 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
     assert.deepEqual(Object.values(key.h0).sort(), ["all", "impeccable"]);
     const sheet = await readFile(join(out, "sheet.md"), "utf8");
     assert.match(sheet, /Task 0\./);
+    const missing = Object.keys(key.h9).find((l) => key.h9[l] === "all");
+    assert.match(sheet, new RegExp(`- ${missing}: no rendered artifact`));
+    assert.deepEqual(Object.keys(template.h9).sort(), ["A", "B"]);
     assert.doesNotMatch(sheet, /impeccable|all-2/);
     const label = Object.keys(key.h0).find((l) => key.h0[l] === "impeccable");
     assert.equal(await readFile(join(out, "h0", label, "s1-375.png"), "utf8"), "h0-impeccable");
@@ -277,8 +282,8 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
     const cli = spawnSync(process.execPath, [script, "ranking", dir, "--root", root, "--arms", "all,impeccable"], { encoding: "utf8" });
     assert.equal(cli.status, 1, cli.stderr);
     assert.match(cli.stdout, /9 case\(s\)/);
-    await mkdir(join(dir, "h9/all-2/screenshots"), { recursive: true });
-    await writeFile(join(dir, "h9/all-2/screenshots/1-all.html-375.png"), "x");
+    await mkdir(join(dir, "h8/all-2/screenshots"), { recursive: true });
+    await writeFile(join(dir, "h8/all-2/screenshots/1-all.html-375.png"), "x");
     assert.equal(spawnSync(process.execPath, [script, "ranking", dir, "--root", root], { encoding: "utf8" }).status, 0);
   } finally {
     await removeTree(root);

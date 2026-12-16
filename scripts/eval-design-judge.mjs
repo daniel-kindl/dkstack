@@ -99,7 +99,7 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
   const rand = rng(seed);
   const key = {};
   const ranks = {};
-  const sheet = ["# Blind ranking", "", "For each case, look at the screenshots of each letter. Give each letter a rank in ranks.json: 1 is the best. Equal ranks are allowed.", ""];
+  const sheet = ["# Blind ranking", "", "For each case, look at the screenshots of each letter. Give each letter a rank in ranks.json: 1 is the best. Equal ranks are allowed. A letter with no rendered artifact made no file that the harness could render.", ""];
   await rm(out, { recursive: true, force: true });
   for (const id of Object.keys(exp.cases).sort()) {
     const testCase = JSON.parse(await readFile(join(root, "evals", id, "case.json"), "utf8"));
@@ -115,7 +115,9 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
         }
       }
     }
-    if (Object.keys(chosen).length !== list.length) continue;
+    // An arm with no screenshot made no artifact that the harness could render.
+    // The owner still ranks it, so a missing result counts. A case with no screenshot in any arm is left out.
+    if (Object.keys(chosen).length === 0) continue;
     const order = list.map((arm) => [rand(), arm]).sort((a, b) => a[0] - b[0]).map(([, arm]) => arm);
     key[id] = {};
     ranks[id] = {};
@@ -124,6 +126,10 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
       const label = String.fromCharCode(65 + i);
       key[id][label] = arm;
       ranks[id][label] = null;
+      if (!chosen[arm]) {
+        sheet.push(`- ${label}: no rendered artifact`);
+        continue;
+      }
       await mkdir(join(out, id, label), { recursive: true });
       const names = [];
       for (const shot of chosen[arm].shots) {
