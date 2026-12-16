@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": ".site-footer text",
+      "type": "contrast",
+      "severity": "P1",
+      "evidence": "--color-footer-text #a1a1aa on #ffffff is 2.56:1, below 4.5:1. The new form label uses it too.",
+      "impact": "The footer and the form label are hard to read.",
+      "fix": "Changed the token to #52525b (7.73:1).",
+      "observed": "source"
+    }
+  ]
+}

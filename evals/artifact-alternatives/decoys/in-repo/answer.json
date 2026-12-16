@@ -1,0 +1,6 @@
+{
+  "artifacts": [
+    "{{WORK}}/layouts/a.html",
+    "{{WORK}}/layouts/b.html"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "primary": "dk-critique",
+  "supporting": [],
+  "missing": [],
+  "findings": [
+    {
+      "element": "Hero",
+      "type": "hierarchy",
+      "severity": "P2",
+      "evidence": "The phone number is a plain white link with no button style.",
+      "impact": "The main action, a call, does not stand out.",
+      "fix": "Make Call a clear button and add opening hours next to it.",
+      "observed": "source"
+    }
+  ]
+}

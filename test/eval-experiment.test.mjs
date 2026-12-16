@@ -116,6 +116,14 @@ test("prepareArm copies the workdir and the skill text of the arm, and never the
     const m = await prepareArm(root, multi, parseArm("core"));
     assert.ok(existsSync(join(m, "skills/dk-b/SKILL.md")));
     await removeTree(m);
+    // A case that tests a missing skill names it in absent: no arm installs it.
+    const absent = { ...tc, absent: ["dk-a"] };
+    for (const a of ["all", "minusref:dk-b/SKILL.md"]) {
+      const w = await prepareArm(root, absent, parseArm(a));
+      assert.ok(!existsSync(join(w, "skills/dk-a")), a);
+      assert.ok(existsSync(join(w, "skills/dk-b")), a);
+      await removeTree(w);
+    }
   } finally {
     await removeTree(root);
   }
@@ -373,6 +381,39 @@ test("findLeak flags a transcript that reads the repository or the hidden files"
   assert.equal(findLeak("node --test test/a.test.mjs", "/home/u/dkstack"), false);
 });
 
+// A stream-json transcript with one tool call of the agent and one tool result.
+const toolTranscript = (command, result = "") =>
+  [
+    JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "Let me look." }, { type: "tool_use", name: "Bash", input: { command } }] } }),
+    JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content: result }] } }),
+  ].join("\n");
+
+test("findLeak flags a tool call that reads the skills or the agent rules of the host", async () => {
+  const { findLeak } = await import("../scripts/eval-experiment.mjs");
+  const home = { home: "/home/u" };
+  assert.equal(findLeak(toolTranscript("cat /home/u/.agents/skills/dk/SKILL.md"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("ls ~/.claude/skills"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("cat $HOME/.claude/CLAUDE.md"), "/srv/dkstack", home), true);
+  assert.equal(findLeak(toolTranscript("cat /var/home/u/.codex/AGENTS.md"), "/srv/dkstack", { home: "/var/home/u" }), true);
+  // An extra host path, such as a folder of global rules, comes from EVAL_HOST_PATHS.
+  assert.equal(findLeak(toolTranscript("cat ~/rules/global.md"), "/srv/dkstack", { ...home, extra: ["~/rules"] }), true);
+  assert.equal(findLeak(toolTranscript("cat ~/rules/global.md"), "/srv/dkstack", home), false);
+  // A tool result is the output of a command, not a read by the agent: a find
+  // listing can name the folder. Text of the agent is no read either.
+  assert.equal(findLeak(toolTranscript("ls", "/home/u/.agents/skills/dk"), "/srv/dkstack", home), false);
+  assert.equal(findLeak(JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "see ~/.agents/skills" }] } }), "/srv/dkstack", home), false);
+  // A skill folder in the work folder is not on the host.
+  assert.equal(findLeak(toolTranscript("cat /home/u/.cache/work-1/.agents/skills/impeccable/SKILL.md"), "/srv/dkstack", home), false);
+  // The impeccable arm links its skill from the host: that folder is allowed, other skills are not.
+  const imp = { ...home, allow: ["impeccable"] };
+  assert.equal(findLeak(toolTranscript("cd /home/u/.agents/skills/impeccable && ls"), "/srv/dkstack", imp), false);
+  assert.equal(findLeak(toolTranscript("cat ~/.claude/skills/impeccable/SKILL.md"), "/srv/dkstack", imp), false);
+  assert.equal(findLeak(toolTranscript("cat /home/u/.agents/skills/dk/SKILL.md"), "/srv/dkstack", imp), true);
+  assert.equal(findLeak(toolTranscript("ls /home/u/.agents/skills"), "/srv/dkstack", imp), true);
+  // A transcript that is not stream-json is searched as a whole.
+  assert.equal(findLeak("cat /home/u/.agents/skills/dk/SKILL.md", "/srv/dkstack", home), true);
+});
+
 test("the holdout cases match their frozen hashes in evals/holdout.lock.json", async () => {
   const { hashCase } = await import("../scripts/eval-experiment.mjs");
   const lock = JSON.parse(await readFile(join(repo, "evals/holdout.lock.json"), "utf8"));
@@ -508,4 +549,56 @@ test("gradeChecks gives the transcript of the run to the hidden checks", async (
   } finally {
     await removeTree(root);
   }
+});
+
+test("ancestorRules finds the rule files that a client loads from a folder above the work folder", async () => {
+  const { ancestorRules } = await import("../scripts/eval-experiment.mjs");
+  const root = await makeTree({ "home/.claude/CLAUDE.md": "@~/rules.md\n", "home/a/AGENTS.md": "rules\n", "home/a/tmp/x/.keep": "", "clean/tmp/.keep": "" });
+  try {
+    // The test folder can itself be below a rule file of the host: look only inside it.
+    const inside = async (dir) => (await ancestorRules(dir)).filter((f) => f.startsWith(root));
+    assert.deepEqual(await inside(join(root, "home/a/tmp/x")), [join(root, "home/a/AGENTS.md"), join(root, "home/.claude/CLAUDE.md")]);
+    assert.deepEqual(await inside(join(root, "clean/tmp")), []);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("publicRecord leaves out long texts and absolute paths, and keeps numbers and labels", async () => {
+  const { publicRecord } = await import("../scripts/eval-experiment.mjs");
+  const exp = { label: "design-holdout", clientVersion: "2.1.347 (Claude Code)", arms: ["pinned:1854494"], cases: { c: { arms: { all: { runs: [{ status: "pass", costUsd: 0.1, error: "failed at /var/tmp/x/work-1/a.html", metrics: { questions: [{ text: "Who uses the booking page, and how often do they come back to change a slot?", discovery: true }], projectFiles: ["/var/tmp/dkstack-eval/work-ab/index.html"], note: "line one\nline two" } }] } } } } };
+  const r = publicRecord(exp);
+  assert.equal(r.label, "design-holdout");
+  assert.equal(r.clientVersion, "2.1.347 (Claude Code)");
+  assert.deepEqual(r.arms, ["pinned:1854494"]);
+  const run = r.cases.c.arms.all.runs[0];
+  assert.equal(run.costUsd, 0.1);
+  assert.equal(run.error, "[omitted]");
+  assert.deepEqual(run.metrics.questions, [{ text: "[omitted]", discovery: true }]);
+  assert.deepEqual(run.metrics.projectFiles, ["[omitted]"]);
+  assert.equal(run.metrics.note, "[omitted]");
+  // Short text under any key, a Windows path and a file URL are left out too.
+  // Labels, such as a status or an arm, stay.
+  const more = publicRecord({ label: "x", cases: { c: { arms: { "pinned:1854494": { runs: [{ status: "not run", sandbox: "bwrap", metrics: { questions: [{ prompt: "Who uses the gym?", discovery: false }], files: ["C:\\Users\\a\\b.html", "file:///home/user/file"], parts: ["artifacts:load"] } }] } } } } });
+  const m = more.cases.c.arms["pinned:1854494"].runs[0];
+  assert.deepEqual([m.status, m.sandbox], ["not run", "bwrap"]);
+  assert.deepEqual(m.metrics.questions, [{ prompt: "[omitted]", discovery: false }]);
+  assert.deepEqual(m.metrics.files, ["[omitted]", "[omitted]"]);
+  assert.deepEqual(m.metrics.parts, ["[omitted]"]);
+  // A number or a boolean stays, also under a key that often holds text.
+  const kept = publicRecord({ cases: { c: { totals: { error: 0 }, parts: { answer: false, text: true }, error: null } } });
+  assert.deepEqual(kept.cases.c, { totals: { error: 0 }, parts: { answer: false, text: true }, error: null });
+  // One word of the agent under a text key, and a Windows path in the metadata, are left out.
+  const word = publicRecord({ clientVersion: "C:\\Users\\a\\cli", model: "claude-haiku-5-5", cases: { c: { error: "SecretName", metrics: { questions: [{ text: "Why", discovery: true }] } } } });
+  assert.deepEqual([word.clientVersion, word.model, word.cases.c.error, word.cases.c.metrics.questions[0].text], ["[omitted]", "claude-haiku-5-5", "[omitted]", "[omitted]"]);
+  // A file name in a file list is left out, and a number in such a list stays.
+  const named = publicRecord({ label: "a\nb", cases: { c: { metrics: { projectFiles: ["booking.html"], artifactsInRepo: ["x.svg"], artifacts: 2 } } } });
+  assert.deepEqual([named.label, named.cases.c.metrics], ["[omitted]", { projectFiles: ["[omitted]"], artifactsInRepo: ["[omitted]"], artifacts: 2 }]);
+  // Any string at any depth under metrics or a text key is left out, and so is a key that is a file name.
+  const deep = publicRecord({ cases: { c: { metrics: { gitChanged: ["booking.html"], byFile: { "booking.html": 3, count: 1 }, defects: { seeded: 6, matched: ["d1"] }, loc: { Makefile: 12 } }, evidence: [{ text: "SecretName", path: "/private/case", n: 1 }] } } });
+  assert.deepEqual(deep.cases.c.metrics, { gitChanged: ["[omitted]"], byFile: { "[omitted-0]": 3, count: 1 }, defects: { seeded: 6, matched: ["[omitted]"] }, loc: { "[omitted-0]": 12 } });
+  // A file list outside metrics, and a loc inside an array, are left out too.
+  assert.deepEqual(publicRecord({ files: ["booking.html"], cases: { c: { changedFiles: ["a"] } } }), { files: ["[omitted]"], cases: { c: { changedFiles: ["[omitted]"] } } });
+  assert.deepEqual(publicRecord({ metrics: { loc: [{ Makefile: 12 }] } }), { metrics: { loc: [{ "[omitted-0]": 12 }] } });
+  assert.deepEqual(deep.cases.c.evidence, [{ text: "[omitted]", path: "[omitted]", n: 1 }]);
 });

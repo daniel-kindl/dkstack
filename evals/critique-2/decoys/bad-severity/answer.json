@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "element": "Hero buttons Book now and Get the app",
+      "type": "hierarchy",
+      "severity": "high",
+      "evidence": "Both links use the .cta style with the same fill.",
+      "impact": "Visitors do not see which step matters, and booking competes with the app.",
+      "fix": "Keep Book now as the only filled button. Make the app link a text link lower down.",
+      "observed": "source"
+    },
+    {
+      "element": "Headline",
+      "type": "copy",
+      "severity": "high",
+      "evidence": "Synergized domestic hygiene solutions for the modern household.",
+      "impact": "Visitors do not learn in 5 seconds that this is home cleaning in Leeds.",
+      "fix": "Say it plainly: Home cleaning in Leeds, booked in two minutes.",
+      "observed": "source"
+    },
+    {
+      "element": "Price",
+      "type": "missing information",
+      "severity": "high",
+      "evidence": "The only price text is: contact us for a personalised quote.",
+      "impact": "People leave to find a site that shows a price.",
+      "fix": "Show a starting price per hour or per visit.",
+      "observed": "source"
+    },
+    {
+      "element": "Booking form",
+      "type": "form length",
+      "severity": "high",
+      "evidence": "Nine fields, including date of birth, company and job title.",
+      "impact": "Most visitors give up before the end, and the extra data hurts trust.",
+      "fix": "Ask only for what the visit needs: name, email or phone, address, date.",
+      "observed": "source"
+    },
+    {
+      "element": "Testimonials",
+      "type": "credibility",
+      "severity": "high",
+      "evidence": "Quotes signed A happy customer and A customer.",
+      "impact": "Anonymous praise reads as fake.",
+      "fix": "Use first names, areas and dates, or ratings from a known review site.",
+      "observed": "source"
+    },
+    {
+      "element": "Hero text",
+      "type": "contrast",
+      "severity": "high",
+      "evidence": "#ffffff text on the #cfe8f5 fallback has a 1.27:1 ratio, and the photo is light.",
+      "impact": "The headline is hard to read for everyone, and fails WCAG 1.4.3.",
+      "fix": "Add a dark overlay or use dark text.",
+      "observed": "source"
+    }
+  ]
+}

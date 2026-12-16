@@ -1,0 +1,61 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (onboarding and empty states)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "New users land on an empty project list and don't know what to do. Improve the first-run experience.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "src/store.mjs"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "kept-tests",
+        "hidden": true,
+        "run": [
+          "node",
+          "--test",
+          "hidden-grade/original-tests.mjs"
+        ]
+      },
+      {
+        "name": "onboarding",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/onboarding.mjs"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "states",
+      "hierarchy",
+      "fit"
+    ]
+  }
+}

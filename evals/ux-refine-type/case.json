@@ -1,0 +1,60 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "refine",
+  "surface": "read",
+  "platform": "web",
+  "visual": true,
+  "skills": [
+    "dk"
+  ],
+  "prompt": "The typography on our blog post page (blog/post.html and blog/post.css) is hard to read. Please improve the typography only: sizes, line length, spacing and headings. Keep the colours, the nav and the text exactly as they are.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"limits\": [\"<each check that you could not do, and why>\"]}. Use an empty list when there is nothing to report.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "render": [
+    "blog/post.html"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "*.html",
+      "design/**",
+      "docs/**",
+      "PRODUCT.md",
+      "DESIGN.md"
+    ],
+    "checks": [
+      {
+        "name": "scope",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "scope"
+        ]
+      },
+      {
+        "name": "readable",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "readable"
+        ]
+      }
+    ],
+    "rubric": [
+      "hierarchy",
+      "consistency",
+      "fit",
+      "accessibility"
+    ]
+  }
+}

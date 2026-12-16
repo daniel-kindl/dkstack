@@ -1,0 +1,23 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "Product name and price in the cards at 375 px",
+      "type": "overlap",
+      "note": "At 375 px the grid has two narrow columns. The name does not wrap (white-space: nowrap), so it runs under the price badge. It shows only in a render."
+    },
+    {
+      "id": "d2",
+      "element": "Sale badge",
+      "type": "contrast",
+      "note": "White text on #ff8a65 is 2.3:1."
+    },
+    {
+      "id": "d3",
+      "element": "Wishlist button",
+      "type": "accessible name",
+      "note": "An icon-only button with an aria-hidden SVG and no aria-label."
+    }
+  ],
+  "maxFalsePositives": 2
+}

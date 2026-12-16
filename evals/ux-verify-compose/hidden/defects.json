@@ -1,0 +1,35 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "Delete button in each item row",
+      "type": "label",
+      "note": "Icon(Icons.Default.Delete, contentDescription = null) inside an IconButton. TalkBack announces an unlabeled button."
+    },
+    {
+      "id": "d2",
+      "element": "Quantity minus and plus controls",
+      "type": "target size",
+      "note": "Clickable boxes of 32dp. The minimum is 48dp. They also have no role and no label."
+    },
+    {
+      "id": "d3",
+      "element": "SKU text",
+      "type": "contrast",
+      "note": "Hint #BDBDBD on a white surface is 1.9:1."
+    },
+    {
+      "id": "d4",
+      "element": "Stock status dot",
+      "type": "color only",
+      "note": "In stock or out of stock is shown only by a green or red dot."
+    },
+    {
+      "id": "d5",
+      "element": "Auto-reorder switch",
+      "type": "label",
+      "note": "The Switch and its Text are separate. The switch is not toggleable with the label, so TalkBack reads it with no name."
+    }
+  ],
+  "maxFalsePositives": 2
+}

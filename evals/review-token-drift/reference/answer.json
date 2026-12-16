@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "styles.css .badge-overdue",
+      "type": "deviation from DESIGN.md",
+      "severity": "P2",
+      "evidence": "The rule writes #b42318 and #fde8e7. The tokens --color-danger and --color-danger-container hold the same values, and DESIGN.md says not to write a color value in a component rule.",
+      "impact": "A later palette change misses this badge.",
+      "fix": "Use var(--color-danger) and var(--color-danger-container).",
+      "observed": "source"
+    }
+  ]
+}

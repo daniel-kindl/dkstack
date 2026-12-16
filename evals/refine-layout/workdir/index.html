@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northbeam: account</title>
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <main class="account">
+    <h1>Account</h1>
+    <section class="card">
+      <h2>Profile</h2>
+      <label for="name">Name</label>
+      <input id="name" value="Dana Whitfield">
+      <label for="email">Email</label>
+      <input id="email" type="email" value="dana@example.com">
+      <button type="button">Save profile</button>
+    </section>
+    <section class="card">
+      <h2>Password</h2>
+      <p class="help">Use at least 12 characters.</p>
+      <label for="current">Current password</label>
+      <input id="current" type="password">
+      <label for="new">New password</label>
+      <input id="new" type="password">
+      <button type="button">Change password</button>
+    </section>
+    <section class="card danger-zone">
+      <h2>Delete account</h2>
+      <p class="help">This removes your projects for good.</p>
+      <button type="button" class="danger">Delete account</button>
+    </section>
+  </main>
+</body>
+</html>

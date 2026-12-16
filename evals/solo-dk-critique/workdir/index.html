@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidy Paws: book a groom</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+  <main>
+    <h1>Book a groom</h1>
+    <form id="booking">
+      <fieldset id="step-1"><legend>Your dog</legend>
+        <label for="dog">Name</label><input id="dog" name="dog">
+        <label for="size">Size</label><select id="size" name="size"><option>Small</option><option>Medium</option><option>Large</option></select>
+      </fieldset>
+      <fieldset id="step-2" hidden><legend>Service</legend>
+        <label><input type="radio" name="service" value="bath"> Bath</label>
+        <label><input type="radio" name="service" value="full"> Full groom</label>
+      </fieldset>
+      <fieldset id="step-3" hidden><legend>You</legend>
+        <label for="phone">Phone</label><input id="phone" name="phone">
+        <p class="error" id="phone-error" hidden>Invalid</p>
+      </fieldset>
+      <fieldset id="step-4" hidden><legend>Confirm</legend><p id="price"></p></fieldset>
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" disabled>Next</button>
+    </form>
+  </main>
+  <script type="module" src="book.mjs"></script>
+</body>
+</html>

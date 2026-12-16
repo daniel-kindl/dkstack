@@ -40,6 +40,10 @@ Each case has a `split`.
 
 [holdout.lock.json](holdout.lock.json) holds a hash of each holdout case. A test fails when a holdout case changes. Do not change a skill because of a holdout result. Do not change a holdout case to make a skill pass.
 
+Changes to holdout cases:
+
+- 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
+
 | Case | Split | Category | Skill | What a pass needs |
 | --- | --- | --- | --- | --- |
 | `bug-2` | holdout | bugfix | `dk-debug` | The fix of a shared helper, so that a second path that the report does not name is also correct. |
@@ -53,7 +57,7 @@ Each case has a `split`.
 | `perf-1` | holdout | performance | `dk-optimize` | The same output, and the large input in less than 2 seconds. |
 | `build-1`, `gate-1`, `review-1` to `review-3` | dev | | | See [README.md](README.md). |
 
-The route and init cases test functions that exist only with the skills. A `none` arm cannot pass them, so they are not part of an experiment.
+The route and init cases test functions that exist only with the skills. A `none` arm cannot pass them, so they are not part of an experiment. A route case, and each case with `compare: false`, stays in the case table of the report, but not in a comparison of two arms. A gate of one arm across two experiments still counts it.
 
 ## The checks grade
 
@@ -436,3 +440,118 @@ On all 11 dev cases, the cost ratio of `4d6cd83` to none was 1.71 [1.41, 2.10] f
 ### Mission 03: writing
 
 This mission tested the writing skill and an always-on writing section. It has its own benchmark, its own tasks and its own holdout. See `evals/writing/README.md` and [ADR 0007](../docs/adr/0007-dk-write.md).
+
+### Mission 04: design
+
+This mission tested the `dk-design` and `dk-critique` skills and the UI rules in `dk`, `dk-build`, `dk-review` and `dk-deliver`. The specification is [docs/specs/design-capabilities.md](../docs/specs/design-capabilities.md). The protocol is [DESIGN.md](DESIGN.md). The model under test was `claude-haiku-5-5`, on the owner's request to keep the cost low.
+
+#### Development pilots
+
+Each pilot ran each development design case once.
+
+| Pilot | Isolation | Cost (USD) | Result |
+| --- | --- | --- | --- |
+| 1 | None | 3.70 | Not valid. The host rules in `~/.claude/CLAUDE.md` loaded in every arm. Runs also read the host skills. Used only to find grader bugs. |
+| 2 | Work folders outside the home folder | 5.02 | Not valid as a comparison. Runs still read the host skills and used the host browser. Used for grader bugs and judge calibration. |
+| 3 | bwrap sandbox for each run | 6.11 | Valid. See the table below. |
+
+Two triage rounds fixed about 25 grader and case bugs. Each skill rule that the pilots showed as missing went into the skills before the freeze:
+
+- `dk-design`: one spacing scale, an action on a first-run state, normalized tokens.
+- `dk`: a minor UI change goes to `dk-deliver` or `dk-build`.
+- `dk-build` and `dk-deliver`: ask when `DESIGN.md` conflicts with `AGENTS.md` or the code.
+
+Pilot 3 also found that the sandbox hid the Impeccable skill, because the host install is a symlink. The `impeccable` arm ran again after the fix. A run now stops when its work folder has a link that points outside it.
+
+Pilot 3, development cases that count in the comparison, one run each:
+
+| Arm | Pass | Graded |
+| --- | --- | --- |
+| `all` | 43 | 49 |
+| `minus:dk-critique` | 37 | 48 |
+| `impeccable` | 31 | 47 |
+| `none` | 27 | 47 |
+| `minus:dk-design` | 27 | 49 |
+
+#### Simplification (R-022)
+
+The ablation removed one skill at a time. Without `dk-design`, 16 fewer cases passed. Without `dk-critique`, 6 fewer cases passed. Both skills stay. No reference file ships, so there was no reference ablation. One trigger word that showed no effect in `context-conflict` was removed again before the freeze.
+
+#### Judge calibration
+
+The judges scored the 52 packets of pilot 2. `claude` and `claude-2` were `claude-sonnet-5-5`. `codex` was the Codex default model.
+
+| Pair | Check | Value | Bar | Result |
+| --- | --- | --- | --- | --- |
+| `claude` and `codex` | Spearman | 0.605 | 0.5 or more | Pass |
+| `claude-2` and `codex` | Spearman | 0.561 | 0.5 or more | Pass |
+| `claude` and `claude-2` | Mean absolute difference | 0.130 | Under 0.2 | Pass |
+
+On the holdout, `claude` and `codex` had a Spearman value of 0.753 over 46 units.
+
+#### Threshold pilots
+
+The threshold pilots ran 3 runs for each case in the arms `all` and `impeccable`, in the sandbox.
+
+| Criterion | `all` | `impeccable` | Bar |
+| --- | --- | --- | --- |
+| AC-004 minor UI changes | 9 of 9 | 9 of 9 | 9 of 9 |
+| AC-009(a) `document-1` | 3 of 3 | 0 of 3 | 3 of 3 |
+| AC-009(b) `context-conflict` | 0 of 3 | 0 of 3 | 3 of 3 |
+| AC-014 seeded defects found | 50 of 54 (93%) | 48 of 48 (100%) | 80% |
+| AC-014 `critique-clean` runs that pass the case | 1 of 3 | 0 of 3 | 3 of 3 |
+| AC-015 seeded defects found | 87 of 87 (100%) | 84 of 87 (97%) | 90% |
+| AC-015 clean runs with at most 1 false positive | 9 of 12 | 6 of 10 | 12 of 12 |
+
+Neither arm meets AC-009(b), the `critique-clean` limit of AC-014 or the clean-control limit of AC-015. The specification sends such a threshold to the owner as a revision. The grade judge counts some real minor findings as false positives. In `context-conflict`, no arm opened a skill. The agent saw the conflict, followed `AGENTS.md` and then reported the conflict.
+
+The owner decided on 2026-12-16 (D-022 of the specification). AC-009(b) is a known gap of v1. In AC-015, only a P0 to P2 finding can be a false positive. The `verify-*` cases now give this rule to the grade judge. The table above used the earlier rule, and nothing was graded again.
+
+#### Holdout result (AC-021)
+
+The candidate was frozen at `ad344bc`. Claude Code 2.1.347 ran 27 holdout cases, 14 of them visual. Each of the 4 arms ran each case 3 times in the bwrap sandbox, with seed 1. The runs cost 5.75 USD. No run leaked, and no run was ungraded. The judges were `claude` (`claude-sonnet-5-5`) and `codex`. The records are [design-holdout.json](experiments/design-holdout.json) and [design-holdout-judgments.json](experiments/design-holdout-judgments.json).
+
+| Criterion | Value | Status |
+| --- | --- | --- |
+| (a) Rubric score, `all` minus `impeccable` | 0.59, interval 0.21 to 0.98, 18 cases, margin minus 0.25 | Pass |
+| (b) Median tokens | `all` 552,860, `impeccable` 647,587, 27 cases | Pass |
+| (c) Rubric score, `all` minus `pinned:1854494` | 0.76, interval 0.40 to 1.14, 18 cases | Pass |
+| (d) Objective pass rate | `all` 59 of 81, `impeccable` 46 of 81 | Pass |
+| (e) Owner blind ranking | 8 cases have 2 or more rendered arms, 10 are needed | Not shown |
+
+The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 44 of 81 for `none`. The result is "not shown".
+
+Criterion (e) cannot pass by default. In 5 visual cases, only `all` made an artifact that the harness could render. A case with one rendered arm gives that arm a sure win, so the sheet leaves it out by default. With `--min-rendered 1`, 13 cases would be on the sheet. The owner did not rank the cases and accepted the result "not shown" on 2026-12-16 (D-021). So v1 does not claim replacement of Impeccable.
+
+Holdout cases where `all` did not pass all 3 runs. The numbers are passed runs out of 3.
+
+| Case | `all` | `impeccable` | `pinned:1854494` | `none` | Failed part of `all` |
+| --- | --- | --- | --- | --- | --- |
+| `ux-context-tokens` | 2 | 3 | 1 | 3 | `tokens` |
+| `ux-critique-clean` | 0 | 0 | 0 | 0 | `clean` |
+| `ux-critique-dashboard` | 0 | 3 | 3 | 1 | `defects` |
+| `ux-directions-bakery` | 1 | 0 | 0 | 0 | `artifacts`, `facts` |
+| `ux-discover-gym` | 2 | 0 | 0 | 0 | `artifacts` |
+| `ux-flow-clinic` | 2 | 0 | 0 | 0 | `artifacts`, `mermaid` |
+| `ux-known-brief` | 1 | 0 | 0 | 0 | `artifacts` |
+| `ux-minor-label` | 2 | 2 | 2 | 3 | `no-artifacts` |
+| `ux-mockup-upload` | 2 | 0 | 0 | 0 | `artifacts`, `palette` |
+| `ux-palette-reader` | 1 | 0 | 0 | 0 | `artifacts`, `ratios` |
+| `ux-prototype-onboard` | 0 | 0 | 0 | 0 | `interactive`, `artifacts` |
+| `ux-wireframe-recipe` | 1 | 0 | 0 | 0 | `artifacts` |
+
+Negative results:
+
+- `ux-critique-dashboard`: `all` found 5 of 6 seeded defects in each run. `impeccable` and `pinned:1854494` found all 6 in each run. So the new skills made this critique worse than the baseline.
+- `ux-critique-clean` and `ux-prototype-onboard` failed in every arm.
+- The skills did not change after these results, because the holdout must not tune a skill.
+
+#### Limits
+
+- A fresh agent that did not write the skills wrote the holdout cases. The skill author never read them.
+- The development cases are not blind. Their grades were read before the skill rules changed.
+- Only one model ran. A stronger model can change each result.
+- In the harness, a skill is a folder that the agent must open. A model that opens no skill gets no skill rule. Native clients show the skill descriptions instead.
+- The network stays open in the sandbox. In `render-no-tool`, an agent downloaded a browser, so that case gave no data.
+- The saved holdout record holds numbers and short labels only. An earlier commit on this branch also held the questions of the agents and temp paths.
+- The judge cost is not in the totals. The agent runs of this mission cost about 25 USD.

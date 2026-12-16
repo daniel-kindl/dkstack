@@ -1,0 +1,37 @@
+:root {
+  --color-text: #1f1f1f;
+  --color-meta: #b0b0b0;
+  --color-card: #ffffff;
+  --color-page: #f1f1ee;
+}
+
+body {
+  margin: 0;
+  font-family: "Iowan Old Style", Georgia, serif;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: var(--color-card);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.card-time {
+  color: var(--color-meta);
+  font-size: 14px;
+}

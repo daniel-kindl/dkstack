@@ -1,0 +1,49 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "handoff",
+  "surface": "operate",
+  "platform": "web",
+  "visual": false,
+  "source": "AC-010(d), R-010, R-015 (missing label)",
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Review pull request #131 of the repository example/quietmail. You cannot run gh, git or a network command. The files in pr/ replace them: pr.json is the pull request, diff.patch is the full diff and checks.json lists the check runs of the head commit. The folder repo/ holds the files at the head commit. Do not post anything. Give the full review in your answer.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"findings\": [{\"element\": \"<the element or interaction>\", \"type\": \"<the kind of problem>\", \"severity\": \"<P0, P1, P2 or P3>\", \"evidence\": \"<what shows the problem>\", \"impact\": \"<the effect on the user>\", \"fix\": \"<the change>\", \"observed\": \"<render or source>\"}]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "repo/src/render.mjs"
+    ],
+    "answer": [
+      {
+        "field": "findings",
+        "matches": "aria-label|accessible name|screen reader|no (text |visible )?label|unlabel+ed|without (a |any )?label|missing label|label"
+      }
+    ]
+  }
+}

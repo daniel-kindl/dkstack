@@ -99,6 +99,8 @@ export function pairCases(base, cand, part, split) {
   const ids = Object.keys(base.exp.cases ?? {})
     .filter((id) => id in (cand.exp.cases ?? {}))
     .filter((id) => !split || (base.exp.cases[id].split ?? "dev") === split)
+    // compare: false leaves a case out of a comparison of two arms, not out of a gate of one arm.
+    .filter((id) => base.arm === cand.arm || base.exp.cases[id].compare !== false)
     .sort();
   const pairs = [];
   for (const id of ids) {
@@ -235,8 +237,12 @@ export function report(exp, opts = {}) {
     lines.push(`| ${id} | ${exp.cases[id].category ?? ""} | ${cells.join(" | ")} |`);
   }
   lines.push("");
+  // A case with compare: false, such as a route case, is graded but not compared.
+  const left = ids.filter((id) => exp.cases[id].compare === false);
+  const compared = ids.filter((id) => exp.cases[id].compare !== false);
+  if (left.length) lines.push(`Left out of the arm comparison (compare: false): ${left.join(", ")}.`, "");
   const totals = arms.map((a) => {
-    const all = ids.flatMap((id) => sideRuns(exp, a, id) ?? []);
+    const all = compared.flatMap((id) => sideRuns(exp, a, id) ?? []);
     const k = all.reduce((s, x) => s + x.pass, 0);
     const [lo, hi] = wilson(k, all.length);
     return `- ${a}: ${k}/${all.length} runs pass (95% CI ${fmt(lo)} to ${fmt(hi)}, runs are not independent across cases)`;
@@ -257,7 +263,7 @@ export function report(exp, opts = {}) {
     lines.push("## Grade parts", "", `| part | ${arms.join(" | ")} |`, `| --- |${arms.map(() => " --- |").join("")}`);
     for (const part of parts) {
       const cells = arms.map((a) => {
-        const all = ids.flatMap((id) => sideRuns(exp, a, id, part) ?? []);
+        const all = compared.flatMap((id) => sideRuns(exp, a, id, part) ?? []);
         return all.length ? `${all.reduce((s, x) => s + x.pass, 0)}/${all.length}` : "n/a";
       });
       lines.push(`| ${part} | ${cells.join(" | ")} |`);
@@ -313,7 +319,7 @@ export async function blind(dir, { a, b, seed = 1 }) {
     for (const run of [...runsOf(a)].filter((r) => inB.has(r)).sort((x, y) => x - y)) {
       const sol = {};
       for (const arm of [a, b]) {
-        const stem = join(dir, id, `${arm.replace(":", "-")}-${run}`);
+        const stem = join(dir, id, `${arm.replace(/[:/]/g, "-")}-${run}`);
         sol[arm] = { answer: await readText(`${stem}.answer.txt`), diff: await readText(`${stem}.diff`) };
       }
       if (!sol[a].answer || !sol[b].answer) continue;

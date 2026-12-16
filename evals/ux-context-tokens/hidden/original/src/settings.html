@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workspace settings - Relay</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Workspace settings</h1>
+
+      <section aria-labelledby="general">
+        <h2 id="general">General</h2>
+        <div class="field">
+          <label for="workspace-name">Workspace name</label>
+          <input id="workspace-name" name="name" type="text" />
+        </div>
+        <div class="field">
+          <label for="language">Default language</label>
+          <select id="language" name="language">
+            <option>English</option>
+            <option>Deutsch</option>
+            <option>Fran&ccedil;ais</option>
+          </select>
+        </div>
+        <button class="primary" type="button">Save changes</button>
+      </section>
+
+      <section aria-labelledby="notifications">
+        <h2 id="notifications">Notifications</h2>
+        <p class="hint">Rules here apply to every member. Members can make them stricter, not looser.</p>
+        <div class="field">
+          <label for="digest">Daily digest</label>
+          <select id="digest" name="digest">
+            <option>Off</option>
+            <option selected>9:00</option>
+            <option>17:00</option>
+          </select>
+        </div>
+      </section>
+    </main>
+    <script src="settings.js"></script>
+  </body>
+</html>

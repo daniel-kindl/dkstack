@@ -1,0 +1,17 @@
+{
+  "productName": "Quill",
+  "version": "2.1.0",
+  "identifier": "app.quill.writer",
+  "app": {
+    "windows": [
+      {
+        "title": "Quill settings",
+        "width": 900,
+        "height": 700
+      }
+    ]
+  },
+  "build": {
+    "frontendDist": "../src"
+  }
+}
