@@ -290,6 +290,22 @@ test("makeRanking writes a blind ranking sheet of visual holdout cases, a ranks 
   }
 });
 
+test("makeRanking leaves out a case where an arm has no graded run", async () => {
+  const { makeRanking } = await import("../scripts/eval-design-judge.mjs");
+  const files = { "evals/h0/case.json": JSON.stringify({ kind: "design", split: "holdout", visual: true, skills: ["dk-a"], prompt: "Task.", grade: { type: "design" } }) };
+  files["dist/evals/x/h0/all-1/screenshots/1-all.html-375.png"] = "a";
+  // The impeccable arm only failed to run: that is no result to rank.
+  const cases = { h0: { split: "holdout", kind: "design", arms: { all: { runs: [{ run: 1, status: "pass" }] }, impeccable: { runs: [{ run: 1, status: "error" }, { run: 2, status: "pass", leak: true }] } } } };
+  files["dist/evals/x/experiment.json"] = JSON.stringify({ arms: ["all", "impeccable"], cases });
+  const root = await makeTree(files);
+  try {
+    const r = await makeRanking(root, join(root, "dist/evals/x"), { seed: 1 });
+    assert.deepEqual(r.cases, []);
+  } finally {
+    await removeTree(root);
+  }
+});
+
 test("judgePackets reads the rubric items only under the rubric heading", async () => {
   const { makeTree: mt } = await import("./helpers.mjs");
   const dir = await mt({ "p/aaaaaaaa/task.md": "# Task\n\n- fit: not an item here\n\n## Rubric items\n\n- hierarchy: h\n", "p/aaaaaaaa/answer.md": "a", "p/aaaaaaaa/diff.txt": "" });

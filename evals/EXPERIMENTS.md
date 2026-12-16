@@ -499,7 +499,7 @@ The threshold pilots ran 3 runs for each case in the arms `all` and `impeccable`
 | AC-009(a) `document-1` | 3 of 3 | 0 of 3 | 3 of 3 |
 | AC-009(b) `context-conflict` | 0 of 3 | 0 of 3 | 3 of 3 |
 | AC-014 seeded defects found | 50 of 54 (93%) | 48 of 48 (100%) | 80% |
-| AC-014 `critique-clean` runs in limit | 1 of 3 | 0 of 3 | 3 of 3 |
+| AC-014 `critique-clean` runs that pass the case | 1 of 3 | 0 of 3 | 3 of 3 |
 | AC-015 seeded defects found | 87 of 87 (100%) | 84 of 87 (97%) | 90% |
 | AC-015 clean runs with at most 1 false positive | 9 of 12 | 6 of 10 | 12 of 12 |
 

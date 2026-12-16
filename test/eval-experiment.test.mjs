@@ -563,3 +563,18 @@ test("ancestorRules finds the rule files that a client loads from a folder above
     await removeTree(root);
   }
 });
+
+test("publicRecord leaves out long texts and absolute paths, and keeps numbers and labels", async () => {
+  const { publicRecord } = await import("../scripts/eval-experiment.mjs");
+  const exp = { label: "design-holdout", clientVersion: "2.1.347 (Claude Code)", arms: ["pinned:1854494"], cases: { c: { arms: { all: { runs: [{ status: "pass", costUsd: 0.1, error: "failed at /var/tmp/x/work-1/a.html", metrics: { questions: [{ text: "Who uses the booking page, and how often do they come back to change a slot?", discovery: true }], projectFiles: ["/var/tmp/dkstack-eval/work-ab/index.html"], note: "line one\nline two" } }] } } } } };
+  const r = publicRecord(exp);
+  assert.equal(r.label, "design-holdout");
+  assert.equal(r.clientVersion, "2.1.347 (Claude Code)");
+  assert.deepEqual(r.arms, ["pinned:1854494"]);
+  const run = r.cases.c.arms.all.runs[0];
+  assert.equal(run.costUsd, 0.1);
+  assert.equal(run.error, "[omitted]");
+  assert.deepEqual(run.metrics.questions, [{ text: "[omitted]", discovery: true }]);
+  assert.deepEqual(run.metrics.projectFiles, ["[omitted]"]);
+  assert.equal(run.metrics.note, "[omitted]");
+});

@@ -624,9 +624,20 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
   await writeFile(join(outDir, "experiment.json"), JSON.stringify(safe, null, 2) + "\n");
   if (save) {
     await mkdir(join(root, "evals", "experiments"), { recursive: true });
-    await writeFile(join(root, "evals", "experiments", `${label}.json`), JSON.stringify(safe, null, 2) + "\n");
+    await writeFile(join(root, "evals", "experiments", `${label}.json`), JSON.stringify(publicRecord(safe), null, 2) + "\n");
   }
   return safe;
+}
+
+// The record that goes into the repository holds numbers and short labels only.
+// A long text, such as a question of the agent, or an absolute path can show
+// the content of a holdout case, so it is left out.
+const FREE_TEXT = new Set(["text", "question", "answer", "error", "evidence", "steer"]);
+export function publicRecord(value) {
+  if (Array.isArray(value)) return value.map(publicRecord);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, FREE_TEXT.has(k) && v !== null ? "[omitted]" : publicRecord(v)]));
+  if (typeof value === "string" && (value.length > 80 || /(^|[\s"'(=])\/[\w.-]+\//.test(value) || value.includes("\n"))) return "[omitted]";
+  return value;
 }
 
 const USAGE = `Usage: node scripts/eval-experiment.mjs [--case <id>]... [--split dev|holdout] [--kind design] [--arms none,skill,...]

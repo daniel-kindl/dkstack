@@ -105,9 +105,11 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
     const testCase = JSON.parse(await readFile(join(root, "evals", id, "case.json"), "utf8"));
     if ((exp.cases[id].split ?? "dev") !== "holdout" || !testCase.visual) continue;
     const chosen = {};
+    const graded = new Set();
     for (const arm of list) {
       for (const run of [...(exp.cases[id].arms?.[arm]?.runs ?? [])].sort((a, b) => a.run - b.run)) {
         if (run.leak || run.status === "not run" || run.status === "error" || run.status === "ungraded") continue;
+        graded.add(arm);
         const shots = (await readdir(join(dir, id, `${armFile(arm)}-${run.run}`, "screenshots")).catch(() => [])).filter(neutralShot).sort();
         if (shots.length) {
           chosen[arm] = { run: run.run, shots };
@@ -117,7 +119,8 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
     }
     // An arm with no screenshot made no artifact that the harness could render.
     // The owner still ranks it, so a missing result counts. A case with no screenshot in any arm is left out.
-    if (Object.keys(chosen).length === 0) continue;
+    // An arm with no graded run failed to run: that is no result, so the case is left out.
+    if (Object.keys(chosen).length === 0 || graded.size !== list.length) continue;
     const order = list.map((arm) => [rand(), arm]).sort((a, b) => a[0] - b[0]).map(([, arm]) => arm);
     key[id] = {};
     ranks[id] = {};
