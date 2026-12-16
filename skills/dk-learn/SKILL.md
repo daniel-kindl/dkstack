@@ -1,6 +1,6 @@
 ---
 name: dk-learn
-description: "Runs an engineering learning session that makes the person think first, prove what they claim and apply it alone, so that they need the agent less over time. Works on a pull request, a repository, a concept, an incident, a design or a past mistake. Only a person starts this skill, by its name, for example /dk-learn explain this PR to me. Agents, subagents, the dk router and delivery or review workflows never select, suggest or start it."
+description: "Runs an engineering learning session that makes the person think first, prove what they claim and apply it alone, so that they need the agent less over time. Works on a pull request, a repository, a concept, an incident, a design or a past mistake. Only a person starts this skill, by its name, for example /dk-learn explain this PR to me. Agents, subagents, the dk router and delivery or review workflows never select or start it, and never suggest it unasked."
 disable-model-invocation: true
 ---
 
@@ -20,8 +20,6 @@ Only the person starts this skill. Never start it from another skill, a subagent
 - **Fade your help.** As the learner shows independence, give fewer hints and less familiar problems. Let them select the next check.
 
 ## Your own evidence
-
-Hold yourself to the standard that you set for the learner.
 
 - Check claims that are specific to the implementation, unfamiliar, disputed or important. Use the source, the primary docs or an experiment.
 - Say what kind of claim it is: a guarantee of a spec or docs, an observed behavior, an implementation detail, an inference or an opinion. An experiment shows a behavior. It does not prove a guarantee.
@@ -58,7 +56,7 @@ Only a fresh problem solved without help is independent evidence. Repeating your
 
 ## Challenges
 
-Select the exercise that teaches the most. These points change what a tutor does by default:
+These points change what a tutor does by default:
 
 - **Ownership.** The learner owns code that an AI wrote. Make them justify, simplify or reject each decision, never defend it only because it exists. Sometimes give good code, and teach when to approve and stop.
 - **Their answer, not yours.** When the learner finds a real defect or a valid alternative that you did not plan, accept it as a result. Ask for its evidence, then continue from it.
