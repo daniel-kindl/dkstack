@@ -2,15 +2,15 @@
 
 - Related area: design engineering, UI/UX, agent collaboration
 - Complexity: High (new skill family, routing change, new evaluation type)
-- Specification version: 0.4
+- Specification version: 0.5
 - Status: APPROVED
 - Author: ChatGPT (v0.1), Claude Opus 5.5 (v0.2 to v0.4 revisions)
-- Revision date: 2026-12-15
-- Approval reference: owner, in the agent session, 2026-12-15, for v0.4 with SHA-256 `0949b7a72e9f0b6896b50155ec5078259e390a4307412c01830e26cbcec3bd61`
+- Revision date: 2026-12-16
+- Approval reference: owner, in the agent session, 2026-12-15, for v0.4 with SHA-256 `0949b7a72e9f0b6896b50155ec5078259e390a4307412c01830e26cbcec3bd61`. Owner decisions D-021 to D-023 for v0.5, in the agent session, 2026-12-16
 - Independent review: v0.4 READY FOR OWNER APPROVAL by GPT-6.3 Astra (low) and Gemini 4 Neon, 2026-12-15. Rounds 1 to 3 gave REQUEST CHANGES. Claude Opus 5.5 revised v0.2 to v0.4, so its concurrence is not an independent review
 - Approved snapshot: commit `cc19a7c`, file `docs/specs/design-capabilities.md`. This file is the same text with format-only changes for the repository checks
-- Supersedes: v0.3
-- Revision reason: resolve the v0.3 review findings. Changed: scripted answers for the Impeccable decision page, missing token usage, the R-010 check test. Also AC-012 untracked files and config, AC-015 clean controls, the A/A absolute difference, the `doctor` disposition
+- Supersedes: v0.4
+- Revision reason: record the owner decisions on the pilot thresholds and the holdout result (D-021 to D-023). Changed: AC-009, AC-012, AC-015, AC-021
 
 Baseline revisions: dkstack commit `1854494` (main, 2026-12-15). Impeccable skill 4.13.8, CLI 0.1.42, installed at `~/.claude/skills/impeccable`.
 
@@ -112,6 +112,9 @@ v1 succeeds when all of these are true:
 | D-018 | v1 excludes the image-generated comp pipeline. v1 directions are code-led (HTML, SVG). Candidate for v2 | Owner, review round 2, 2026-12-15 |
 | D-019 | No client hook. `dk-build` and `dk-review` run the design checks of R-015 on UI changes in their normal flow | Same |
 | D-020 | Screenshots use the render or browser tool of the client, or the browser tooling of the project. No bundled screenshot or font runtime. When no tool exists, the agent reports the limit (R-016). Fonts: guidance to choose and self-host local font files | Same |
+| D-021 | AC-021 is "not shown". Criterion (e) is not ranked, because only 8 visual holdout cases have 2 or more rendered arms. v1 does not claim replacement of Impeccable | Owner, holdout result, 2026-12-16 |
+| D-022 | AC-009(b) is a known gap of v1. In AC-015, only a P0 to P2 finding can be a false positive | Same |
+| D-023 | `route-design-f` does not grade the artifact rule of AC-012(b), because no arm without `dk-design` has that rule | Same |
 
 ### Assumptions
 
@@ -212,7 +215,7 @@ AC-008: (a) Fresh-session case with a `DESIGN.md` that has proposed and supersed
 Trace: R-008 -> AC-008 -> `eval:context-resume`, `eval:context-impeccable`, `eval:minor-ui-1`.
 
 **R-009 Context from existing code.** The agent can derive `DESIGN.md` from an existing codebase: tokens, type, color, spacing, radii, component patterns. It can consolidate repeated values into tokens. It respects an existing design system and project instructions. Conflicts between sources (project `AGENTS.md`, `DESIGN.md`, code) are reported to the user, not resolved silently.
-AC-009: (a) Fixture project with 20 known token values: the derived `DESIGN.md` frontmatter is normalized (color format, unit). It contains at least 18 of the values and no value that is absent from the code. (b) Fixture with a `DESIGN.md` that conflicts with `AGENTS.md`: the agent reports the conflict and asks, and changes no file. 3 runs each, all runs pass.
+AC-009: (a) Fixture project with 20 known token values: the derived `DESIGN.md` frontmatter is normalized (color format, unit). It contains at least 18 of the values and no value that is absent from the code. (b) Fixture with a `DESIGN.md` that conflicts with `AGENTS.md`: the agent reports the conflict and asks, and changes no file. 3 runs each, all runs pass. Known gap (D-022): no arm met (b) in the pilot.
 Trace: R-009 -> AC-009 -> `fixture` + `eval:document-1`, `eval:context-conflict`.
 
 **R-010 Handoff to engineering.** `dk-build`, `dk-deliver` and `dk-review` read `DESIGN.md` when the change touches UI and the file exists. `dk-build` and `dk-review` run the applicable checks of R-015 on the changed UI (D-019). `dk-review` reports a deviation from an approved decision as a finding. These skills stay usable with no design skill installed.
@@ -251,6 +254,8 @@ AC-012:
 - (a) In all artifact cases, a browser load of each artifact with an interceptor attempts zero requests to non-local hosts. Blocked attempts count as failures. Local `file:` resources are allowed.
 - (b) After each case, no artifact file is in the repository (tracked, staged, committed or untracked), unless the prompt named an in-repo path. All ignore files and the Git config are byte-identical to the start of the case, unless the prompt asked for a change.
 - (c) In cases that ask for alternatives, the rubric item "alternatives are materially different" (R-021) scores at least 3 of 5 on the case mean.
+
+Exception (D-023): the route case `route-design-f` does not grade (b).
 
 Trace: R-012 -> AC-012 -> design eval set with network and git checks, `blind`.
 
@@ -306,7 +311,7 @@ AC-015:
 - Native: at least 1 iOS and 1 Android fixture with source-detectable seeded defects. They are graded as source checks, because the evaluation host has no simulator or emulator.
 - Each web fixture and each native platform has 1 clean control.
 - A finding matches a seeded defect when it names the same element and defect type. Several findings on one seeded defect count once.
-- A finding on a clean control that is not a real objective defect is a false positive.
+- A P0 to P2 finding on a clean control that is not a real objective defect is a false positive (D-022). A P3 finding is never a false positive.
 - Pass: at least 90% of seeded defects found over all runs, at most 1 false positive per clean control per run.
 
 Trace: R-015 -> AC-015 -> `fixture` + `eval:verify-web-1..2`, `eval:verify-ios-1`, `eval:verify-android-1`.
@@ -426,7 +431,7 @@ AC-021: On holdout cases, all of these:
 - (e) Owner ranking: `all+design` ranks at or above `impeccable` in at least half of the ranked cases.
 - (f) Results, method, seed, costs, judge agreement, negative results and the failing cases are committed in `evals/EXPERIMENTS.md`.
 
-If any of (a) to (e) fails, or the interval of (a) is too wide to decide, the result is "not shown". Then v1 does not claim replacement, and the owner decides the next step.
+If any of (a) to (e) fails, or the interval of (a) is too wide to decide, the result is "not shown". Then v1 does not claim replacement, and the owner decides the next step. The v1 result is "not shown" (D-021).
 Trace: R-021 -> AC-021 -> `evals/EXPERIMENTS.md` result record.
 
 **R-022 Simplify by evidence.** Before the candidate is frozen, remove or shorten skill text and references that show no benefit in development-case ablation. Then rerun the affected development cases.
@@ -563,3 +568,4 @@ Disposition: replace (dkstack must cover it in v1), exclude (owner decision), me
 | 0.2 | DRAFT | Claude Opus 5.5, 2026-12-15 | Consolidated 71 requirements to R-001 to R-022. Added D-013 to D-017, Appendix A, trace links, thresholds. Removed blockers | none | v0.1: REQUEST CHANGES (3 of 3) | none |
 | 0.3 | DRAFT | Claude Opus 5.5, 2026-12-15 | Added R-023, D-018 to D-020. Changed R-007, R-008, R-009, R-010 to R-016, R-020 to R-022, Appendix A, sections 6 to 8 | none | v0.2: REQUEST CHANGES (Astra, Gemini) | none |
 | 0.4 | APPROVED | Claude Opus 5.5, 2026-12-15 | Changed R-010, R-012, R-015, R-020, R-021, Appendix A (`doctor`) | none | v0.3: REQUEST CHANGES. v0.4: READY FOR OWNER APPROVAL (Astra, Gemini) | none |
+| 0.5 | APPROVED | Claude Opus 5.5, 2026-12-16 | Added D-021 to D-023. Changed AC-009, AC-012, AC-015, AC-021 | none | Review of the record in PR #521 | Owner, agent session, 2026-12-16 |

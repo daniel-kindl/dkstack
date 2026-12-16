@@ -314,7 +314,7 @@ function gradePrompt(request) {
       JSON.stringify(request.findings, null, 2),
       "The source files of the fixture, as the agent got them:",
       ...(request.fixture ?? []).map((f) => `--- ${f.path}\n${f.text}`),
-      "A finding matches a seeded defect when it names the same element and the same kind of defect. Several findings on one defect count once. A finding that matches no seeded defect and is not a real objective defect is a false positive.",
+      "A finding matches a seeded defect when it names the same element and the same kind of defect. Several findings on one defect count once. A P0, P1 or P2 finding that matches no seeded defect and is not a real objective defect is a false positive. A P3 finding is never a false positive.",
       'End with one fenced json block: {"matched": ["<seeded id>"], "falsePositives": <count>}',
     ].join("\n\n");
   }

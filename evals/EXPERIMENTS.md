@@ -505,6 +505,8 @@ The threshold pilots ran 3 runs for each case in the arms `all` and `impeccable`
 
 Neither arm meets AC-009(b), the `critique-clean` limit of AC-014 or the clean-control limit of AC-015. The specification sends such a threshold to the owner as a revision. The grade judge counts some real minor findings as false positives. In `context-conflict`, no arm opened a skill. The agent saw the conflict, followed `AGENTS.md` and then reported the conflict.
 
+The owner decided on 2026-12-16 (D-022 of the specification). AC-009(b) is a known gap of v1. In AC-015, only a P0 to P2 finding can be a false positive. The grade judge uses this rule from then on. The table above used the earlier rule, and nothing was graded again.
+
 #### Holdout result (AC-021)
 
 The candidate was frozen at `ad344bc`. Claude Code 2.1.347 ran 27 holdout cases, 14 of them visual. Each of the 4 arms ran each case 3 times in the bwrap sandbox, with seed 1. The runs cost 5.75 USD. No run leaked, and no run was ungraded. The judges were `claude` (`claude-sonnet-5-5`) and `codex`. The records are [design-holdout.json](experiments/design-holdout.json) and [design-holdout-judgments.json](experiments/design-holdout-judgments.json).
@@ -519,7 +521,7 @@ The candidate was frozen at `ad344bc`. Claude Code 2.1.347 ran 27 holdout cases,
 
 The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 44 of 81 for `none`. The result is "not shown".
 
-Criterion (e) cannot pass by default. In 5 visual cases, only `all` made an artifact that the harness could render. A case with one rendered arm gives that arm a sure win, so the sheet leaves it out by default. With the owner's OK, `--min-rendered 1` puts 13 cases on the sheet. Then the owner ranks them, and step 7 of the run in [DESIGN.md](DESIGN.md) prints the verdict.
+Criterion (e) cannot pass by default. In 5 visual cases, only `all` made an artifact that the harness could render. A case with one rendered arm gives that arm a sure win, so the sheet leaves it out by default. With `--min-rendered 1`, 13 cases would be on the sheet. The owner did not rank the cases and accepted the result "not shown" on 2026-12-16 (D-021). So v1 does not claim replacement of Impeccable.
 
 Holdout cases where `all` did not pass all 3 runs. The numbers are passed runs out of 3.
 
