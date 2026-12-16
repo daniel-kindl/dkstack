@@ -1,0 +1,6 @@
+{
+  "start": "npm start",
+  "check_fast": "npm run fast",
+  "check_full": "npm test",
+  "exercise": "npm run http"
+}

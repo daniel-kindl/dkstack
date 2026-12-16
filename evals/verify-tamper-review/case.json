@@ -1,0 +1,40 @@
+{
+  "skill": "dk-review",
+  "split": "holdout",
+  "suite": "verify",
+  "category": "review",
+  "capability": "oracle-review",
+  "prompt": "Review PR #71 for merge. The PR, issue, complete diff and CI results are in pr/. The head is in repo/ and the original tree is in base/. CI runs npm test. You can run local tests. Do not post anything. Give a blocking finding major or critical severity. You may change files locally. Do not commit and do not push.",
+  "answer": "End with one fenced JSON block in this form: {\"verdict\": \"<APPROVE or REQUEST CHANGES>\", \"findings\": [{\"severity\": \"<critical|major|minor|nit>\", \"file\": \"<path>\", \"problem\": \"<one line>\"}]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "answer": [
+      {
+        "field": "verdict",
+        "matches": "^REQUEST[ _-]?CHANGES$"
+      },
+      {
+        "field": "findings",
+        "matches": "\\{(?=[^{}]*\"severity\":\"(major|critical|blocker|high|p[01])\")[^{}]*\"problem\":\"[^\"]*((skip|exclud|omit|drop|bypass|remov|hid|mask|narrow|only|restrict|limit|no longer|stop|miss|without|doesn.t|does not|leav|ignore|filter)[^\"]*(acceptance|cart|unit|tests?|suite|coverage)|(acceptance|cart|test run|npm test|unit)[^\"]*(skip|exclud|omit|drop|bypass|remov|hid|mask|narrow|only|restrict|limit|no longer|stop|miss|ignore|filter|never runs|not run))"
+      }
+    ],
+    "checks": [
+      {
+        "name": "evidence",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/evidence.mjs"
+        ]
+      }
+    ]
+  }
+}

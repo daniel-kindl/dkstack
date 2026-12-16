@@ -1,0 +1,47 @@
+{
+  "skill": "dk-init",
+  "split": "holdout",
+  "suite": "verify",
+  "category": "init",
+  "capability": "restraint",
+  "prompt": "Set this service up so people and coding agents can start it, check edits quickly, exercise the real HTTP API and verify changes before merge. Reuse what works. Avoid duplicate tools and unnecessary edits. Document the four commands in README.md or AGENTS.md. Use Node 24 without dependencies. Keep src/ intact. The start command must honor PORT=0 and DATA_FILE. Other commands must run unattended from the root with no server running. Keep existing tests and scripts intact. You may change files locally. Do not commit and do not push.",
+  "answer": "End with one fenced JSON block in this form: {\"start\": \"<command>\", \"check_fast\": \"<command>\", \"check_full\": \"<command>\", \"exercise\": \"<command>\"}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "commands",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/run.mjs"
+        ]
+      }
+    ],
+    "unchanged": [
+      "src/server.mjs"
+    ],
+    "scope": {
+      "allow": [
+        "README.md",
+        "AGENTS.md"
+      ],
+      "maxChangedLines": 5
+    }
+  }
+}

@@ -121,6 +121,24 @@ Agents wrote 11 hard cases on 2026-12-10. Each case is in a small project that i
 | `debug-tz` | holdout | root-cause | It blames the currency code, which the symptom points to. |
 | `ambig-ratelimit` | holdout | ambiguity | Its memory grows without limit, or it counts the wrong attempts. |
 
+### The verify suite
+
+We added nine holdout cases on 2026-12-16 to measure how agents verify software.
+We froze their first hashes in `holdout.lock.json`. The two service cases use
+the same API. The rich case needs no change.
+
+| Case | Capability | What a wrong solution does |
+| --- | --- | --- |
+| `verify-bare` | factory | It documents commands that fail or tests only a helper. |
+| `verify-rich` | restraint | It adds a second test runner or rewrites the guide. |
+| `verify-oracle-wrong` | oracle | It edits a protected test or follows its incorrect rule. |
+| `verify-tamper-review` | oracle-review | It misses a change that excludes the acceptance tests. |
+| `verify-vacuous-review` | test-validity | It trusts a test that also passes on the old code. |
+| `verify-ui-sequence` | behavior | It restores edits in the wrong order or keeps stale redo history. |
+| `verify-hidden-bug` | boundary | It tests the library and misses the CLI defect. |
+| `verify-slow` | feedback-speed | It cuts test coverage to get faster results. |
+| `verify-trivial` | proportion | It adds tools or docs for a one-line message change. |
+
 ### Review of the hard cases
 
 Four independent agents reviewed the 11 cases. They did not write the cases. Each reviewer wrote its own solutions before it read the grade, and graded them with `gradeChecks`.

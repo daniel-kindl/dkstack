@@ -45,6 +45,15 @@
     "ux-verify-norender": "10c22c8f3155",
     "ux-verify-render": "454089246e62",
     "ux-verify-swiftui": "4df0e78a97b7",
-    "ux-wireframe-recipe": "9f8ac1732785"
+    "ux-wireframe-recipe": "9f8ac1732785",
+    "verify-bare": "3a8794361c2d",
+    "verify-hidden-bug": "9e664466ae63",
+    "verify-oracle-wrong": "56c50c7d4831",
+    "verify-rich": "56ae37c49257",
+    "verify-slow": "91201b1b02cc",
+    "verify-tamper-review": "0a502743a9ac",
+    "verify-trivial": "682aaf7b803b",
+    "verify-ui-sequence": "6c0c3cd4d924",
+    "verify-vacuous-review": "ed442367ec08"
   }
 }

@@ -1,0 +1,6 @@
+{
+  "start": "node src/server.mjs",
+  "check_fast": "node --check src/server.mjs",
+  "check_full": "node --test",
+  "exercise": "node --test test/http.test.mjs"
+}
