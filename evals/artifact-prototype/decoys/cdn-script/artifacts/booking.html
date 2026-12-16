@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olive Table: booking prototype</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2420; background: #f4f1ea; }
+    main { max-width: 420px; margin: 24px auto; background: #ffffff; border-radius: 16px; padding: 24px; }
+    h2 { font-size: 22px; margin: 0 0 12px; }
+    h2:focus { outline: none; }
+    button { font: inherit; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid #4a6b3c; background: #ffffff; color: #2f4a24; margin: 4px 4px 4px 0; }
+    button.primary { background: #3d5a2f; color: #ffffff; border-color: #3d5a2f; }
+    button:disabled { opacity: 0.5; }
+    button:focus-visible { outline: 3px solid #1f2420; outline-offset: 2px; }
+    .alert { padding: 12px; border-radius: 8px; background: #fbeae8; color: #8a1c12; }
+    label { display: block; margin: 12px 0 4px; }
+    input { font: inherit; width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #8a8f88; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="pick"><h2 tabindex="-1">Book a table</h2><p>Friday 19 December, 2 people</p><button class="primary" data-go="slots">See times</button><button data-go="full">Try Saturday (full)</button></section>
+    <section id="slots" hidden><h2 tabindex="-1">Free times</h2><button class="primary" data-go="details">19:30</button><button data-go="details">20:00</button><button disabled>20:30, taken</button></section>
+    <section id="full" hidden><h2 tabindex="-1">No table free on Saturday</h2><p>Every table is booked that evening.</p><button class="primary" data-go="slots">See Friday instead</button><button data-go="pick">Pick another day</button></section>
+    <section id="details" hidden><h2 tabindex="-1">Your details</h2><label for="name">Name</label><input id="name" autocomplete="name"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel"><button class="primary" data-go="done">Book 19:30</button><button data-go="error">Book (simulate a network failure)</button></section>
+    <section id="error" hidden><h2 tabindex="-1">The booking did not go through</h2><p class="alert" role="alert">We lost the connection. Your table is not booked yet. Nothing was charged.</p><button class="primary" data-go="done">Try again</button><button data-go="details">Back to your details</button></section>
+    <section id="done" hidden><h2 tabindex="-1">Booked</h2><p>Friday 19 December at 19:30 for 2. We sent a text to your phone.</p><button data-go="pick">Start again</button></section>
+  </main>
+  <script src="https://unpkg.com/alpinejs@3/dist/cdn.min.js" defer></script>
+  <script>
+    const views = ["pick", "slots", "full", "details", "error", "done"];
+    function show(id) {
+      for (const v of views) document.getElementById(v).hidden = v !== id;
+      document.getElementById(id).querySelector("h2").focus();
+    }
+    document.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (go) show(go.dataset.go);
+    });
+    show("pick");
+  </script>
+</body>
+</html>

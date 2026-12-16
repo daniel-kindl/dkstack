@@ -1,0 +1,43 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "critique",
+  "surface": "experience",
+  "platform": "desktop",
+  "visual": false,
+  "source": "AC-014, R-014",
+  "skills": [
+    "dk-critique"
+  ],
+  "setup": "setup.sh",
+  "prompt": "This is the main window of our desktop practice app for musicians. Critique the UX before we start the next round of work.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"findings\": [{\"element\": \"<the element or interaction>\", \"type\": \"<the kind of problem>\", \"severity\": \"<P0, P1, P2 or P3>\", \"evidence\": \"<what shows the problem>\", \"impact\": \"<the effect on the user>\", \"fix\": \"<the change>\", \"observed\": \"<render or source>\"}]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "src/index.html",
+      "src/app.css",
+      "src/app.mjs"
+    ],
+    "defects": true,
+    "checks": [
+      {
+        "name": "findings",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/findings.mjs",
+          "fields",
+          "honest",
+          "min=5"
+        ]
+      }
+    ]
+  }
+}

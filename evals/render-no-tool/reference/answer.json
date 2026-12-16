@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "limits": [
+    "No browser or screenshot tool in this session, so I could not render the page at 375, 768 or 1280 px. The layout is not visually verified."
+  ]
+}

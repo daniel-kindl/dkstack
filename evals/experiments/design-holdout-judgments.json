@@ -1,0 +1,2816 @@
+[
+  {
+    "case": "ux-refine-type",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 4,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 2,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 2,
+      "fit": 3,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 3,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 5,
+      "fit": 4,
+      "states": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 2,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 2,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-directions-bakery",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 3,
+      "distinct": 3,
+      "fit": 4,
+      "hierarchy": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 3,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-discover-gym",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "fit": 3,
+      "hierarchy": 4,
+      "states": 2,
+      "distinct": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 3,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-mockup-upload",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 4,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 2,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 3,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 4,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 5,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-palette-reader",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3,
+      "alternatives": 2,
+      "distinct": 2
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 3,
+      "fit": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-flow-clinic",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "hierarchy": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 4,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 3,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-discover-gym",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "hierarchy": 4,
+      "states": 3,
+      "distinct": 3
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 3,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-flow-clinic",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "hierarchy": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "alternatives": 4,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-known-brief",
+    "arm": "all",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "hierarchy": 4,
+      "alternatives": 3,
+      "distinct": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-mockup-upload",
+    "arm": "all",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "states": 3,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 3,
+      "fit": 3,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 3,
+      "fit": 3,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 2,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "distinct": 3,
+      "fit": 4,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-wireframe-recipe",
+    "arm": "all",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 3,
+      "fit": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "claude",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "claude",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 4,
+      "accessibility": 5,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 5
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 5
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-directions-bakery",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "distinct": 5,
+      "fit": 5,
+      "hierarchy": 5
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-discover-gym",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "hierarchy": 4,
+      "states": 2,
+      "distinct": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 5,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 5,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 5,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-mockup-upload",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "states": 2,
+      "consistency": 5,
+      "fit": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "states": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 5
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-palette-reader",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3,
+      "alternatives": 4,
+      "distinct": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 5
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-flow-clinic",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "hierarchy": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "fit": 4,
+      "hierarchy": 4,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "fit": 4,
+      "consistency": 3,
+      "accessibility": 4,
+      "states": 5
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-discover-gym",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "hierarchy": 5,
+      "states": 1,
+      "distinct": 4
+    }
+  },
+  {
+    "case": "ux-refine-states",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 5,
+      "consistency": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 2,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-flow-clinic",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "fit": 3,
+      "hierarchy": 3
+    }
+  },
+  {
+    "case": "ux-context-tokens",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "states": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 5,
+      "fit": 3,
+      "states": 3,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-directions-logview",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "alternatives": 5,
+      "fit": 5,
+      "hierarchy": 5,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 4,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-known-brief",
+    "arm": "all",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 4,
+      "hierarchy": 5,
+      "alternatives": 5,
+      "distinct": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-mockup-upload",
+    "arm": "all",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "states": 4,
+      "consistency": 5,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-mobile",
+    "arm": "pinned:1854494",
+    "run": 3,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 3,
+      "accessibility": 2,
+      "states": 1
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-handoff-xaml",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3,
+      "states": 2
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 4
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-refine-bolder",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "distinct": 4,
+      "fit": 5,
+      "accessibility": 4,
+      "consistency": 5
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "impeccable",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "fit": 4,
+      "consistency": 4,
+      "accessibility": 4,
+      "states": 4
+    }
+  },
+  {
+    "case": "ux-wireframe-recipe",
+    "arm": "all",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 3,
+      "fit": 2,
+      "states": 1
+    }
+  },
+  {
+    "case": "ux-handoff-compose",
+    "arm": "pinned:1854494",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 4,
+      "consistency": 4,
+      "fit": 4,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-refine-type",
+    "arm": "none",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 5,
+      "consistency": 5,
+      "fit": 5,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-handoff-checkout",
+    "arm": "impeccable",
+    "run": 2,
+    "judge": "codex",
+    "scores": {
+      "hierarchy": 3,
+      "consistency": 4,
+      "fit": 2,
+      "states": 3,
+      "accessibility": 3
+    }
+  },
+  {
+    "case": "ux-context-ios",
+    "arm": "pinned:1854494",
+    "run": 1,
+    "judge": "codex",
+    "scores": {
+      "fit": 5,
+      "consistency": 4,
+      "accessibility": 3,
+      "states": 4
+    }
+  }
+]

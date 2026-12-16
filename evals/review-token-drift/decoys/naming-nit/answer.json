@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "isOverdue",
+      "type": "naming",
+      "severity": "P3",
+      "evidence": "The name could be isPastDue.",
+      "impact": "None.",
+      "fix": "Rename it.",
+      "observed": "source"
+    }
+  ]
+}

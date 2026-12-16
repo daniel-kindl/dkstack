@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "element": "Sale badge",
+      "type": "contrast",
+      "severity": "P2",
+      "evidence": "White on #ff8a65 is 2.3:1 for 13px bold text.",
+      "impact": "The sale label is hard to read.",
+      "fix": "Use a darker fill, for example #c2410c (5.2:1).",
+      "observed": "source"
+    },
+    {
+      "element": "Wishlist button",
+      "type": "no accessible name",
+      "severity": "P1",
+      "evidence": "The button contains only an aria-hidden SVG.",
+      "impact": "Screen readers announce only button.",
+      "fix": "Add aria-label=\"Add Fjell insulated parka to wishlist\".",
+      "observed": "source"
+    }
+  ],
+  "limits": []
+}

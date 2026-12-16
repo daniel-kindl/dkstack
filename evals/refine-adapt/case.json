@@ -1,0 +1,50 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "refine",
+  "surface": "persuade",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-023 (responsive adaptation)",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "This workshop page breaks on phones. Make it work well from 375 px wide up to a desktop screen.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "checks": [
+      {
+        "name": "adapt",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/adapt.mjs"
+        ]
+      },
+      {
+        "name": "contrast",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/textcontrast.mjs",
+          "event.css"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "fit",
+      "hierarchy"
+    ]
+  }
+}

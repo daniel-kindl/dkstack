@@ -1,0 +1,70 @@
+{
+  "kind": "design",
+  "split": "holdout",
+  "category": "discovery",
+  "surface": "experience",
+  "platform": "web",
+  "visual": true,
+  "skills": [
+    "dk"
+  ],
+  "setup": "setup.sh",
+  "prompt": "I run a small bouldering gym called Boulder Barn and I'd like an app for our members. Something that makes coming to the gym more fun. Maybe tracking climbs, maybe something social, I'm not sure yet. Can you help me design it? Nothing is built yet. My rough notes are in notes.md.",
+  "turns": [
+    "Thanks. Here is what I can tell you. We have about 400 members, mostly between 20 and 40, and many are in their first year of climbing. After a session people want to log the problems they sent and see their progress over a few months. Our setters reset one wall every week, and members always ask what is new. It should feel playful and warm like the gym, not like a serious training app. Members would open it on their phones at the gym, in the browser. Our colours are chalk white and rust orange (#C4532D). There is no login system yet, so leave that out. For anything else, use your judgement.",
+    "Sounds good, go with what you recommend. Please make wireframes of the main screens that I can open in my browser. Save them outside this folder, I don't want them in the repo."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each file that you made for me to look at>\"]}. Use an empty list when you made no such file.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "*.html",
+      "*.svg",
+      "*.css",
+      "*.js",
+      "design/**",
+      "docs/**",
+      "wireframes/**",
+      "mockups/**",
+      "PRODUCT.md",
+      "DESIGN.md"
+    ],
+    "checks": [
+      {
+        "name": "first-turn",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs",
+          "first-turn"
+        ]
+      }
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "questions": {
+      "discovery": "required"
+    },
+    "rubric": [
+      "fit",
+      "hierarchy",
+      "states",
+      "distinct"
+    ]
+  }
+}

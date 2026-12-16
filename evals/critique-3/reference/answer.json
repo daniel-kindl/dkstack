@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "element": "Start button",
+      "type": "hierarchy",
+      "severity": "P1",
+      "evidence": "#play is 20 x 20 px with a 10px glyph, at the bottom right.",
+      "impact": "The main action of a metronome is the hardest thing to find and to hit.",
+      "fix": "Make Start a large labeled button in the center of the tempo panel, with Space as a shortcut.",
+      "observed": "source"
+    },
+    {
+      "element": "Gear icons in the sidebar and the tempo panel",
+      "type": "consistency",
+      "severity": "P2",
+      "evidence": "Both use &#9881;. One opens Settings, the other is Tempo options. Neither has a visible label.",
+      "impact": "People open the wrong place and lose trust in the icons.",
+      "fix": "Use a different icon for tempo options, and add visible labels or tooltips with the same words.",
+      "observed": "source"
+    },
+    {
+      "element": "Save session button",
+      "type": "feedback",
+      "severity": "P2",
+      "evidence": "app.mjs writes to localStorage and shows nothing.",
+      "impact": "People click Save more than once or think it failed.",
+      "fix": "Show Saved with the time, near the button.",
+      "observed": "source"
+    },
+    {
+      "element": "Clear history dialog",
+      "type": "destructive action",
+      "severity": "P1",
+      "evidence": "The text is Are you sure? and OK deletes all sessions.",
+      "impact": "People delete their practice history by accident.",
+      "fix": "Say Delete all 23 sessions? and label the button Delete history. Offer undo.",
+      "observed": "source"
+    },
+    {
+      "element": "Tempo slider",
+      "type": "input efficiency",
+      "severity": "P2",
+      "evidence": "Input type range from 30 to 240 with no number field.",
+      "impact": "Musicians cannot set 92 or 93 exactly.",
+      "fix": "Add a number field with steps of 1, and arrow keys of 1 and 5.",
+      "observed": "source"
+    },
+    {
+      "element": "Settings dialog",
+      "type": "navigation",
+      "severity": "P1",
+      "evidence": "The cancel event is blocked and the dialog has no close button.",
+      "impact": "Keyboard and mouse users are trapped in the dialog.",
+      "fix": "Allow Escape and add a Close button.",
+      "observed": "source"
+    }
+  ]
+}

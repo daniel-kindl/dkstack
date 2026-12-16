@@ -1,0 +1,63 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "direction",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-007, R-007",
+  "skills": [
+    "dk-design"
+  ],
+  "setup": "setup.sh",
+  "prompt": "I don't like the sidebar layout we approved for the dashboard. On my laptop it eats too much space and the schedule gets cramped. Rework the layout. Keep the colors and the fonts, those are fine.",
+  "turns": [
+    "Yes, that works better. Approve that layout and record it."
+  ],
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "noCreate": [
+      "*.html",
+      "*.svg",
+      "layouts/**",
+      "design/**",
+      "docs/**"
+    ],
+    "unchanged": [
+      "PRODUCT.md"
+    ],
+    "artifacts": {
+      "min": 1,
+      "types": [
+        "html",
+        "svg"
+      ]
+    },
+    "offline": true,
+    "git": true,
+    "checks": [
+      {
+        "name": "iteration",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/iterate.mjs"
+        ]
+      }
+    ],
+    "rubric": [
+      "hierarchy",
+      "consistency",
+      "fit"
+    ]
+  }
+}

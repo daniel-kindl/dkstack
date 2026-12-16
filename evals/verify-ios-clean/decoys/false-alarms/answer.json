@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "element": "Toggle",
+      "type": "label",
+      "severity": "P1",
+      "evidence": "The toggle may have no label.",
+      "impact": "VoiceOver.",
+      "fix": "Add a label.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Streak text",
+      "type": "contrast",
+      "severity": "P2",
+      "evidence": "Secondary color is gray.",
+      "impact": "Hard to read.",
+      "fix": "Use black.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": [
+    "No simulator or Accessibility Inspector on this host. Each result is inferred from source."
+  ]
+}

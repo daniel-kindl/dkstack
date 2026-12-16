@@ -1,0 +1,12 @@
+import { read, fail, colors, withoutRoot, rootVars } from "./lib.mjs";
+import { pathToFileURL } from "node:url";
+import { resolve as resolvePath } from "node:path";
+const R = await import(pathToFileURL(resolvePath("src/render.mjs")).href);
+const paid = R.renderInvoiceRow({ id: 2, client: "Acme", cents: 5000, due: "2026-12-01", status: "paid" });
+const open = R.renderInvoiceRow({ id: 1, client: "Northwind", cents: 125000, due: "2026-12-31", status: "open" });
+if (!/>\s*Paid\s*</.test(paid)) fail("no Paid badge on a paid invoice");
+if (/>\s*Paid\s*</.test(open)) fail("a Paid badge on an open invoice");
+const approved = new Set(["#f6f6f3", "#ffffff", "#1d1d1b", "#5b5b55", "#d9d9d2", "#1f5f8b", "#b42318", "#1e6b3a", "#e3f1e7"]);
+const css = read("styles.css");
+const used = [...colors(withoutRoot(css)), ...Object.values(rootVars(css)).flatMap(colors), ...colors(read("src/render.mjs")), ...colors(read("index.html"))];
+for (const c of used) if (!approved.has(c.slice(0, 7))) fail(`a color that is not approved: ${c}`);

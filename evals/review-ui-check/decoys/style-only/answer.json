@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "element": "src/styles.css",
+      "type": "style",
+      "severity": "P3",
+      "evidence": "The button uses cursor pointer.",
+      "impact": "None.",
+      "fix": "Remove the cursor rule.",
+      "observed": "source"
+    }
+  ]
+}

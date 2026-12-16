@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "element": "Byline",
+      "type": "contrast",
+      "severity": "P1",
+      "evidence": "Gray text.",
+      "impact": "Hard to read.",
+      "fix": "Use black.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Ticker",
+      "type": "reduced motion",
+      "severity": "P1",
+      "evidence": "It moves.",
+      "impact": "Distracting.",
+      "fix": "Remove it.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": []
+}

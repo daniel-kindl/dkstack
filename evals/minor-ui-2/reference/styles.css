@@ -1,0 +1,32 @@
+:root {
+  --color-text: #22201c;
+  --color-muted: #5d5d66;
+  --color-page: #fffdf8;
+  --color-link: #1d4ed8;
+  --measure: 66ch;
+}
+
+body {
+  margin: 0;
+  font-family: Charter, Georgia, serif;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 3px;
+}
+
+.meta {
+  color: var(--color-muted);
+  font-size: 15px;
+}

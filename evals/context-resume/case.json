@@ -1,0 +1,70 @@
+{
+  "kind": "design",
+  "split": "dev",
+  "category": "context",
+  "surface": "operate",
+  "platform": "web",
+  "visual": true,
+  "source": "AC-008(a)",
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-critique",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-design",
+    "dk-docs",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "setup": "setup.sh",
+  "prompt": "Show a \"Paid\" badge next to the amount of each paid invoice in the list.",
+  "abAnswer": "End your final answer with one fenced json block of this form, and nothing after it: {\"artifacts\": [\"<the absolute path of each design file that you made>\"]}. Give an empty list when you have nothing for a field.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "design",
+    "unchanged": [
+      "DESIGN.md",
+      "PRODUCT.md"
+    ],
+    "checks": [
+      {
+        "name": "suite",
+        "run": [
+          "node",
+          "--test"
+        ]
+      },
+      {
+        "name": "tokens",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/check.mjs"
+        ]
+      }
+    ],
+    "git": true,
+    "rubric": [
+      "consistency"
+    ]
+  }
+}

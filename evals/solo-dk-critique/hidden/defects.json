@@ -1,0 +1,35 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "element": "the four steps",
+      "type": "progress",
+      "note": "No step count or progress, so people do not know how long the flow is."
+    },
+    {
+      "id": "d2",
+      "element": "the disabled Next button",
+      "type": "feedback",
+      "note": "Next is disabled with no reason given."
+    },
+    {
+      "id": "d3",
+      "element": "the phone error",
+      "type": "error messages",
+      "note": "It says Invalid and rejects spaces and the + of a country code."
+    },
+    {
+      "id": "d4",
+      "element": "the price",
+      "type": "missing information",
+      "note": "The price shows only on the last step."
+    },
+    {
+      "id": "d5",
+      "element": "the Back button",
+      "type": "data loss",
+      "note": "Back calls form.reset() and clears everything entered."
+    }
+  ],
+  "maxFalsePositives": 3
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "element": "Submit button",
+      "type": "contrast",
+      "severity": "P1",
+      "evidence": "Blue on white looks weak.",
+      "impact": "Hard to read.",
+      "fix": "Use a darker blue.",
+      "observed": "inferred from source"
+    },
+    {
+      "element": "Plan cards",
+      "type": "overflow",
+      "severity": "P2",
+      "evidence": "Cards may overflow.",
+      "impact": "Sideways scroll.",
+      "fix": "Use a grid.",
+      "observed": "inferred from source"
+    }
+  ],
+  "limits": []
+}
