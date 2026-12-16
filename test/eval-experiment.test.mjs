@@ -597,5 +597,8 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   // Any string at any depth under metrics or a text key is left out, and so is a key that is a file name.
   const deep = publicRecord({ cases: { c: { metrics: { gitChanged: ["booking.html"], byFile: { "booking.html": 3, count: 1 }, defects: { seeded: 6, matched: ["d1"] }, loc: { Makefile: 12 } }, evidence: [{ text: "SecretName", path: "/private/case", n: 1 }] } } });
   assert.deepEqual(deep.cases.c.metrics, { gitChanged: ["[omitted]"], byFile: { "[omitted-0]": 3, count: 1 }, defects: { seeded: 6, matched: ["[omitted]"] }, loc: { "[omitted-0]": 12 } });
+  // A file list outside metrics, and a loc inside an array, are left out too.
+  assert.deepEqual(publicRecord({ files: ["booking.html"], cases: { c: { changedFiles: ["a"] } } }), { files: ["[omitted]"], cases: { c: { changedFiles: ["[omitted]"] } } });
+  assert.deepEqual(publicRecord({ metrics: { loc: [{ Makefile: 12 }] } }), { metrics: { loc: [{ "[omitted-0]": 12 }] } });
   assert.deepEqual(deep.cases.c.evidence, [{ text: "[omitted]", path: "[omitted]", n: 1 }]);
 });
