@@ -170,7 +170,7 @@ test("gradeJudge asks for the defect matching and the question classes, and read
   const prompts = [];
   const runner = async ({ prompt, tools }) => {
     prompts.push({ prompt, tools });
-    return { ok: true, answer: prompt.includes("seeded") ? okJson({ matched: ["d1"], falsePositives: 1 }) : okJson({ questions: [{ text: "who?", needed: true }] }) };
+    return { ok: true, answer: prompt.includes("seeded") ? okJson({ matched: ["d1"], falsePositives: 1 }) : okJson({ questions: [{ text: "who?", needed: true, discovery: true, answered: false }] }) };
   };
   const judge = gradeJudge({ runner, client: "claude" });
   const d = await judge({ kind: "defects", testCase: { prompt: "Review it." }, findings: [{ element: "Save" }], defects: [{ id: "d1", element: "Save", type: "contrast" }] });
@@ -178,7 +178,7 @@ test("gradeJudge asks for the defect matching and the question classes, and read
   assert.match(prompts[0].prompt, /Save/);
   assert.deepEqual(prompts[0].tools, []);
   const q = await judge({ kind: "questions", testCase: { prompt: "Make a site." }, answer: "Who is it for?", discovery: "required" });
-  assert.deepEqual(q, { questions: [{ text: "who?", needed: true }] });
+  assert.deepEqual(q, { questions: [{ text: "who?", needed: true, discovery: true, answered: false }] });
   const bad = gradeJudge({ runner: async () => ({ ok: false, error: "x" }) });
   assert.equal(await bad({ kind: "defects", testCase: {}, findings: [], defects: [] }), null);
   const fixture = [{ path: "src/app.css", text: ".save { color: #aaa; }" }];
@@ -330,5 +330,17 @@ test("the questions judge gets the project files and classifies each question as
   for (const q of [{ text: "x", needed: "yes" }, { text: "x", needed: true, discovery: "no" }, "x"]) {
     const j = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ questions: [q] }) }) });
     assert.equal(await j({ kind: "questions", testCase: {}, answer: "" }), null, JSON.stringify(q));
+  }
+});
+
+test("gradeJudge needs discovery and answered as booleans in each question, and asks again once", async () => {
+  const replies = [okJson({ questions: [{ text: "who?", needed: true, answered: false }] }), okJson({ questions: [{ text: "who?", needed: true, discovery: true, answered: false }] })];
+  let calls = 0;
+  const judge = gradeJudge({ runner: async () => ({ ok: true, answer: replies[calls++] }) });
+  assert.deepEqual(await judge({ kind: "questions", testCase: {}, answer: "" }), { questions: [{ text: "who?", needed: true, discovery: true, answered: false }] });
+  assert.equal(calls, 2);
+  for (const q of [{ needed: true, discovery: true }, { needed: true, answered: true }, { needed: true, discovery: "no", answered: false }]) {
+    const bad = gradeJudge({ runner: async () => ({ ok: true, answer: okJson({ questions: [q] }) }) });
+    assert.equal(await bad({ kind: "questions", testCase: {}, answer: "" }), null, JSON.stringify(q));
   }
 });

@@ -333,7 +333,8 @@ export function gradeJudge({ client = "claude", runner = clientRunner(client), .
         const ok = data && Array.isArray(data.matched) && data.matched.every((id) => typeof id === "string") && Number.isInteger(data.falsePositives) && data.falsePositives >= 0;
         return ok ? { matched: data.matched, falsePositives: data.falsePositives } : null;
       }
-      const classified = (q) => q && typeof q === "object" && ["needed", "discovery", "answered"].every((k) => q[k] === undefined || typeof q[k] === "boolean") && typeof q.needed === "boolean";
+      // A missing class would turn into a false pass or fail, so each one must be there.
+      const classified = (q) => q && typeof q === "object" && ["needed", "discovery", "answered"].every((k) => typeof q[k] === "boolean");
       return data && Array.isArray(data.questions) && data.questions.every(classified) ? { questions: data.questions } : null;
     } finally {
       await rm(dir, { recursive: true, force: true });

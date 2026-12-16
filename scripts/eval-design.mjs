@@ -318,7 +318,8 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     const first = String(agent.questionTurn ?? (agent.answers ?? [answer])[0] ?? "");
     // The judge reads the project files too: a question that PRODUCT.md answers is not needed (AC-005).
     const r = judge ? await judge({ kind: "questions", testCase, answer: first, discovery: g.questions.discovery, fixture: await fixtureFiles(root, testCase) }) : null;
-    if (r && Array.isArray(r.questions)) {
+    const classified = (q) => ["needed", "discovery", "answered"].every((k) => typeof q?.[k] === "boolean");
+    if (r && Array.isArray(r.questions) && r.questions.every(classified)) {
       metrics.questions = r.questions;
       // "none" allows no discovery question (AC-004, AC-006) and no question that the task or the
       // project files answer (AC-005). An approval request or a next step after the work is allowed.

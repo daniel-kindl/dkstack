@@ -206,7 +206,7 @@ test("the judge parts match the seeded defects and classify the questions of the
     const judge = async (request) => {
       asked.push(request);
       if (request.kind === "defects") return { matched: ["d1", "d2", "d2"], falsePositives: 1 };
-      return { questions: [{ text: "Who uses it?", needed: true }] };
+      return { questions: [{ text: "Who uses it?", needed: true, discovery: true, answered: false }] };
     };
     let g = await gradeDesign(root, tc, work, { answer, answers: ["Who uses it?", answer] }, { snapshot, outDir: out, judge });
     assert.equal(g.status, "pass", JSON.stringify(g));
@@ -216,7 +216,7 @@ test("the judge parts match the seeded defects and classify the questions of the
     assert.equal(asked[1].answer, "Who uses it?");
     assert.equal(asked[1].discovery, "required");
     // Too many false positives, a missed defect, no needed question, and a judge that gives no answer.
-    const bad = async (r) => (r.kind === "defects" ? { matched: ["d1"], falsePositives: 2 } : { questions: [{ text: "x", needed: false }] });
+    const bad = async (r) => (r.kind === "defects" ? { matched: ["d1"], falsePositives: 2 } : { questions: [{ text: "x", needed: false, discovery: false, answered: false }] });
     g = await gradeDesign(root, tc, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge: bad });
     assert.deepEqual([g.parts.defects, g.parts.questions], [false, false]);
     g = await gradeDesign(root, { ...tc, grade: { type: "design", questions: { discovery: "none" } } }, work, { answer, answers: [answer] }, { snapshot, outDir: out, judge: async () => ({ questions: [] }) });
@@ -600,6 +600,21 @@ test("the artifacts of an earlier turn reach the answer fields and the hidden ch
     const g = await gradeDesign(root, tc, work, { answer: answers[1], answers }, { snapshot, outDir: out, chromium: null });
     assert.deepEqual([g.parts["answer:artifacts"], g.parts.seen], [false, true]);
     await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a question with no boolean discovery or answered makes the questions part NOT RUN", async () => {
+  const root = await fixture({ questions: { discovery: "none" } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    for (const q of [{ text: "Which?", needed: false, answered: false }, { text: "Which?", needed: false, discovery: false }]) {
+      const g = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, judge: async () => ({ questions: [q] }) });
+      assert.equal(g.parts.questions, null, JSON.stringify(q));
+    }
     await removeTree(work);
     await removeTree(out);
   } finally {
