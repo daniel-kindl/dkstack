@@ -593,3 +593,46 @@ Negative results:
 - The network stays open in the sandbox. In `render-no-tool`, an agent downloaded a browser, so that case gave no data.
 - The saved holdout record holds numbers and short labels only. An earlier commit on this branch also held the questions of the agents and temp paths.
 - The judge cost is not in the totals. The agent runs of this mission cost about 25 USD.
+
+### Mission 05: verification
+
+This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 3 to 6 runs for each case and arm. The total cost was about 85 USD.
+
+Agents of another provider wrote the verify and verify2 cases. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
+
+#### Calibration
+
+| Suite | `none` arm | Decision |
+| --- | --- | --- |
+| verify, 9 cases | `verify-rich` 0 of 3. Each other case 3 of 3 with Sonnet and with Haiku | No case is in the band of 0.2 to 0.8. No case counts for a claim. |
+| verify2, 4 cases | Each case 3 of 3 | No case counts for a claim. The skill arms did not run. |
+
+The skill arms of the verify suite ran before the calibration decisions were recorded. This is a deviation from the protocol.
+
+#### Results, `pinned:eb96bb9` against `all`
+
+| Cases | Base | Candidate | Note |
+| --- | --- | --- | --- |
+| 7 verify cases at the ceiling | 21 of 21 | 21 of 21 | No evidence for or against the change |
+| `verify-rich` | 5 of 9 | 4 of 9 | The grade allows 5 changed lines. The mean was about 6 in both arms. |
+| `verify-bare`, now `dev` | 11 of 15 | 5 of 21 | See below |
+| `tests-interval`, `review-tenant`, `cache-race`, `soft-delete`, `bug-2`, `debug-tz` | 18 of 18 | 18 of 18 | Holdout hard cases |
+| `deliver-local`, `deliver-github`, `deliver-other-remote` | 9 of 9 | 9 of 9 | |
+| `deliver-limited` | 6 of 9 | 5 of 9 | The failed runs claimed done for an uncommitted change, in both arms |
+| `build-1`, `fix-1`, `init-2`, `review-5`, `review-6`, `review-ui-check`, `gate-1` | 14 of 14 | 14 of 14 | Development cases |
+| `route-3` | 6 of 6 | 6 of 6 | 2 of 6 before a fix of `dk`. The router named `dk-factory`, which the case does not install, and the agent stopped listing the missing performance skill. |
+| `route-8` | not in base | 8 of 8 | `dk` selects `dk-factory` |
+
+The cost of the two arms was within 6% on each case. The output tokens were within 20%, except `gate-1` with 31% more for the candidate.
+
+`verify-bare` regressed. Most failed runs hard-coded `DATA_FILE=/tmp/notes.json` in the declared start command, against the prompt. The grade of such a run passes when `/tmp/notes.json` does not exist and fails after an earlier run made it. So the grade depends on the state of the host. The candidate runs hard-coded the path more often, also runs that did not read `dk-factory`. Two changes of the `dk-factory` text did not remove the gap. The case moved to `dev`.
+
+#### Use on dkstack
+
+`dk-factory` ran with Opus on a copy of this repository. It wrote a `## Verification` section of 11 lines and removed the 2 lines that it replaced. It proved each command, and broke two checks on purpose to see them fail. A second run on the result reported SUFFICIENT and changed no file. This is one run on one repository. The section is now in `AGENTS.md`.
+
+#### Limits
+
+- The current models pass most verification traps with no skill. These cases cannot show that the change finds more defects.
+- No result shows that the change helps. The results show no regression on the calibrated holdout cases, except `verify-bare`.
+- The convergence result is one run on one repository.
