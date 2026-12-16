@@ -31,7 +31,7 @@ Read before you add. Run each command that you find, and record its time and its
 
 Each line below has a command that ran in this session, or it is a gap:
 
-- Run: start in isolation. Wait for the ready signal. Stop and clean up. The caller sets the port and the data location. Do not fix them inside a documented command.
+- Run: start in isolation. Wait for the ready signal. Stop and clean up.
 - Exercise: drive one real feature through its entry point and show the observed result.
 - Fast check: seconds. Focused check: one behavior or one path. Full check: the gate.
 - Reproduce: one command replays a failure, with its seed or its input.
@@ -54,7 +54,7 @@ Write the result in a `## Verification` section of `AGENTS.md`. One line for eac
 ```markdown
 ## Verification
 
-- Run: `<command>`. Ready when `<signal>`. Stop: `<command>`.
+- Run: `<command>`. Settings: `<the variables or flags that set the port and the data location>`. Ready when `<signal>`. Stop: `<command>`.
 - Exercise: `<command>`
 - Fast check: `<command>` (about <n> s)
 - Focused check: `<command with a path or a name>`
