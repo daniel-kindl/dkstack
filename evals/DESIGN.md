@@ -226,7 +226,7 @@ Each run of the claude client starts in a bubblewrap sandbox when the host has `
 - When it does not, the harness runs `claude -p ok --model claude-haiku-5-5` on the host, outside the sandbox, to refresh it. Then it reads the expiry again. It tries again each minute, for up to 30 minutes. Then the run is NOT RUN with an error.
 - One check and copy run at a time, also with parallel jobs. The fresh login file goes to the home of the run in the same lock.
 - The agent can write in its home between turns. So the copy follows no link: each folder from the home down must be a real folder of this user. The file goes to a new temp file that replaces the old one. Else the copy is refused, and the run is an error.
-- The agent can read its login copy. So each string of 20 or more characters in the login file is replaced with `[REDACTED]` before the harness saves or grades a text. This covers the transcripts, the answers, the errors, the diffs, the text artifacts and `experiment.json`. The judge packets come from these files. A screenshot is not redacted.
+- The agent can read its login copy. So each string of 20 or more characters in the login file is replaced with `[REDACTED]` before the harness saves or grades a text. This covers the transcripts, the answers, the errors, the diffs, the text artifacts and `experiment.json`. The judge packets come from these files. An artifact or a `render` page that holds such a string is not saved and gets no screenshot. The run records it in `redactedArtifacts`, and the `secrets` part fails. An image artifact must start with the bytes of its type, for example a PNG signature.
 - Each run records `sandbox`: `bwrap` or `none`. So does `experiment.json`.
 
 ### Rules of the harness

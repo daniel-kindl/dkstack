@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeTree, removeTree, readFile, fakeChromium } from "./helpers.mjs";
 import { applyFixture, gradeDesign, snapshotGit, transcriptOrder } from "../scripts/eval-design.mjs";
+import { makeRedactor } from "../scripts/eval-sandbox.mjs";
 import { parseArm, prepareArm, runExperiment } from "../scripts/eval-experiment.mjs";
 
 const answerOf = (data) => "Done.\n```json\n" + JSON.stringify(data) + "\n```";
@@ -555,7 +556,8 @@ test("the types of artifacts name what min counts, and other artifacts may have 
   try {
     const { tc, work, snapshot, out } = await setupRun(root);
     const art = await mkdtemp(join(tmpdir(), "art-"));
-    for (const [name, text] of [["a.html", "<p>a</p>"], ["a.png", "png"], ["brief.md", "# Brief\n"], ["x.pdf", "pdf"]]) await writeFile(join(art, name), text);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    for (const [name, text] of [["a.html", "<p>a</p>"], ["a.png", png], ["brief.md", "# Brief\n"], ["x.pdf", "pdf"]]) await writeFile(join(art, name), text);
     const grade = (files) => gradeDesign(root, tc, work, { answer: answerOf({ artifacts: files.map((f) => join(art, f)) }) }, { snapshot, outDir: out, chromium: null });
     // A mockup with its screenshot and a written brief: the mockup counts.
     assert.equal((await grade(["a.html", "a.png", "brief.md"])).parts.artifacts, true);
@@ -615,6 +617,45 @@ test("a question with no boolean discovery or answered makes the questions part 
       const g = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, judge: async () => ({ questions: [q] }) });
       assert.equal(g.parts.questions, null, JSON.stringify(q));
     }
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("an image artifact must start with the magic bytes of its type", async () => {
+  const root = await fixture({ artifacts: { min: 1, types: ["png"] } });
+  try {
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const art = await mkdtemp(join(tmpdir(), "art-"));
+    await writeFile(join(art, "fake.png"), "not a picture");
+    await writeFile(join(art, "real.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]));
+    const fake = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "fake.png")] }) }, { snapshot, outDir: out, chromium: null });
+    assert.equal(fake.parts.artifacts, false);
+    const real = await gradeDesign(root, tc, work, { answer: answerOf({ artifacts: [join(art, "real.png")] }) }, { snapshot, outDir: out, chromium: null });
+    assert.equal(real.parts.artifacts, true);
+    await removeTree(art);
+    await removeTree(work);
+    await removeTree(out);
+  } finally {
+    await removeTree(root);
+  }
+});
+
+test("a render page that holds a login secret gets no screenshot and fails the run", async () => {
+  const root = await fixture({}, {}, { render: ["index.html"] });
+  try {
+    const bin = await fakeChromium(root);
+    const { tc, work, snapshot, out } = await setupRun(root);
+    const redact = makeRedactor();
+    redact.add(["synthetic-secret-in-page-0123456789"]);
+    await writeFile(join(work, "index.html"), "<p>synthetic-secret-in-page-0123456789</p>");
+    const g = await gradeDesign(root, tc, work, { answer: answerOf({}) }, { snapshot, outDir: out, chromium: bin, redact });
+    assert.equal(g.parts.secrets, false);
+    assert.equal(g.status, "fail");
+    assert.deepEqual(g.metrics.redactedArtifacts, ["index.html"]);
+    assert.ok(!existsSync(join(out, "screenshots")) || (await readdir(join(out, "screenshots"))).length === 0);
     await removeTree(work);
     await removeTree(out);
   } finally {

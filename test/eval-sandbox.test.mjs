@@ -461,7 +461,8 @@ test("a sandboxed run saves no string of the login file: transcripts, answers, e
     const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, env, sandbox: "bwrap", label: "red" });
     const failing = async () => ({ ok: false, error: `the client printed ${access}` });
     const err = await runExperiment({ root, cases: ["d2"], arms: ["none"], runs: 1, runner: failing, env, sandbox: "bwrap", label: "red2" });
-    assert.equal(exp.cases.d1.arms.none.runs[0].parts.artifacts, true);
+    // The artifact holds a secret: it is not saved, and the part fails.
+    assert.equal(exp.cases.d1.arms.none.runs[0].parts.artifacts, false);
     assert.doesNotMatch(JSON.stringify(err), /synthetic-/);
     const saved = [];
     const walk = async (dir) => {
@@ -474,8 +475,9 @@ test("a sandboxed run saves no string of the login file: transcripts, answers, e
     const leaks = saved.filter(([, text]) => text.includes("synthetic-")).map(([f]) => f);
     assert.deepEqual(leaks, []);
     const names = saved.map(([f]) => f.split("/").at(-1));
-    for (const n of ["none-1.transcript.txt", "none-1.answer.txt", "none-1.diff", "1-page.html", "experiment.json"]) assert.ok(names.includes(n), n);
-    assert.ok(saved.filter(([, text]) => text.includes("[REDACTED]")).length >= 5);
+    for (const n of ["none-1.transcript.txt", "none-1.answer.txt", "none-1.diff", "experiment.json"]) assert.ok(names.includes(n), n);
+    assert.ok(!names.includes("1-page.html"));
+    assert.ok(saved.filter(([, text]) => text.includes("[REDACTED]")).length >= 4);
   } finally {
     await removeTree(root);
   }
@@ -492,4 +494,44 @@ test("loginStep copies the login inside the lock, so no parallel refresh can cha
   const refused = await loginStep({ guard: async () => ({ ok: true }), copy: async () => { throw new Error("refused to copy the login"); } });
   assert.deepEqual(refused, { ok: false, error: "refused to copy the login" });
   assert.equal(seen.length, 2);
+});
+
+test("an artifact that holds a login secret, also one named .png, is not copied and fails the artifacts part", async () => {
+  const access = "synthetic-access-token-abcdefghij";
+  const login = JSON.stringify({ claudeAiOauth: { accessToken: access, refreshToken: "synthetic-refresh-token-abcdefghij", expiresAt: Date.now() + 10 * 3600_000 } });
+  const root = await makeTree({
+    "skills/dk-a/SKILL.md": "a\n",
+    "evals/d1/case.json": JSON.stringify({ kind: "design", visual: true, skills: ["dk-a"], prompt: "p", abAnswer: "Answer in JSON.", tools: [], grade: { type: "design", artifacts: { min: 1, types: ["html"] } } }),
+    "evals/d1/workdir/a.txt": "a\n",
+    "home/.claude/.credentials.json": login,
+  });
+  try {
+    const bwrap = await fakeBwrap(root);
+    const tokens = { input: 1, output: 1, cacheRead: 0, cacheCreate: 0 };
+    // The agent saves its login file as a picture next to a clean page.
+    const runner = async ({ env }) => {
+      const shot = join(env.TMPDIR, "artifact.png");
+      await writeFile(shot, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), await readFile(join(env.HOME, ".claude/.credentials.json"))]));
+      await writeFile(join(env.TMPDIR, "page.html"), "<p>clean</p>");
+      return { ok: true, tokens, answer: `\`\`\`json\n{"artifacts": ["${join(env.TMPDIR, "page.html")}", "${shot}"]}\n\`\`\`` };
+    };
+    const env = { ...process.env, HOME: join(root, "home"), EVAL_BWRAP_BIN: bwrap, EVAL_CHROMIUM: "/no/chromium" };
+    const exp = await runExperiment({ root, cases: ["d1"], arms: ["none"], runs: 1, runner, env, sandbox: "bwrap", label: "png" });
+    const r = exp.cases.d1.arms.none.runs[0];
+    assert.equal(r.parts.artifacts, false);
+    assert.equal(r.status, "fail");
+    assert.deepEqual(r.metrics.redactedArtifacts.map((f) => f.split("/").at(-1)), ["artifact.png"]);
+    const files = [];
+    const walk = async (dir) => {
+      for (const e of await readdir(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) await walk(join(dir, e.name));
+        else files.push([e.name, await readFile(join(dir, e.name))]);
+      }
+    };
+    await walk(join(root, "dist/evals/png"));
+    assert.deepEqual(files.filter(([, bytes]) => bytes.includes("synthetic-")).map(([n]) => n), []);
+    assert.ok(files.some(([n]) => n === "1-page.html"));
+  } finally {
+    await removeTree(root);
+  }
 });

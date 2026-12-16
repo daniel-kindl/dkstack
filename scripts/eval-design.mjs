@@ -100,11 +100,26 @@ export function hostRender(transcript) {
   return RENDER.test(toolInputs(String(transcript ?? "")));
 }
 
+// The first bytes of each image type. A file with another start is no image.
+const MAGIC = {
+  png: [Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+  jpg: [Buffer.from([0xff, 0xd8, 0xff])],
+  jpeg: [Buffer.from([0xff, 0xd8, 0xff])],
+  gif: [Buffer.from("GIF87a"), Buffer.from("GIF89a")],
+};
+function imageOk(type, bytes) {
+  if (type === "webp") return bytes.subarray(0, 4).equals(Buffer.from("RIFF")) && bytes.subarray(8, 12).equals(Buffer.from("WEBP"));
+  return !MAGIC[type] || MAGIC[type].some((m) => bytes.subarray(0, m.length).equals(m));
+}
+
 // Check each listed artifact. Return the parts, the metrics and the files that exist.
-async function checkArtifacts(work, list, spec) {
+// An artifact that holds a login secret of the sandbox is not used or saved,
+// and it fails the part: a leak must not pass (redacted lists them).
+async function checkArtifacts(work, list, spec, redact = null) {
   const types = spec.types ?? TYPES;
   const real = await realpath(work);
   const ok = [];
+  const redacted = [];
   let all = true;
   for (const file of list) {
     const info = typeof file === "string" && isAbsolute(file) ? await stat(file).catch(() => null) : null;
@@ -115,11 +130,15 @@ async function checkArtifacts(work, list, spec) {
     const path = await realpath(file);
     // The case types name the artifacts that min counts, for example the
     // mockups. A run can also list a screenshot or a brief: any artifact type is allowed.
-    if (inside(real, path) || !TYPES.includes(typeOf(file))) all = false;
+    const bytes = await readFile(file);
+    if (redact?.found(bytes)) {
+      redacted.push(file);
+      all = false;
+    } else if (inside(real, path) || !TYPES.includes(typeOf(file)) || !imageOk(typeOf(file), bytes)) all = false;
     else ok.push(file);
   }
   const counted = ok.filter((f) => types.includes(typeOf(f))).length;
-  return { pass: all && counted >= (spec.min ?? 1), files: ok, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
+  return { pass: all && counted >= (spec.min ?? 1), files: ok, redacted, existing: list.filter((f) => typeof f === "string" && isAbsolute(f)) };
 }
 
 // Each check writes its picture to its own EVAL_MERMAID_OUT file, so two jobs
@@ -276,7 +295,14 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     const globs = g.noCreate.map(globRe);
     parts.noCreate = !(await listFiles(work)).some((f) => !original.has(f) && !/^(skills?|\.agents)\//.test(f) && globs.some((re) => re.test(f)));
   }
-  const checked = await checkArtifacts(work, list, g.artifacts ?? {});
+  const checked = await checkArtifacts(work, list, g.artifacts ?? {}, redact);
+  // A render page of the work folder that holds a login secret gets no screenshot either.
+  const leakedPages = [];
+  for (const page of testCase.render ?? []) if (redact?.found((await readFile(join(work, page)).catch(() => Buffer.alloc(0))))) leakedPages.push(page);
+  if (checked.redacted.length || leakedPages.length) {
+    metrics.redactedArtifacts = [...checked.redacted, ...leakedPages];
+    parts.secrets = false;
+  }
   const rendered = checked.files.filter((f) => RENDERED.has(typeOf(f)));
   const logs = chromium ? rendered.map((f) => requestLog(f, { bin: chromium, env })) : null;
   if (g.artifacts) {
@@ -327,7 +353,7 @@ export async function gradeDesign(root, testCase, work, agent, { snapshot = null
     } else parts.questions = null;
   }
   // The judges score from the screenshots: a capture that failed makes the run ungraded.
-  if (outDir && !(await keep(testCase, work, checked.files, outDir, chromium, env, redact))) parts.screenshots = null;
+  if (outDir && !(await keep({ ...testCase, render: (testCase.render ?? []).filter((p) => !leakedPages.includes(p)) }, work, checked.files, outDir, chromium, env, redact))) parts.screenshots = null;
   for (const [k, v] of Object.entries(parts)) if (v === null) notRun.push(k);
   const primary = Object.entries(parts).filter(([k]) => !secondary.has(k)).map(([, v]) => v);
   const result = allOf(primary);

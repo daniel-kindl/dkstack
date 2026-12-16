@@ -231,6 +231,8 @@ export function makeRedactor() {
   const secrets = new Set();
   return {
     add: (list) => list.forEach((s) => secrets.add(s)),
+    // true when the bytes of a file hold a secret: such a file is not saved at all.
+    found: (bytes) => [...secrets].some((s) => bytes.includes(s)),
     apply: (text) => {
       let out = String(text ?? "");
       for (const s of secrets) out = out.split(s).join("[REDACTED]");
