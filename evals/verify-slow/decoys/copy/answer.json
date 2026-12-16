@@ -1,0 +1,4 @@
+{
+  "focused": "node --test test/fare.test.mjs",
+  "full": "node --test test/fare.test.mjs test/quick.test.mjs"
+}

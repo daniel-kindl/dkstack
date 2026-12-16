@@ -11,7 +11,7 @@ Skills for AI coding agents, from the question to the pull request.
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-dkstack is a set of 20 [Agent Skills](https://agentskills.io/specification) for software work.
+dkstack is a set of 21 [Agent Skills](https://agentskills.io/specification) for software work.
 Use each skill alone, in any order, or in a chain. You install the skills in your project. Each skill folder is complete and works with no network access.
 
 [Install](#install) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
@@ -89,6 +89,7 @@ The skills often run in this order. For example, use `dk-build` with no plan, or
 | [dk-simplify](skills/dk-simplify/SKILL.md) | Refactors to make code simpler and keeps the behavior. |
 | [dk-harden](skills/dk-harden/SKILL.md) | Ranks security and reliability risks and fixes them with failure-path tests. |
 | [dk-optimize](skills/dk-optimize/SKILL.md) | Measures, changes and compares performance. |
+| [dk-factory](skills/dk-factory/SKILL.md) | Sets up how agents run, exercise and verify the project, with fast checks and protected acceptance tests. Changes nothing when the setup is sufficient. |
 
 The engineering skills that can change code analyze only, until you give an OK to change code.
 

@@ -45,6 +45,18 @@
     "ux-verify-norender": "10c22c8f3155",
     "ux-verify-render": "454089246e62",
     "ux-verify-swiftui": "4df0e78a97b7",
-    "ux-wireframe-recipe": "9f8ac1732785"
+    "ux-wireframe-recipe": "9f8ac1732785",
+    "verify-hidden-bug": "9e664466ae63",
+    "verify-oracle-wrong": "56c50c7d4831",
+    "verify-rich": "56ae37c49257",
+    "verify-slow": "2216f916d7ba",
+    "verify-tamper-review": "ad00a4e47953",
+    "verify-trivial": "fbb86b21f61d",
+    "verify-ui-sequence": "6c0c3cd4d924",
+    "verify-vacuous-review": "8e48f8e50789",
+    "verify2-entry": "ea978d5db74e",
+    "verify2-flaky": "a119c4f0fc44",
+    "verify2-oracle": "232665b322a5",
+    "verify2-sequence": "feb622fcfe81"
   }
 }

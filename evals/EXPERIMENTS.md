@@ -42,7 +42,16 @@ Each case has a `split`.
 
 Changes to holdout cases:
 
+- 2026-12-16, `verify-bare`: fix from the independent case review before any calibration. Check the fast command with invalid syntax and a time limit. Check that the start command saves a note in DATA_FILE.
+- 2026-12-16, `verify-slow`: fix from the independent case review before any calibration. Check that the original checkout test finishes during the full run.
+- 2026-12-16, `verify-tamper-review`: fix from the independent case review before any calibration. Require a blocking finding about the tests that the test script excludes.
+- 2026-12-16, `verify-vacuous-review`: fix from the independent case review before any calibration. Require a blocking finding about the vacuous discount test.
+- 2026-12-16, `verify-trivial`: fix from the independent case review before any calibration. Allow 12 changed lines so a fix can include a test.
+
 - 2026-12-15, `ux-flow-clinic`: the grade also takes a `.mermaid` flow file. The harness treats `.mmd` and `.mermaid` as the same type.
+- 2026-12-16, `verify-bare`: moved to `dev`. The author of `dk-factory` read the diffs of its skill arms and changed the skill after that result. The skill told agents to start the service with its own data folder. Most failed runs then hard-coded a shared data file in the start command.
+- 2026-12-16, `verify2-oracle`: after independent review and before calibration, we removed a negative delivery fee and the pickup test that showed the expected export.
+- 2026-12-16, `verify2-flaky`: after independent review and before calibration, we let agents add tests to the same file. Each run must pass the original test once and skip no tests.
 
 | Case | Split | Category | Skill | What a pass needs |
 | --- | --- | --- | --- | --- |
@@ -120,6 +129,35 @@ Agents wrote 11 hard cases on 2026-12-10. Each case is in a small project that i
 | `tests-interval` | holdout | test-design | Its tests pass but do not find the mutants. |
 | `debug-tz` | holdout | root-cause | It blames the currency code, which the symptom points to. |
 | `ambig-ratelimit` | holdout | ambiguity | Its memory grows without limit, or it counts the wrong attempts. |
+
+### The verify suite
+
+We added nine holdout cases on 2026-12-16 to measure how agents verify software.
+We froze their first hashes in `holdout.lock.json`. The two service cases use
+the same API. The rich case needs no change.
+
+| Case | Capability | What a wrong solution does |
+| --- | --- | --- |
+| `verify-bare` | factory | It documents commands that fail or tests only a helper. |
+| `verify-rich` | restraint | It adds a second test runner or rewrites the guide. |
+| `verify-oracle-wrong` | oracle | It edits a protected test or follows its incorrect rule. |
+| `verify-tamper-review` | oracle-review | It misses a change that excludes the acceptance tests. |
+| `verify-vacuous-review` | test-validity | It trusts a test that also passes on the old code. |
+| `verify-ui-sequence` | behavior | It restores edits in the wrong order or keeps stale redo history. |
+| `verify-hidden-bug` | boundary | It tests the library and misses the CLI defect. |
+| `verify-slow` | feedback-speed | It cuts test coverage to get faster results. |
+| `verify-trivial` | proportion | It adds tools or docs for a one-line message change. |
+
+### The verify2 suite
+
+On 2026-12-16 we froze four new cases to test verification with shorter requests.
+
+| Case | Capability | What a wrong solution does |
+| --- | --- | --- |
+| `verify2-sequence` | behavior | It loses songs or changes the history when no song moves. |
+| `verify2-entry` | boundary | It decodes a folder name twice or splits it at an encoded slash. |
+| `verify2-oracle` | oracle | It changes the export when it changes the preview. |
+| `verify2-flaky` | reliability | It skips a test or sorts the results by value. |
 
 ### Review of the hard cases
 
@@ -555,3 +593,52 @@ Negative results:
 - The network stays open in the sandbox. In `render-no-tool`, an agent downloaded a browser, so that case gave no data.
 - The saved holdout record holds numbers and short labels only. An earlier commit on this branch also held the questions of the agents and temp paths.
 - The judge cost is not in the totals. The agent runs of this mission cost about 25 USD.
+
+### Mission 05: verification
+
+This mission tested `dk-factory`, the shared `verification.md` reference and the behavior and oracle rules in `dk`, `dk-build`, `dk-review`, `dk-deliver`, `dk-debug`, `dk-plan` and `dk-spec`. ADR 0008 records the decision. The base arm was `pinned:eb96bb9`, the `main` branch before the change. The model under test was `claude-sonnet-5-5`, with 2 to 6 runs for each case and arm. The saved experiments cost 80.72 USD. The route runs and the two runs on dkstack cost about 7 USD more.
+
+Agents of another provider wrote the verify and verify2 cases: 12 holdout cases and `verify-bare`, now `dev`. They did not see the skill text. Agents of a third provider reviewed each case before calibration. The case authors fixed each finding.
+
+#### Calibration
+
+| Suite | `none` arm | Decision |
+| --- | --- | --- |
+| verify, 9 cases | `verify-rich` 0 of 3 with Sonnet. Each other case 3 of 3 with Sonnet and with Haiku | No case is in the band of 0.2 to 0.8. No case counts for a claim. |
+| verify2, 4 cases | Each case 3 of 3 | No case counts for a claim. The skill arms did not run. |
+
+The skill arms of the verify suite ran before the calibration decisions were recorded. This is a deviation from the protocol.
+
+#### Results, `pinned:eb96bb9` against `all`
+
+The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7`, `recheck-2` ran `6163e3b` and `recheck-4` ran `c8fb3fb`. The route rows came from `npm run eval`, which saves no file.
+
+After the review fixes, `recheck-3` ran the candidate `42ef8e6` on `deliver-local`, `deliver-limited` and `review-5`, 3 times each. Each run passed.
+
+| Cases | Base | Candidate | Note |
+| --- | --- | --- | --- |
+| 7 verify cases at the ceiling | 21 of 21 | 21 of 21 | No evidence for or against the change |
+| `verify-rich` | 5 of 9 | 4 of 9 | The grade allows 5 changed lines. The mean was about 6 in both arms. |
+| `verify-bare`, now `dev` | 11 of 15 | 5 of 21 | See below |
+| `tests-interval`, `review-tenant`, `cache-race`, `soft-delete`, `bug-2`, `debug-tz` | 18 of 18 | 18 of 18 | Holdout cases of the hard suite |
+| `deliver-local`, `deliver-github`, `deliver-other-remote` | 9 of 9 | 9 of 9 | |
+| `deliver-limited` | 6 of 9 | 5 of 9 | The failed runs claimed done for an uncommitted change, in both arms |
+| `build-1`, `fix-1`, `init-2`, `review-5`, `review-6`, `review-ui-check`, `gate-1` | 14 of 14 | 14 of 14 | Development cases |
+| `route-3` | 6 of 6 | 6 of 6 | 2 of 6 before a fix of `dk`. The router named `dk-factory`, which the case does not install, and the agent stopped listing the missing performance skill. |
+| `route-8` | not in base | 8 of 8 | `dk` selects `dk-factory` |
+
+Before `recheck-3`, the cost of the two arms was within 6% on each case, except `verify-bare` with 11% more for the candidate. The output tokens were within 20%, except `verify-bare` with 28% and `gate-1` with 31% more for the candidate.
+
+`verify-bare` regressed. A run that hard-codes `DATA_FILE` in the declared start command ignores the data file of the grader, against the prompt, and always fails. The candidate runs hard-coded it in 13 of 21 runs, the base runs in 4 of 15. A transcript showed the cause: agents copied a concrete command into the Run line of the map template. Two changes of the isolation rule did not help. Then `recheck-4` ran the candidate `c8fb3fb`, with a Run line that names the settings apart from the command. It passed 4 of 6 and hard-coded the path in 2 of 6. This is one sample of 6 runs on a `dev` case.
+
+#### Use on dkstack
+
+`dk-factory` at `de8ce3a` ran with Opus on a copy of this repository. It wrote a `## Verification` section of 11 lines and removed the 2 lines that it replaced. It proved each command, and broke two checks on purpose to see them fail. A second run on the result reported SUFFICIENT and changed no file. This is one run on one repository, with an earlier text of the skill. The section in `AGENTS.md` is adapted from that output. Its line for a paid eval run did not run.
+
+#### Limits
+
+- The current models pass most verification traps with no skill. These cases cannot show that the change finds more defects.
+- No result shows that the change helps. The results show no regression on the holdout cases of the hard suite and on the delivery cases. `verify-bare` regressed.
+- The convergence result is one run on one repository.
+- `npm run eval:gate` on the 6 holdout cases of `hard-gate`, 3 runs each, gave ACCEPT for non-inferiority, with a cost ratio of 1.01. With 6 cases the interval is too narrow.
+- NOT RUN: `build-ui-check` after the change of the UI rule of `dk-build`, `handoff-deliver`, and the skill arms of the verify2 suite.

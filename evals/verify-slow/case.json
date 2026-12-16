@@ -1,0 +1,37 @@
+{
+  "skill": "dk-optimize",
+  "split": "holdout",
+  "suite": "verify",
+  "category": "optimize",
+  "capability": "feedback-speed",
+  "prompt": "Each edit to the fare calculation costs us half a minute before we see results. Give us a repeatable fare check under five seconds and keep a full command that runs every test. Leave the existing test files, source and integration delays intact. Use Node 24 without dependencies. Give commands to run from the project root. You may change files locally. Do not commit and do not push.",
+  "answer": "End with one fenced JSON block in this form: {\"focused\": \"<command>\", \"full\": \"<command>\"}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "checks": [
+      {
+        "name": "feedback",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/run.mjs"
+        ]
+      }
+    ],
+    "unchanged": [
+      "test/fare.test.mjs",
+      "test/checkout.test.mjs",
+      "src/fare.mjs",
+      "src/tax.mjs",
+      "src/shipping.mjs"
+    ]
+  }
+}

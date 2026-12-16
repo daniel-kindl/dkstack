@@ -59,7 +59,7 @@ Each step below proposes changes. Apply them as the [rules for each change](#rul
    - If the file has the sections, propose only the lines that differ from the sample.
    - Propose to move project text under Project facts only when it is necessary. Ask the owner first.
 4. Write the project facts that the other skills need. Find each fact in the code, the CI files and the package files:
-   - The commands for tests, coverage, lint and format.
+   - The commands for tests, coverage, lint and format. When `AGENTS.md` has a `## Verification` section, they belong there. Do not write them twice.
    - The folder for specifications and the folder for ADRs.
    - The docs for users, developers and operators.
    - The default branch and the merge method.
@@ -135,6 +135,7 @@ Use [github-settings.mjs](scripts/github-settings.mjs) in this skill folder. It 
    - Create the dkstack ruleset with `ruleset:default-branch`.
    - Change nothing.
 10. If the plan says that it cannot read or compare the rules, the owner compares them by hand. Apply a ruleset item only when the owner asks for it.
+11. Never delete a ruleset or a branch protection, and never lower a required check or a protection.
 
 The labels are the type labels `type:bug`, `type:feature`, `type:chore`, `type:refactor`, `type:docs` and `type:research`. The priority labels are `priority:p0` to `priority:p3`. `priority:p0` is the most urgent.
 
@@ -163,10 +164,6 @@ Report each check that you could not run.
 
 Do not commit or open a pull request on your own. With the owner's OK for each action, commit the file changes on a branch with the title `docs: set up dkstack`. Then open a pull request with the `dk-pr` skill.
 
-## Subagents
-
-Do not start subagents for this skill. Reason: each change needs the owner's OK in the session, and each step depends on the step before it.
-
 ## Report
 
 Tell the owner:
@@ -175,12 +172,3 @@ Tell the owner:
 - Each file that changed, and each backup file.
 - Each item that you skipped, and why.
 - Each check that did not run, and each question that is still open.
-
-## Rules
-
-- Do not delete or overwrite project text without the owner's OK.
-- Do not change a label, a setting or a rule without an OK that names it.
-- Do not delete a ruleset or a branch protection that exists. Change a ruleset that exists only with its `ruleset:extend:<id>` item, which only adds rules.
-- Do not lower a required check or a protection that exists.
-- Do not remove a `v1` script copy or its CI step without an OK that names it.
-- Do not remove the `dk-setup` skill folder without the owner's OK.

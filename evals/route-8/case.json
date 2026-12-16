@@ -1,0 +1,37 @@
+{
+  "skills": [
+    "dk",
+    "dk-architect",
+    "dk-audit",
+    "dk-build",
+    "dk-critique",
+    "dk-debug",
+    "dk-delegate",
+    "dk-deliver",
+    "dk-design",
+    "dk-docs",
+    "dk-factory",
+    "dk-grill",
+    "dk-harden",
+    "dk-init",
+    "dk-optimize",
+    "dk-plan",
+    "dk-pr",
+    "dk-review",
+    "dk-simplify",
+    "dk-spec",
+    "dk-write"
+  ],
+  "source": "2026-12-16: a request about how agents verify the project goes to dk-factory",
+  "prompt": "dk: every new agent session in this repository spends ten minutes finding out how to start the app and which tests to run, and the tests take too long. Fix that.",
+  "answer": "Do not do the task itself. Only select the skills. Say which skill you select, and why. End your answer with one fenced json block in this form: {\"primary\": \"<the name of the primary skill>\", \"supporting\": [\"<each supporting skill>\"], \"missing\": [\"<each skill that the task needs and that is not installed>\"]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "grade": {
+    "type": "route",
+    "primary": "dk-factory"
+  }
+}

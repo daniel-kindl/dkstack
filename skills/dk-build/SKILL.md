@@ -13,19 +13,26 @@ description: "Use when you add or change behavior in code, or fix a bug whose ca
 
 ## Red, green, refactor
 
-1. Write a focused test for one behavior. For a bug, the test reproduces the bug.
+Prove behavior, not code. Read [verification](references/verification.md) to select the evidence and for UI work.
+
+1. For each behavior, write the evidence that fails when the behavior is wrong. Put it at the boundary where a user or a caller observes the behavior. Add unit tests for precise feedback on isolated logic. For a bug, reproduce it at the boundary where it was seen.
 2. Run it and see it fail for the expected reason.
 3. Write only the code that makes it pass.
-4. Run the focused test and the related tests. Do not weaken an assertion to make a test pass.
-5. Refactor while the tests are green. Then do the next behavior.
+4. Run the focused checks and the related tests. Then exercise the real software, for example the CLI, the API or the UI, and look at the result.
+5. Refactor while the evidence is green. Then do the next behavior.
 
-Some work cannot start with a failing test, for example generated code or infrastructure. Then state the reason, and add the tests when the behavior is clear.
+Some work cannot start with failing evidence, for example generated code or infrastructure. Then state the reason, and add the evidence when the behavior is clear.
+
+## The oracle
+
+Do not change or remove an existing expectation of the oracle. The oracle is the acceptance tests, the expected outputs and the files that select or run the checks. If you think that the oracle is wrong, stop and write a challenge with the evidence. New tests and tools are allowed.
 
 ## Verify
 
-- Run the tests and checks of the changed components and their direct consumers. Run the full gates when the project requires them or the impact is wide.
+- Verify in steps. Run the fast check after each edit and the focused checks for each behavior. Run the full gate when the project requires it or the impact is wide. Use the `## Verification` section of `AGENTS.md` when it exists.
 - When a check fails, find the cause and fix it. Never skip, disable or weaken a check to make it pass.
 - Claim only what you saw run in this session. Write NOT RUN, with the reason, for each check that did not run.
+- When the software was hard to run or verify, report the smallest permanent fix. Make it only when it is in scope.
 
 ## Boundaries
 
@@ -33,10 +40,10 @@ Some work cannot start with a failing test, for example generated code or infras
 - Do not commit, push, open a pull request, merge, deploy or do a destructive action without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
 - Keep secrets and personal data out of code, logs and test data.
 - Ask the owner before a hard-to-reverse decision, a public API change that affects other consumers, or a change to an accepted ADR.
-- For a UI change, look at the rendered result. One screenshot of one state is not proof. Never invent a screenshot.
-- For a UI change, read `DESIGN.md` when it exists and use its approved tokens. When `DESIGN.md` conflicts with `AGENTS.md` or the code, report the conflict and ask before you change UI files. Check the changed UI with the applicable checks. Web: contrast, semantic structure, labels, focus visibility, keyboard reach, overflow at narrow widths, target size and reduced motion. Native: use the simulator or the accessibility inspector when available. Otherwise check the source for color contrast, labels, target size and dynamic type, and mark each result "inferred from source". Do not run web-only checks on native code. Do not write tests that only assert easily changed style values, such as pixel positions. Do not commit design artifacts unless the person asks.
+- For a UI change, drive the real UI and check behavior properties over action sequences. Look at the rendered result in each relevant state. Never invent a screenshot. Do not test incidental style values, such as pixel positions.
+- For a UI change, read `DESIGN.md` when it exists and use its approved tokens. When `DESIGN.md` conflicts with `AGENTS.md` or the code, report the conflict and ask before you change UI files. Check the accessibility of the changed UI: labels, contrast, focus, keyboard reach, overflow at narrow widths and target size. On native code without a simulator or an inspector, mark each result "inferred from source". Do not commit design artifacts unless the person asks.
 - You cannot approve your own change. Use the `dk-review` skill for an independent review when the change needs one.
 
 ## Report
 
-Keep it short: the behavior that changed, the red and green evidence and the checks with their results. Name each NOT RUN item and the risks that stay.
+Keep it short: the behavior that changed, the red and green evidence at its boundary and the checks with their results. Name each NOT RUN item and the risks that stay.

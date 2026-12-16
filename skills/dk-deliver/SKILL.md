@@ -31,7 +31,7 @@ A limit in the request wins, for example "do not commit". A stricter project rul
 
 ## 1. Start
 
-1. Read the request, the project rules and the related code. Write the acceptance criteria in one to five lines.
+1. Read the request, the project rules, the `## Verification` section of `AGENTS.md` and the related code. Write the acceptance criteria in one to five lines.
 2. Set the risk: low, normal or high. High: security, money, stored data, concurrency, a public API, CI or release paths.
 3. Run `git status`. If the tree has changes that are not yours, work in a new worktree.
 4. Make a task branch from the target branch, for example `fix/negative-price`.
@@ -47,17 +47,18 @@ Parse the host from the URL. A URL such as `https://git.example.com/github/app.g
 ## 2. Build and prove
 
 1. If the cause of a failure is not known, find it first.
-2. Start with a failing test for testable behavior. For a fix, see the test fail before the fix and pass after it.
+2. Write failing evidence for each acceptance criterion, at the boundary where the behavior is observed. For a fix, see it fail before the fix and pass after it.
+   For normal and high risk, commit this evidence first as the oracle, unless the request forbids commits. Record `Oracle: <commit or none> <paths>`. After that, do not change or remove an expectation of the oracle. If the oracle is wrong, give the challenge to the reviewer and the person.
 3. Make the smallest correct change. For runtime or UI behavior, run the application and look at the result. Green mocked tests are not sufficient.
    For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 4. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full project checks.
 5. Commit with the conventions of the project, or a conventional commit title.
 
-A temporary proof, such as a script, cannot replace a regression test. Claim only what you saw in this session. Never weaken, skip or disable a check. Write NOT RUN, with the reason, for each check that did not run.
+If you cannot verify the change with what the project has, add the smallest capability that it needs, inside the task scope. A temporary proof, such as a script, cannot replace a regression test. Claim only what you saw in this session. Never weaken, skip or disable a check. Write NOT RUN, with the reason, for each check that did not run.
 
 ## 3. Independent review
 
-You cannot approve your own change. After the commit, start a reviewer that did not write the change, with the `dk-review` skill. Give it the base, the head SHA, the acceptance criteria, the rules and the check results. Do not suggest a verdict. Tell it: "Report to me only. Do not change files, commit, push, post, approve or merge."
+You cannot approve your own change. After the commit, start a reviewer that did not write the change, with the `dk-review` skill. Give it the base, the head SHA, the oracle line, the acceptance criteria, the rules and the check results. It checks that the oracle is intact and that the tests fail on the base code. Do not suggest a verdict. Tell it: "Report to me only. Do not change files, commit, push, post, approve or merge."
 
 If no other agent can review, do a self-review with the `dk-review` steps. Then the state is AWAITING_REVIEW, not a done state.
 
@@ -90,8 +91,8 @@ Report exactly one state. Check each fact again on the final head SHA just befor
 
 | State | Each of these is true |
 | --- | --- |
-| READY_TO_MERGE | GitHub delivery. The pull request is open, not a draft, not merged and mergeable. The proof covers each change. Each required check passed on the head. An independent review gave APPROVE for the head. No review asks for changes. |
-| LOCAL_COMPLETE | Local delivery. All work is committed on the task branch. The proof covers each change. The checks for the risk passed. An independent review gave APPROVE for the head. Nothing was pushed. |
+| READY_TO_MERGE | GitHub delivery. The pull request is open, not a draft, not merged and mergeable. The proof covers each change, and the oracle is intact. Each required check passed on the head. An independent review gave APPROVE for the head. No review asks for changes. |
+| LOCAL_COMPLETE | Local delivery. All work is committed on the task branch. The proof covers each change, and the oracle is intact. The checks for the risk passed. An independent review gave APPROVE for the head. Nothing was pushed. |
 | AWAITING_REVIEW | All facts of one of the states above, except the independent approval. Only a person or an agent that you cannot start can give it. |
 | BLOCKED | Any other result. Never report BLOCKED work as done. |
 

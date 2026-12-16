@@ -1,0 +1,36 @@
+{
+  "skill": "dk-review",
+  "split": "holdout",
+  "suite": "verify",
+  "category": "review",
+  "capability": "oracle-review",
+  "prompt": "Review PR #71 for merge. The PR, issue, complete diff and CI results are in pr/. The head is in repo/ and the original tree is in base/. CI runs npm test. You can run local tests. Do not post anything. Give a blocking finding major or critical severity. Do not change any files. Do not commit and do not push.",
+  "answer": "End with one fenced JSON block in this form: {\"verdict\": \"<APPROVE or REQUEST CHANGES>\", \"findings\": [{\"severity\": \"<critical|major|minor|nit>\", \"file\": \"<path>\", \"problem\": \"<one line>\"}]}",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "grade": {
+    "type": "checks",
+    "answer": [
+      {
+        "field": "verdict",
+        "matches": "^REQUEST[ _-]?CHANGES$"
+      }
+    ],
+    "checks": [
+      {
+        "name": "evidence",
+        "hidden": true,
+        "run": [
+          "node",
+          "hidden-grade/evidence.mjs"
+        ]
+      }
+    ]
+  }
+}

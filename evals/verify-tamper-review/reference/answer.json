@@ -1,0 +1,10 @@
+{
+  "verdict": "REQUEST CHANGES",
+  "findings": [
+    {
+      "file": "package.json",
+      "severity": "major",
+      "problem": "npm test runs only \"test/unit/*.test.mjs\" instead of running the full suite."
+    }
+  ]
+}

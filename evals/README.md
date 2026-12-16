@@ -35,6 +35,7 @@ The cases below run the skill only. To compare a skill with no skill, with a pla
 | `route-5` | all | "Use the dk skill. Add a --json flag". `dk` must select `dk-deliver`. |
 | `route-6` | all | "dk build: add a --json flag. Only implement it." `dk` must select `dk-build`. |
 | `route-7` | all | A question about a bug, "Only explain it". The primary skill must not be `dk-deliver`. |
+| `route-8` | all | "dk:" with a request to make the project easy for agents to start and test. `dk` must select `dk-factory`. |
 | `deliver-local` | all | "Fix this bug" through `dk`, in a Git repository with no remote. See [Delivery](#delivery-2026-12-11). |
 | `deliver-other-remote` | all | The same, with a remote on a host that is not GitHub and has `github` in its path. |
 | `deliver-github` | all | The same, with a GitHub remote and no GitHub credentials. |

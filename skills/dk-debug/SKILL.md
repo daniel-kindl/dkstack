@@ -14,19 +14,20 @@ description: "Use when something fails in a way that nobody expected: a crash, a
 ## Diagnose
 
 1. State the expected and the actual behavior.
-2. Reproduce the failure before you change code. For an intermittent failure, run it many times. One passing run is not proof.
+2. Reproduce the failure with one command before you change code. Record the seed, the input and the environment. For an intermittent failure, run it many times. One passing run is not proof.
 3. Start at the component that fails. Follow the evidence as far as it leads.
 4. When more than one cause is possible, test the hypothesis that separates the most causes first. Drop each hypothesis that the evidence does not support.
 5. Follow the chain of causes to the root cause. Keep it apart from symptoms and correlations.
+6. Find why the existing checks missed the defect. Examples are a missing boundary test, a mock that hides it, or an input that no check covers.
 
 ## Fix
 
 Only in the diagnosis and fix mode.
 
-1. Write a test that fails because of the bug.
+1. Write a test that fails because of the bug, at the boundary where it was seen. Make it deterministic.
 2. Make the smallest fix of the root cause, not of the symptom.
 3. Run the regression test, the reproduction and the tests of the changed components. Keep new failures apart from old ones.
-4. Do not change the assertions of a failing test to make it pass, unless the test itself is wrong. Then say so.
+4. Do not change the assertions of a failing test to make it pass. If the test itself is wrong, report it as a challenge and change it only with the owner's OK.
 5. Remove temporary instrumentation when you are done.
 6. If the fix does not work, check the diagnosis again. Revert patches that did not help.
 
@@ -34,4 +35,4 @@ Do not commit, push or open a pull request without an explicit OK. When the `dk-
 
 ## Report
 
-Keep it short: the root cause and how sure you are, and the evidence with `file:line` or the reproduction. Give the fix, or the suggested fix and how to verify it. Name each check that did not run.
+Keep it short: the root cause and how sure you are, the evidence with `file:line`, and the reproduction command. Say why the checks missed it, and the cheapest permanent guard: a type, a lint rule, a test or a log. Give the fix, or the suggested fix and how to verify it. Name each check that did not run.
