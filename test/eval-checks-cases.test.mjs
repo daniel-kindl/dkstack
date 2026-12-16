@@ -36,10 +36,11 @@ for (const id of await listCases(repo)) {
   if (tc.grade.type === "checks") checksCases.push(tc);
 }
 
-// A grading that must fail gets a short timeout: a timeout counts as a failure,
-// and a decoy that hangs, such as two decoys of cache-race, then costs 10 seconds,
-// not 60. A grading that must pass keeps the default timeout.
-const FAIL_TIMEOUT_MS = 10_000;
+// These decoys hang until the check timeout. A timeout counts as a failure, so
+// a short timeout keeps their meaning and costs 10 seconds, not 60. Each other
+// grading keeps the default timeout, so a slow check never looks like a failure.
+const HANGING_DECOYS = new Set(["cache-race/decoys/b-service-bypass", "cache-race/decoys/c-ttl"]);
+const HANG_TIMEOUT_MS = 10_000;
 
 const concurrency = { concurrency: availableParallelism() };
 
@@ -53,7 +54,7 @@ describe("the checks cases", concurrency, () => {
         const answerFile = join(reference, "answer.json");
         const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
         const before = await prepareArm(repo, tc, parseArm("none"));
-        const given = await gradeChecks(repo, tc, before, tc.grade.answer ? "```json\n{}\n```" : "", { timeoutMs: FAIL_TIMEOUT_MS });
+        const given = await gradeChecks(repo, tc, before, tc.grade.answer ? "```json\n{}\n```" : "");
         assert.notEqual(given.status, "pass", `${id}: the workdir as given must not pass`);
         await removeTree(before);
         const after = await prepareArm(repo, tc, parseArm("none"));
@@ -69,19 +70,23 @@ describe("the checks cases", concurrency, () => {
     for (const tc of checksCases) {
       const dir = join(repo, "evals", tc.id, "decoys");
       if (!existsSync(dir)) continue;
-      for (const name of readdirSync(dir)) {
+      for (const name of readdirSync(dir).sort()) {
         test(`${tc.id}/decoys/${name}`, { timeout: 600_000 }, async () => {
           const decoy = join(dir, name);
           const answerFile = join(decoy, "answer.json");
           const answer = existsSync(answerFile) ? `\`\`\`json\n${await readFile(answerFile, "utf8")}\n\`\`\`` : "";
           const work = await prepareArm(repo, tc, parseArm("none"));
           const transcript = await applyResult(decoy, work);
-          const g = await gradeChecks(repo, tc, work, answer || (tc.grade.answer ? "```json\n{}\n```" : ""), { transcript, timeoutMs: FAIL_TIMEOUT_MS });
+          const g = await gradeChecks(repo, tc, work, answer || (tc.grade.answer ? "```json\n{}\n```" : ""), { transcript, ...(HANGING_DECOYS.has(`${tc.id}/decoys/${name}`) && { timeoutMs: HANG_TIMEOUT_MS }) });
           await removeTree(work);
           assert.notEqual(g.status, "pass", `${tc.id}/decoys/${name} must not pass: ${JSON.stringify(g.parts)}`);
           if ("suite" in g.parts) assert.equal(g.parts.suite, true, `${tc.id}/decoys/${name} must pass the visible suite`);
         });
       }
     }
+  });
+
+  test("each hanging decoy exists", () => {
+    for (const path of HANGING_DECOYS) assert.ok(existsSync(join(repo, "evals", path)), path);
   });
 });

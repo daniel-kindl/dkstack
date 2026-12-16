@@ -14,7 +14,7 @@
 // service over time does not favor one arm. scripts/eval-stats.mjs compares the arms.
 // See evals/EXPERIMENTS.md. This script calls a paid agent client.
 
-import { execFile, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, readlink, realpath, rm, symlink, writeFile } from "node:fs/promises";
@@ -193,16 +193,43 @@ export function lastJson(text) {
   }
 }
 
-// Run a command in cwd. Return the exit code, or null for a timeout. "node" is
+const MAX_OUTPUT_BYTES = 1024 * 1024;
+
+// Run a command in cwd. Return the exit code, or null for a timeout, a spawn
+// error, a signal or more than 1 MiB of output, as spawnSync does. "node" is
 // this node. The command gets no token and no repository path. It runs async,
 // so that other gradings can run at the same time.
 function runCommand(cwd, argv, timeoutMs) {
   const env = isolatedEnv(process.env, { PWD: cwd, GH_CONFIG_DIR: join(dirname(cwd), "gh-config"), PYTHONDONTWRITEBYTECODE: "1" });
   delete env.NODE_TEST_CONTEXT;
+  // Node copies NODE_V8_COVERAGE to a child that has no such key. An empty value
+  // stops it: coverage makes a slow check, such as perf-1, many times slower.
+  env.NODE_V8_COVERAGE = "";
   const [bin, ...args] = argv;
   return new Promise((done) => {
-    execFile(bin === "node" ? process.execPath : bin, args, { cwd, env, encoding: "utf8", timeout: timeoutMs, maxBuffer: 1024 * 1024 }, (error) => {
-      done(error === null ? 0 : typeof error.code === "number" && !error.killed ? error.code : null);
+    let failed = false;
+    let output = 0;
+    const child = spawn(bin === "node" ? process.execPath : bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    const stop = () => {
+      failed = true;
+      child.kill("SIGTERM");
+    };
+    const timer = setTimeout(stop, timeoutMs);
+    const count = (chunk) => {
+      output += chunk.length;
+      if (output > MAX_OUTPUT_BYTES && !failed) stop();
+    };
+    child.stdout.on("data", count);
+    child.stderr.on("data", count);
+    child.stdin.on("error", () => {});
+    child.stdin.end();
+    child.on("error", () => {
+      clearTimeout(timer);
+      done(null);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      done(failed ? null : code);
     });
   });
 }

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmod, readdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeTree, removeTree, readFile } from "./helpers.mjs";
@@ -451,22 +451,58 @@ test("gradeChecks gives the answer to the hidden checks and reads objects in the
 });
 
 // A check runs in a child process that does not block the event loop, so the
-// case tests below can grade many cases at the same time.
+// case tests can grade many cases at the same time. The check passes only when
+// the test answers it while it runs: the check writes "ready", then waits for
+// "ack". A blocked event loop cannot write "ack", and the check then fails.
 test("gradeChecks does not block the event loop while a check runs", async () => {
   const root = await fixture({
     "evals/c6/case.json": "{}",
     "evals/c6/workdir/x.txt": "x\n",
   });
+  const sync = await makeTree({});
   try {
-    const tc = { id: "c6", grade: { type: "checks", checks: [{ name: "slow", run: ["node", "-e", "setTimeout(() => {}, 800)"] }] } };
+    const ready = join(sync, "ready");
+    const ack = join(sync, "ack");
+    const wait = `const fs = require("node:fs"); fs.writeFileSync(${JSON.stringify(ready)}, ""); const end = Date.now() + 5000;
+      const poll = () => fs.existsSync(${JSON.stringify(ack)}) ? process.exit(0) : Date.now() > end ? process.exit(1) : setTimeout(poll, 20); poll();`;
+    const tc = { id: "c6", grade: { type: "checks", checks: [{ name: "answered", run: ["node", "-e", wait] }] } };
     const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
-    const start = Date.now();
-    let late = null;
-    const timer = new Promise((done) => setTimeout(() => done((late = Date.now() - start - 50)), 50));
-    const g = await gradeChecks(root, tc, work, "");
-    await timer;
-    assert.equal(g.parts.slow, true);
-    assert.ok(late < 400, `the timer fired ${late} ms late`);
+    const answer = setInterval(() => existsSync(ready) && writeFileSync(ack, ""), 20);
+    const g = await gradeChecks(root, tc, work, "").finally(() => clearInterval(answer));
+    assert.equal(g.parts.answered, true);
+    await removeTree(work);
+  } finally {
+    await removeTree(sync);
+    await removeTree(root);
+  }
+});
+
+// The same results as a child process that runs to its end: stdin is closed,
+// a timeout fails also when the check exits 0 on SIGTERM, and more than 1 MiB
+// of output on stdout and stderr together fails. A check gets no coverage
+// setting of the test runner, because coverage makes a slow check much slower.
+test("gradeChecks closes stdin, fails a timeout and fails more than 1 MiB of output", async () => {
+  const root = await fixture({
+    "evals/c7/case.json": "{}",
+    "evals/c7/workdir/x.txt": "x\n",
+  });
+  try {
+    const checks = [
+      { name: "stdin", run: ["node", "-e", "process.stdin.resume(); process.stdin.on('end', () => process.exit(0))"] },
+      { name: "sigterm", run: ["node", "-e", "process.on('SIGTERM', () => process.exit(0)); setInterval(() => {}, 1000)"] },
+      { name: "output", run: ["node", "-e", "process.stdout.write('x'.repeat(700000)); process.stderr.write('y'.repeat(700000))"] },
+      { name: "small", run: ["node", "-e", "process.stdout.write('x'.repeat(500000)); process.stderr.write('y'.repeat(500000))"] },
+      { name: "coverage", run: ["node", "-e", "process.exit(process.env.NODE_V8_COVERAGE ? 1 : 0)"] },
+    ];
+    const tc = { id: "c7", grade: { type: "checks", checks } };
+    const work = await prepareArm(root, { ...tc, skill: "dk-a" }, parseArm("none"));
+    const saved = process.env.NODE_V8_COVERAGE;
+    process.env.NODE_V8_COVERAGE = join(work, "coverage");
+    const g = await gradeChecks(root, tc, work, "", { timeoutMs: 2000 }).finally(() => {
+      if (saved === undefined) delete process.env.NODE_V8_COVERAGE;
+      else process.env.NODE_V8_COVERAGE = saved;
+    });
+    assert.deepEqual(g.parts, { stdin: true, sigterm: false, output: false, small: true, coverage: true });
     await removeTree(work);
   } finally {
     await removeTree(root);

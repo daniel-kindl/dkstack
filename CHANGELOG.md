@@ -16,7 +16,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
-- `npm test` is approximately 5 times faster. A check of a `checks` grade runs async, so the case tests grade the cases at the same time. A grading that must fail stops after 10 seconds, not 60. The design case tests run in 3 files. Three duplicate tests are removed.
+- `npm test` is approximately 5 times faster. A check of a `checks` grade runs async and gets no coverage setting of the test runner, so the case tests grade the cases at the same time. The two `cache-race` decoys that hang stop after 10 seconds, not 60. The design case tests run in 3 files. Four duplicate tests are removed.
 
 ## [3.2.0] - 2026-12-11
 

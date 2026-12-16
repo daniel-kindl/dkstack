@@ -15,6 +15,7 @@ test("conventional commit titles pass", () => {
     "fix(skills): use the SKILL.md folder layout (#18)",
     "docs(security): extend the secrets rule to chat",
     "ci: add the validate workflow",
+    "ci: bump actions/checkout from 7.0.1 to 7.1.0",
     "feat(api)!: remove the v0 endpoints",
     "refactor!: drop Node 18",
     "chore(deps-dev): update a tool",
@@ -95,6 +96,8 @@ test("a title of 50 characters passes and a title of 51 fails", () => {
   assert.deepEqual(checkTitle(title51), [
     "the title must have 50 characters or fewer, without the (#NN) suffix",
   ]);
+  // A Dependabot title can be too long. The reviewer edits it before the merge.
+  assert.equal(checkTitle("ci: bump actions/create-github-app-token from 3.3.0 to 3.4.0").length, 1);
 });
 
 test("the limit counts characters, not bytes or UTF-16 units", () => {
