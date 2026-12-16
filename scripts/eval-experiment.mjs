@@ -635,17 +635,23 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
 // letters, digits and . : @ + _ -, as a status, an arm, a part or a model name.
 const LABEL = /^[\w.:@+-]{1,64}$/;
 const TOP_TEXT = new Set(["label", "commit", "client", "clientVersion", "model", "date", "sandbox"]);
-// A string under these keys is text of the agent or a judge, also when it is one word.
-// File names can name the content of a case too.
-const FREE_TEXT = new Set(["text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message", "projectFiles", "artifactsInRepo", "artifacts", "files", "existing", "redactedArtifacts", "redacted"]);
-const omitText = (v) => (typeof v === "string" ? "[omitted]" : Array.isArray(v) ? v.map(omitText) : v);
+// Under metrics and under these keys, every string is text of the agent or a
+// judge, or a file name: all of it is left out, at any depth. An object key
+// that looks like a file name or a sentence is left out too. Numbers and booleans stay.
+const FREE_TEXT = new Set(["metrics", "text", "question", "prompt", "answer", "error", "evidence", "steer", "fix", "impact", "element", "message"]);
+const omitDeep = (v) => {
+  if (typeof v === "string") return "[omitted]";
+  if (Array.isArray(v)) return v.map(omitDeep);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x], i) => [/[.\/\\\s]/.test(k) ? `[omitted-${i}]` : k, omitDeep(x)]));
+  return v;
+};
 export function publicRecord(value, top = true) {
   if (Array.isArray(value)) return value.map((v) => publicRecord(v, false));
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([k, v]) => {
         if (top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !/[/\\\r\n]/.test(v)) return [k, v];
-        if (FREE_TEXT.has(k) && (typeof v === "string" || Array.isArray(v))) return [k, omitText(v)];
+        if (FREE_TEXT.has(k)) return [k, omitDeep(v)];
         return [k, publicRecord(v, false)];
       }),
     );
