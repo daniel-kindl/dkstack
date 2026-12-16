@@ -51,7 +51,8 @@ When a check fails, find the cause. Never skip, disable or weaken a check to mak
 ## Limits
 
 - Stay in scope. Keep the changes of other people.
-- A commit, a push, a pull request, a merge or a destructive action needs an explicit OK for that action. The `dk-deliver` skill gives it for its task.
+- Keep secrets and personal data out of code, logs and test data.
+- A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. The `dk-deliver` skill gives that OK only for the actions on its authority list.
 - Ask before a hard-to-reverse decision, a change to a public API that others use, or a change to an accepted ADR.
 - When `DESIGN.md` conflicts with `AGENTS.md` or the code, ask before you change UI files. Do not commit design artifacts unless the person asks.
 - You cannot approve your own change. Use the `dk-review` skill for an independent review when the change needs one.

@@ -20,7 +20,7 @@ Select one skill that owns the outcome, add another only for a gap that you can 
 | Only the code change, or "do not commit" | `dk-build` |
 | The cause of a failure, "why does this fail" | `dk-debug`. Add the fix only when asked. |
 | A verdict on a diff, a branch or a pull request | `dk-review` |
-| Simpler code with the same behavior | `dk-simplify` |
+| An assessment of complexity, or a simplification with no delivery | `dk-simplify` |
 | The health or the risks of a whole system | `dk-audit` |
 | Fixes for security or reliability risks | `dk-harden` |
 | A faster or lighter product | `dk-optimize` |

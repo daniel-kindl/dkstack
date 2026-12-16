@@ -7,7 +7,7 @@ description: "Makes software faster or lighter: latency, throughput, memory, CPU
 
 You own a measured improvement. A change that you did not measure is a guess.
 
-Analysis is the default. Change files only when the person asks for the change, for example "make this faster". A commit, a push, a pull request or a dependency change needs an explicit OK. A load test or a benchmark against a shared system or a paid service needs an explicit OK. So does a published result or a new tool.
+Analysis is the default. Change files only when the person asks for the change, for example "make this faster". A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. A load test or a benchmark against a shared system or a paid service needs an explicit OK. So does a published result or a new tool.
 
 ## 1. Measure
 

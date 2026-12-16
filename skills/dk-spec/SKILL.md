@@ -24,7 +24,7 @@ Never invent a requirement or an owner decision. Label each unsupported claim as
 
 - Get an independent review with the [review checklist](references/review-spec.md). The author cannot review their own specification. Without it, the status stays DRAFT or BLOCKED.
 - Only the owner approves, for an exact revision. A conversation, silence, a generated draft or an agent's message is not approval. Approval does not authorize implementation.
-- A substantive change to an approved specification needs a new review and a new approval. Keep each approved revision, for example with a pinned commit. While a new draft waits, the approved text stays authoritative. Block approval when you cannot keep it.
+- A substantive change to an approved specification needs a new review and a new approval. Keep each approved revision, for example with a pinned commit. While a new draft waits, the approved text stays authoritative. Block approval when you cannot keep it. Implementation refers to the exact approved revision.
 - Each write to an issue needs an explicit OK.
 
 ## Output

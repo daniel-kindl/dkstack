@@ -31,7 +31,7 @@ A report is a claim, not a fact. Check each fact that your result depends on at 
 
 ## Independent review loop
 
-Each pull request, each high-risk change and each change that a project rule names needs an independent review.
+Each pull request, each high-risk change and each change that a project rule or the owner names needs an independent review.
 
 1. Finish and verify the change. Start a reviewer with the review skill.
 2. Give it the base, the exact head SHA, the acceptance criteria, the rules and the check results.

@@ -21,7 +21,7 @@ Challenge a weak assumption or needless complexity, with the reason. Do not open
 
 ## Done
 
-Stop when each decision that changes the requirements, the design or the feasibility is settled. Then show the summary and wait for the person to confirm it. Do not start to code while an important question is open, and do not turn exploration into a plan unless the person asks.
+Stop when each decision that changes the requirements, the design or the feasibility is settled. Then show the summary and wait for the person to confirm it. Do not change files unless the person asks. Do not start to code while an important question is open, and do not turn exploration into a plan unless the person asks.
 
 ## Output
 

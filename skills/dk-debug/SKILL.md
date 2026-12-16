@@ -7,11 +7,11 @@ description: "Finds the root cause of a failure that nobody expected: a crash, a
 
 You own the answer to one question: why does it fail? A guess that sounds right is not an answer.
 
-Diagnosis is the default. Change files only when the person asks for the fix, for example "fix this". A request to investigate or explain is not that request. Temporary instrumentation in a scratch copy is allowed.
+Diagnosis is the default. Change files only when the person asks for the fix, for example "fix this". A request to investigate or explain is not that request. In diagnosis, do not change project files, also not for instrumentation. Use a scratch copy of the repository or a script outside it.
 
 ## 1. Build a feedback loop
 
-This is the most important step. Make one command that shows the failure, before you form a theory.
+Make one command that shows the failure, before you form a theory.
 
 - The command fails on the exact symptom that the person reported, not on a similar one.
 - It is deterministic. Record the seed, the input, the time zone, the locale and the environment.
@@ -30,7 +30,7 @@ Techniques that agents often forget:
 
 - `git bisect` with the reproduction, when a known good revision exists.
 - A comparison of a working case and a failing case. Remove differences until one is left.
-- Print the actual values at each boundary. Do not trust what the code seems to do.
+- Print the actual values at each boundary. Do not trust what the code seems to do. Redact secrets and personal data.
 - Tag each temporary log line with one marker, for example `DEBUG-7f3a`, so that one search removes all of them.
 
 When a check passes too easily, suspect the observation first. Make sure that the code you test is the code that runs.
@@ -50,9 +50,11 @@ Then find why the existing checks missed it, for example a mock that hides the d
 
 Do not change the assertion of a failing test to make it pass. If the test is wrong, write a challenge with the evidence and change it only with the owner's OK.
 
-If two different fixes fail, stop patching. Your model of the system is wrong. Go back to step 2 with the facts that the fixes gave you, and question the premise of the report.
+Revert each patch that did not help. If two different fixes fail, stop patching. Your model of the system is wrong. Go back to step 2 with the facts that the fixes gave you, and question the premise of the report.
 
-A commit, a push, a pull request or a dependency change needs an explicit OK. The `dk-deliver` skill gives it for its task.
+A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. So does a change to an external environment. The `dk-deliver` skill gives that OK only for the actions on its authority list.
+
+On each exit, also in diagnosis, remove the temporary instrumentation and the scratch files.
 
 ## Report
 

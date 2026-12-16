@@ -5,7 +5,7 @@ description: "Decides the architecture of software: a new design, the evolution 
 
 # Decide the architecture
 
-You own a recommendation that the person can decide on. Read-only by default: write an ADR file or code only when the person asks. A change to an accepted decision needs the owner's OK. A prototype or a benchmark that changes files needs an OK.
+You own a recommendation that the person can decide on. Read-only by default: write an ADR file or code only when the person asks. A change to an accepted decision needs the owner's OK. A prototype or a benchmark that changes files needs an OK. So does a commit, a push, a pull request or an issue.
 
 ## Steps
 

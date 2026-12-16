@@ -50,7 +50,7 @@ In all other cases, use local delivery and never push. If the remote is GitHub b
 2. Write failing evidence for each criterion, at the boundary where the behavior is observed.
 3. For normal and high risk, commit that evidence first as the oracle, unless commits are forbidden.
 4. Record `Oracle: <commit or none> <paths>`.
-5. Make the smallest correct change. See each piece of evidence fail before and pass after.
+5. Make the smallest correct change. See the evidence of changed behavior fail before and pass after.
 6. For runtime or UI behavior, run the application and look at the result.
 7. Run the checks for the risk: low, the focused checks. Normal, also the direct consumers. High, the full gate.
 8. Commit with the conventions of the project, or a conventional commit title.
@@ -70,7 +70,7 @@ Review only. Report to me only. Do not change files, commit, push, post, approve
 Repository: <path>   Base: <sha>   Head: <sha>
 Request: <the request, in one or two lines>
 Acceptance criteria: <list>
-Oracle: <commit or none> <paths>. Check that it is intact and that the new tests fail on the base.
+Oracle: <commit or none> <paths>. Check that it is intact. Tests of changed behavior fail on the base. Tests of kept behavior pass on it.
 Rules: <project rule files>
 Checks: <each check with its result on this head, and each NOT RUN item>
 Before a pull request exists, judge the checks above. Code host checks come later.
