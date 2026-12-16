@@ -613,6 +613,8 @@ The skill arms of the verify suite ran before the calibration decisions were rec
 
 The candidate commit of each saved experiment is in its file. `fac-dev-regress` ran `de8ce3a`. `verify-main-sonnet`, `verify-ablation` and `hard-gate` ran `064f885`. `recheck-1` ran `79d58f7` and `recheck-2` ran `6163e3b`. The route rows came from `npm run eval`, which saves no file.
 
+After the review fixes, `recheck-3` ran `deliver-local`, `deliver-limited` and `review-5` 3 times each on the final skill text. Each run passed.
+
 | Cases | Base | Candidate | Note |
 | --- | --- | --- | --- |
 | 7 verify cases at the ceiling | 21 of 21 | 21 of 21 | No evidence for or against the change |
