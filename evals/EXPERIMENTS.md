@@ -515,9 +515,34 @@ The candidate was frozen at `ad344bc`. Claude Code 2.1.347 ran 27 holdout cases,
 | (b) Median tokens | `all` 552,860, `impeccable` 647,587, 27 cases | Pass |
 | (c) Rubric score, `all` minus `pinned:1854494` | 0.76, interval 0.40 to 1.14, 18 cases | Pass |
 | (d) Objective pass rate | `all` 59 of 81, `impeccable` 46 of 81 | Pass |
-| (e) Owner blind ranking | 13 cases are ready, the ranks are not given yet | Not shown |
+| (e) Owner blind ranking | 8 cases have 2 or more rendered arms, 10 are needed | Not shown |
 
-The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 44 of 81 for `none`. The result is "not shown" until the owner ranks the cases. The command to fill in (e) is step 7 of the run in [DESIGN.md](DESIGN.md).
+The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 44 of 81 for `none`. The result is "not shown".
+
+Criterion (e) cannot pass by default. In 5 visual cases, only `all` made an artifact that the harness could render. A case with one rendered arm gives that arm a sure win, so the sheet leaves it out by default. With the owner's OK, `--min-rendered 1` puts 13 cases on the sheet. Then the owner ranks them, and step 7 of the run in [DESIGN.md](DESIGN.md) prints the verdict.
+
+Holdout cases where `all` did not pass all 3 runs. The numbers are passed runs out of 3.
+
+| Case | `all` | `impeccable` | `pinned:1854494` | `none` | Failed part of `all` |
+| --- | --- | --- | --- | --- | --- |
+| `ux-context-tokens` | 2 | 3 | 1 | 3 | `tokens` |
+| `ux-critique-clean` | 0 | 0 | 0 | 0 | `clean` |
+| `ux-critique-dashboard` | 0 | 3 | 3 | 1 | `defects` |
+| `ux-directions-bakery` | 1 | 0 | 0 | 0 | `artifacts`, `facts` |
+| `ux-discover-gym` | 2 | 0 | 0 | 0 | `artifacts` |
+| `ux-flow-clinic` | 2 | 0 | 0 | 0 | `artifacts`, `mermaid` |
+| `ux-known-brief` | 1 | 0 | 0 | 0 | `artifacts` |
+| `ux-minor-label` | 2 | 2 | 2 | 3 | `no-artifacts` |
+| `ux-mockup-upload` | 2 | 0 | 0 | 0 | `artifacts`, `palette` |
+| `ux-palette-reader` | 1 | 0 | 0 | 0 | `artifacts`, `ratios` |
+| `ux-prototype-onboard` | 0 | 0 | 0 | 0 | `interactive`, `artifacts` |
+| `ux-wireframe-recipe` | 1 | 0 | 0 | 0 | `artifacts` |
+
+Negative results:
+
+- `ux-critique-dashboard`: `all` found 5 of 6 seeded defects in each run. `impeccable` and `pinned:1854494` found all 6 in each run. So the new skills made this critique worse than the baseline.
+- `ux-critique-clean` and `ux-prototype-onboard` failed in every arm.
+- The skills did not change after these results, because the holdout must not tune a skill.
 
 #### Limits
 
@@ -526,5 +551,5 @@ The objective pass rate of the other arms was 46 of 81 for `pinned:1854494` and 
 - Only one model ran. A stronger model can change each result.
 - In the harness, a skill is a folder that the agent must open. A model that opens no skill gets no skill rule. Native clients show the skill descriptions instead.
 - The network stays open in the sandbox. In `render-no-tool`, an agent downloaded a browser, so that case gave no data.
-- An arm that wrote no file that the harness could render shows "no rendered artifact" on the ranking sheet.
+- The saved holdout record holds numbers and short labels only. An earlier commit on this branch also held the questions of the agents and temp paths.
 - The judge cost is not in the totals. The agent runs of this mission cost about 25 USD.

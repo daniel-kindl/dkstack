@@ -174,13 +174,15 @@ node scripts/eval-design-judge.mjs calibrate <judgments.json> --a claude --b cla
 
 Two providers pass at a Spearman value of 0.5 or more. One provider is the A/A check. It passes at a mean absolute difference under 0.2. The command exits with 1 when its check fails.
 
-6. Make the blind ranking sheet of the owner. It needs at least 10 visual holdout cases with a screenshot in at least one arm. An arm with no screenshot shows "no rendered artifact", and the owner ranks it too:
+6. Make the blind ranking sheet of the owner. It needs at least 10 visual holdout cases with a screenshot in at least 2 arms:
 
 ```bash
 node scripts/eval-design-judge.mjs ranking dist/evals/design-holdout --arms none,pinned:1854494,all,impeccable --seed 1
 ```
 
 The owner reads `owner-ranking/sheet.md`, looks at the screenshots, and writes a rank for each letter in `owner-ranking/ranks.json`. 1 is the best. Keep `owner-ranking.key.json` from the owner.
+
+The sheet names each case `case-01` and so on, and the key file maps each name to its case. A case with one rendered arm gives that arm a sure win and shows its style. So it is left out by default. With `--min-rendered 1`, such a case is on the sheet, and an arm with no screenshot shows "no rendered artifact". Use this option only with the OK of the owner.
 
 7. Print the verdict of AC-021:
 

@@ -139,9 +139,10 @@ export function passRate(exp, arm, split) {
 export function ownerRanking(ranks, key, candidate, rival, arms = [candidate, rival]) {
   let cases = 0;
   let atOrAbove = 0;
-  for (const [id, labels] of Object.entries(ranks)) {
-    if (!key[id]) throw new Error(`no key for the ranked case ${id}`);
-    const rankOf = (arm) => labels[Object.keys(key[id]).find((l) => key[id][l] === arm)];
+  for (const [ref, labels] of Object.entries(ranks)) {
+    if (!key[ref]) throw new Error(`no key for the ranked case ${ref}`);
+    // A key entry can hold the case id under "case", so the sheet shows no id.
+    const rankOf = (arm) => labels[Object.keys(key[ref]).find((l) => l !== "case" && key[ref][l] === arm)];
     const valid = (x) => Number.isInteger(x) && x >= 1 && x <= arms.length;
     if (!arms.every((arm) => valid(rankOf(arm)))) continue;
     cases++;
@@ -173,7 +174,7 @@ export function verdict({ exp: all, judgments, ranks = null, rankKey = null, can
   criteria.d = { candidate: pc, rival: pr, status: pc.rate === null || pr.rate === null ? "not shown" : pc.rate >= pr.rate - MAX_PASS_GAP ? "pass" : "fail" };
   criteria.d.detail = `objective pass rate ${candidate} ${pc.pass}/${pc.runs}, ${rival} ${pr.pass}/${pr.runs}`;
   // Only the ranks of the compared cases count: the kind and the split of the verdict.
-  const ranked = ranks ? Object.fromEntries(Object.entries(ranks).filter(([id]) => caseIds(exp, split).includes(id))) : null;
+  const ranked = ranks ? Object.fromEntries(Object.entries(ranks).filter(([ref]) => caseIds(exp, split).includes(rankKey?.[ref]?.case ?? ref))) : null;
   const e = ranked && rankKey ? ownerRanking(ranked, rankKey, candidate, rival, required) : { cases: 0, atOrAbove: 0 };
   criteria.e = { ...e, status: e.cases < MIN_RANKED ? "not shown" : e.atOrAbove * 2 >= e.cases ? "pass" : "fail", detail: `${candidate} at or above ${rival} in ${e.atOrAbove} of ${e.cases} ranked cases (at least ${MIN_RANKED} needed)` };
   const lists = required.map((arm) => [arm, caseScores(exp, judgments, arm, split)]);

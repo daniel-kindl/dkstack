@@ -12,7 +12,7 @@
 //   node scripts/eval-design-judge.mjs judge <packets> --name <judge> [--client claude|codex|command] [--command <path>] [--model <id>]
 //   node scripts/eval-design-judge.mjs unblind <key.json> <scores.json>... --out <judgments.json>
 //   node scripts/eval-design-judge.mjs calibrate <judgments.json> --a <judge> --b <judge>
-//   node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>]
+//   node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>] [--min-rendered 2]
 
 import { spawnSync } from "node:child_process";
 import { chmod, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -90,10 +90,11 @@ const neutralShot = (name) => {
 };
 
 // The blind ranking sheet of the owner (R-021 scoring 4, AC-021 (e)): for each
-// visual holdout case where each arm has a run with screenshots, one folder
-// for each arm under a random letter. ranks.json is the template that the
-// owner fills, 1 is the best. The key from letter to arm is kept apart.
-export async function makeRanking(root, dir, { seed = 1, arms = null, out = join(dir, "owner-ranking"), min = 10 } = {}) {
+// visual holdout case where at least minRendered arms have a run with
+// screenshots, one folder for each arm under a random letter. Each case has a
+// neutral name, such as case-01. ranks.json is the template that the owner
+// fills, 1 is the best. The key from name and letter to case and arm is kept apart.
+export async function makeRanking(root, dir, { seed = 1, arms = null, out = join(dir, "owner-ranking"), min = 10, minRendered = 2 } = {}) {
   const exp = JSON.parse(await readFile(join(dir, "experiment.json"), "utf8"));
   const list = arms ?? exp.arms;
   const rand = rng(seed);
@@ -120,24 +121,27 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
     // An arm with no screenshot made no artifact that the harness could render.
     // The owner still ranks it, so a missing result counts. A case with no screenshot in any arm is left out.
     // An arm with no graded run failed to run: that is no result, so the case is left out.
-    if (Object.keys(chosen).length === 0 || graded.size !== list.length) continue;
+    // A case with one rendered arm gives that arm a sure win and shows its style,
+    // so by default a case needs 2 rendered arms.
+    if (Object.keys(chosen).length < Math.max(1, minRendered) || graded.size !== list.length) continue;
     const order = list.map((arm) => [rand(), arm]).sort((a, b) => a[0] - b[0]).map(([, arm]) => arm);
-    key[id] = {};
-    ranks[id] = {};
-    sheet.push(`## ${id}`, "", redact(testCase.prompt), "");
+    const ref = `case-${String(Object.keys(key).length + 1).padStart(2, "0")}`;
+    key[ref] = { case: id };
+    ranks[ref] = {};
+    sheet.push(`## Case ${Object.keys(key).length}`, "", redact(testCase.prompt), "");
     for (const [i, arm] of order.entries()) {
       const label = String.fromCharCode(65 + i);
-      key[id][label] = arm;
-      ranks[id][label] = null;
+      key[ref][label] = arm;
+      ranks[ref][label] = null;
       if (!chosen[arm]) {
         sheet.push(`- ${label}: no rendered artifact`);
         continue;
       }
-      await mkdir(join(out, id, label), { recursive: true });
+      await mkdir(join(out, ref, label), { recursive: true });
       const names = [];
       for (const shot of chosen[arm].shots) {
-        await cp(join(dir, id, `${armFile(arm)}-${chosen[arm].run}`, "screenshots", shot), join(out, id, label, neutralShot(shot)));
-        names.push(`${id}/${label}/${neutralShot(shot)}`);
+        await cp(join(dir, id, `${armFile(arm)}-${chosen[arm].run}`, "screenshots", shot), join(out, ref, label, neutralShot(shot)));
+        names.push(`${ref}/${label}/${neutralShot(shot)}`);
       }
       sheet.push(`- ${label}: ${names.join(", ")}`);
     }
@@ -147,7 +151,7 @@ export async function makeRanking(root, dir, { seed = 1, arms = null, out = join
   await writeFile(join(out, "sheet.md"), sheet.join("\n"));
   await writeFile(join(out, "ranks.json"), JSON.stringify(ranks, null, 2) + "\n");
   await writeFile(`${out}.key.json`, JSON.stringify(key, null, 2) + "\n");
-  const cases = Object.keys(key);
+  const cases = Object.values(key).map((k) => k.case);
   return { out, cases, enough: cases.length >= min };
 }
 
@@ -359,14 +363,14 @@ const USAGE = `Usage:
   node scripts/eval-design-judge.mjs judge <packets> --name <judge> [--client claude|codex|command] [--command <path>] [--model <id>]
   node scripts/eval-design-judge.mjs unblind <key.json> <scores.json>... --out <judgments.json>
   node scripts/eval-design-judge.mjs calibrate <judgments.json> --a <judge> --b <judge>
-  node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>]`;
+  node scripts/eval-design-judge.mjs ranking <dist/evals/label> [--arms a,b,...] [--seed <n>] [--root <dir>] [--min-rendered 2]`;
 
 async function main(argv) {
   const [command, ...args] = argv;
   const opts = {};
   const rest = [];
   for (let i = 0; i < args.length; i++) {
-    const name = { "--seed": "seed", "--root": "root", "--name": "name", "--client": "client", "--command": "command", "--model": "model", "--out": "out", "--a": "a", "--b": "b", "--arms": "arms" }[args[i]];
+    const name = { "--seed": "seed", "--root": "root", "--name": "name", "--client": "client", "--command": "command", "--model": "model", "--out": "out", "--a": "a", "--b": "b", "--arms": "arms", "--min-rendered": "minRendered" }[args[i]];
     if (name) {
       if (i + 1 >= args.length) return usage(`missing value for ${args[i]}`);
       opts[name] = args[++i];
@@ -381,7 +385,7 @@ async function main(argv) {
   }
   if (command === "ranking" && rest.length === 1) {
     const root = resolve(opts.root ?? join(import.meta.dirname, ".."));
-    const r = await makeRanking(root, resolve(rest[0]), { seed: Number(opts.seed ?? 1), arms: opts.arms ? opts.arms.split(",") : null });
+    const r = await makeRanking(root, resolve(rest[0]), { seed: Number(opts.seed ?? 1), arms: opts.arms ? opts.arms.split(",") : null, ...(opts.minRendered && { minRendered: Number(opts.minRendered) }) });
     console.log(`${r.cases.length} case(s) in ${r.out}. The owner fills ${join(r.out, "ranks.json")}. Keep ${r.out}.key.json from the owner.`);
     if (!r.enough) console.log("Fewer than 10 cases: criterion (e) is not shown.");
     return r.enough ? 0 : 1;

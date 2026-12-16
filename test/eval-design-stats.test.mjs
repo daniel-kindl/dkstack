@@ -273,3 +273,18 @@ test("verdict leaves out a case with compare: false, in every criterion and in t
   exp.cases.devroute = { ...exp.cases.route, split: "dev" };
   assert.deepEqual(verdict({ exp, judgments, iters: 200 }).left, ["route"]);
 });
+
+test("the owner ranks can use neutral case names that the key maps to case ids", () => {
+  const { exp, judgments } = build({ candTokens: 90 });
+  const ranks = {};
+  const key = {};
+  for (let i = 0; i < 10; i++) {
+    ranks[`case-${i}`] = { A: 1, B: 2, C: 3, D: 4 };
+    key[`case-${i}`] = { case: `c0${i}`, A: "all", B: "impeccable", C: "pinned:1854494", D: "none" };
+  }
+  const v = verdict({ exp, judgments, ranks, rankKey: key, iters: 200 });
+  assert.deepEqual([v.criteria.e.cases, v.criteria.e.status, v.result], [10, "pass", "shown"]);
+  // A name whose case is not in the split does not count.
+  key["case-0"].case = "zz";
+  assert.equal(verdict({ exp, judgments, ranks, rankKey: key, iters: 200 }).criteria.e.cases, 9);
+});
