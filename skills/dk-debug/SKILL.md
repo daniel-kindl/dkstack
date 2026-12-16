@@ -1,38 +1,59 @@
 ---
 name: dk-debug
-description: "Use when something fails in a way that nobody expected: a crash, an exception, a failing test, wrong behavior, a performance regression, an intermittent failure or a failure in one environment only. Reproduces the failure and finds the root cause. Diagnosis only, unless the request asks for the fix. Then fixes the root cause with a regression test. Triggers: debug, why does this fail, find the bug, root cause."
+description: "Finds the root cause of a failure that nobody expected: a crash, an exception, a failing or flaky test, wrong output, a regression or a failure in one environment only. Builds a reproduction first, then disproves hypotheses until one cause explains every symptom. Diagnosis only, unless the person asks for the fix. Then fixes the cause with a regression test. Not for a change whose cause is already known: use dk-build. Triggers: debug, why does this fail, find the bug, root cause, flaky."
 ---
 
 # Debug a failure
 
-## Mode
+You own the answer to one question: why does it fail? A guess that sounds right is not an answer.
 
-- Diagnosis only is the default. Do not change files, also not to add instrumentation.
-- Diagnosis and fix only when the person in the session asks for the change, for example "fix this" or "make this test pass". A request to investigate, explain or find the cause is not an OK to change code.
-- A destructive action, a dependency change, a change to an external environment, a deploy or a merge needs an explicit OK that names it.
+Diagnosis is the default. Change files only when the person asks for the fix, for example "fix this". A request to investigate or explain is not that request. Temporary instrumentation in a scratch copy is allowed.
 
-## Diagnose
+## 1. Build a feedback loop
 
-1. State the expected and the actual behavior.
-2. Reproduce the failure with one command before you change code. Record the seed, the input and the environment. For an intermittent failure, run it many times. One passing run is not proof.
-3. Start at the component that fails. Follow the evidence as far as it leads.
-4. When more than one cause is possible, test the hypothesis that separates the most causes first. Drop each hypothesis that the evidence does not support.
-5. Follow the chain of causes to the root cause. Keep it apart from symptoms and correlations.
-6. Find why the existing checks missed the defect. Examples are a missing boundary test, a mock that hides it, or an input that no check covers.
+This is the most important step. Make one command that shows the failure, before you form a theory.
 
-## Fix
+- The command fails on the exact symptom that the person reported, not on a similar one.
+- It is deterministic. Record the seed, the input, the time zone, the locale and the environment.
+- It is fast. Shrink the input and the setup until each remaining part is necessary for the failure.
 
-Only in the diagnosis and fix mode.
+For an intermittent failure, run it many times and record the rate. One passing run proves nothing. If you cannot reproduce the failure, say so. Then list what differs between the environment where it fails and yours, and test each difference.
 
-1. Write a test that fails because of the bug, at the boundary where it was seen. Make it deterministic.
-2. Make the smallest fix of the root cause, not of the symptom.
-3. Run the regression test, the reproduction and the tests of the changed components. Keep new failures apart from old ones.
-4. Do not change the assertions of a failing test to make it pass. If the test itself is wrong, report it as a challenge and change it only with the owner's OK.
-5. Remove temporary instrumentation when you are done.
-6. If the fix does not work, check the diagnosis again. Revert patches that did not help.
+## 2. Find the cause
 
-Do not commit, push or open a pull request without an explicit OK. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
+1. State the expected and the actual behavior in one line each.
+2. List the causes that fit the evidence. For each, write the observation that would disprove it.
+3. Run the test that removes the most hypotheses first. Do not read code for hours before you run something.
+4. When a test disproves a hypothesis, drop it and revert each change that it motivated.
+
+Techniques that agents often forget:
+
+- `git bisect` with the reproduction, when a known good revision exists.
+- A comparison of a working case and a failing case. Remove differences until one is left.
+- Print the actual values at each boundary. Do not trust what the code seems to do.
+- Tag each temporary log line with one marker, for example `DEBUG-7f3a`, so that one search removes all of them.
+
+When a check passes too easily, suspect the observation first. Make sure that the code you test is the code that runs.
+
+## 3. Prove the root cause
+
+The root cause explains each symptom, and the reproduction proves it. Change only that cause, and the failure stops. Change it back, and the failure returns. A correlation, or a fix that works with no explanation, is not a root cause.
+
+Then find why the existing checks missed it, for example a mock that hides the defect or an input that no test covers.
+
+## 4. Fix, only when asked
+
+1. Turn the reproduction into a regression test at the boundary where the failure was seen. See it fail.
+2. Make the smallest change that removes the root cause, not the symptom.
+3. Run the regression test, the reproduction and the tests of the changed code. Keep new failures apart from old ones.
+4. Remove the instrumentation.
+
+Do not change the assertion of a failing test to make it pass. If the test is wrong, write a challenge with the evidence and change it only with the owner's OK.
+
+If two different fixes fail, stop patching. Your model of the system is wrong. Go back to step 2 with the facts that the fixes gave you, and question the premise of the report.
+
+A commit, a push, a pull request or a dependency change needs an explicit OK. The `dk-deliver` skill gives it for its task.
 
 ## Report
 
-Keep it short: the root cause and how sure you are, the evidence with `file:line`, and the reproduction command. Say why the checks missed it, and the cheapest permanent guard: a type, a lint rule, a test or a log. Give the fix, or the suggested fix and how to verify it. Name each check that did not run.
+The root cause, how sure you are, and the evidence with `file:line`. The reproduction command. Label each claim as observed, inferred or a guess. Say why the checks missed the defect and the cheapest permanent guard, for example a type, a lint rule, a test or a log line. Give the fix, or the proposed fix and how to verify it. Name each check that did not run.

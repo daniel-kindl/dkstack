@@ -1,49 +1,61 @@
 ---
 name: dk-build
-description: "Use when you add or change behavior in code, or fix a bug whose cause is known, with authorization to change the code. When the cause is not known, use dk-debug first. Runs the red, green, refactor cycle for testable behavior, verifies the affected components and reports the evidence. Triggers: implement, build this, fix this bug, TDD."
+description: "Implements a change in behavior with proof: a feature, an enhancement or a bug fix whose cause is known. Writes failing evidence at the boundary where the behavior is observed, makes it pass, verifies the real software and reports what it proved. Needs an OK to change code. Not for an unknown cause: use dk-debug. Not for a full delivery with commits, review and a pull request: use dk-deliver. Triggers: implement, build this, add, fix this bug, TDD."
 ---
 
-# Implement
+# Implement a change
 
-## Before you start
+You own one change in behavior, from the request to evidence that it works. The person must have asked for a code change. A specification or a plan alone is not that request.
 
-- Make sure that the person gave the OK to change code. A specification or a plan alone does not give it. If it is not clear, ask.
-- Take the behaviors from the task, the issue and the project rules. If requirements conflict, say so. Do not change a requirement silently.
-- Select the simplest solution. Do not add features that nobody asked for.
+## 1. Understand the behavior
 
-## Red, green, refactor
+Take the behaviors from the request, the issue, the specification and the project rules. Write each one as an observable result, for example "an empty cart shows 0.00, not an error". When requirements conflict, say so. Do not select one silently.
 
-Prove behavior, not code. Read [verification](references/verification.md) to select the evidence and for UI work.
+When a fact is missing, find it in the code or run something before you ask. Ask only for a decision that the code cannot answer.
 
-1. For each behavior, write the evidence that fails when the behavior is wrong. Put it at the boundary where a user or a caller observes the behavior. Add unit tests for precise feedback on isolated logic. For a bug, reproduce it at the boundary where it was seen.
-2. Run it and see it fail for the expected reason.
-3. Write only the code that makes it pass.
-4. Run the focused checks and the related tests. Then exercise the real software, for example the CLI, the API or the UI, and look at the result.
-5. Refactor while the evidence is green. Then do the next behavior.
+## 2. Write failing evidence
 
-Some work cannot start with failing evidence, for example generated code or infrastructure. Then state the reason, and add the evidence when the behavior is clear.
+For each behavior, write evidence that fails when the behavior is wrong. Put it at the boundary where a user or a caller observes the behavior: the public function, the command, the API or the UI. For a bug, reproduce it where it was seen.
 
-## The oracle
+Run it and see it fail for the expected reason. A test that never failed proves nothing.
 
-Do not change or remove an existing expectation of the oracle. The oracle is the acceptance tests, the expected outputs and the files that select or run the checks. If you think that the oracle is wrong, stop and write a challenge with the evidence. New tests and tools are allowed.
+Read [verification](references/verification.md) when an example test is not enough, for example for a rule over many inputs, a sequence of actions or a UI.
 
-## Verify
+Watch for tests that cannot catch a defect:
 
-- Verify in steps. Run the fast check after each edit and the focused checks for each behavior. Run the full gate when the project requires it or the impact is wide. Use the `## Verification` section of `AGENTS.md` when it exists.
-- When a check fails, find the cause and fix it. Never skip, disable or weaken a check to make it pass.
-- Claim only what you saw run in this session. Write NOT RUN, with the reason, for each check that did not run.
-- When the software was hard to run or verify, report the smallest permanent fix. Make it only when it is in scope.
+- The expected value comes from the code under test, not from an independent source.
+- The test mocks the code that it should test.
+- The test breaks on a refactor that keeps the behavior.
 
-## Boundaries
+Fix such a test before you trust it. When failing evidence is not possible, for example for generated code, say why.
 
-- Stay in scope. No unrelated refactors, upgrades or format changes. Keep changes of other people.
-- Do not commit, push, open a pull request, merge, deploy or do a destructive action without an explicit OK for that action. When the `dk-deliver` skill runs this skill, its authority list gives the OK.
-- Keep secrets and personal data out of code, logs and test data.
-- Ask the owner before a hard-to-reverse decision, a public API change that affects other consumers, or a change to an accepted ADR.
-- For a UI change, drive the real UI and check behavior properties over action sequences. Look at the rendered result in each relevant state. Never invent a screenshot. Do not test incidental style values, such as pixel positions.
-- For a UI change, read `DESIGN.md` when it exists and use its approved tokens. When `DESIGN.md` conflicts with `AGENTS.md` or the code, report the conflict and ask before you change UI files. Check the accessibility of the changed UI: labels, contrast, focus, keyboard reach, overflow at narrow widths and target size. On native code without a simulator or an inspector, mark each result "inferred from source". Do not commit design artifacts unless the person asks.
+## 3. Make it pass
+
+Write the simplest code that passes. Add nothing that nobody asked for. Then refactor while the evidence stays green. Do one behavior at a time.
+
+Do not change or remove an existing expectation of the oracle. The oracle is the acceptance tests, the expected outputs and the files that select or run the checks. New tests are allowed. When you think the oracle is wrong, stop and write a challenge with the evidence.
+
+## 4. Verify the real thing
+
+1. Run the fast check after each edit, and the focused checks for each behavior.
+2. Run the full gate when the project requires it or the impact is wide.
+3. Use the `## Verification` section of `AGENTS.md` when it exists.
+4. Exercise the real software, for example the CLI, the API or the app, and look at the result.
+
+Then compare what you proved with what the person asked for. A passing unit test proves only the path it runs. A build proves only that the code compiles. Close each gap, or name it.
+
+For a UI change, drive the real UI through each relevant state and look at the render. Check behavior properties, not pixel values. Use the approved tokens of `DESIGN.md` when it exists. Check labels, contrast, focus, keyboard use, narrow widths and target size. Without a way to render, mark each UI result "inferred from source". Never invent a screenshot.
+
+When a check fails, find the cause. Never skip, disable or weaken a check to make it pass. Claim only what you saw run in this session.
+
+## Limits
+
+- Stay in scope. Keep the changes of other people.
+- A commit, a push, a pull request, a merge or a destructive action needs an explicit OK for that action. The `dk-deliver` skill gives it for its task.
+- Ask before a hard-to-reverse decision, a change to a public API that others use, or a change to an accepted ADR.
+- When `DESIGN.md` conflicts with `AGENTS.md` or the code, ask before you change UI files. Do not commit design artifacts unless the person asks.
 - You cannot approve your own change. Use the `dk-review` skill for an independent review when the change needs one.
 
 ## Report
 
-Keep it short: the behavior that changed, the red and green evidence at its boundary and the checks with their results. Name each NOT RUN item and the risks that stay.
+The behavior that changed, the red and green evidence at its boundary, and each check with its result. Name each NOT RUN item with its reason, each gap between the proof and the request, and the risks that stay. When the software was hard to run or verify, give the smallest permanent fix.
