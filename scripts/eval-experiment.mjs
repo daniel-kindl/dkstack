@@ -629,14 +629,18 @@ export async function runExperiment({ root, cases, arms = ["none", "skill"], run
   return safe;
 }
 
-// The record that goes into the repository holds numbers and short labels only.
-// A long text, such as a question of the agent, or an absolute path can show
-// the content of a holdout case, so it is left out.
-const FREE_TEXT = new Set(["text", "question", "answer", "error", "evidence", "steer"]);
-export function publicRecord(value) {
-  if (Array.isArray(value)) return value.map(publicRecord);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, FREE_TEXT.has(k) && v !== null ? "[omitted]" : publicRecord(v)]));
-  if (typeof value === "string" && (value.length > 80 || /(^|[\s"'(=])\/[\w.-]+\//.test(value) || value.includes("\n"))) return "[omitted]";
+// The record that goes into the repository holds numbers, booleans and short
+// labels only. Any other text, such as a question of the agent or a path, can
+// show the content of a holdout case, so it is left out. A label is one word of
+// letters, digits and . : @ + _ -, as a status, an arm, a part or a model name.
+const LABEL = /^[\w.:@+-]{1,64}$/;
+const TOP_TEXT = new Set(["label", "commit", "client", "clientVersion", "model", "date", "sandbox"]);
+export function publicRecord(value, top = true) {
+  if (Array.isArray(value)) return value.map((v) => publicRecord(v, false));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, top && TOP_TEXT.has(k) && typeof v === "string" && v.length <= 80 && !v.includes("/") ? v : publicRecord(v, false)]));
+  }
+  if (typeof value === "string" && !LABEL.test(value) && value !== "not run") return "[omitted]";
   return value;
 }
 

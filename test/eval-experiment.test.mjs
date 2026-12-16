@@ -577,4 +577,12 @@ test("publicRecord leaves out long texts and absolute paths, and keeps numbers a
   assert.deepEqual(run.metrics.questions, [{ text: "[omitted]", discovery: true }]);
   assert.deepEqual(run.metrics.projectFiles, ["[omitted]"]);
   assert.equal(run.metrics.note, "[omitted]");
+  // Short text under any key, a Windows path and a file URL are left out too.
+  // Labels, such as a status or an arm, stay.
+  const more = publicRecord({ label: "x", cases: { c: { arms: { "pinned:1854494": { runs: [{ status: "not run", sandbox: "bwrap", metrics: { questions: [{ prompt: "Who uses the gym?", discovery: false }], files: ["C:\\Users\\a\\b.html", "file:///home/user/file"], parts: ["artifacts:load"] } }] } } } } });
+  const m = more.cases.c.arms["pinned:1854494"].runs[0];
+  assert.deepEqual([m.status, m.sandbox], ["not run", "bwrap"]);
+  assert.deepEqual(m.metrics.questions, [{ prompt: "[omitted]", discovery: false }]);
+  assert.deepEqual(m.metrics.files, ["[omitted]", "[omitted]"]);
+  assert.deepEqual(m.metrics.parts, ["artifacts:load"]);
 });
