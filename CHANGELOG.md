@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-17
+
 ### Added
 
 - The `dk-learn` skill runs a learning session on real code: the learner thinks first, proves claims and applies the idea alone. It has optional private notes in `~/.dkstack/learning.md`. Only a person starts it. `dk`, `dk-delegate` and `sample-AGENTS.md` exclude it from agent selection. It recovers the evidence rules of the v1 `learn` skill and drops its modes, levels and progress block. ADR 0010 records the decision.
@@ -1063,7 +1065,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/daniel-kindl/dkstack/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/daniel-kindl/dkstack/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/daniel-kindl/dkstack/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/daniel-kindl/dkstack/compare/v3.1.0...v3.2.0
