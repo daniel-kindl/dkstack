@@ -24,6 +24,8 @@ Design skills: `dk-design` designs or refines a UI with the owner, and `dk-criti
 
 Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 
+`dk-learn` is a learning session for the owner. Only the owner starts it, as `/dk-learn`. No agent selects or starts it, or suggests it unasked.
+
 ## Writing
 
 Write for one reader. Before you write, know what they must know or do next.

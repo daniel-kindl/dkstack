@@ -38,6 +38,8 @@ A skill can have two invocation keys in its frontmatter. They are client hints:
 - `disable-model-invocation: true`: only a person starts the skill. The skill then also needs `agents/openai.yaml` with `allow_implicit_invocation: false` under `policy:`, for Codex.
 - `user-invocable: false`: only an agent loads the skill. No dkstack skill uses this key now.
 
+`dk-learn` is the only user-only skill. On 2026-12-16, Claude Code, Codex, Antigravity and opencode loaded it from a project and did not show it to the model. Grok documents the key, but that test did not load project skills in Grok. In a client that ignores the key, the description is the only guard.
+
 Never rely on these hints for authorization or security.
 Each skill description must permit independent discovery.
 

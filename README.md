@@ -11,7 +11,7 @@ Skills for AI coding agents, from the question to the pull request.
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
 [![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
-dkstack is a set of 21 [Agent Skills](https://agentskills.io/specification) that give a coding agent the workflows of a careful engineering team. The agent already knows how to write code. dkstack tells it how to finish the job. Understand the problem first. Prove the result where the user sees it. Get an independent review. Stop only at a real end state.
+dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) that give a coding agent the workflows of a careful engineering team. The agent already knows how to write code. dkstack tells it how to finish the job. Understand the problem first. Prove the result where the user sees it. Get an independent review. Stop only at a real end state.
 
 Each skill owns one responsibility, has a clear end, and works alone. A typo fix stays as fast as a typo fix. A hard bug or a risky change gets the investigation and the proof that it needs.
 
@@ -110,6 +110,10 @@ Each skill works alone. No skill is a required step before another skill, and no
 | [dk-write](skills/dk-write/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
 | [dk-delegate](skills/dk-delegate/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
 | [dk-init](skills/dk-init/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
+
+### Learn
+
+[dk-learn](skills/dk-learn/SKILL.md) makes you a more capable engineer, not a faster one. It asks you to predict, trace, design or defend before it explains. It checks your reasoning, teaches the gap, then gives you a new problem to solve alone. It works on your real code, pull requests and incidents, and reads the project only. An optional private file, `~/.dkstack/learning.md`, keeps short notes between sessions. Only you start it, for example `/dk-learn make me defend this PR`. No agent or workflow selects it.
 
 The skills that can change code analyze only, until you ask for the change.
 
