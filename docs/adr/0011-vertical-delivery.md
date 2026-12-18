@@ -15,7 +15,7 @@ On 2026-12-18 the owner asked for skills that think in capabilities, build in ve
 ## Decision
 
 1. A slice is one capability that works from end to end and that you can verify alone. `dk-plan` holds the full rule.
-2. `dk-deliver` builds a request with more than one capability slice by slice. A slice needs no branch, commit, pull request, review or approval of its own. The authority list, the done states and the review loop do not change.
+2. `dk-deliver` builds a request with more than one capability slice by slice. A slice needs no branch, pull request, review or approval of its own. The oracle commit stays before the code of each slice at normal and high risk. The authority list, the done states and the review loop do not change.
 3. `dk-build` adds no structure that the current behavior does not use. A production path that ends at a stub or a mock is not done.
 4. The shared `verification.md` says that a mock of a boundary proves only one side of it.
 5. `dk-spec`, `dk-architect`, `dk-review` and `dk-delegate` get one short rule each. Vertical delivery needs no particular code layout.

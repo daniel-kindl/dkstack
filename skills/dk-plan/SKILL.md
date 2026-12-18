@@ -9,7 +9,7 @@ You own a plan that another agent can execute without the original conversation.
 
 ## Steps
 
-1. Find the goal, the acceptance criteria, the non-goals and the constraints. Keep the full scope in view. Ask about a requirement that changes the plan. Do not invent a goal.
+1. Find the goal, the acceptance criteria, the non-goals and the constraints. Keep the full scope in view. If a requirement that changes the plan is not clear, ask. Do not invent a goal.
 2. Read the code, the test setup and the work that is done. Do not plan done work again.
 3. Cut the work into vertical slices. Each slice is one capability that works from end to end and that you can verify alone.
 4. If work stopped after a slice, what new thing could a user, a caller, an operator or a developer do?
@@ -25,13 +25,13 @@ Detail only the next slice. Write each later slice as one line. After each slice
 
 These are not slices. Fix them:
 
-- A layer, for example "the schema", "the API" or "the UI". Nobody can use it alone. Put it into the first slice that needs it.
+- A layer that gives nothing usable alone, for example a schema that no feature uses yet. Put it into the first slice that needs it.
 - A skeleton or first slice that builds for later slices: a framework, a generic abstraction or infrastructure that the first capability does not use.
 - A slice too large to review as one change, or one too small to prove anything alone.
 - A slice whose production path ends at a stub or a mock.
 - A late phase for tests, failure handling, security or accessibility. Each slice meets the quality bar of its own scope.
 
-For a refactor, a migration, an upgrade, hardening or an investigation, a slice is the smallest step that you can verify alone. The system works after it. Do not invent a user story or a UI change.
+For a refactor, a migration, an upgrade, hardening or an investigation, a slice is the smallest meaningful step that you can verify alone. The system works after it. Do not invent a user story or a UI change.
 
 ## Format
 
