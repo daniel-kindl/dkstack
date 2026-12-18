@@ -21,6 +21,8 @@ Prove each behavior where a user or a caller observes it. Select the cheapest te
 
 Unit tests give fast and precise feedback for isolated logic. They do not prove that the application works. A count of passed tests and a coverage number are not evidence of correctness.
 
+A mock or a stub of a boundary proves only the code on your side of it. Prove each boundary that the change crosses through the real path at least once, for example against the real database or a sandbox. When you cannot, name the boundary as not verified.
+
 A check that never failed proves nothing. See each new test fail on the old code, or on a deliberate break that you then revert. It must fail for the intended reason. A failure from a missing import, a missing fixture or a typo proves nothing.
 
 ## UI

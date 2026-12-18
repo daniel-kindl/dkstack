@@ -31,7 +31,7 @@ Fix such a test before you trust it. When failing evidence is not possible, for 
 
 ## 3. Make it pass
 
-Write the simplest code that passes. Add nothing that nobody asked for. Then refactor while the evidence stays green. Do one behavior at a time.
+Write the simplest code that passes. Add nothing that nobody asked for, and no abstraction, extension point or infrastructure that the current behavior does not use. Then refactor while the evidence stays green. Do one behavior at a time. Make it work through the real path before you start the next. A production path that ends at a stub or a mock is not done.
 
 Do not change or remove an existing expectation of the oracle. The oracle is the acceptance tests, the expected outputs and the files that select or run the checks. New tests are allowed. When you think the oracle is wrong, write a challenge with the evidence: the check, the expected result and the source that contradicts it. Leave that check red, finish the behaviors that are not in dispute, and let the owner decide.
 

@@ -12,7 +12,7 @@ The skills often run in this order:
 
 1. `dk-grill`: clarify the intent and the terms.
 2. `dk-spec`: write the specification.
-3. `dk-plan`: plan small increments.
+3. `dk-plan`: plan thin vertical slices.
 4. `dk-build`: build the change, normally with a failing test first.
 5. `dk-review`: review one revision and give one outcome.
 6. `dk-docs`: update the docs for each affected audience.

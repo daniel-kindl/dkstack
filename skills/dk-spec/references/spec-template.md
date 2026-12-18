@@ -47,7 +47,7 @@ Blockers: none
 
 ## 7. High-level implementation sequence
 
-<Short ordered outcome-level sequence. Leave concrete tasks, tests, commits and ownership to dk-plan.>
+<The order of capabilities, not of technical layers: the critical end-to-end path first, then the capabilities that test the largest risks. Leave slices, tasks, tests, commits and ownership to dk-plan.>
 
 ## 8. Evidence-based definition of done
 

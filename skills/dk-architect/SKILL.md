@@ -15,7 +15,7 @@ You own a recommendation that the person can decide on. Read-only by default: wr
 4. Test each important assumption in the code, the docs or a small experiment. Start with the ones that decide between the options.
 5. Recommend one option. Say why it fits, what it costs and what would change the decision.
 
-Prefer the simplest design that meets the needs: one deployable unit first, clear boundaries, small and reversible decisions. Add distribution, events or a framework only for a named need.
+Prefer the simplest design that meets the needs: one deployable unit first, clear boundaries, small and reversible decisions. Add distribution, events or a framework only for a named need. Decide early only what is expensive to change later, for example a security boundary, a stored data format or a public contract. Leave the rest to the first slice that needs it. Delivery in vertical slices needs no particular code layout, such as feature folders.
 
 ## Output
 

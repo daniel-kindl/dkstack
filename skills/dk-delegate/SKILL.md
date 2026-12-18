@@ -15,6 +15,8 @@ A subagent costs a new context, a brief, a wait and a check of its report. Deleg
 - Parallel work: tasks that do not depend on each other.
 - Context isolation: a task that reads much text for a short result.
 
+Split parallel work by capability, not by layer. Settle the shared contracts and the file ownership first. Then integrate the results and prove the combined capability yourself.
+
 Do not delegate a small task, a chain of dependent steps, a step that needs the owner, or a proof that must be your own.
 
 Select by capability, not by a fixed list of models. Judgment over a large or unclear scope, security or a hard bug needs the strongest model. A mechanical search or comparison can use the fastest model that does it well. Use the lowest effort that does the job well. Escalate only when a result fails your check.

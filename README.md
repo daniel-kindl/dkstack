@@ -20,6 +20,7 @@ Each skill owns one responsibility, has a clear end, and works alone. A typo fix
 ## What changes
 
 - **The agent proves before it claims.** It writes evidence that fails before the change and passes after it. The evidence sits where a user or a caller sees the behavior. A build or a green unit test is not proof that the feature works.
+- **It delivers working software in thin vertical slices.** The first slice does one real thing from end to end. Each next slice adds one capability and is proved through the real path before the next starts. The plan stays coarse past the next slice and changes with what each slice teaches.
 - **It finds the cause before the fix.** `dk-debug` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
 - **It cannot grade its own work.** An agent that did not write the change reviews the exact head. The implementer does not change the acceptance tests to make them pass. It challenges them with evidence.
 - **It owns the task to a real end state.** `dk-deliver` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
@@ -89,7 +90,7 @@ Each skill works alone. No skill is a required step before another skill, and no
 | --- | --- |
 | [dk-grill](skills/dk-grill/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. |
 | [dk-spec](skills/dk-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
-| [dk-plan](skills/dk-plan/SKILL.md) | Small increments that each give a verifiable result, in the order of their dependencies. |
+| [dk-plan](skills/dk-plan/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
 | [dk-architect](skills/dk-architect/SKILL.md) | A recommendation between realistic options, or an ADR. |
 | [dk-audit](skills/dk-audit/SKILL.md) | An honest picture of the risks in an existing system. Read-only. |
 

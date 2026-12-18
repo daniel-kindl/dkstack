@@ -34,7 +34,7 @@ Blockers: none
 At the receiver boundary, atomically persist event identity and effect. Specify timeout and error contracts with the external system before approval.
 
 ## 7. High-level implementation sequence
-Define the contract, add atomic deduplication, test ambiguous retries and rejection paths.
+Critical path first: one event from the external sandbox to one durable effect, with atomic deduplication (AC-001). Then the retry after a failure (AC-002), then invalid payloads (AC-003).
 
 ## 8. Evidence-based definition of done
 Prove effects in durable storage for AC-001, AC-002 and AC-003, not only HTTP status values.

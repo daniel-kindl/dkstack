@@ -8,6 +8,10 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+### Changed
+
+- The skills deliver in thin vertical slices. `dk-plan` cuts work into capabilities that work from end to end, starts large work with a walking skeleton, orders by risk and details only the next slice. `dk-deliver` and `dk-build` prove each slice through the real path, and a stub on a production path is not done. `dk-spec`, `dk-architect`, `dk-review` and `dk-delegate` each got one short rule. ADR 0011 records the decision.
+
 ## [3.5.0] - 2026-12-17
 
 ### Added
