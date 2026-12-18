@@ -18,7 +18,7 @@ You own a plan that another agent can execute without the original conversation.
 7. When uncertainty decides the design, start with a time-boxed experiment that answers one question. Then discard its code.
 8. Mark the slices that can run in parallel without edits to the same files.
 9. Map each acceptance criterion to the evidence that proves it, at the boundary where it is observed. Name the technique when an example test is not enough.
-10. For normal or high risk, each slice starts with its acceptance evidence as the oracle. A later slice adds to the oracle and does not change it.
+10. For normal or high risk, the first slice fixes the acceptance evidence as the oracle.
 11. Name each missing verification capability as a slice or as part of one. Remove each item that adds scope that nobody asked for.
 
 Detail only the next slice. Write each later slice as one line. After each slice, change the later ones only when the slice gave a new fact. Keep the approved scope, and ask before a change with large consequences.

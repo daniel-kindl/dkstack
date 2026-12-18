@@ -46,7 +46,7 @@ In all other cases, use local delivery and never push. If the remote is GitHub b
 
 ## 2. Prove, then build
 
-Build a request with more than one capability as vertical slices. First make the thinnest path through each real boundary work. Then add one capability at a time. Use the `dk-plan` skill only when the order is not clear. Do the steps below for each slice. Each slice includes its failure paths, security and tests. Do not leave them to a later hardening slice. After each slice, the software works and is proved through its real path. Then select the next slice with what you learned. A slice needs no branch, pull request, review or approval of its own.
+Build a request with more than one capability as vertical slices. First make the thinnest path through each real boundary work. Then add one capability at a time. Use the `dk-plan` skill only when the order is not clear. Do steps 1 to 4 once for the request, so that it has one oracle. Repeat steps 5 to 7 for each slice. Each slice includes its failure paths, security and tests. Do not leave them to a later hardening slice. After each slice, the software works and is proved through its real path. Then select the next slice with what you learned. A slice needs no branch, commit, pull request, review or approval of its own.
 
 1. If the cause of a failure is not known, find it first.
 2. Write failing evidence for each criterion, at the boundary where the behavior is observed.
