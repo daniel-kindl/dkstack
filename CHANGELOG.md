@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-18
+
 ### Changed
 
 - The skills deliver in thin vertical slices. `dk-plan` cuts work into capabilities that work from end to end, starts large work with a walking skeleton, orders by risk and details only the next slice. `dk-deliver` and `dk-build` prove each slice through the real path, and a stub on a production path is not done. `dk-spec`, `dk-architect`, `dk-review` and `dk-delegate` got short rules. ADR 0011 records the decision.
@@ -1069,7 +1071,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.5.1...HEAD
+[3.5.1]: https://github.com/daniel-kindl/dkstack/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/daniel-kindl/dkstack/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/daniel-kindl/dkstack/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/daniel-kindl/dkstack/compare/v3.2.0...v3.3.0
