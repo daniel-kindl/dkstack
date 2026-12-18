@@ -12,9 +12,10 @@ You own a definition of what must be built and how to prove it, precise enough t
 1. Read the goal, the issue, the decisions, the code and the glossary, for example `CONTEXT.md`. When the intent is not clear, settle it first with the `dk-grill` skill.
 2. Fill the [template](references/spec-template.md). Give each section depth in proportion to the risk. The [small feature example](references/examples/small-feature.md) shows how short a simple specification can be.
 3. Give each requirement a stable ID, such as R-001, and acceptance criteria, such as AC-001.
-4. Define the observable behavior: inputs, outputs, state changes, validation and errors. Name the invariants over each sequence of actions, and the failure modes that matter for the risk.
-5. Write each acceptance criterion so that another agent can check it through a public boundary.
-6. State the constraints and the interfaces. Leave the internal design to the implementer.
+4. Name the critical path: the thinnest end-to-end flow that proves the product works. Keep the full scope, also the parts that come late.
+5. Define the observable behavior: inputs, outputs, state changes, validation and errors. Name the invariants over each sequence of actions, and the failure modes that matter for the risk.
+6. Write each acceptance criterion so that another agent can check it through a public boundary.
+7. State the constraints and the interfaces. Leave the internal design to the implementer.
 
 Never invent a requirement or an owner decision. Label each unsupported claim as an assumption. A final specification has zero open questions and zero blockers.
 

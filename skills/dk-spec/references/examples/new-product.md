@@ -34,7 +34,7 @@ Blockers: none
 A local application with a persistence boundary and a separately testable import/export contract.
 
 ## 7. High-level implementation sequence
-Establish the storage model, offline record operations, transactional import, then backup export.
+Critical path first: save an item offline and get it back after a restart (AC-001). Then backup export and restore (AC-003), then the import that rejects a corrupted record (AC-002).
 
 ## 8. Evidence-based definition of done
 Prove AC-001 through AC-003 against a fresh persisted store, not only response codes.

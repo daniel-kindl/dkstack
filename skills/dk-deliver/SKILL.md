@@ -46,6 +46,8 @@ In all other cases, use local delivery and never push. If the remote is GitHub b
 
 ## 2. Prove, then build
 
+Build a request with more than one capability as vertical slices. First make the thinnest path through each real boundary work. Then add one capability at a time. Use the `dk-plan` skill only when the order is not clear. Do steps 1 to 4 once for the request, so that it has one oracle. Repeat steps 5 to 7 for each slice. Each slice includes its failure paths, security and tests. Do not leave them to a later hardening slice. After each slice, the software works and is proved through its real path. Then select the next slice with what you learned. A slice needs no branch, commit, pull request, review or approval of its own.
+
 1. If the cause of a failure is not known, find it first.
 2. Write failing evidence for each criterion, at the boundary where the behavior is observed.
 3. For normal and high risk, commit that evidence first as the oracle, unless commits are forbidden.
@@ -57,7 +59,7 @@ In all other cases, use local delivery and never push. If the remote is GitHub b
 
 From the moment you record the oracle paths, with or without a commit, never change or remove one of their expectations. If it is wrong, give the challenge with the evidence to the reviewer and the person.
 
-Green mocked tests do not prove that the application works. For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
+Green mocked tests do not prove that the application works. A production path that ends at a stub or a mock is not done. For a UI change, follow the approved decisions of `DESIGN.md` when it exists. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 
 If you cannot verify the change with what the project has, add the smallest capability that it needs, inside the task scope. A temporary script cannot replace a regression test. Never weaken, skip or disable a check. Claim only what you saw in this session. Write NOT RUN, with the reason, for each check that did not run.
 
