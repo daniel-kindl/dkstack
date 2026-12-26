@@ -11,7 +11,7 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 ## Rules for skills
 
 - Use the dkstack skills that the task needs for work on dkstack. Each skill works alone, and no order is required.
-- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill.
+- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill. Change `website/src/skills.ts` too. It has the headline and the example request of each skill page.
 - Keep each skill folder complete. The skills CLI copies only the skill folder.
 - Each skill works alone. A skill uses the output of another skill when it exists. It does not stop when that output is missing.
 - Link only to files in the same skill folder, or to a site outside dkstack.
@@ -21,8 +21,18 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 - Keep each skill short. Write only rules that change what an agent does. Do not teach what a capable model already knows. See "Write a skill" in [CONTRIBUTING.md](CONTRIBUTING.md#write-a-skill).
 - `skills/dk-init/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
 - Write all text in ASD-STE100. Use the `dk-write` skill with its strict profile.
-- Write each commit title as a conventional commit of 50 characters or fewer.
+- Write each commit title as a conventional commit of 80 characters or fewer. This replaces the usual limit of 50, because the titles of Dependabot are longer.
 - Write a failing test before you change a script in `scripts/`.
+
+## Website
+
+The website is an Astro project in `website/`, with its own packages. Follow [its design](website/DESIGN.md). Run its commands from `website/`:
+
+- Setup: `npm ci`, then `npx playwright install chromium` one time.
+- See the page: `npm run dev`
+- Full check: `npm run check`. It checks the types, the lint and the format, builds the page and tests it in a browser.
+- Use the commit type `build` with the scope `website`. A `feat` commit makes a minor release of the skills.
+- A push to `main` that changes the website or a skill deploys the website. So such a change always goes through a pull request. Only the owner starts the `Deploy website` workflow by hand.
 
 ## Verification
 

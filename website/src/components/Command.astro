@@ -1,0 +1,14 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="command">
+  <code data-command>{text}</code>
+  <button type="button" data-copy>
+    Copy
+  </button>
+</div>

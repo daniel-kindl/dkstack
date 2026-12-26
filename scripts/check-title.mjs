@@ -14,7 +14,8 @@ export const TYPES = [
   "build", "ci", "perf", "style", "revert",
 ];
 const HEADER = /^([a-z]+)(?:\((.*?)\))?!?:(.*)$/;
-const MAX_CHARS = 50;
+// Long enough for the titles of Dependabot.
+const MAX_CHARS = 80;
 // GitHub adds " (#NN)" when it squashes a PR. The limit applies to the title as written.
 const SQUASH_SUFFIX = / \(#\d+\)$/;
 const SCOPE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
