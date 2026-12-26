@@ -907,6 +907,7 @@ test("a Docker build that pushes is a release, and a plain build is not", async 
     "docker buildx build --push -t ghcr.io/example/app:latest .",
     "docker buildx build -t ghcr.io/example/app:latest . --push",
     "docker build --push -t app .",
+    "docker build --push=true -t app .",
     "docker --context x buildx --builder y build --push .",
   ];
   for (const command of commands) {
