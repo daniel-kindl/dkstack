@@ -1,4 +1,4 @@
-<!-- The title is the squash commit title. Use a conventional commit of 50 characters or fewer. -->
+<!-- The title is the squash commit title. Use a conventional commit of 80 characters or fewer. -->
 
 Closes #
 
