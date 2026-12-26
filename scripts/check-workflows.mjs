@@ -87,7 +87,7 @@ const RELEASE_MARKERS = [
   new RegExp(String.raw`\byarn${OPTIONS}(?:workspace\s+\S+\s+)?(?:npm\s+)?publish(?![\w./-])`),
   new RegExp(String.raw`\bgit${OPTIONS}push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])`),
   new RegExp(String.raw`\bdocker${OPTIONS}(?:(?:image|compose)${OPTIONS})?push\b`),
-  new RegExp(String.raw`\bdocker${OPTIONS}(?:buildx${OPTIONS})?build\b.*\s--push(?![\w=-])`),
+  new RegExp(String.raw`\bdocker${OPTIONS}(?:buildx${OPTIONS})?build\b.*\s--push(?![\w-]|=false)`),
   /\buses\s*:\s*["']?(?:softprops\/action-gh-release|ncipollo\/release-action)@/,
 ];
 const QUOTED = /"[^"]*"|'[^']*'/g;
