@@ -901,3 +901,31 @@ test("a release command is found when a name before its verb looks like a verb",
     assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
   }
 });
+
+test("a Docker build that pushes is a release, and a plain build is not", async () => {
+  const commands = [
+    "docker buildx build --push -t ghcr.io/example/app:latest .",
+    "docker buildx build -t ghcr.io/example/app:latest . --push",
+    "docker build --push -t app .",
+    "docker --context x buildx --builder y build --push .",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["docker buildx build -t app .", "docker build -t app .", "docker build --push=false ."]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
+
+test("a name that starts with publish is not a release command", async () => {
+  const commands = ["npm --workspace publish-tools run build", "pnpm --filter publish/core test", "yarn --cwd publish.d build"];
+  for (const command of commands) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+  for (const command of ["npm publish; echo done", "(npm publish)", 'bash -c "npm publish"']) {
+    assert.equal((await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)))).length, 1, command);
+  }
+});
