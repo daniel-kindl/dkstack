@@ -874,3 +874,30 @@ test("a release command is found when an option value has spaces", async () => {
     assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
   }
 });
+
+test("a release command is found when a name before its verb looks like a verb", async () => {
+  const commands = [
+    "npm --workspace release-tools publish",
+    "npm --workspace publish-tools publish",
+    "npm -w push publish",
+    "pnpm --filter release/core publish",
+    "cargo --config publish.toml publish",
+    "yarn --cwd release publish",
+    "yarn workspace release-tools publish",
+    "gh -R release-team/project release create v1",
+    "gh -R owner/release release upload v1 file",
+    "git -C release push --tags",
+    "docker --context push-host push image",
+    "docker image push image",
+    "docker compose -f release.yml push",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["gh -R release-team/project release view v1", "git -C release push origin HEAD", "npm -w release-tools run build", "docker compose -f release.yml up"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
