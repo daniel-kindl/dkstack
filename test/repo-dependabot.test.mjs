@@ -25,7 +25,7 @@ test("the repository Dependabot file updates the pinned actions, Python and webs
 });
 
 // Dependabot titles must pass the title check. Without a prefix, the title starts with "Bump".
-// check-title.test.mjs tests the title rules, such as the 50-character limit.
+// check-title.test.mjs tests the title rules, such as the 80-character limit.
 test("the repository Dependabot file sets the ci prefix for commit titles", async () => {
   const file = await readFile(join(repoRoot, ".github", "dependabot.yml"), "utf8");
   assert.match(file, /^ {4}commit-message:\n {6}prefix: "ci"$/m);
