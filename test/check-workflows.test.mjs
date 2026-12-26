@@ -858,9 +858,9 @@ test("a release command is found when an option value has spaces", async () => {
     'gh --repo="${{ github.repository }}" release create v1',
     'git -c user.name="A B" push origin v1',
     "git -c 'user.name=A B' push --tags",
-    "git push origin ${{ inputs.remote }} v${{ inputs.version }}",
+    "git push origin ${{ matrix.remote }} v${{ matrix.version }}",
     'cargo --config "a = 1" publish',
-    "docker --context ${{ inputs.context }} push image",
+    "docker --context ${{ matrix.context }} push image",
   ];
   for (const command of commands) {
     const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
