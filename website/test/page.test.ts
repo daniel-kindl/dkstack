@@ -9,6 +9,8 @@ const PANELS = 7;
 const SIZES: readonly (readonly [number, number])[] = [
   [320, 568],
   [320, 640],
+  [320, 1200],
+  [345, 1200],
   [360, 640],
   [375, 600],
   [412, 700],
@@ -109,6 +111,14 @@ function cutOff(page: Page, scope: string): Promise<string[]> {
       }
       const session = root.querySelector('[data-session]')?.getBoundingClientRect();
       const title = root.querySelector('[data-value]');
+      const headline = root.querySelector('h1, h2');
+      if (session !== undefined && headline !== null) {
+        // The box can be lower than its text, so the height comes from the content.
+        const { right, top } = headline.getBoundingClientRect();
+        if (right > session.left && top + headline.scrollHeight > session.top) {
+          found.add('the headline is under the session');
+        }
+      }
       if (session !== undefined && title !== null) {
         const range = document.createRange();
         range.selectNodeContents(title);

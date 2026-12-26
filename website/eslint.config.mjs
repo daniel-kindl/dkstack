@@ -28,9 +28,5 @@ export default defineConfig(
         extraFileExtensions: ['.astro'],
       },
     },
-    rules: {
-      // Astro types each JSX element as `any`, so each `.map()` in a template trips this rule.
-      '@typescript-eslint/no-unsafe-return': 'off',
-    },
   },
 );

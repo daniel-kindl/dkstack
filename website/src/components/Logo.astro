@@ -12,6 +12,7 @@ if (word === undefined || paths.length !== 3) {
 <svg class="logo" viewBox="20 22 836 138" role="img" aria-label="dkstack">
   <g class="logo-mark" transform="translate(22 24) scale(1.447)">
     {paths.map((path) => (
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
       <path d={path} />
     ))}
   </g>

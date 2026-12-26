@@ -165,6 +165,8 @@ footer .logo-mark {
 
 .panel h2 {
   grid-area: 2 / 1;
+  /* The box ends where the text ends, so that the script sees a headline that is too high. */
+  align-self: start;
   font-size: var(--headline);
 }
 

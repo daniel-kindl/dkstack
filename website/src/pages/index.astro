@@ -171,10 +171,12 @@ const fix = [
         </h2>
         <dl>
           {skillGroups.map((group) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
             <div>
               <dt>{group.name}</dt>
               <dd>
                 {group.skills.map((skill) => (
+                  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
                   <a href={`${repository}/blob/main/skills/${skill}/SKILL.md`}>{skill}</a>
                 ))}
               </dd>
