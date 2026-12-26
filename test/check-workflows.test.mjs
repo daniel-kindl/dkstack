@@ -812,3 +812,39 @@ test("a release command on more than one line is found", async () => {
   const job = [...publishJob(null, "echo").slice(0, -1), ...apart];
   assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, job)), []);
 });
+
+test("a push deploy fails when the environment goes on in the next line", async () => {
+  for (const next of [["      staging"], ["", "      staging"], ["      # note", "      staging"], ["      name: staging"]]) {
+    const job = pagesJob("    environment: github-pages", ...next);
+    assert.ok((await pushErrors(onMain, job)).includes(RELEASE.on), next.join("\n"));
+  }
+  const fine = pagesJob("    environment: github-pages", "", "    # note");
+  assert.deepEqual(await pushErrors(onMain, fine), []);
+});
+
+test("a release command with options before its verb is found", async () => {
+  const missing = /give the release or deploy job "publish" an "environment:"$/;
+  const commands = [
+    "npm --workspace website publish",
+    "npm --workspace=website publish",
+    "npm -w website --access public publish",
+    "pnpm -r publish",
+    "pnpm --filter ./website publish",
+    "cargo +stable publish",
+    "cargo --config x publish",
+    "yarn --cwd website publish",
+    "yarn workspace website npm publish",
+    "gh -R owner/name release create v1",
+    "git -C website push --tags",
+    "docker --context x push image",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], missing);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["npm --prefix website run build", "gh -R owner/name release view v1", "git -C website push origin HEAD"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
