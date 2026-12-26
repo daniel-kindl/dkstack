@@ -1,0 +1,55 @@
+---
+import commitMonoUrl from '../assets/fonts/commit-mono-latin.woff2?url';
+import manropeUrl from '../assets/fonts/manrope-latin.woff2?url';
+import Logo from '../components/Logo.astro';
+import { base, repository } from '../site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(`${base}social.png`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111814" />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={commitMonoUrl} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content="Your coding agent, but it finishes the job." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+
+    <footer>
+      <Logo />
+      <nav aria-label="Project">
+        <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
+        <a href={`${repository}/releases`}>Releases</a>
+        <a href={`${repository}/issues`}>Issues</a>
+        <a href="https://github.com/daniel-kindl">Daniel Kindl</a>
+      </nav>
+    </footer>
+
+    <script>
+      import '../scripts/copy';
+    </script>
+  </body>
+</html>

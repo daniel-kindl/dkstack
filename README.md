@@ -15,7 +15,7 @@ dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) that
 
 Each skill owns one responsibility, has a clear end, and works alone. A typo fix stays as fast as a typo fix. A hard bug or a risky change gets the investigation and the proof that it needs.
 
-[Install](#install) · [Use](#use) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
+[Website](https://daniel-kindl.github.io/dkstack/) · [Install](#install) · [Use](#use) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
 
 ## What changes
 

@@ -9,6 +9,12 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - Each panel has one very large value, one headline and the session at that time.
 - The session stays in one place while the panels change behind it. On a phone, that starts at the second panel, because the first one has the install command.
 
+## Skill pages
+
+- The first panel has the name of the skill, one headline, a request that starts the skill and the install command.
+- The rest is the full text of `SKILL.md`. The build reads it from `skills/`, so never copy it.
+- The last panel has the other skills of the group.
+
 ## Color
 
 | Token    | Hex       | Use                                  |
@@ -25,6 +31,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 | line     | `#333A36` | The lines of the session             |
 
 - Each color has one job in the run.
+- On a skill page, the group of the skill gives the color. `src/skills.ts` has the color of each group.
 - Text is graphite on each color. It is chalk on graphite.
 - The mark in the logo is lime on graphite only.
 
@@ -45,6 +52,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 
 ## Decision log
 
+- 2026-12-26, proposed: a page for each skill, with a color for each group and the full `SKILL.md`.
 - 2026-12-26, approved: one real run in panels of one color, in the spirit of the Ocho, Kynex and Folium websites.
 - 2026-12-26, rejected: pages about the parts of the logo or a list of the skills. They did not show what the reader gets.
 - 2026-12-26, rejected: pages built on one visual effect, such as a broken page, a stone or a night scene.

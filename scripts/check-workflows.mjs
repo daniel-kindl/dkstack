@@ -25,11 +25,17 @@
 //   RELEASE_MARKERS names, such as "npm publish", a tag push or a release
 //   action. That job needs an "environment:". RELEASE_MARKERS is a list, so a
 //   deploy job that it does not name must set "environment:" to be checked.
+//   DEPLOY_MARKERS names the actions that deploy but do not release.
 //   The workflow starts only by "workflow_dispatch" and sets "concurrency"
 //   at the top level or on each such job. An "if:" expression or a "run:"
 //   script line compares "github.ref" or "GITHUB_REF" with
 //   "refs/heads/main". The check cannot prove that the comparison stops
 //   the run.
+// - The "pushDeploys" list of the settings file can let a push start a deploy
+//   workflow. Each entry names a workflow file and its environment. The push
+//   must have "branches: [main]", a "paths:" list and no other key. Each
+//   deploy job has the line "environment: <name>" with exactly that name, and
+//   no deploy job has a line of RELEASE_MARKERS.
 // The check reads lines. It does not parse YAML. Job names must be at 2
 // spaces under "jobs:" and job keys at 4 spaces. Triggers must be on the
 // "on:" line or at 2 spaces under it. Another form fails, so that no job or
@@ -50,6 +56,8 @@ const WRITE = /:\s*(["']?)write\1\s*(?:[,}#]|$)/;
 const SECRETS = /\bsecrets\s*[.[]/;
 const SETTINGS_MESSAGE =
   'write "allowedSecrets" as a list of entries with the strings "file", "environment" and "action", and a "with" map of key to secret name';
+const PUSH_DEPLOYS_MESSAGE =
+  'write "pushDeploys" as a list of entries with the strings "file" and "environment"';
 const SECRETS_INHERIT = /^\s*secrets\s*:\s*(["']?)inherit\1\s*(#.*)?$/;
 const EXPRESSION = /\$\{\{(.*?)\}\}/g;
 const WHOLE_SECRETS = /\bsecrets\b(?!\s*[.[])/;
@@ -67,15 +75,22 @@ const ON_MESSAGE = 'write "on:" on one line, or as a block with one trigger at 2
 const JOB = /^ {2}(["']?)([A-Za-z_][\w-]*)\1\s*:\s*(?:#.*)?$/;
 const JOB_MESSAGE = 'write each job as "name:" at 2 spaces under "jobs:", with its keys at 4 spaces';
 const JOB_KEY = /^ {4}(timeout-minutes|environment|uses|concurrency)\s*:\s*(["']?)([^"'\s#]*)\2/;
+const ENVIRONMENT = /^ {4}environment: ([\w-]+)$/;
+// The actions that mark a deploy job. A push may start such a job, see "pushDeploys".
+const DEPLOY_MARKERS = [/\buses\s*:\s*["']?actions\/deploy-pages@/];
 // The commands and actions that mark a release or deploy job.
+// OPTIONS matches the options before the verb, each with or without a value.
+const OPTIONS = String.raw`(?:\s+[-+]\S+(?:\s+[^\s-]\S*)?)*\s+`;
 const RELEASE_MARKERS = [
-  /\bgh\s+release\s+(?!view\b|list\b|download\b)\S/,
-  /\b(?:npm|pnpm|cargo)\s+publish\b/,
-  /\byarn\s+(?:npm\s+)?publish\b/,
-  /\bgit\s+push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])/,
-  /\bdocker\s+push\b/,
+  new RegExp(String.raw`\bgh${OPTIONS}release\s+(?!view\b|list\b|download\b)\S`),
+  new RegExp(String.raw`\b(?:npm|pnpm|cargo)${OPTIONS}publish(?![\w./-])`),
+  new RegExp(String.raw`\byarn${OPTIONS}(?:workspace\s+\S+\s+)?(?:npm\s+)?publish(?![\w./-])`),
+  new RegExp(String.raw`\bgit${OPTIONS}push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])`),
+  new RegExp(String.raw`\bdocker${OPTIONS}(?:(?:image|compose)${OPTIONS})?push\b`),
+  new RegExp(String.raw`\bdocker${OPTIONS}(?:buildx${OPTIONS})?build\b.*\s--push(?![\w-]|=false)`),
   /\buses\s*:\s*["']?(?:softprops\/action-gh-release|ncipollo\/release-action)@/,
 ];
+const QUOTED = /"[^"]*"|'[^']*'/g;
 const IF_KEY = /^\s*(?:-\s+)?if\s*:/;
 const REF = /\bgithub\.ref\b|\bGITHUB_REF\b/;
 const MAIN_REF = /refs\/heads\/main(?![\w/.-])/;
@@ -93,7 +108,7 @@ async function readSettings(root) {
   try {
     text = await readFile(join(root, SETTINGS), "utf8");
   } catch {
-    return { allowed: [], error: null };
+    return { allowed: [], pushDeploys: [], error: null };
   }
   let data;
   try {
@@ -112,7 +127,12 @@ async function readSettings(root) {
         Object.keys(entry.with).length > 0 &&
         Object.entries(entry.with).every(([key, secret]) => isText(key) && isText(secret)),
     );
-  if (!valid) return { allowed: [], error: `${SETTINGS}: ${SETTINGS_MESSAGE}` };
+  if (!valid) return { allowed: [], pushDeploys: [], error: `${SETTINGS}: ${SETTINGS_MESSAGE}` };
+  const pushDeploys = data.pushDeploys ?? [];
+  const validDeploys =
+    Array.isArray(pushDeploys) &&
+    pushDeploys.every((entry) => isMap(entry) && isText(entry.file) && isText(entry.environment));
+  if (!validDeploys) return { allowed: [], pushDeploys: [], error: `${SETTINGS}: ${PUSH_DEPLOYS_MESSAGE}` };
   const allowed = list.map((entry) => ({
     file: entry.file,
     environment: entry.environment,
@@ -121,7 +141,35 @@ async function readSettings(root) {
       ([key, secret]) => new RegExp(`^\\s+${escape(key)}: \\$\\{\\{ secrets\\.${escape(secret)} \\}\\}$`),
     ),
   }));
-  return { allowed, error: null };
+  return { allowed, pushDeploys, error: null };
+}
+
+// Return the command of a "run:" key up to this line, or null outside a command.
+// YAML joins the lines of a folded or plain value with a space. The shell joins
+// a line that ends with a backslash with the next one.
+function nextCommand(command, line, indent) {
+  const text = line.trim();
+  if (command && (indent === -1 || indent > command.indent)) {
+    const joined = command.folded ? command.text : /\\$/.test(command.text) ? command.text.slice(0, -1) : "";
+    return { ...command, text: text === "" ? "" : `${joined} ${text}` };
+  }
+  const run = RUN_KEY.exec(line);
+  if (!run) return null;
+  const block = /^[|>]/.test(run[3]);
+  return {
+    indent: run[1].length + (run[2]?.length ?? 0),
+    folded: !run[3].startsWith("|"),
+    text: block ? "" : run[3],
+  };
+}
+
+// Return true when the text has a release command. A GitHub expression and a
+// quoted value can have spaces, so each becomes one word. The text with its
+// quotes is tested too, because the quotes can hold the whole command.
+function hasRelease(text) {
+  const plain = text.replace(EXPRESSION, "$$X");
+  const joined = plain.replace(QUOTED, (value) => value.replace(/\s+/g, "_"));
+  return RELEASE_MARKERS.some((re) => re.test(plain) || re.test(joined));
 }
 
 // Return { checked, errors }, or null when the folder does not exist.
@@ -147,6 +195,11 @@ export async function checkWorkflows(root) {
     // timeout and the release rules.
     let topKey = "";
     const triggers = [];
+    // The keys under "push:" in the "on:" block, without the lines below them.
+    const pushKeys = [];
+    let pushPaths = 0;
+    // The command of a "run:" key so far, when it has more than one line.
+    let command = null;
     let topConcurrency = false;
     let refCheck = false;
     const jobs = [];
@@ -185,7 +238,10 @@ export async function checkWorkflows(root) {
       // A line in a block script ("run: |" or "run: >") is shell code, not YAML.
       const inRunBlock = runIndent !== -1 && (lineIndent === -1 || lineIndent > runIndent);
       if (!comment) {
-        if (job && RELEASE_MARKERS.some((re) => re.test(line))) job.releases = true;
+        if (job && hasRelease(line)) job.releases = true;
+        if (job && DEPLOY_MARKERS.some((re) => re.test(line))) job.deploys = true;
+        command = nextCommand(command, line, lineIndent);
+        if (job && command && hasRelease(command.text)) job.releases = true;
         const refLine = inRunBlock || RUN_KEY.test(line) || IF_KEY.test(line);
         if (refLine && REF.test(line) && MAIN_REF.test(line) && COMPARE.test(line)) refCheck = true;
       }
@@ -246,6 +302,8 @@ export async function checkWorkflows(root) {
         if (onIndent === -1) onIndent = lineIndent;
         const item = lineIndent === 2 ? TRIGGER_ITEM.exec(line) : null;
         if (item) triggers.push(item[2]);
+        else if (lineIndent === 4 && triggers.at(-1) === "push") pushKeys.push(line.trim());
+        else if (lineIndent === 6 && pushKeys.at(-1) === "paths:" && /^\s+- \S/.test(line)) pushPaths += 1;
         else if (lineIndent <= onIndent) {
           errors.push(`${where}: ${ON_MESSAGE}`);
           triggers.push("?");
@@ -267,6 +325,7 @@ export async function checkWorkflows(root) {
               calls: false,
               concurrency: false,
               releases: false,
+              deploys: false,
             };
             jobs.push(job);
           } else {
@@ -281,11 +340,20 @@ export async function checkWorkflows(root) {
           if (lineIndent !== 4) errors.push(`${where}: ${JOB_MESSAGE}`);
         }
       }
+      // YAML joins a deeper line to the value of the key before it.
+      if (job?.environmentOpen && lineIndent !== -1 && !comment) {
+        if (lineIndent > 4) job.environmentName = "";
+        job.environmentOpen = false;
+      }
       const jobKey = job ? JOB_KEY.exec(line) : null;
       if (jobKey) {
         const key = { "timeout-minutes": "timeout", uses: "calls" }[jobKey[1]] ?? jobKey[1];
         job[key] = true;
-        if (key === "environment") jobEnvironment = jobKey[3];
+        if (key === "environment") {
+          jobEnvironment = jobKey[3];
+          job.environmentName = ENVIRONMENT.exec(line)?.[1] ?? "";
+          job.environmentOpen = true;
+        }
       }
       const indent = line.search(/\S/);
       if (/^  \S/.test(line)) stepUses = "";
@@ -328,14 +396,23 @@ export async function checkWorkflows(root) {
     for (const j of jobs) {
       if (!j.timeout && !j.calls) errors.push(`${rel}:${j.line}: set "timeout-minutes" on the job "${j.name}"`);
     }
-    const releaseJobs = jobs.filter((j) => j.environment || j.releases);
+    const releaseJobs = jobs.filter((j) => j.environment || j.releases || j.deploys);
     for (const j of releaseJobs) {
       if (!j.environment) {
         errors.push(`${rel}:${j.line}: give the release or deploy job "${j.name}" an "environment:"`);
       }
     }
     if (releaseJobs.length > 0) {
-      if (triggers.length === 0 || triggers.some((t) => t !== "workflow_dispatch")) {
+      const pushDeploy =
+        pushKeys.includes("branches: [main]") &&
+        pushPaths > 0 &&
+        pushKeys.every((key) => key === "branches: [main]" || key === "paths:") &&
+        settings.pushDeploys.some(
+          (allow) =>
+            allow.file === name && releaseJobs.every((j) => !j.releases && j.environmentName === allow.environment),
+        );
+      const permitted = pushDeploy ? ["workflow_dispatch", "push"] : ["workflow_dispatch"];
+      if (triggers.length === 0 || triggers.some((t) => !permitted.includes(t))) {
         errors.push(`${rel}: start a release or deploy workflow only by "workflow_dispatch"`);
       }
       if (!topConcurrency && !releaseJobs.every((j) => j.concurrency)) {

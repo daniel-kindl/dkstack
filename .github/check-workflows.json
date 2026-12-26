@@ -10,5 +10,12 @@
         "private-key": "RELEASE_APP_PRIVATE_KEY"
       }
     }
+  ],
+  "pushDeploys": [
+    {
+      "decision": "Daniel decided on 2026-12-26 that a merge to main deploys the website. Only deploy-website.yml may do this, and only to the github-pages environment. It has no secret.",
+      "file": "deploy-website.yml",
+      "environment": "github-pages"
+    }
   ]
 }

@@ -1,10 +1,18 @@
 name: Deploy website
 
-# Daniel starts this workflow by hand on main. It builds and checks the
-# website, then publishes it at https://daniel-kindl.github.io/dkstack/.
-# No push and no merge deploys the website.
+# Builds and checks the website, then publishes it at
+# https://daniel-kindl.github.io/dkstack/. A merge to main that changes the
+# website or a skill starts it. Daniel can also start it by hand on main.
+# The checks run before the deploy, so a failed check deploys nothing.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "skills/**"
+      - "assets/brand/logo-dark.svg"
+      - ".github/workflows/deploy-website.yml"
   workflow_dispatch:
 
 permissions:
