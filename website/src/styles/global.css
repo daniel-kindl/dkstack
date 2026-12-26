@@ -600,6 +600,8 @@ footer .logo-mark {
   border-bottom: 1.5px solid;
   text-align: left;
   vertical-align: top;
+  /* "anywhere" lets a column get narrower than its longest word. */
+  overflow-wrap: break-word;
 }
 
 .prose a {
