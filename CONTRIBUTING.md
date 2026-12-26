@@ -78,7 +78,9 @@ An update bot can open a pull request with a title over 80 characters. The title
 
 ## Deploy the website
 
-Only the owner deploys the website. A merge does not deploy it.
+A merge to `main` that changes the website or a skill deploys the website. The [deploy workflow](.github/workflows/deploy-website.yml) runs the website checks first. If a check fails, the old website stays online.
+
+To deploy again with no change, the owner starts the workflow by hand:
 
 1. In Actions, select `Deploy website`, then "Run workflow". Select the branch `main`.
 2. When the run is done, open <https://daniel-kindl.github.io/dkstack/>.
