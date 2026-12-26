@@ -1,0 +1,19 @@
+---
+// The paths come from assets/brand/logo-dark.svg. The mark and the word take their colors from the page.
+import logo from '../../../assets/brand/logo-dark.svg?raw';
+
+const paths = [...logo.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((match) => match[1]);
+const word = paths.pop();
+if (word === undefined || paths.length !== 3) {
+  throw new Error('logo-dark.svg must have three paths for the mark and one for the word.');
+}
+---
+
+<svg class="logo" viewBox="20 22 836 138" role="img" aria-label="dkstack">
+  <g class="logo-mark" transform="translate(22 24) scale(1.447)">
+    {paths.map((path) => (
+      <path d={path} />
+    ))}
+  </g>
+  <path class="logo-word" d={word}></path>
+</svg>

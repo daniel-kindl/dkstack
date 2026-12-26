@@ -1,0 +1,19 @@
+---
+/** Lines of a terminal or a diff. A line that starts with `-` or `failed` is red, with `+` green. */
+interface Props {
+  lines: readonly string[];
+}
+
+const { lines } = Astro.props;
+
+function tone(line: string): string | undefined {
+  if (line.startsWith('-') || line.startsWith('failed')) return 'bad';
+  return line.startsWith('+') ? 'good' : undefined;
+}
+---
+
+<div class="output">
+  {lines.map((line) => (
+    <span class={tone(line)}>{line}</span>
+  ))}
+</div>

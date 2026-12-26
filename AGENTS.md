@@ -11,7 +11,7 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 ## Rules for skills
 
 - Use the dkstack skills that the task needs for work on dkstack. Each skill works alone, and no order is required.
-- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill.
+- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill. Change `website/src/skills.ts` too.
 - Keep each skill folder complete. The skills CLI copies only the skill folder.
 - Each skill works alone. A skill uses the output of another skill when it exists. It does not stop when that output is missing.
 - Link only to files in the same skill folder, or to a site outside dkstack.
@@ -23,6 +23,16 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 - Write all text in ASD-STE100. Use the `dk-write` skill with its strict profile.
 - Write each commit title as a conventional commit of 50 characters or fewer.
 - Write a failing test before you change a script in `scripts/`.
+
+## Website
+
+The website is an Astro project in `website/`, with its own packages. Follow [its design](website/DESIGN.md). Run its commands from `website/`:
+
+- Setup: `npm ci`, then `npx playwright install chromium` one time.
+- See the page: `npm run dev`
+- Full check: `npm run check`. It checks the types, the lint and the format, builds the page and tests it in a browser.
+- Use the commit type `build` with the scope `website`. A `feat` commit makes a minor release of the skills.
+- Only the owner starts the `Deploy website` workflow.
 
 ## Verification
 

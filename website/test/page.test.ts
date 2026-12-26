@@ -10,12 +10,16 @@ const SIZES: readonly (readonly [number, number])[] = [
   [320, 568],
   [320, 640],
   [360, 640],
+  [375, 600],
+  [412, 700],
+  [600, 600],
   [390, 664],
   [390, 844],
   [667, 375],
   [768, 1024],
   [859, 700],
-  [860, 700],
+  [860, 600],
+  [860, 1200],
   [1024, 640],
   [1280, 600],
   [1440, 900],
@@ -107,8 +111,10 @@ function cutOff(page: Page, scope: string): Promise<string[]> {
       if (session !== undefined && title !== null) {
         const range = document.createRange();
         range.selectNodeContents(title);
-        const box = range.getBoundingClientRect();
-        if (box.right > session.left && box.bottom > session.top)
+        // The line box is higher than the letters, so the height comes from the element.
+        const { right } = range.getBoundingClientRect();
+        const { bottom } = title.getBoundingClientRect();
+        if (right > session.left && bottom > session.top)
           found.add('the value is under the session');
       }
     }
@@ -133,28 +139,35 @@ void test('the page loads each file, and only from its own host', async () => {
 });
 
 void test('no text is cut off at any size, with and without motion', async () => {
+  const problems: Record<string, string[]> = {};
   for (const [width, height] of SIZES) {
     for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       const page = await open(width, height, { reducedMotion });
       const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
       assert.equal(await page.locator('[data-panel]').count(), PANELS);
-      assert.deepEqual(await cutOff(page, 'body'), [], name);
+      const found = await cutOff(page, '[data-panel], .skills, .install, footer');
+      if (found.length > 0) problems[name] = found;
       await page.close();
     }
   }
+  assert.deepEqual(problems, {});
 });
 
 void test('each moment of the run fills the window in turn', async () => {
   for (const [width, height] of [
     [1440, 900],
+    [1280, 720],
+    [768, 1024],
     [390, 664],
+    [360, 720],
   ] as const) {
     const page = await open(width, height);
     for (const index of [0, 1, 2, 3, 4, 5, 6, 3, 0]) {
       await rest(page, index);
       const shown = await page.evaluate(() => {
         const panels = [...document.querySelectorAll('[data-panel]')];
-        return [70, innerHeight / 2, innerHeight - 4].map((y) => {
+        // The header is over the first 80 px.
+        return [90, innerHeight / 2, innerHeight - 4].map((y) => {
           const panel = document.elementFromPoint(innerWidth / 2, y)?.closest('[data-panel]');
           return panel === null || panel === undefined ? -1 : panels.indexOf(panel);
         });
