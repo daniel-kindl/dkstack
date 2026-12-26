@@ -681,3 +681,76 @@ test("M3: an on: form that the check cannot read fails", async () => {
   const oneLine = releaseWorkflow(["on: { workflow_dispatch: {} }"], publishJob("release", "npm publish"));
   assert.deepEqual(await errorsOf(oneLine), []);
 });
+
+// The owner decided on 2026-12-26 that a merge deploys the website. The
+// exception comes from .github/check-workflows.json, for one file and one
+// environment. All other release and deploy workflows start by hand.
+const PUSH_DEPLOYS = JSON.stringify({ pushDeploys: [{ file: "a.yml", environment: "github-pages" }] });
+const onMain = ["on:", "  push:", "    branches: [main]", "    paths:", '      - "website/**"', "  workflow_dispatch:"];
+const pushErrors = async (on, job, options) => (await workflowsFor({
+  ".github/workflows/a.yml": releaseWorkflow(on, job, options),
+  ".github/check-workflows.json": PUSH_DEPLOYS,
+})).errors;
+
+test("the settings file can let a push to main start one deploy workflow", async () => {
+  const deploy = publishJob("github-pages", "echo deploy");
+  assert.deepEqual(await pushErrors(onMain, deploy), []);
+  assert.deepEqual(await errorsOf(releaseWorkflow(onMain, deploy)), [RELEASE.on]);
+  const other = await workflowsFor({
+    ".github/workflows/b.yml": releaseWorkflow(onMain, deploy),
+    ".github/check-workflows.json": PUSH_DEPLOYS,
+  });
+  assert.deepEqual(other.errors, [RELEASE.on.replace("a.yml", "b.yml")]);
+});
+
+test("a push deploy fails for another trigger, branch, environment or a release", async () => {
+  const deploy = publishJob("github-pages", "echo deploy");
+  const triggers = [
+    ["on: push"],
+    ["on: [push, workflow_dispatch]"],
+    ["on:", "  push:"],
+    ["on:", "  push:", "    branches: [main, dev]"],
+    ["on:", "  push:", "    branches: ['**']"],
+    ["on:", "  push:", "    # branches: [main]"],
+    ["on:", "  push:", "    branches: [main]", "    tags: ['v*']"],
+    ["on:", "  push:", "  workflow_dispatch:", "    branches: [main]"],
+    ["on:", "  push:", "    paths:", "      branches: [main]"],
+    [...onMain, "  pull_request:"],
+    [...onMain, "  schedule:", "    - cron: '0 0 * * *'"],
+  ];
+  for (const on of triggers) assert.deepEqual(await pushErrors(on, deploy), [RELEASE.on], on.join(" "));
+  assert.deepEqual(await pushErrors(onMain, publishJob("release", "echo deploy")), [RELEASE.on]);
+  assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", "npm publish")), [RELEASE.on]);
+  const second = publishJob("release", "echo").map((line) => line.replace("publish:", "second:"));
+  assert.deepEqual(await pushErrors(onMain, [...deploy, ...second]), [RELEASE.on]);
+  const bare = { concurrency: false, refCheck: false };
+  assert.deepEqual(await pushErrors(onMain, deploy, bare), [RELEASE.concurrency, RELEASE.ref]);
+});
+
+test("a push deploy entry that is not valid fails", async () => {
+  const bad = [
+    '{"pushDeploys": {}}',
+    '{"pushDeploys": [null]}',
+    '{"pushDeploys": [{"file": "a.yml"}]}',
+    '{"pushDeploys": [{"file": "", "environment": "github-pages"}]}',
+    '{"pushDeploys": [{"file": "a.yml", "environment": 1}]}',
+  ];
+  for (const text of bad) {
+    const result = await workflowsFor({ ".github/workflows/a.yml": good, ".github/check-workflows.json": text });
+    assert.equal(result.errors.length, 1, text);
+    assert.match(result.errors[0], /^\.github\/check-workflows\.json: write "pushDeploys"/, text);
+  }
+});
+
+test("a push to main deploys the website of dkstack and nothing else", async () => {
+  const settings = JSON.parse(await readFile(join(repoRoot, ".github", "check-workflows.json"), "utf8"));
+  assert.deepEqual(settings.pushDeploys.map(({ decision, ...rest }) => rest), [
+    { file: "deploy-website.yml", environment: "github-pages" },
+  ]);
+  assert.match(settings.pushDeploys[0].decision, /2026-12-26/);
+  const workflow = await readFile(join(repoRoot, ".github", "workflows", "deploy-website.yml"), "utf8");
+  assert.match(workflow, /^ {2}push:\n {4}branches: \[main\]\n {4}paths:\n/m);
+  for (const path of ["website/**", "skills/**", "assets/brand/logo-dark.svg"]) {
+    assert.ok(workflow.includes(`      - "${path}"\n`), path);
+  }
+});
