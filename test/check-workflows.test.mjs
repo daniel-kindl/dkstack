@@ -754,3 +754,61 @@ test("a push to main deploys the website of dkstack and nothing else", async () 
     assert.ok(workflow.includes(`      - "${path}"\n`), path);
   }
 });
+
+// The review of the push deploy exception found these gaps.
+const pagesJob = (...environment) => [
+  "  publish:",
+  ...environment,
+  "    runs-on: ubuntu-latest",
+  "    timeout-minutes: 5",
+  "    steps:",
+  `      - uses: actions/deploy-pages@${SHA} # v5`,
+];
+
+test("a job with the Pages deploy action needs an environment", async () => {
+  const missing = '.github/workflows/a.yml:16: give the release or deploy job "publish" an "environment:"';
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, pagesJob())), [missing]);
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, pagesJob("    environment: github-pages"))), []);
+  assert.deepEqual(await pushErrors(onMain, pagesJob("    environment: github-pages")), []);
+  for (const job of [pagesJob(), pagesJob('    "environment": other')]) {
+    const errors = await pushErrors(onMain, job);
+    assert.equal(errors.length, 2, errors.join("\n"));
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.equal(errors[1], RELEASE.on);
+  }
+});
+
+test("a push deploy needs the exact environment", async () => {
+  for (const value of ["github-pages other", "github-pages#other", "'github-pages' other", "github-pages2"]) {
+    assert.deepEqual(await pushErrors(onMain, pagesJob(`    environment: ${value}`)), [RELEASE.on], value);
+  }
+});
+
+test("a push deploy needs a paths filter that is not empty", async () => {
+  const deploy = pagesJob("    environment: github-pages");
+  for (const paths of [[], ["    paths:"], ["    paths: []"], ["    paths:", '      # - "website/**"']]) {
+    assert.deepEqual(await pushErrors(["on:", "  push:", "    branches: [main]", ...paths], deploy), [RELEASE.on]);
+  }
+});
+
+test("a release command on more than one line is found", async () => {
+  const missing = /give the release or deploy job "publish" an "environment:"$/;
+  const scripts = [
+    ["      - run: >", "          npm", "          publish"],
+    ["      - run: >-", "          npm", "          publish"],
+    ["      - run: npm", "          publish"],
+    ["      - run: |", "          npm \\", "            publish"],
+    ["      - name: x", "        run: >", "          npm", "          publish", "        env:", "          A: b"],
+  ];
+  for (const script of scripts) {
+    const job = [...publishJob(null, "echo").slice(0, -1), ...script];
+    const errors = await errorsOf(releaseWorkflow(dispatch, job));
+    assert.equal(errors.length, 1, script.join("\n"));
+    assert.match(errors[0], missing);
+    const push = [...publishJob("github-pages", "echo").slice(0, -1), ...script];
+    assert.deepEqual(await pushErrors(onMain, push), [RELEASE.on], script.join("\n"));
+  }
+  const apart = ["      - run: |", "          echo npm", "          publish", "      - run: >", "          npm", "", "          publish"];
+  const job = [...publishJob(null, "echo").slice(0, -1), ...apart];
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, job)), []);
+});
