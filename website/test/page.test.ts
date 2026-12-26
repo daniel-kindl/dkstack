@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict';
+import type { Server } from 'node:http';
+import { after, before, test } from 'node:test';
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import { serve } from './site.ts';
+
+const PANELS = 7;
+// Phones with and without the browser bars, a phone on its side, tablets and desktops.
+const SIZES: readonly (readonly [number, number])[] = [
+  [320, 568],
+  [320, 640],
+  [360, 640],
+  [390, 664],
+  [390, 844],
+  [667, 375],
+  [768, 1024],
+  [859, 700],
+  [860, 700],
+  [1024, 640],
+  [1280, 600],
+  [1440, 900],
+  [1920, 1080],
+  [2560, 1300],
+];
+
+let browser: Browser;
+let server: Server;
+let url: string;
+
+before(async () => {
+  ({ server, url } = await serve());
+  // CI uses the Chrome of the runner image. Without CHROME, Playwright uses its own Chromium.
+  const chrome = process.env['CHROME'];
+  browser = await chromium.launch(chrome === undefined ? {} : { executablePath: chrome });
+});
+
+after(async () => {
+  await browser.close();
+  server.close();
+});
+
+async function open(
+  width: number,
+  height: number,
+  more: BrowserContextOptions = {},
+): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width, height }, ...more });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+async function frame(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      }),
+  );
+}
+
+/** Scrolls to the place where one moment of the run holds still. */
+async function rest(page: Page, index: number): Promise<void> {
+  await page.evaluate(
+    ([at, last]) => {
+      const run = document.querySelector<HTMLElement>('[data-run]');
+      const stage = document.querySelector<HTMLElement>('[data-stage]');
+      if (run === null || stage === null) throw new Error('The page has no run.');
+      window.scrollTo(0, ((run.offsetHeight - stage.offsetHeight) * at) / last);
+    },
+    [index, PANELS - 1] as const,
+  );
+  await frame(page);
+}
+
+/** The text that the window or its own panel cuts off. */
+function cutOff(page: Page, scope: string): Promise<string[]> {
+  return page.evaluate((selector) => {
+    const found = new Set<string>();
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > width) found.add('the page scrolls sideways');
+    for (const root of document.querySelectorAll(selector)) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode.textContent?.trim() ?? '';
+        const parent = walker.currentNode.parentElement;
+        if (text === '' || parent === null || parent.closest('script, style, title') !== null)
+          continue;
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        const session = parent.closest('[data-session]')?.getBoundingClientRect();
+        const panel = parent.closest('[data-panel]')?.getBoundingClientRect();
+        for (const box of range.getClientRects()) {
+          const bottom = Math.min(session?.bottom ?? Infinity, panel?.bottom ?? Infinity);
+          const right = Math.min(session?.right ?? Infinity, width);
+          if (box.left < 0 || box.right > right + 0.5 || box.bottom > bottom + 0.5) {
+            found.add(`cut off: ${text.slice(0, 40)}`);
+          }
+        }
+      }
+      const session = root.querySelector('[data-session]')?.getBoundingClientRect();
+      const title = root.querySelector('[data-value]');
+      if (session !== undefined && title !== null) {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const box = range.getBoundingClientRect();
+        if (box.right > session.left && box.bottom > session.top)
+          found.add('the value is under the session');
+      }
+    }
+    return [...found];
+  }, scope);
+}
+
+void test('the page loads each file, and only from its own host', async () => {
+  const page = await browser.newPage();
+  const problems: string[] = [];
+  page.on('request', (request) => {
+    if (!request.url().startsWith(url)) problems.push(`other host: ${request.url()}`);
+  });
+  page.on('response', (response) => {
+    if (!response.ok()) problems.push(`${String(response.status())}: ${response.url()}`);
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.goto(url, { waitUntil: 'load' });
+  await rest(page, 3);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+void test('no text is cut off at any size, with and without motion', async () => {
+  for (const [width, height] of SIZES) {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      const page = await open(width, height, { reducedMotion });
+      const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
+      assert.equal(await page.locator('[data-panel]').count(), PANELS);
+      assert.deepEqual(await cutOff(page, 'body'), [], name);
+      await page.close();
+    }
+  }
+});
+
+void test('each moment of the run fills the window in turn', async () => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 664],
+  ] as const) {
+    const page = await open(width, height);
+    for (const index of [0, 1, 2, 3, 4, 5, 6, 3, 0]) {
+      await rest(page, index);
+      const shown = await page.evaluate(() => {
+        const panels = [...document.querySelectorAll('[data-panel]')];
+        return [70, innerHeight / 2, innerHeight - 4].map((y) => {
+          const panel = document.elementFromPoint(innerWidth / 2, y)?.closest('[data-panel]');
+          return panel === null || panel === undefined ? -1 : panels.indexOf(panel);
+        });
+      });
+      assert.deepEqual(shown, [index, index, index], `at ${String(width)} px`);
+    }
+    await page.close();
+  }
+});
+
+void test('the whole run is on the page without motion or scripts', async () => {
+  for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
+    await page.goto(url);
+    const boxes = await Promise.all(
+      (await page.locator('[data-panel]').all()).map((panel) => panel.boundingBox()),
+    );
+    let end = 0;
+    for (const box of boxes) {
+      assert.ok(box !== null && box.height > 300);
+      assert.ok(
+        Math.abs(box.y - end) < 1,
+        `a panel starts at ${String(box.y)}, not ${String(end)}`,
+      );
+      end = box.y + box.height;
+    }
+    await page.close();
+  }
+});
+
+void test('Copy puts the install command on the clipboard', async () => {
+  const page = await open(1280, 800, { permissions: ['clipboard-read', 'clipboard-write'] });
+  for (const button of await page.getByRole('button', { name: 'Copy' }).all()) {
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    await button.click();
+    await page.getByText('Copied').waitFor();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(text, 'npx skills add daniel-kindl/dkstack');
+    await page.getByText('Copied').waitFor({ state: 'detached' });
+  }
+  await page.close();
+});
+
+void test('Copy selects the command when the clipboard is blocked', async () => {
+  const page = await open(1280, 800);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
+  });
+  await page.getByRole('button', { name: 'Copy' }).first().click();
+  await page.getByText('Selected').waitFor();
+  assert.equal(
+    await page.evaluate(() => getSelection()?.toString()),
+    'npx skills add daniel-kindl/dkstack',
+  );
+  await page.close();
+});
+
+void test('the keyboard reaches each control, and its focus ring is visible', async () => {
+  const page = await open(1440, 900);
+  const controls = await page.locator('a, button').all();
+  assert.ok(controls.length > 25);
+  for (const direction of ['Tab', 'Shift+Tab']) {
+    const order = direction === 'Tab' ? controls : controls.slice(0, -1).reverse();
+    for (const control of order) {
+      await page.keyboard.press(direction);
+      await frame(page);
+      const problem = await control.evaluate((element) => {
+        const luminance = (color: string): number => {
+          const [red = 0, green = 0, blue = 0] = (color.match(/[\d.]+/g) ?? []).map((part) => {
+            const value = Number(part) / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        };
+        if (element !== document.activeElement) return 'no focus';
+        const box = element.getBoundingClientRect();
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        if (top === null || !(element.contains(top) || top.contains(element))) return 'covered';
+        const style = getComputedStyle(element);
+        if (style.outlineStyle === 'none') return 'no ring';
+        let behind = element.parentElement;
+        while (behind !== null && getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') {
+          behind = behind.parentElement;
+        }
+        if (behind === null) return 'no background';
+        const ring = luminance(style.outlineColor);
+        const ground = luminance(getComputedStyle(behind).backgroundColor);
+        const ratio = (Math.max(ring, ground) + 0.05) / (Math.min(ring, ground) + 0.05);
+        return ratio >= 3 ? '' : `contrast ${ratio.toFixed(2)}`;
+      });
+      assert.equal(problem, '', `${direction}: ${String(await control.textContent())}`);
+    }
+  }
+  await page.close();
+});
