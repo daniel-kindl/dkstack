@@ -11,7 +11,7 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 ## Rules for skills
 
 - Use the dkstack skills that the task needs for work on dkstack. Each skill works alone, and no order is required.
-- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill. Change `website/src/skills.ts` too.
+- `scripts/check-catalog.mjs` lists the 22 skills. Change the list when you add or remove a skill. Change `website/src/skills.ts` too. It has the headline and the example request of each skill page.
 - Keep each skill folder complete. The skills CLI copies only the skill folder.
 - Each skill works alone. A skill uses the output of another skill when it exists. It does not stop when that output is missing.
 - Link only to files in the same skill folder, or to a site outside dkstack.
