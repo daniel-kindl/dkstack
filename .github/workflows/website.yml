@@ -1,0 +1,60 @@
+name: website
+
+# Builds and checks the website in website/. It does not deploy.
+# The page lists the skills and the install command, so a change to them also runs it.
+
+on:
+  pull_request:
+    paths:
+      - "website/**"
+      - "skills/**"
+      - "README.md"
+      - "assets/brand/logo-dark.svg"
+      - ".github/workflows/website.yml"
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "skills/**"
+      - "README.md"
+      - "assets/brand/logo-dark.svg"
+      - ".github/workflows/website.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  website:
+    name: website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Audit the dependencies
+        run: npm audit
+
+      - name: Build and check the website
+        env:
+          # The runner image has Chrome.
+          CHROME: /usr/bin/google-chrome
+        run: npm run check

@@ -1,0 +1,214 @@
+---
+import commitMonoUrl from '../assets/fonts/commit-mono-latin.woff2?url';
+import manropeUrl from '../assets/fonts/manrope-latin.woff2?url';
+import Command from '../components/Command.astro';
+import Logo from '../components/Logo.astro';
+import Output from '../components/Output.astro';
+import Panel from '../components/Panel.astro';
+import { skillGroups } from '../skills';
+import '../styles/global.css';
+
+const repository = 'https://github.com/daniel-kindl/dkstack';
+const command = 'npx skills add daniel-kindl/dkstack';
+
+const title = 'dkstack, skills for AI coding agents';
+const description =
+  'Installable skills that make a coding agent find the cause, prove the fix, get an independent review and say what it did not test.';
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const pageUrl = new URL(base, Astro.site).href;
+const imageUrl = new URL(`${base}social.png`, Astro.site).href;
+
+const skillCount = skillGroups.reduce((sum, group) => sum + group.skills.length, 0);
+
+// The run is real: https://github.com/daniel-kindl/folium/pull/84. Some messages are shortened.
+// Do not change a value or a message without that source.
+const pullRequest = { text: 'folium #84', url: 'https://github.com/daniel-kindl/folium/pull/84' };
+const failure = [
+  'failed CancelStopsAnInstallThatWaitsAfterItsPrompt',
+  '  Assert.True() Failure',
+  '  Expected: True',
+  '  Actual:   False',
+  'failed ASecondInterruptionAfterTheInstallPromptKeepsWaitingForItsResult',
+];
+const fix = [
+  'UpdateViewModel.cs',
+  '- else if (IsBusy && !CanCancel && !installPromptWasDismissed)',
+  '+ else if (installPromptWasDismissed)',
+  '+ {',
+  '+     AllowCancelAfterPrompt();',
+  '+ }',
+  '+ else if (IsBusy && !CanCancel)',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111814" />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={commitMonoUrl} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content="Your coding agent, but it finishes the job." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <main>
+      <div class="run" data-run>
+        <div class="stage" data-stage>
+          <header class="top" data-top>
+            <Logo />
+            <nav aria-label="Main">
+              <a href="#skills">Skills</a>
+              <a href={repository}>GitHub</a>
+            </nav>
+          </header>
+
+          <Panel moment="start" title="Your coding agent, but it finishes the job." time="16:22">
+            <Command slot="action" text={command} />
+            <p class="you">everytime I try to install update for folium it fails</p>
+            <p>I’ll look at the repo, its releases and the connected phone.</p>
+          </Panel>
+
+          <Panel
+            moment="cause"
+            title="It finds the cause before it touches the code."
+            value="1 ms"
+            time="16:28"
+            skill="dk-debug"
+          >
+            <p>
+              I reproduced it on your Pixel, and two things block the update: Google Play Protect,
+              and a bug in Folium.
+            </p>
+            <p>
+              In your 16:21 attempt, Android logged “Continuing with installation”, then “Session
+              was abandoned” 1 ms later.
+            </p>
+          </Panel>
+
+          <Panel
+            moment="red"
+            title="Red means the test can fail."
+            value="22/24"
+            time="16:30"
+            skill="dk-deliver"
+          >
+            <Output lines={failure} />
+            <p>Both fail for the right reason. Next: commit the tests, then make the fix.</p>
+          </Panel>
+
+          <Panel
+            moment="green"
+            title="Then it writes the fix."
+            value="24/24"
+            time="16:31"
+            skill="dk-deliver"
+          >
+            <Output lines={fix} />
+            <p>Green, 24 of 24.</p>
+          </Panel>
+
+          <Panel
+            moment="review"
+            title="Another agent looks for mistakes."
+            value="0"
+            time="16:41"
+            skill="dk-review"
+          >
+            <p>APPROVE, conditional on the full gate passing at ba946ca.</p>
+            <p>No P0–P3 findings. The implementation meets all four acceptance criteria.</p>
+            <p>A real Play Protect interruption remains unverified on the fixed code.</p>
+          </Panel>
+
+          <Panel
+            moment="limits"
+            title="It tells you what it didn’t test."
+            value="Not run"
+            time="16:47"
+            skill="dk-deliver"
+            place={pullRequest}
+          >
+            <p>
+              NOT RUN: a real Play Protect dialog on the fixed code. It did not appear on the A14,
+              so the test left the prompt with Home instead.
+            </p>
+          </Panel>
+
+          <Panel
+            moment="merge"
+            title="That part is always up to you."
+            value="merge it"
+            time="16:28 to 17:02"
+          >
+            <p class="you">test it on the A14 then merge it</p>
+            <p>
+              Understood: I’ll test on the A14, then merge. The checks and the independent review
+              still come first.
+            </p>
+            <p>
+              The update fix is merged in Folium #84, after the A14 test, the independent review and
+              all CI checks passed.
+            </p>
+          </Panel>
+        </div>
+      </div>
+
+      <section class="skills" id="skills">
+        <h2>
+          {skillCount} skills.
+          <br />
+          Use one or all.
+        </h2>
+        <dl>
+          {skillGroups.map((group) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <div>
+              <dt>{group.name}</dt>
+              <dd>
+                {group.skills.map((skill) => (
+                  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+                  <a href={`${repository}/blob/main/skills/${skill}/SKILL.md`}>{skill}</a>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="install">
+        <h2>Get dkstack.</h2>
+        <Command text={command} />
+        <ol>
+          <li>Run the command in your project.</li>
+          <li>Pick your skills and your agents.</li>
+          <li>Tell your agent what is broken.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <Logo />
+      <nav aria-label="Project">
+        <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
+        <a href={`${repository}/releases`}>Releases</a>
+        <a href={`${repository}/issues`}>Issues</a>
+        <a href="https://github.com/daniel-kindl">Daniel Kindl</a>
+      </nav>
+    </footer>
+
+    <script>
+      import '../scripts/copy';
+      import '../scripts/run';
+    </script>
+  </body>
+</html>
