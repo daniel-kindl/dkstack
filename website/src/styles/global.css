@@ -23,7 +23,7 @@
   --red: #ff5b49;
   --violet: #a594ff;
   --sky: #7fc8ff;
-  --headline: clamp(30px, 8vw, 60px);
+  --headline: clamp(25px, 8vw, 60px);
   --edge: clamp(20px, 5vw, 96px);
   --mono: 'Commit Mono', ui-monospace, monospace;
 }
