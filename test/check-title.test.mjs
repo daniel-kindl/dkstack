@@ -87,33 +87,35 @@ test("the CLI fails when no title is given", () => {
 });
 
 // Each title below has exactly the given number of code points.
-const title50 = "fix: " + "a".repeat(45);
-const title51 = "fix: " + "a".repeat(46);
+const title80 = "fix: " + "a".repeat(75);
+const title81 = "fix: " + "a".repeat(76);
 
-test("a title of 50 characters passes and a title of 51 fails", () => {
-  assert.equal([...title50].length, 50);
-  assert.deepEqual(checkTitle(title50), []);
-  assert.deepEqual(checkTitle(title51), [
-    "the title must have 50 characters or fewer, without the (#NN) suffix",
+test("a title of 80 characters passes and a title of 81 fails", () => {
+  assert.equal([...title80].length, 80);
+  assert.deepEqual(checkTitle(title80), []);
+  assert.deepEqual(checkTitle(title81), [
+    "the title must have 80 characters or fewer, without the (#NN) suffix",
   ]);
-  // A Dependabot title can be too long. The reviewer edits it before the merge.
-  assert.equal(checkTitle("ci: bump actions/create-github-app-token from 3.3.0 to 3.4.0").length, 1);
+  // Dependabot titles fit. With the old limit of 50, each of these failed.
+  assert.deepEqual(checkTitle("ci: bump actions/create-github-app-token from 3.4.0 to 3.5.0"), []);
+  assert.deepEqual(checkTitle("ci: bump platformdirs from 4.14.10 to 4.16.0 in /.github"), []);
+  assert.deepEqual(checkTitle("build: bump the website group in /website with 12 updates"), []);
 });
 
 test("the limit counts characters, not bytes or UTF-16 units", () => {
-  const emoji = "fix: " + "a".repeat(44) + "\u{1F600}";
-  const accent = "fix: " + "a".repeat(44) + "\u00e9";
-  assert.equal([...emoji].length, 50);
-  assert.ok(emoji.length > 50 && Buffer.byteLength(emoji) > 50);
-  assert.ok(Buffer.byteLength(accent) > 50);
+  const emoji = "fix: " + "a".repeat(74) + "\u{1F600}";
+  const accent = "fix: " + "a".repeat(74) + "\u00e9";
+  assert.equal([...emoji].length, 80);
+  assert.ok(emoji.length > 80 && Buffer.byteLength(emoji) > 80);
+  assert.ok(Buffer.byteLength(accent) > 80);
   assert.deepEqual(checkTitle(emoji), []);
   assert.deepEqual(checkTitle(accent), []);
 });
 
 test("the (#NN) squash suffix does not count toward the limit", () => {
-  assert.deepEqual(checkTitle(title50 + " (#123)"), []);
-  assert.deepEqual(checkTitle(title51 + " (#123)"), [
-    "the title must have 50 characters or fewer, without the (#NN) suffix",
+  assert.deepEqual(checkTitle(title80 + " (#123)"), []);
+  assert.deepEqual(checkTitle(title81 + " (#123)"), [
+    "the title must have 80 characters or fewer, without the (#NN) suffix",
   ]);
 });
 

@@ -10,7 +10,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
-- The repository has a website in `website/`. The skills do not change.
+- The repository has a website in `website/`, with a page for each skill. The skills do not change.
 
 ## [3.5.1] - 2026-12-18
 

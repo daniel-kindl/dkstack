@@ -681,3 +681,252 @@ test("M3: an on: form that the check cannot read fails", async () => {
   const oneLine = releaseWorkflow(["on: { workflow_dispatch: {} }"], publishJob("release", "npm publish"));
   assert.deepEqual(await errorsOf(oneLine), []);
 });
+
+// The owner decided on 2026-12-26 that a merge deploys the website. The
+// exception comes from .github/check-workflows.json, for one file and one
+// environment. All other release and deploy workflows start by hand.
+const PUSH_DEPLOYS = JSON.stringify({ pushDeploys: [{ file: "a.yml", environment: "github-pages" }] });
+const onMain = ["on:", "  push:", "    branches: [main]", "    paths:", '      - "website/**"', "  workflow_dispatch:"];
+const pushErrors = async (on, job, options) => (await workflowsFor({
+  ".github/workflows/a.yml": releaseWorkflow(on, job, options),
+  ".github/check-workflows.json": PUSH_DEPLOYS,
+})).errors;
+
+test("the settings file can let a push to main start one deploy workflow", async () => {
+  const deploy = publishJob("github-pages", "echo deploy");
+  assert.deepEqual(await pushErrors(onMain, deploy), []);
+  assert.deepEqual(await errorsOf(releaseWorkflow(onMain, deploy)), [RELEASE.on]);
+  const other = await workflowsFor({
+    ".github/workflows/b.yml": releaseWorkflow(onMain, deploy),
+    ".github/check-workflows.json": PUSH_DEPLOYS,
+  });
+  assert.deepEqual(other.errors, [RELEASE.on.replace("a.yml", "b.yml")]);
+});
+
+test("a push deploy fails for another trigger, branch, environment or a release", async () => {
+  const deploy = publishJob("github-pages", "echo deploy");
+  const triggers = [
+    ["on: push"],
+    ["on: [push, workflow_dispatch]"],
+    ["on:", "  push:"],
+    ["on:", "  push:", "    branches: [main, dev]"],
+    ["on:", "  push:", "    branches: ['**']"],
+    ["on:", "  push:", "    # branches: [main]"],
+    ["on:", "  push:", "    branches: [main]", "    tags: ['v*']"],
+    ["on:", "  push:", "  workflow_dispatch:", "    branches: [main]"],
+    ["on:", "  push:", "    paths:", "      branches: [main]"],
+    [...onMain, "  pull_request:"],
+    [...onMain, "  schedule:", "    - cron: '0 0 * * *'"],
+  ];
+  for (const on of triggers) assert.deepEqual(await pushErrors(on, deploy), [RELEASE.on], on.join(" "));
+  assert.deepEqual(await pushErrors(onMain, publishJob("release", "echo deploy")), [RELEASE.on]);
+  assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", "npm publish")), [RELEASE.on]);
+  const second = publishJob("release", "echo").map((line) => line.replace("publish:", "second:"));
+  assert.deepEqual(await pushErrors(onMain, [...deploy, ...second]), [RELEASE.on]);
+  const bare = { concurrency: false, refCheck: false };
+  assert.deepEqual(await pushErrors(onMain, deploy, bare), [RELEASE.concurrency, RELEASE.ref]);
+});
+
+test("a push deploy entry that is not valid fails", async () => {
+  const bad = [
+    '{"pushDeploys": {}}',
+    '{"pushDeploys": [null]}',
+    '{"pushDeploys": [{"file": "a.yml"}]}',
+    '{"pushDeploys": [{"file": "", "environment": "github-pages"}]}',
+    '{"pushDeploys": [{"file": "a.yml", "environment": 1}]}',
+  ];
+  for (const text of bad) {
+    const result = await workflowsFor({ ".github/workflows/a.yml": good, ".github/check-workflows.json": text });
+    assert.equal(result.errors.length, 1, text);
+    assert.match(result.errors[0], /^\.github\/check-workflows\.json: write "pushDeploys"/, text);
+  }
+});
+
+test("a push to main deploys the website of dkstack and nothing else", async () => {
+  const settings = JSON.parse(await readFile(join(repoRoot, ".github", "check-workflows.json"), "utf8"));
+  assert.deepEqual(settings.pushDeploys.map(({ decision, ...rest }) => rest), [
+    { file: "deploy-website.yml", environment: "github-pages" },
+  ]);
+  assert.match(settings.pushDeploys[0].decision, /2026-12-26/);
+  const workflow = await readFile(join(repoRoot, ".github", "workflows", "deploy-website.yml"), "utf8");
+  assert.match(workflow, /^ {2}push:\n {4}branches: \[main\]\n {4}paths:\n/m);
+  for (const path of ["website/**", "skills/**", "assets/brand/logo-dark.svg"]) {
+    assert.ok(workflow.includes(`      - "${path}"\n`), path);
+  }
+});
+
+// The review of the push deploy exception found these gaps.
+const pagesJob = (...environment) => [
+  "  publish:",
+  ...environment,
+  "    runs-on: ubuntu-latest",
+  "    timeout-minutes: 5",
+  "    steps:",
+  `      - uses: actions/deploy-pages@${SHA} # v5`,
+];
+
+test("a job with the Pages deploy action needs an environment", async () => {
+  const missing = '.github/workflows/a.yml:16: give the release or deploy job "publish" an "environment:"';
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, pagesJob())), [missing]);
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, pagesJob("    environment: github-pages"))), []);
+  assert.deepEqual(await pushErrors(onMain, pagesJob("    environment: github-pages")), []);
+  for (const job of [pagesJob(), pagesJob('    "environment": other')]) {
+    const errors = await pushErrors(onMain, job);
+    assert.equal(errors.length, 2, errors.join("\n"));
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.equal(errors[1], RELEASE.on);
+  }
+});
+
+test("a push deploy needs the exact environment", async () => {
+  for (const value of ["github-pages other", "github-pages#other", "'github-pages' other", "github-pages2"]) {
+    assert.deepEqual(await pushErrors(onMain, pagesJob(`    environment: ${value}`)), [RELEASE.on], value);
+  }
+});
+
+test("a push deploy needs a paths filter that is not empty", async () => {
+  const deploy = pagesJob("    environment: github-pages");
+  for (const paths of [[], ["    paths:"], ["    paths: []"], ["    paths:", '      # - "website/**"']]) {
+    assert.deepEqual(await pushErrors(["on:", "  push:", "    branches: [main]", ...paths], deploy), [RELEASE.on]);
+  }
+});
+
+test("a release command on more than one line is found", async () => {
+  const missing = /give the release or deploy job "publish" an "environment:"$/;
+  const scripts = [
+    ["      - run: >", "          npm", "          publish"],
+    ["      - run: >-", "          npm", "          publish"],
+    ["      - run: npm", "          publish"],
+    ["      - run: |", "          npm \\", "            publish"],
+    ["      - name: x", "        run: >", "          npm", "          publish", "        env:", "          A: b"],
+  ];
+  for (const script of scripts) {
+    const job = [...publishJob(null, "echo").slice(0, -1), ...script];
+    const errors = await errorsOf(releaseWorkflow(dispatch, job));
+    assert.equal(errors.length, 1, script.join("\n"));
+    assert.match(errors[0], missing);
+    const push = [...publishJob("github-pages", "echo").slice(0, -1), ...script];
+    assert.deepEqual(await pushErrors(onMain, push), [RELEASE.on], script.join("\n"));
+  }
+  const apart = ["      - run: |", "          echo npm", "          publish", "      - run: >", "          npm", "", "          publish"];
+  const job = [...publishJob(null, "echo").slice(0, -1), ...apart];
+  assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, job)), []);
+});
+
+test("a push deploy fails when the environment goes on in the next line", async () => {
+  for (const next of [["      staging"], ["", "      staging"], ["      # note", "      staging"], ["      name: staging"]]) {
+    const job = pagesJob("    environment: github-pages", ...next);
+    assert.ok((await pushErrors(onMain, job)).includes(RELEASE.on), next.join("\n"));
+  }
+  const fine = pagesJob("    environment: github-pages", "", "    # note");
+  assert.deepEqual(await pushErrors(onMain, fine), []);
+});
+
+test("a release command with options before its verb is found", async () => {
+  const missing = /give the release or deploy job "publish" an "environment:"$/;
+  const commands = [
+    "npm --workspace website publish",
+    "npm --workspace=website publish",
+    "npm -w website --access public publish",
+    "pnpm -r publish",
+    "pnpm --filter ./website publish",
+    "cargo +stable publish",
+    "cargo --config x publish",
+    "yarn --cwd website publish",
+    "yarn workspace website npm publish",
+    "gh -R owner/name release create v1",
+    "git -C website push --tags",
+    "docker --context x push image",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], missing);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["npm --prefix website run build", "gh -R owner/name release view v1", "git -C website push origin HEAD"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
+
+test("a release command is found when an option value has spaces", async () => {
+  const commands = [
+    "npm --workspace ${{ matrix.workspace }} publish",
+    "npm --workspace=${{ matrix.workspace }} publish",
+    "npm --workspace ${{ matrix.publish || 'a b' }} publish",
+    'gh -R "${{ github.repository }}" release create v1',
+    'gh --repo="${{ github.repository }}" release create v1',
+    'git -c user.name="A B" push origin v1',
+    "git -c 'user.name=A B' push --tags",
+    "git push origin ${{ matrix.remote }} v${{ matrix.version }}",
+    'cargo --config "a = 1" publish',
+    "docker --context ${{ matrix.context }} push image",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  const split = [...publishJob(null, "echo").slice(0, -1), "      - run: |", "          npm --workspace ${{ matrix.workspace }} \\", "            publish"];
+  assert.equal((await errorsOf(releaseWorkflow(dispatch, split))).length, 1);
+  for (const command of ['gh -R "${{ github.repository }}" release view v1', 'git -c user.name="A B" push origin HEAD', "npm --prefix ${{ matrix.publish }} run build"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
+
+test("a release command is found when a name before its verb looks like a verb", async () => {
+  const commands = [
+    "npm --workspace release-tools publish",
+    "npm --workspace publish-tools publish",
+    "npm -w push publish",
+    "pnpm --filter release/core publish",
+    "cargo --config publish.toml publish",
+    "yarn --cwd release publish",
+    "yarn workspace release-tools publish",
+    "gh -R release-team/project release create v1",
+    "gh -R owner/release release upload v1 file",
+    "git -C release push --tags",
+    "docker --context push-host push image",
+    "docker image push image",
+    "docker compose -f release.yml push",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["gh -R release-team/project release view v1", "git -C release push origin HEAD", "npm -w release-tools run build", "docker compose -f release.yml up"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
+
+test("a Docker build that pushes is a release, and a plain build is not", async () => {
+  const commands = [
+    "docker buildx build --push -t ghcr.io/example/app:latest .",
+    "docker buildx build -t ghcr.io/example/app:latest . --push",
+    "docker build --push -t app .",
+    "docker build --push=true -t app .",
+    "docker --context x buildx --builder y build --push .",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  for (const command of ["docker buildx build -t app .", "docker build -t app .", "docker build --push=false ."]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
+
+test("a name that starts with publish is not a release command", async () => {
+  const commands = ["npm --workspace publish-tools run build", "pnpm --filter publish/core test", "yarn --cwd publish.d build"];
+  for (const command of commands) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+  for (const command of ["npm publish; echo done", "(npm publish)", 'bash -c "npm publish"']) {
+    assert.equal((await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)))).length, 1, command);
+  }
+});
