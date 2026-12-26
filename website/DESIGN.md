@@ -1,0 +1,58 @@
+# Design of the website
+
+This file is only for the website. Its values come from `src/styles/global.css`. The logo and the brand colors follow the [brand guide](../assets/brand/README.md).
+
+## The run
+
+- The page tells one real run: [Folium #84](https://github.com/daniel-kindl/folium/pull/84). Never invent a value, a message or an output.
+- A message can be shorter than its source. It never says more than its source.
+- Each panel has one very large value, one headline and the session at that time.
+- The session stays in one place while the panels change behind it. On a phone, that starts at the second panel, because the first one has the install command.
+
+## Skill pages
+
+- The first panel has the name of the skill, one headline, a request that starts the skill and the install command.
+- The rest is the full text of `SKILL.md`. The build reads it from `skills/`, so never copy it.
+- The last panel has the other skills of the group.
+
+## Color
+
+| Token    | Hex       | Use                                  |
+| -------- | --------- | ------------------------------------ |
+| graphite | `#111814` | Text, the first and the last panel   |
+| chalk    | `#F3F1E8` | Limits, the skills, text on graphite |
+| lime     | `#C7F36B` | A pass, the installation             |
+| red      | `#FF5B49` | A failing test                       |
+| violet   | `#A594FF` | The cause                            |
+| sky      | `#7FC8FF` | The review                           |
+| session  | `#0B100D` | The session                          |
+| raised   | `#1A231E` | Output in the session                |
+| bubble   | `#2A342E` | A message from the person            |
+| line     | `#333A36` | The lines of the session             |
+
+- Each color has one job in the run.
+- On a skill page, the group of the skill gives the color. `src/skills.ts` has the color of each group.
+- Text is graphite on each color. It is chalk on graphite.
+- The mark in the logo is lime on graphite only.
+
+## Type
+
+- Manrope is the only font for text. A headline has weight 800 and text has weight 500.
+- A headline stands alone, with no supporting sentence. It says what the reader gets.
+- Commit Mono is only for commands and output.
+
+## Motion
+
+- The scroll position is the time of the run. Each panel is wiped over the last one, then holds still.
+- The panels are a plain stack when scripts are off or the visitor asks for less motion. They are also a stack when a panel does not fit in the window.
+
+## Share image
+
+`public/social.png` shows the first headline and the logo at 1200 by 630. Make it again when the headline changes.
+
+## Decision log
+
+- 2026-12-26, proposed: a page for each skill, with a color for each group and the full `SKILL.md`.
+- 2026-12-26, approved: one real run in panels of one color, in the spirit of the Ocho, Kynex and Folium websites.
+- 2026-12-26, rejected: pages about the parts of the logo or a list of the skills. They did not show what the reader gets.
+- 2026-12-26, rejected: pages built on one visual effect, such as a broken page, a stone or a night scene.

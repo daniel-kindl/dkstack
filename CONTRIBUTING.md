@@ -6,7 +6,7 @@ This file tells you how a change gets into dkstack.
 
 1. Open an issue, or ask the owner. The owner is Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)).
 2. Make the change on a branch. Use the dkstack skills that the change needs, for example `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
-3. Open a pull request to `main`. The title is a conventional commit of 50 characters or fewer.
+3. Open a pull request to `main`. The title is a conventional commit of 80 characters or fewer.
 4. Get an independent review. The author does not review or merge their own pull request.
 5. Merge with squash merge only, when the review passes and every required check is green.
 
@@ -34,7 +34,7 @@ Test each sentence with one question: would a capable agent act differently beca
 - A file in a root `references/` folder, when one exists, is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
 - `dk-init` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-init/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
-- Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md).
+- Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md). Add it to the [website list](website/src/skills.ts) too, with a headline and an example request.
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the checks
@@ -65,14 +65,25 @@ The [validate workflow](.github/workflows/validate.yml) runs the same checks on 
 
 The reference check needs Python 3 and the pinned skills-ref. See the [interoperability guide](docs/agent-skills-compatibility.md). Run it with `npm run validate:skills-ref`.
 
+The [website workflow](.github/workflows/website.yml) audits, builds and tests the website. It runs when the website, a skill, the README or the logo changes.
+
 ## Update bot pull requests
 
-An update bot can open a pull request with a title over 50 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.
+An update bot can open a pull request with a title over 80 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.
 
 ## Exceptions
 
-- dkstack has no npm dependencies, so it has no lockfile and no dependency audit. Add both with the first dependency.
-- The scripts are plain JavaScript with no type check. A type check needs `typescript`, and dkstack has no npm dependencies.
+- The skills and the scripts have no npm dependencies, so the root has no lockfile and no dependency audit. Add both with the first dependency. The website has its own packages, lockfile and audit in `website/`.
+- The scripts are plain JavaScript with no type check. A type check needs `typescript`, and the root has no npm dependencies.
+
+## Deploy the website
+
+A merge to `main` that changes the website or a skill deploys the website. The [deploy workflow](.github/workflows/deploy-website.yml) runs the website checks first. If a check fails, the old website stays online.
+
+To deploy again with no change, the owner starts the workflow by hand:
+
+1. In Actions, select `Deploy website`, then "Run workflow". Select the branch `main`.
+2. When the run is done, open <https://daniel-kindl.github.io/dkstack/>.
 
 ## Release
 
