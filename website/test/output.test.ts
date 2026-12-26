@@ -53,8 +53,9 @@ void test('a shared link has a title, a text and an image', () => {
   for (const path of PAGES) {
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html(path))?.[1];
     assert.equal(canonical, `${ORIGIN}${BASE}${path}`);
-    const title = /<title>([^<]*dkstack[^<]*)<\/title>/.exec(html(path))?.[1];
-    assert.ok(title !== undefined, path);
+    const title = /<title>([^<]+)<\/title>/.exec(html(path))?.[1] ?? '';
+    if (path === '') assert.match(title, /^dkstack[^<]+$/);
+    else assert.equal(title, `${path.split('/')[1] ?? ''}, a dkstack skill`);
     titles.add(title);
     assert.ok((meta('description', path) ?? '').length > 50);
     assert.equal(meta('twitter:card', path), 'summary_large_image');
@@ -96,6 +97,26 @@ void test('a skill page has the whole text of its SKILL.md', () => {
     const page = words(text);
     for (const line of lines) assert.ok(page.includes(line), `${skill} misses: ${line}`);
   }
+});
+
+void test('a link of a SKILL.md goes to the same file and anchor on GitHub', () => {
+  let files = 0;
+  for (const skill of SKILLS) {
+    const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
+    const folder = `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/`;
+    const expected = [...source.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => {
+      if (/^(?:https?:|#)/.test(target)) return target;
+      files += 1;
+      assert.ok(existsSync(join(ROOT, 'skills', skill, target.replace(/#.*$/, ''))), target);
+      return `${folder}${target}`;
+    });
+    const page = html(`skills/${skill}/`);
+    const start = page.indexOf('class="skill-text"');
+    const text = page.slice(start, page.indexOf('</main>')).split('class="skill-more')[0] ?? '';
+    assert.ok(start > 0);
+    assert.deepEqual(attributes(text, 'href'), expected, skill);
+  }
+  assert.ok(files > 5);
 });
 
 void test('a skill page installs its own skill', () => {
