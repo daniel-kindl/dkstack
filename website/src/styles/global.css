@@ -252,6 +252,12 @@ footer .logo-mark {
     sans-serif;
 }
 
+@media (scripting: none) {
+  .command button {
+    display: none;
+  }
+}
+
 .command button:focus-visible {
   outline-color: var(--graphite);
   outline-offset: 2px;
@@ -392,18 +398,21 @@ footer .logo-mark {
   background: var(--lime);
 }
 
-.install .command {
+.install .command,
+.skill-ask .command {
   justify-self: start;
   background: var(--graphite);
   color: var(--chalk);
 }
 
-.install .command button {
+.install .command button,
+.skill-ask .command button {
   background: var(--lime);
   color: var(--graphite);
 }
 
-.install .command button:focus-visible {
+.install .command button:focus-visible,
+.skill-ask .command button:focus-visible {
   outline-color: var(--lime);
 }
 
@@ -425,6 +434,236 @@ footer .logo-mark {
 
 .install li::before {
   content: counter(step);
+}
+
+/* The page of a skill. Its group gives the color. */
+
+.violet {
+  --ground: var(--violet);
+}
+
+.sky {
+  --ground: var(--sky);
+}
+
+.chalk {
+  --ground: var(--chalk);
+}
+
+.lime {
+  --ground: var(--lime);
+}
+
+.graphite {
+  --ground: var(--graphite);
+
+  color: var(--chalk);
+}
+
+.skill-hero {
+  position: relative;
+  display: grid;
+  gap: clamp(24px, 3vw, 48px) clamp(24px, 4vw, 80px);
+  padding: clamp(96px, 11vw, 200px) var(--edge) clamp(40px, 5vw, 88px);
+  background: var(--ground);
+}
+
+.skill-hero .top {
+  color: inherit;
+}
+
+.skill-hero h1 {
+  /* The name fills the width: a letter is about 0.53 em wide. */
+  margin-left: -0.05em;
+  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.53)), 24vw);
+  letter-spacing: -0.07em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.skill-title {
+  font-size: clamp(30px, 4.5vw, 88px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.skill-ask {
+  display: grid;
+  gap: 16px;
+  align-content: end;
+}
+
+.skill-ask .you {
+  max-width: 100%;
+  background: var(--session);
+  color: var(--chalk);
+  font-size: clamp(17px, 1.6vw, 26px);
+}
+
+.graphite .skill-ask .you {
+  background: var(--bubble);
+}
+
+.skill-ask .command {
+  justify-self: end;
+}
+
+.skill-ask .command code {
+  font-size: clamp(14px, 1.04vw, 16px);
+}
+
+.graphite .skill-ask .command {
+  background: var(--bubble);
+}
+
+.skill-text {
+  padding: clamp(24px, 4vw, 64px) var(--edge) clamp(64px, 9vw, 160px);
+  background: var(--chalk);
+}
+
+.skill-text section {
+  display: grid;
+  gap: 16px clamp(24px, 4vw, 80px);
+  padding: clamp(28px, 3vw, 56px) 0;
+}
+
+.skill-text section + section {
+  border-top: 3px solid;
+}
+
+.skill-text h2 {
+  font-size: clamp(28px, 3vw, 56px);
+}
+
+.prose {
+  display: grid;
+  gap: 16px;
+  max-width: 72ch;
+  font-size: clamp(17px, 1.3vw, 22px);
+  overflow-wrap: anywhere;
+}
+
+.prose h3 {
+  margin-top: 16px;
+  font-size: 1.25em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.5em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li > :is(ul, ol) {
+  margin-top: 8px;
+}
+
+.prose code {
+  font: 400 0.9em var(--mono);
+}
+
+.prose :not(pre) > code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #11181414;
+}
+
+.prose pre {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--session);
+  color: var(--chalk);
+  white-space: pre-wrap;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1.5px solid;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose a {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.skill-more {
+  display: grid;
+  gap: 24px clamp(24px, 4vw, 80px);
+  padding: clamp(48px, 6vw, 112px) var(--edge);
+  background: var(--ground);
+}
+
+.skill-more.chalk {
+  border-top: 3px solid;
+}
+
+.skill-more h2 {
+  font-size: clamp(28px, 3vw, 56px);
+}
+
+.skill-more ul {
+  padding: 0;
+  border-bottom: 3px solid;
+  list-style: none;
+}
+
+.skill-more a {
+  display: block;
+  padding: 12px 0;
+  border-top: 3px solid;
+  font-size: clamp(24px, 3vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.skill-more a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+@media (width >= 860px) {
+  .skill-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-hero h1 {
+    grid-column: 1 / -1;
+  }
+
+  .skill-text section,
+  .skill-more {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .skill-text h2 {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
 }
 
 /* The end. */

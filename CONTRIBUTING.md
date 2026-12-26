@@ -34,7 +34,7 @@ Test each sentence with one question: would a capable agent act differently beca
 - A file in a root `references/` folder, when one exists, is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
 - `dk-init` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-init/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
-- Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md). Add it to the [website list](website/src/skills.ts) too.
+- Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md). Add it to the [website list](website/src/skills.ts) too, with a headline and an example request.
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the checks
