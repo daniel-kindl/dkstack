@@ -79,12 +79,14 @@ const ENVIRONMENT = /^ {4}environment: ([\w-]+)$/;
 // The actions that mark a deploy job. A push may start such a job, see "pushDeploys".
 const DEPLOY_MARKERS = [/\buses\s*:\s*["']?actions\/deploy-pages@/];
 // The commands and actions that mark a release or deploy job.
+// OPTIONS matches the options before the verb, each with or without a value.
+const OPTIONS = String.raw`(?:\s+[-+]\S+(?:\s+(?!(?:publish|release|push)\b)[^\s-]\S*)?)*\s+`;
 const RELEASE_MARKERS = [
-  /\bgh\s+release\s+(?!view\b|list\b|download\b)\S/,
-  /\b(?:npm|pnpm|cargo)\s+publish\b/,
-  /\byarn\s+(?:npm\s+)?publish\b/,
-  /\bgit\s+push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])/,
-  /\bdocker\s+push\b/,
+  new RegExp(String.raw`\bgh${OPTIONS}release\s+(?!view\b|list\b|download\b)\S`),
+  new RegExp(String.raw`\b(?:npm|pnpm|cargo)${OPTIONS}publish\b`),
+  new RegExp(String.raw`\byarn${OPTIONS}(?:npm\s+)?publish\b`),
+  new RegExp(String.raw`\bgit${OPTIONS}push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])`),
+  new RegExp(String.raw`\bdocker${OPTIONS}push\b`),
   /\buses\s*:\s*["']?(?:softprops\/action-gh-release|ncipollo\/release-action)@/,
 ];
 const IF_KEY = /^\s*(?:-\s+)?if\s*:/;
@@ -327,6 +329,11 @@ export async function checkWorkflows(root) {
           if (lineIndent !== 4) errors.push(`${where}: ${JOB_MESSAGE}`);
         }
       }
+      // YAML joins a deeper line to the value of the key before it.
+      if (job?.environmentOpen && lineIndent !== -1 && !comment) {
+        if (lineIndent > 4) job.environmentName = "";
+        job.environmentOpen = false;
+      }
       const jobKey = job ? JOB_KEY.exec(line) : null;
       if (jobKey) {
         const key = { "timeout-minutes": "timeout", uses: "calls" }[jobKey[1]] ?? jobKey[1];
@@ -334,6 +341,7 @@ export async function checkWorkflows(root) {
         if (key === "environment") {
           jobEnvironment = jobKey[3];
           job.environmentName = ENVIRONMENT.exec(line)?.[1] ?? "";
+          job.environmentOpen = true;
         }
       }
       const indent = line.search(/\S/);
