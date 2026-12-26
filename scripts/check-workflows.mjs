@@ -30,6 +30,10 @@
 //   script line compares "github.ref" or "GITHUB_REF" with
 //   "refs/heads/main". The check cannot prove that the comparison stops
 //   the run.
+// - The "pushDeploys" list of the settings file can let a push start a deploy
+//   workflow. Each entry names a workflow file and its environment. The push
+//   must have "branches: [main]" and no other key than "paths:". Each deploy
+//   job has that environment, and no job has a line of RELEASE_MARKERS.
 // The check reads lines. It does not parse YAML. Job names must be at 2
 // spaces under "jobs:" and job keys at 4 spaces. Triggers must be on the
 // "on:" line or at 2 spaces under it. Another form fails, so that no job or
@@ -50,6 +54,8 @@ const WRITE = /:\s*(["']?)write\1\s*(?:[,}#]|$)/;
 const SECRETS = /\bsecrets\s*[.[]/;
 const SETTINGS_MESSAGE =
   'write "allowedSecrets" as a list of entries with the strings "file", "environment" and "action", and a "with" map of key to secret name';
+const PUSH_DEPLOYS_MESSAGE =
+  'write "pushDeploys" as a list of entries with the strings "file" and "environment"';
 const SECRETS_INHERIT = /^\s*secrets\s*:\s*(["']?)inherit\1\s*(#.*)?$/;
 const EXPRESSION = /\$\{\{(.*?)\}\}/g;
 const WHOLE_SECRETS = /\bsecrets\b(?!\s*[.[])/;
@@ -93,7 +99,7 @@ async function readSettings(root) {
   try {
     text = await readFile(join(root, SETTINGS), "utf8");
   } catch {
-    return { allowed: [], error: null };
+    return { allowed: [], pushDeploys: [], error: null };
   }
   let data;
   try {
@@ -112,7 +118,12 @@ async function readSettings(root) {
         Object.keys(entry.with).length > 0 &&
         Object.entries(entry.with).every(([key, secret]) => isText(key) && isText(secret)),
     );
-  if (!valid) return { allowed: [], error: `${SETTINGS}: ${SETTINGS_MESSAGE}` };
+  if (!valid) return { allowed: [], pushDeploys: [], error: `${SETTINGS}: ${SETTINGS_MESSAGE}` };
+  const pushDeploys = data.pushDeploys ?? [];
+  const validDeploys =
+    Array.isArray(pushDeploys) &&
+    pushDeploys.every((entry) => isMap(entry) && isText(entry.file) && isText(entry.environment));
+  if (!validDeploys) return { allowed: [], pushDeploys: [], error: `${SETTINGS}: ${PUSH_DEPLOYS_MESSAGE}` };
   const allowed = list.map((entry) => ({
     file: entry.file,
     environment: entry.environment,
@@ -121,7 +132,7 @@ async function readSettings(root) {
       ([key, secret]) => new RegExp(`^\\s+${escape(key)}: \\$\\{\\{ secrets\\.${escape(secret)} \\}\\}$`),
     ),
   }));
-  return { allowed, error: null };
+  return { allowed, pushDeploys, error: null };
 }
 
 // Return { checked, errors }, or null when the folder does not exist.
@@ -147,6 +158,8 @@ export async function checkWorkflows(root) {
     // timeout and the release rules.
     let topKey = "";
     const triggers = [];
+    // The keys under "push:" in the "on:" block, without the lines below them.
+    const pushKeys = [];
     let topConcurrency = false;
     let refCheck = false;
     const jobs = [];
@@ -246,6 +259,7 @@ export async function checkWorkflows(root) {
         if (onIndent === -1) onIndent = lineIndent;
         const item = lineIndent === 2 ? TRIGGER_ITEM.exec(line) : null;
         if (item) triggers.push(item[2]);
+        else if (lineIndent === 4 && triggers.at(-1) === "push") pushKeys.push(line.trim());
         else if (lineIndent <= onIndent) {
           errors.push(`${where}: ${ON_MESSAGE}`);
           triggers.push("?");
@@ -285,7 +299,10 @@ export async function checkWorkflows(root) {
       if (jobKey) {
         const key = { "timeout-minutes": "timeout", uses: "calls" }[jobKey[1]] ?? jobKey[1];
         job[key] = true;
-        if (key === "environment") jobEnvironment = jobKey[3];
+        if (key === "environment") {
+          jobEnvironment = jobKey[3];
+          job.environmentName = jobKey[3];
+        }
       }
       const indent = line.search(/\S/);
       if (/^  \S/.test(line)) stepUses = "";
@@ -335,7 +352,15 @@ export async function checkWorkflows(root) {
       }
     }
     if (releaseJobs.length > 0) {
-      if (triggers.length === 0 || triggers.some((t) => t !== "workflow_dispatch")) {
+      const pushDeploy =
+        pushKeys.includes("branches: [main]") &&
+        pushKeys.every((key) => key === "branches: [main]" || key === "paths:") &&
+        settings.pushDeploys.some(
+          (allow) =>
+            allow.file === name && releaseJobs.every((j) => !j.releases && j.environmentName === allow.environment),
+        );
+      const permitted = pushDeploy ? ["workflow_dispatch", "push"] : ["workflow_dispatch"];
+      if (triggers.length === 0 || triggers.some((t) => !permitted.includes(t))) {
         errors.push(`${rel}: start a release or deploy workflow only by "workflow_dispatch"`);
       }
       if (!topConcurrency && !releaseJobs.every((j) => j.concurrency)) {

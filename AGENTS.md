@@ -32,7 +32,7 @@ The website is an Astro project in `website/`, with its own packages. Follow [it
 - See the page: `npm run dev`
 - Full check: `npm run check`. It checks the types, the lint and the format, builds the page and tests it in a browser.
 - Use the commit type `build` with the scope `website`. A `feat` commit makes a minor release of the skills.
-- Only the owner starts the `Deploy website` workflow.
+- A push to `main` that changes the website or a skill deploys the website. So such a change always goes through a pull request. Only the owner starts the `Deploy website` workflow by hand.
 
 ## Verification
 
