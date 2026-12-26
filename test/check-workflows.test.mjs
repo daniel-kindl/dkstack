@@ -848,3 +848,29 @@ test("a release command with options before its verb is found", async () => {
     assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
   }
 });
+
+test("a release command is found when an option value has spaces", async () => {
+  const commands = [
+    "npm --workspace ${{ matrix.workspace }} publish",
+    "npm --workspace=${{ matrix.workspace }} publish",
+    "npm --workspace ${{ matrix.publish || 'a b' }} publish",
+    'gh -R "${{ github.repository }}" release create v1',
+    'gh --repo="${{ github.repository }}" release create v1',
+    'git -c user.name="A B" push origin v1',
+    "git -c 'user.name=A B' push --tags",
+    "git push origin ${{ inputs.remote }} v${{ inputs.version }}",
+    'cargo --config "a = 1" publish',
+    "docker --context ${{ inputs.context }} push image",
+  ];
+  for (const command of commands) {
+    const errors = await errorsOf(releaseWorkflow(dispatch, publishJob(null, command)));
+    assert.equal(errors.length, 1, command);
+    assert.match(errors[0], /give the release or deploy job "publish" an "environment:"$/);
+    assert.deepEqual(await pushErrors(onMain, publishJob("github-pages", command)), [RELEASE.on], command);
+  }
+  const split = [...publishJob(null, "echo").slice(0, -1), "      - run: |", "          npm --workspace ${{ matrix.workspace }} \\", "            publish"];
+  assert.equal((await errorsOf(releaseWorkflow(dispatch, split))).length, 1);
+  for (const command of ['gh -R "${{ github.repository }}" release view v1', 'git -c user.name="A B" push origin HEAD', "npm --prefix ${{ matrix.publish }} run build"]) {
+    assert.deepEqual(await errorsOf(releaseWorkflow(dispatch, publishJob(null, command))), [], command);
+  }
+});
