@@ -7,7 +7,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - The page tells one real run: [Folium #84](https://github.com/daniel-kindl/folium/pull/84). Never invent a value, a message or an output.
 - A message can be shorter than its source. It never says more than its source.
 - Each panel has one very large value, one headline and the session at that time.
-- The session stays in one place while the panels change behind it.
+- The session stays in one place while the panels change behind it. On a phone, that starts at the second panel, because the first one has the install command.
 
 ## Color
 

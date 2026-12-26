@@ -19,9 +19,12 @@ function start(run: HTMLElement, stage: HTMLElement, header: HTMLElement): void 
   const fits = (panel: HTMLElement): boolean => {
     const limit =
       panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom);
-    return [...panel.querySelectorAll('h1, h2, [data-command], [data-log]')].every(
-      (element) => element.getBoundingClientRect().bottom <= limit + 0.5,
-    );
+    const session = panel.querySelector('[data-session]')?.getBoundingClientRect();
+    return [...panel.querySelectorAll('h1, h2, [data-command], [data-log]')].every((element) => {
+      const box = element.getBoundingClientRect();
+      const above = session !== undefined && box.right > session.left && box.top < session.top;
+      return box.bottom <= (above ? session.top : limit) + 0.5;
+    });
   };
 
   const draw = (): void => {

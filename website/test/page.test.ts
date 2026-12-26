@@ -19,6 +19,7 @@ const SIZES: readonly (readonly [number, number])[] = [
   [768, 1024],
   [859, 700],
   [860, 600],
+  [860, 700],
   [860, 1200],
   [1024, 640],
   [1280, 600],
@@ -145,7 +146,7 @@ void test('no text is cut off at any size, with and without motion', async () =>
       const page = await open(width, height, { reducedMotion });
       const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
       assert.equal(await page.locator('[data-panel]').count(), PANELS);
-      const found = await cutOff(page, '[data-panel], .skills, .install, footer');
+      const found = await cutOff(page, '[data-top], [data-panel], .skills, .install, footer');
       if (found.length > 0) problems[name] = found;
       await page.close();
     }
@@ -174,6 +175,68 @@ void test('each moment of the run fills the window in turn', async () => {
       });
       assert.deepEqual(shown, [index, index, index], `at ${String(width)} px`);
     }
+    await page.close();
+  }
+});
+
+/** The panel that shows at each height of the window, as a part of it. */
+function shownAt(page: Page, heights: readonly number[]): Promise<number[]> {
+  return page.evaluate((parts) => {
+    const panels = [...document.querySelectorAll('[data-panel]')];
+    return parts.map((part) => {
+      const at = document.elementFromPoint(4, innerHeight * part);
+      return panels.findIndex((panel) => panel.contains(at));
+    });
+  }, heights);
+}
+
+void test('a panel is wiped over the last one, then holds still', async () => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 664],
+  ] as const) {
+    const page = await open(width, height);
+    for (let index = 0; index < PANELS - 1; index += 1) {
+      const name = `panel ${String(index)} at ${String(width)} px`;
+      await rest(page, index + 0.5);
+      assert.deepEqual(
+        await shownAt(page, [0.2, 0.45, 0.55, 0.99]),
+        [index, index, index + 1, index + 1],
+        name,
+      );
+      await rest(page, index + 0.35);
+      assert.deepEqual(await shownAt(page, [0.6, 0.99]), [index, index + 1], name);
+      for (const hold of [index + 0.1, index + 0.9]) {
+        const panel = Math.round(hold);
+        await rest(page, hold);
+        assert.deepEqual(await shownAt(page, [0.15, 0.99]), [panel, panel], name);
+      }
+    }
+    await page.close();
+  }
+});
+
+void test('the session stays in one place while the panels change', async () => {
+  for (const [width, height] of [
+    [1440, 900],
+    [860, 700],
+    [768, 1024],
+    [390, 664],
+    [390, 844],
+    [360, 720],
+  ] as const) {
+    const page = await open(width, height);
+    assert.equal(await page.locator('[data-run][data-pinned]').count(), 1);
+    // The first panel has the install command, so on a phone its session starts lower.
+    const first = width < 860 ? 1 : 0;
+    const places = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-session]')].map((session) => {
+        const { x, y, width, height } = session.getBoundingClientRect();
+        return [x, y, width, height].map(Math.round).join(' ');
+      }),
+    );
+    assert.equal(places.length, PANELS);
+    assert.equal(new Set(places.slice(first)).size, 1, `${String(width)} px: ${places.join(', ')}`);
     await page.close();
   }
 });

@@ -23,6 +23,7 @@
   --red: #ff5b49;
   --violet: #a594ff;
   --sky: #7fc8ff;
+  --headline: clamp(30px, 8vw, 60px);
   --edge: clamp(20px, 5vw, 96px);
   --mono: 'Commit Mono', ui-monospace, monospace;
 }
@@ -164,7 +165,7 @@ footer .logo-mark {
 
 .panel h2 {
   grid-area: 2 / 1;
-  font-size: clamp(30px, 8vw, 60px);
+  font-size: var(--headline);
 }
 
 .panel h1 {
@@ -528,11 +529,24 @@ footer nav {
   min-height: 0;
 }
 
+/* The same rows in each panel after the first, so that the session does not move. */
+[data-pinned] .panel:not(.start) {
+  grid-template-rows: min(36vw, 16.2svh) calc(var(--headline) * 2.04) 1fr;
+}
+
+[data-pinned] .merge {
+  --low: 14.7svh;
+}
+
 [data-pinned] .log {
   padding-bottom: calc(var(--bars) + 16px);
 }
 
 @media (width >= 860px) {
+  [data-pinned] .panel:not(.start) {
+    grid-template-rows: auto minmax(32px, 1fr) auto;
+  }
+
   [data-pinned] .panel {
     --low: 40svh;
 
