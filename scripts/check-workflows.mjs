@@ -89,6 +89,7 @@ const RELEASE_MARKERS = [
   new RegExp(String.raw`\bdocker${OPTIONS}push\b`),
   /\buses\s*:\s*["']?(?:softprops\/action-gh-release|ncipollo\/release-action)@/,
 ];
+const QUOTED = /"[^"]*"|'[^']*'/g;
 const IF_KEY = /^\s*(?:-\s+)?if\s*:/;
 const REF = /\bgithub\.ref\b|\bGITHUB_REF\b/;
 const MAIN_REF = /refs\/heads\/main(?![\w/.-])/;
@@ -161,6 +162,15 @@ function nextCommand(command, line, indent) {
   };
 }
 
+// Return true when the text has a release command. A GitHub expression and a
+// quoted value can have spaces, so each becomes one word. The text with its
+// quotes is tested too, because the quotes can hold the whole command.
+function hasRelease(text) {
+  const plain = text.replace(EXPRESSION, "$$X");
+  const joined = plain.replace(QUOTED, (value) => value.replace(/\s+/g, "_"));
+  return RELEASE_MARKERS.some((re) => re.test(plain) || re.test(joined));
+}
+
 // Return { checked, errors }, or null when the folder does not exist.
 export async function checkWorkflows(root) {
   let names;
@@ -227,10 +237,10 @@ export async function checkWorkflows(root) {
       // A line in a block script ("run: |" or "run: >") is shell code, not YAML.
       const inRunBlock = runIndent !== -1 && (lineIndent === -1 || lineIndent > runIndent);
       if (!comment) {
-        if (job && RELEASE_MARKERS.some((re) => re.test(line))) job.releases = true;
+        if (job && hasRelease(line)) job.releases = true;
         if (job && DEPLOY_MARKERS.some((re) => re.test(line))) job.deploys = true;
         command = nextCommand(command, line, lineIndent);
-        if (job && command && RELEASE_MARKERS.some((re) => re.test(command.text))) job.releases = true;
+        if (job && command && hasRelease(command.text)) job.releases = true;
         const refLine = inRunBlock || RUN_KEY.test(line) || IF_KEY.test(line);
         if (refLine && REF.test(line) && MAIN_REF.test(line) && COMPARE.test(line)) refCheck = true;
       }
