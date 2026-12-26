@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import type { Server } from 'node:http';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
 import { serve } from './site.ts';
@@ -334,5 +336,45 @@ void test('the keyboard reaches each control, and its focus ring is visible', as
       assert.equal(problem, '', `${direction}: ${String(await control.textContent())}`);
     }
   }
+  await page.close();
+});
+
+void test('no text is cut off on a skill page', async () => {
+  const skills = readdirSync(join(import.meta.dirname, '..', '..', 'skills'));
+  const problems: Record<string, string[]> = {};
+  const check = async (width: number): Promise<void> => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const skill of skills) {
+      await page.goto(`${url}skills/${skill}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await cutOff(page, 'body');
+      if (found.length > 0) problems[`${skill} at ${String(width)} px`] = found;
+    }
+    await page.close();
+  };
+  await Promise.all([320, 390, 768, 859, 860, 1440, 2560].map(check));
+  assert.deepEqual(problems, {});
+});
+
+void test('the keyboard reaches each control of a skill page', async () => {
+  const page = await open(1280, 800);
+  await page.goto(`${url}skills/dk-init/`);
+  const controls = await page.locator('a, button').all();
+  assert.ok(controls.length > 10);
+  for (const control of controls) {
+    await page.keyboard.press('Tab');
+    const seen = await control.evaluate(
+      (element) =>
+        element === document.activeElement && getComputedStyle(element).outlineStyle !== 'none',
+    );
+    assert.ok(seen, String(await control.textContent()));
+  }
+  await page.close();
+});
+
+void test('Copy is not shown when scripts are off', async () => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(url);
+  assert.equal(await page.getByRole('button', { name: 'Copy' }).count(), 0);
   await page.close();
 });
