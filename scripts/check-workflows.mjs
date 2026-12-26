@@ -83,10 +83,11 @@ const DEPLOY_MARKERS = [/\buses\s*:\s*["']?actions\/deploy-pages@/];
 const OPTIONS = String.raw`(?:\s+[-+]\S+(?:\s+[^\s-]\S*)?)*\s+`;
 const RELEASE_MARKERS = [
   new RegExp(String.raw`\bgh${OPTIONS}release\s+(?!view\b|list\b|download\b)\S`),
-  new RegExp(String.raw`\b(?:npm|pnpm|cargo)${OPTIONS}publish\b`),
-  new RegExp(String.raw`\byarn${OPTIONS}(?:workspace\s+\S+\s+)?(?:npm\s+)?publish\b`),
+  new RegExp(String.raw`\b(?:npm|pnpm|cargo)${OPTIONS}publish(?![\w./-])`),
+  new RegExp(String.raw`\byarn${OPTIONS}(?:workspace\s+\S+\s+)?(?:npm\s+)?publish(?![\w./-])`),
   new RegExp(String.raw`\bgit${OPTIONS}push\b.*(?:--tags\b|--follow-tags\b|refs\/tags\/|\s["']?v[\d$])`),
   new RegExp(String.raw`\bdocker${OPTIONS}(?:(?:image|compose)${OPTIONS})?push\b`),
+  new RegExp(String.raw`\bdocker${OPTIONS}(?:buildx${OPTIONS})?build\b.*\s--push(?![\w=-])`),
   /\buses\s*:\s*["']?(?:softprops\/action-gh-release|ncipollo\/release-action)@/,
 ];
 const QUOTED = /"[^"]*"|'[^']*'/g;
