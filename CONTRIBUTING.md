@@ -6,7 +6,7 @@ This file tells you how a change gets into dkstack.
 
 1. Open an issue, or ask the owner. The owner is Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)).
 2. Make the change on a branch. Use the dkstack skills that the change needs, for example `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
-3. Open a pull request to `main`. The title is a conventional commit of 50 characters or fewer.
+3. Open a pull request to `main`. The title is a conventional commit of 80 characters or fewer.
 4. Get an independent review. The author does not review or merge their own pull request.
 5. Merge with squash merge only, when the review passes and every required check is green.
 
@@ -69,7 +69,7 @@ The [website workflow](.github/workflows/website.yml) audits, builds and tests t
 
 ## Update bot pull requests
 
-An update bot can open a pull request with a title over 50 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.
+An update bot can open a pull request with a title over 80 characters. The title check then fails. With an explicit OK for that edit, the reviewer edits the title before the merge, for example to `ci: bump create-github-app-token to 3.4.0`. Without the OK, the reviewer reports the title as a finding.
 
 ## Exceptions
 
