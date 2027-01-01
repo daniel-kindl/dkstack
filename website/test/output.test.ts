@@ -54,7 +54,7 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Ask the person what only they know and what can change the recommendation.',
     'Test each assumption that decides between the options',
     'Recommend what fits this need best. What the project or the person used before is a trade-off to name, not the reason.',
-    'Prefer the simplest design that meets the needs',
+    'one deployable unit first',
     'Add distribution, events or a framework only for a named need.',
     'The recommendation, the options with their trade-offs, the facts apart from the assumptions, and the risks. Word the decision so that "yes" accepts your recommendation.',
   ],

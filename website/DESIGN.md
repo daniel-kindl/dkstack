@@ -18,7 +18,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 ## Pictures of a skill
 
 - A skill can have pictures in place of the text. The Decide group has them. A link then goes to its `SKILL.md`.
-- The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea. The first picture shows a real thing, not only boxes and lines.
+- The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
 - A picture shows only what `SKILL.md` says. Each rule has a few words at most.
 - `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
 - The colors keep their jobs: lime is settled and red is a conflict. The color of the group is a question or a decision for the person.
@@ -64,8 +64,8 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 
 - 2027-01-01, approved: on `clarify-idea`, which was `dk-grill`, pictures of each part replace the text of `SKILL.md`, with a link to the file.
 - 2027-01-01, approved: the same kind of pictures on `write-spec` and `audit-codebase`.
-- 2027-01-01, rejected: boxes, bars and lines as the main pictures of `plan-slices` and `choose-architecture`.
-- 2027-01-01, proposed: a layer cake on `plan-slices` and bridges on `choose-architecture`.
+- 2027-01-01, proposed: the first pictures of `plan-slices` and `choose-architecture`, restored at the owner's request.
+- 2027-01-01, rejected: a layer cake on `plan-slices` and bridges on `choose-architecture`.
 - 2027-01-01, rejected: one scene for the skill, such as a session, a map, a grill, cards or a 3D model.
 - 2027-01-01, rejected: a scene that needs clicks.
 - 2026-12-26, proposed: a page for each skill, with a color for each group and the full `SKILL.md`.
