@@ -23,7 +23,7 @@ When you cannot run the UI, work from a screenshot, the mockup or the code, and 
 2. Read: labels, errors and empty states say what happens and what to do next.
 3. States: loading, empty, error, disabled, focus and very long content.
 4. Sizes: 320, 390, 768 and 1440 CSS px wide, and dark mode when it exists. Nothing is cut off, covered or too wide.
-5. Access: WCAG 2.2 AA is the goal. Text has a contrast of 4.5:1, large text and controls 3:1. Each control has a name, works with the keyboard and is at least 24 by 24 px, or has that much space around it.
+5. Access: WCAG 2.2 AA is the goal. Text has a contrast of 4.5:1, large text and controls 3:1. Each control has a name and works with the keyboard. It has a size or a space of 24 by 24 px.
 6. Motion: look at the first, a middle and the last frame. The UI also works when the person asks for less motion.
 7. Decisions: a difference from `DESIGN.md` is a finding. Its log entries count only when they are approved.
 

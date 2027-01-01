@@ -61,6 +61,6 @@ A commit, a push, a pull request, a deploy or a new dependency needs an explicit
 
 ## Report
 
-The decisions, each with who made it. The mockups with their absolute paths, and the files that changed. What you looked at, and each check that did not run, with the reason.
+At the end of the work: the decisions, each with who made it. The mockups with their absolute paths, and the files that changed. What you looked at, and each check that did not run, with the reason.
 
 No question stays open. When only the person can decide and no answer comes, keep the approved design. Report that the rest is blocked, and ask again with your recommendation.

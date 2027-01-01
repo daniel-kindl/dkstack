@@ -140,7 +140,7 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Change the idea, not the details.',
     'one line for each decision, as proposed, approved, superseded or rejected',
     'An approved mockup is not an OK to change production code.',
-    'The decisions, each with who made it. The mockups with their absolute paths',
+    'the decisions, each with who made it. The mockups with their absolute paths',
   ],
   'review-ui': [
     'You find what gets in the way of the people who use it. Your taste is not a finding.',
