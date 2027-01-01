@@ -30,7 +30,18 @@
   --key-light: #ffc465;
   --key-pale: #ffe3b3;
   --key-dark: #d98208;
+  /* One line for the boxes, and one for the pictures. */
   --rule: 3px solid var(--ink);
+  --line: 2.5px;
+  --radius: 14px;
+  /* The sizes of the type. There are no others. */
+  --size-1: min((100vw - 2 * var(--edge)) / 11.6, 72px);
+  --size-2: clamp(28px, 3vw, 36px);
+  --size-3: 20px;
+  --size-text: 17px;
+  --size-small: 15px;
+  /* The space over and under each part of a page. */
+  --space: clamp(36px, 4vw, 56px);
   /* The content is a column of 1120 px at most, in the middle. */
   --edge: max(20px, (100vw - 1120px) / 2);
   --display: 'Bricolage Grotesque', sans-serif;
@@ -47,7 +58,7 @@
 body {
   background: var(--paper);
   color: var(--ink);
-  font: 500 17px/1.5 var(--text);
+  font: 500 var(--size-text) / 1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -62,7 +73,13 @@ h3 {
 }
 
 h2 {
-  font-size: clamp(30px, 3.2vw, 44px);
+  font-size: var(--size-2);
+}
+
+h3 {
+  font-size: var(--size-3);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 a {
@@ -137,13 +154,13 @@ button {
   max-width: 100%;
   padding: 7px 7px 7px 16px;
   border: var(--rule);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: 0 6px 0 var(--ink);
 }
 
 .command code {
-  font: 400 15px / 1.4 var(--mono);
+  font: 400 var(--size-small) / 1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -155,7 +172,7 @@ button {
   border: var(--rule);
   border-radius: 7px;
   background: var(--key);
-  font: 700 16px var(--text);
+  font: 700 var(--size-text) var(--text);
 }
 
 .command button:hover {
@@ -184,12 +201,16 @@ button {
   max-width: 100%;
   padding: 12px 18px;
   border: var(--rule);
-  border-radius: 16px 16px 16px 4px;
+  border-radius: var(--radius) var(--radius) var(--radius) 4px;
   line-height: 1.4;
 }
 
+.agent {
+  background: var(--paper);
+}
+
 .you {
-  border-radius: 16px 16px 4px;
+  border-radius: var(--radius) var(--radius) 4px;
   background: var(--key-pale);
 }
 
@@ -215,13 +236,13 @@ button {
 }
 
 h1 {
-  font-size: clamp(42px, 5.4vw, 72px);
+  font-size: var(--size-1);
   letter-spacing: -0.045em;
   line-height: 0.98;
 }
 
 .hero-cube {
-  width: min(64%, 280px);
+  width: fit-content;
   margin: 28px auto 36px;
 }
 
@@ -230,11 +251,7 @@ h1 {
 .run-start {
   display: grid;
   gap: 16px;
-  padding: clamp(40px, 4.4vw, 64px) var(--edge) 28px;
-}
-
-.run-start .you {
-  font-size: 19px;
+  padding: var(--space) var(--edge) 28px;
 }
 
 .run-start a {
@@ -248,8 +265,7 @@ h1 {
 .run ol {
   display: grid;
   gap: clamp(28px, 3vw, 44px) 32px;
-  padding: 0 var(--edge) clamp(40px, 4.4vw, 64px);
-  border-bottom: var(--rule);
+  padding: 0 var(--edge) var(--space);
 }
 
 .run li {
@@ -259,13 +275,8 @@ h1 {
 }
 
 .run li .blocks {
-  max-width: 250px;
   margin-bottom: 8px;
   margin-inline: auto;
-}
-
-.run h3 {
-  font-size: 23px;
 }
 
 .run li .you,
@@ -288,7 +299,7 @@ h1 {
 /* The skills, each on its plate. */
 
 .skills {
-  padding: clamp(40px, 4.4vw, 64px) var(--edge);
+  padding: var(--space) var(--edge);
 }
 
 .skill-groups {
@@ -305,10 +316,6 @@ h1 {
   align-content: start;
 }
 
-.skill-group h3 {
-  font-size: 22px;
-}
-
 .plates {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
@@ -319,12 +326,12 @@ h1 {
   display: grid;
   gap: 8px;
   height: 100%;
-  padding: 10px 6px 12px;
+  padding: 10px 2px 12px;
   border: var(--rule);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: 0 0 0 var(--ink);
-  font-size: 15px;
+  font-size: var(--size-small);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -335,7 +342,7 @@ h1 {
 }
 
 .plates .blocks {
-  max-width: 150px;
+  width: 150px;
   margin-inline: auto;
 }
 
@@ -356,7 +363,7 @@ h1 {
   display: grid;
   gap: 36px;
   align-items: end;
-  padding: clamp(40px, 4.4vw, 64px) var(--edge);
+  padding: var(--space) var(--edge);
   border-top: var(--rule);
   background: var(--key);
 }
@@ -377,7 +384,6 @@ h1 {
   padding: 9px 0;
   border-top: var(--rule);
   counter-increment: step;
-  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -405,15 +411,14 @@ h1 {
   padding-top: 12px;
 }
 
+/* The longest name has 20 letters and stays on one line. */
 .skill-name h1 {
-  /* The name stays on one line: a letter is at most 0.58 em wide. */
-  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.58)), 84px);
   white-space: nowrap;
 }
 
 .skill-title {
-  font: 800 clamp(24px, 2.4vw, 32px) / 1.1 var(--display);
-  letter-spacing: -0.03em;
+  font: 800 var(--size-2) / 1.05 var(--display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -423,89 +428,32 @@ h1 {
   align-content: start;
 }
 
-.skill-ask .you {
-  font-size: 18px;
-}
-
 .skill-plate {
-  width: min(64%, 260px);
+  width: 240px;
   margin: 0 auto 24px;
-}
-
-.skill-text {
-  padding: 20px var(--edge) 48px;
-}
-
-.skill-text section {
-  display: grid;
-  gap: 16px 48px;
-  padding: 32px 0;
-}
-
-.skill-text section + section {
-  border-top: var(--rule);
-}
-
-.skill-text h2 {
-  font-size: 28px;
-}
-
-.prose {
-  display: grid;
-  gap: 16px;
-  max-width: 72ch;
-  font-size: 17px;
-  overflow-wrap: anywhere;
-}
-
-.prose ul,
-.prose ol {
-  display: grid;
-  gap: 8px;
-  padding-left: 1.5em;
-}
-
-.prose ul {
-  list-style: disc;
-}
-
-.prose ol {
-  list-style: decimal;
-}
-
-.prose code {
-  font: 400 0.9em var(--mono);
-}
-
-.prose table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.prose :is(th, td) {
-  padding: 8px 16px 8px 0;
-  border-bottom: 1.5px solid;
-  text-align: left;
-  vertical-align: top;
-  /* "anywhere" lets a column get narrower than its longest word. */
-  overflow-wrap: break-word;
 }
 
 /* The parts of a skill in blocks: the heading at the side, and the pictures beside it. */
 
 .part {
   display: grid;
-  gap: 24px 48px;
+  gap: 24px 44px;
   overflow: clip;
-  padding: clamp(32px, 3.6vw, 52px) var(--edge);
+  padding: var(--space) var(--edge);
   border-bottom: var(--rule);
 }
 
-.part:nth-child(even) {
+/* Each second band of a page is grey, and its ground is darker. */
+.run,
+.part:nth-child(odd) {
+  border-bottom: var(--rule);
   background: var(--floor);
 
-  --floor: #dfe5e6;
   --open: var(--floor);
+}
+
+:is(.run, .part:nth-child(odd)) .blocks {
+  --floor: #dfe5e6;
 }
 
 .part-text {
@@ -514,33 +462,27 @@ h1 {
   align-content: center;
 }
 
-.part h2 {
-  font-size: clamp(28px, 3vw, 34px);
-}
-
 .part-text p {
-  font-size: 19px;
-  line-height: 1.35;
+  line-height: 1.4;
   text-wrap: balance;
 }
 
 .part-scene .blocks {
-  max-width: 500px;
-  max-height: 340px;
   margin-inline: auto;
 }
 
 .cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 16px;
-}
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 12px;
 
-.cards.wide {
-  grid-template-columns: minmax(0, 1fr);
+  --columns: 2;
 }
 
 .cards li {
+  /* A little less than its part, so that rounding never starts a new row. */
+  flex: 0 1 calc((100% - (var(--columns) - 1) * 12px) / var(--columns) - 0.1px);
   display: grid;
   gap: 4px;
   align-content: start;
@@ -548,19 +490,8 @@ h1 {
   text-align: center;
 }
 
-.cards .blocks {
-  max-width: 210px;
-}
-
-/* Cards whose pictures have words on them. */
-.cards.wide .blocks {
-  max-width: 400px;
-}
-
-/* The ground goes past its picture, so these pictures keep a distance. */
-.cards.wide .blocks:has(.floor) {
-  max-width: 290px;
-  margin-bottom: 14px;
+.cards.wide li {
+  flex-basis: 100%;
 }
 
 .cards .you {
@@ -572,17 +503,11 @@ h1 {
   text-wrap: balance;
 }
 
-.cards h3 {
-  font-size: clamp(17px, 1.6vw, 19px);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
 .skill-source {
   padding: 24px var(--edge);
   border-bottom: var(--rule);
   background: var(--key);
-  font: 800 24px / 1.2 var(--display);
+  font: 800 var(--size-2) / 1.2 var(--display);
   letter-spacing: -0.035em;
 }
 
@@ -594,16 +519,11 @@ h1 {
 .skill-more {
   display: grid;
   gap: 20px;
-  padding: clamp(32px, 3.6vw, 52px) var(--edge);
-}
-
-.skill-more h2 {
-  font-size: 28px;
+  padding: var(--space) var(--edge);
 }
 
 @media (width >= 560px) {
-  .run ol,
-  .cards.wide {
+  .run ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -630,8 +550,7 @@ h1 {
   .hero-cube {
     align-self: center;
     justify-self: center;
-    width: 330px;
-    margin: 0 var(--edge) 64px 0;
+    margin: 0 var(--edge) 56px 0;
   }
 
   .run-start {
@@ -675,44 +594,27 @@ h1 {
   .skill-plate {
     align-self: center;
     justify-self: center;
-    width: 270px;
     margin: 0 var(--edge) 28px 0;
   }
 
   .part {
-    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
   }
 
-  .cards,
-  .cards.wide {
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  .cards {
+    --columns: 3;
   }
 
-  /* Three cards, and two in the middle under them. */
-  .cards.five {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .five li {
-    grid-column: span 2;
-  }
-
-  .five li:nth-child(4) {
-    grid-column: 2 / span 2;
-  }
-
-  .skill-text section {
-    grid-template-columns: 2fr 3fr;
-  }
-
-  .skill-text h2 {
-    position: sticky;
-    top: 32px;
-    align-self: start;
+  .cards.wide li {
+    flex-basis: calc(50% - 6.1px);
   }
 }
 
 @media (width >= 1180px) {
+  .cards.four {
+    --columns: 4;
+  }
+
   /* Six plates fill a row. A group takes as many columns as it has skills. */
   .skill-groups {
     grid-template-columns: repeat(6, minmax(0, 1fr));

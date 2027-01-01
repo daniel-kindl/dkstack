@@ -1,18 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
-import { getCollection } from 'astro:content';
 import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
-import DelegateWork from '../../components/pictures/DelegateWork.astro';
-import DeliverChange from '../../components/pictures/DeliverChange.astro';
-import DesignUi from '../../components/pictures/DesignUi.astro';
-import PickSkill from '../../components/pictures/PickSkill.astro';
-import ReviewChange from '../../components/pictures/ReviewChange.astro';
-import ReviewUi from '../../components/pictures/ReviewUi.astro';
-import SetUpDkstack from '../../components/pictures/SetUpDkstack.astro';
-import UpdateDocs from '../../components/pictures/UpdateDocs.astro';
-import WriteClearly from '../../components/pictures/WriteClearly.astro';
-import WritePr from '../../components/pictures/WritePr.astro';
 import Parts from '../../components/Parts.astro';
 import Top from '../../components/Top.astro';
 import Base from '../../layouts/Base.astro';
@@ -20,41 +9,21 @@ import { parts } from '../../parts/index.ts';
 import { cube, plates } from '../../scenes.ts';
 import { base, installCommand, repository } from '../../site';
 import { skillGroups } from '../../skills';
-import '../../styles/pictures.css';
 
-export async function getStaticPaths() {
-  const entries = await getCollection('skills');
+export function getStaticPaths() {
   return skillGroups.flatMap((group) =>
     group.skills.map((skill) => {
-      const html = entries.find(({ id }) => id === skill.name)?.rendered?.html;
-      if (html === undefined) throw new Error(`skills/${skill.name}/SKILL.md has no text.`);
-      return { params: { skill: skill.name }, props: { group, skill, html } };
+      const pictures = parts[skill.name];
+      if (pictures === undefined) throw new Error(`${skill.name} has no pictures.`);
+      return { params: { skill: skill.name }, props: { group, skill, pictures } };
     }),
   );
 }
 
-/** The groups whose skills have pictures in place of the text. */
-const PICTURED = [
-  'Decide',
-  'Build and fix',
-  'Design',
-  'Check and explain',
-  'Hand over the whole job',
-];
-
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { group, skill, html } = Astro.props;
-const inBlocks = parts[skill.name];
+const { group, skill, pictures } = Astro.props;
 const folder = `${repository}/blob/main/skills/${skill.name}`;
-
-// A link in SKILL.md is relative to the folder of the skill, which is on GitHub.
-const text = html.replace(/ href="(?!https?:|#)([^"]+)"/g, ` href="${folder}/$1"`);
-// Each heading of the first or the second level starts a part of the page.
-const texts = text.split(/(?=<h[12][ >])/).map((part) => {
-  const end = part.search(/<\/h[12]>/) + '</h2>'.length;
-  return { heading: part.slice(0, end).replace(/(<\/?)h1/g, '$1h2'), body: part.slice(end) };
-});
 ---
 
 <Base
@@ -64,7 +33,7 @@ const texts = text.split(/(?=<h[12][ >])/).map((part) => {
   <main>
     <header class="skill-hero">
       <Top github={`${folder}/SKILL.md`} />
-      <div class="skill-name" style={`--letters: ${String(Math.max(skill.name.length, 8))}`}>
+      <div class="skill-name">
         <h1>{skill.name}</h1>
       </div>
       <div class="skill-ask">
@@ -77,34 +46,12 @@ const texts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     </header>
 
-    {!PICTURED.includes(group.name) ? (
-      <div class="skill-text">
-        {texts.map((part) => (
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-          <section>
-            <Fragment set:html={part.heading} />
-            <div class="prose" set:html={part.body} />
-          </section>
-        ))}
-      </div>
-    ) : (
-      <div class:list={['skill-pictures', inBlocks === undefined ? 'in-old' : 'in-blocks']}>
-        {inBlocks !== undefined && <Parts parts={inBlocks} />}
-        {skill.name === 'design-ui' && <DesignUi />}
-        {skill.name === 'review-ui' && <ReviewUi />}
-        {skill.name === 'review-change' && <ReviewChange />}
-        {skill.name === 'update-docs' && <UpdateDocs />}
-        {skill.name === 'write-clearly' && <WriteClearly />}
-        {skill.name === 'write-pr' && <WritePr />}
-        {skill.name === 'pick-skill' && <PickSkill />}
-        {skill.name === 'deliver-change' && <DeliverChange />}
-        {skill.name === 'delegate-work' && <DelegateWork />}
-        {skill.name === 'set-up-dkstack' && <SetUpDkstack />}
-        <p class="skill-source">
-          <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
-        </p>
-      </div>
-    )}
+    <div class="skill-pictures">
+      <Parts parts={pictures} />
+      <p class="skill-source">
+        <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
+      </p>
+    </div>
 
     {group.skills.length > 1 && (
       <nav class="skill-more" aria-labelledby="more">

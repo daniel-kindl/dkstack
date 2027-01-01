@@ -2,14 +2,14 @@
 
 .blocks {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
   overflow: visible;
 }
 
 .blocks path {
   stroke: var(--ink);
-  stroke-width: 3px;
+  stroke-width: var(--line);
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -26,7 +26,7 @@
 
 .blocks .label {
   fill: currentcolor;
-  font: 700 20px var(--text);
+  font: 700 17px var(--text);
   text-anchor: middle;
 }
 
@@ -35,7 +35,6 @@
 }
 
 .blocks .note {
-  font-size: 18px;
   font-weight: 500;
 }
 
@@ -83,15 +82,14 @@
 
 .block.open path {
   fill: var(--open, #fff);
-  stroke-width: 2.5px;
-  stroke-dasharray: 7 7;
+  stroke-dasharray: 6 6;
 }
 
 /* What is on a face. */
 
 .blocks .block .sign {
   fill: none;
-  stroke-width: 3.2px;
+  stroke-width: 2.6px;
   stroke-dasharray: none;
 }
 
@@ -152,13 +150,8 @@
   stroke: #fff;
 }
 
-.blocks .arrow .fill-none {
-  stroke-width: 4px;
-}
-
 .blocks .thing .label {
   fill: var(--ink);
-  font-size: 18px;
 }
 
 /* A block lands: it comes in, goes a little too far and settles. */

@@ -20,7 +20,7 @@ export interface Block {
   from?: Point;
   /** The step at which it comes in. */
   step?: number;
-  /** What is written on a face, one text for each line. It is as large as the face allows. */
+  /** What is written on a face, one text for each line. All words have one size. */
   words?: string | readonly string[];
   /** Whether the words are code, which starts at the left. */
   isCode?: boolean;
@@ -60,8 +60,10 @@ export interface Scene {
   things?: readonly Thing[];
   /** The size of the frame. The drawing is in its middle. Without it, the frame fits the drawing. */
   frame?: readonly [width: number, height: number];
-  /** The length of one edge. */
+  /** The length of one edge. Without it, the one of a wide picture. */
   unit?: number;
+  /** Whether it is a picture of a skill, which fills its frame and has signs as large as it can. */
+  isIcon?: boolean;
 }
 
 interface Face {
@@ -100,6 +102,7 @@ export interface DrawnBlock {
 
 interface Drawing {
   viewBox: string;
+  width: number;
   blocks: readonly DrawnBlock[];
   floors: readonly string[];
   guides: readonly string[];
@@ -107,7 +110,15 @@ interface Drawing {
   labels: readonly (Omit<Label, 'at' | 'step'> & { x: number; y: number; style: string })[];
 }
 
-const UNIT = 50;
+/** The length of an edge in a wide picture, and in a small one. */
+export const LARGE = 40;
+export const SMALL = 32;
+/** The sizes in pixels. All pictures have the same ones, and the website shows them as they are. */
+const SIGN = 30;
+const WORDS = 15;
+const CODE = 14;
+/** The width of a letter in the words and in the code, at most, on average. */
+export const LETTER = 8.4;
 const MARGIN = 6;
 const COS = Math.cos(Math.PI / 6);
 
@@ -144,7 +155,7 @@ export function inOrder(blocks: readonly Block[]): Block[] {
 }
 
 /** The words and the sign of a block, laid on their face. */
-function marksOf(block: Block, unit: number, blocks: readonly Block[]): Mark[] {
+function marksOf(block: Block, unit: number, isIcon: boolean): Mark[] {
   const { words, sign, on = 'left', isCode = false } = block;
   const [x, y, z] = block.at;
   const [width, depth, height] = sizeOf(block);
@@ -172,7 +183,7 @@ function marksOf(block: Block, unit: number, blocks: readonly Block[]): Mark[] {
       middle: [x + width / 2, y + depth / 2, z + height] as const,
     },
   }[on];
-  const [left = 0, top = 0] = project(middle, unit);
+  const [left, top] = project(middle, unit);
   const [ax = 0, ay = 0] = across;
   const [dx = 0, dy = 0] = down;
   const matrix = (scale: number, side: number, below: number): string => {
@@ -181,30 +192,25 @@ function marksOf(block: Block, unit: number, blocks: readonly Block[]): Mark[] {
     return `matrix(${[...numbers.map((value) => value.toFixed(3)), ...place.map(text)].join(' ')})`;
   };
   if (sign !== undefined) {
-    return [{ d: SIGNS[sign], matrix: matrix((Math.min(wide, high) * unit * 0.8) / 24, 0, 0) }];
+    const room = Math.min(wide, high) * unit;
+    if (!isIcon && room < SIGN) throw new Error(`The sign ${sign} is larger than its face.`);
+    return [{ d: SIGNS[sign], matrix: matrix((isIcon ? room * 0.8 : SIGN) / 24, 0, 0) }];
   }
   const lines = words === undefined ? [] : typeof words === 'string' ? [words] : words;
-  // Blocks of one size have words of one size.
-  const shape = sizeOf(block).slice(0, 2).join();
-  const longest = Math.max(
-    ...blocks
-      .filter((other) => sizeOf(other).slice(0, 2).join() === shape)
-      .flatMap((other) => other.words ?? [])
-      .map((line) => line.length),
-  );
-  // A letter is at most 0.6 em wide. Each line takes the same part of the height.
-  const part = (high * unit * (lines.length > 1 ? 0.84 : 1)) / lines.length;
-  const size = Math.min(
-    part * 0.62,
-    (wide * unit * (isCode ? 0.84 : 0.76)) / (longest * (isCode ? 0.6 : 0.58)),
-  );
+  const part = lines.length === 0 ? 0 : (high * unit * (lines.length > 1 ? 0.9 : 1)) / lines.length;
+  const size = isCode ? CODE : WORDS;
+  for (const line of lines) {
+    if (line.length * LETTER + 6 > wide * unit || part < size * 1.2) {
+      throw new Error(`“${line}” is larger than its face.`);
+    }
+  }
   return lines.map((line, index) => ({
     text: line,
-    size: Math.round(size * 10) / 10,
+    size,
     isCode,
     matrix: matrix(
       1,
-      isCode ? -wide * unit * 0.42 : 0,
+      isCode ? 8 - (wide * unit) / 2 : 0,
       (index - (lines.length - 1) / 2) * part + size * 0.34,
     ),
   }));
@@ -212,7 +218,7 @@ function marksOf(block: Block, unit: number, blocks: readonly Block[]): Mark[] {
 
 /** The box of a message: its left, its top, its width and its height. Its tail ends at its place. */
 function messageBox(words: string): readonly [number, number, number, number] {
-  return [-18, -50, words.length * 10 + 26, 36];
+  return [-18, -50, words.length * 9 + 28, 36];
 }
 
 function drawThing(thing: Thing, unit: number): DrawnThing {
@@ -252,7 +258,7 @@ function cornersOf({ at, kind, words = '' }: Thing, unit: number): (readonly [nu
   ];
 }
 
-function draw(block: Block, unit: number, blocks: readonly Block[]): DrawnBlock {
+function draw(block: Block, unit: number, isIcon: boolean): DrawnBlock {
   const [x, y, z] = block.at;
   const [width, depth, height] = sizeOf(block);
   const [right, front, top] = [x + width, y + depth, z + height];
@@ -284,14 +290,13 @@ function draw(block: Block, unit: number, blocks: readonly Block[]): DrawnBlock 
       side,
       d: path(corners[side], unit),
     })),
-    marks: marksOf(block, unit, blocks),
+    marks: marksOf(block, unit, isIcon),
     motion: block.from === undefined ? undefined : style(...project(block.from, unit)),
   };
 }
 
-/** What an SVG needs to show a scene. */
-export function drawScene(scene: Scene): Drawing {
-  const unit = scene.unit ?? UNIT;
+/** The points on the screen that the frame goes around. */
+function pointsOf(scene: Scene, unit: number): (readonly [number, number])[] {
   const points = scene.blocks.flatMap((block) => {
     const [x, y, z] = block.at;
     const [width, depth, height] = sizeOf(block);
@@ -301,30 +306,53 @@ export function drawScene(scene: Scene): Drawing {
       ),
     );
   });
-  // A letter of a label is at most 11 wide. Its line is 20 high, and its note goes 24 under it.
+  // A letter of a label is at most 9.6 wide. Its line is 17 high, and its note goes 22 under it.
   for (const { at, text: words, note = '', isBeside = false } of scene.labels ?? []) {
     const [x, y] = project(at, unit);
-    const half = Math.max(words.length * 11, note.length * 8.6) / 2;
+    const half = Math.max(words.length * 9.6, note.length * 8.4) / 2;
     const middle = isBeside ? x + half : x;
-    points.push([middle - half, y - 18], [middle + half, y + (note === '' ? 6 : 30)]);
+    points.push([middle - half, y - 18], [middle + half, y + (note === '' ? 6 : 28)]);
   }
   for (const [x, y, w, d] of scene.floors ?? []) {
     for (const a of [x, x + w]) points.push(project([a, y, 0], unit), project([a, y + d, 0], unit));
   }
   for (const thing of scene.things ?? []) points.push(...cornersOf(thing, unit));
+  return points;
+}
+
+/** The box around a scene: its left, its top, its width and its height. */
+function boxOf(scene: Scene, unit: number): readonly [number, number, number, number] {
+  const points = pointsOf(scene, unit);
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   const [left, top] = [Math.min(...xs), Math.min(...ys)];
-  const [wide, high] = [Math.max(...xs) - left, Math.max(...ys) - top];
+  return [left, top, Math.max(...xs) - left, Math.max(...ys) - top];
+}
+
+/** The largest edge with which an icon fits its frame. */
+function iconUnit(scene: Scene, [width, height]: readonly [number, number]): number {
+  for (let unit = 60; unit > 0; unit -= 0.5) {
+    const [, , wide, high] = boxOf(scene, unit);
+    if (wide + 2 * MARGIN <= width && high + 2 * MARGIN <= height) return unit;
+  }
+  throw new Error('The things of an icon do not fit its frame.');
+}
+
+/** What an SVG needs to show a scene. */
+export function drawScene(scene: Scene): Drawing {
+  const { isIcon = false, frame } = scene;
+  const unit = isIcon && frame !== undefined ? iconUnit(scene, frame) : (scene.unit ?? LARGE);
+  const [left, top, wide, high] = boxOf(scene, unit);
   const [width, height] = scene.frame ?? [wide + 2 * MARGIN, high + 2 * MARGIN];
   if (wide + MARGIN > width || high + MARGIN > height) {
     throw new Error(`The drawing is ${text(wide)} by ${text(high)}, larger than its frame.`);
   }
   return {
+    width: Math.round(width),
     viewBox: [left - (width - wide) / 2, top - (height - high) / 2, width, height]
       .map(text)
       .join(' '),
-    blocks: inOrder(scene.blocks).map((block) => draw(block, unit, scene.blocks)),
+    blocks: inOrder(scene.blocks).map((block) => draw(block, unit, isIcon)),
     floors: (scene.floors ?? []).map(([x, y, w, d]) =>
       path(
         [

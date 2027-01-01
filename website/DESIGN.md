@@ -27,15 +27,38 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 
 - Each skill has its own picture in `plates`. The home page, its own page and its icon use the same one.
 - The first view of a skill page has the name, one headline, a request that starts the skill, the install command and its picture.
-- The page then shows the parts of `SKILL.md` as pictures, in the same order and with the same headings.
+- The page then shows the parts of `SKILL.md` as pictures, in the same order and with the same headings. A link goes to the file.
+- A page has one example that comes back in its parts, such as the coupon or the bug. It shows only what `SKILL.md` says.
+- `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
 - The end has the other skills of the group.
 
-## Size
+## Layout
 
 - The content is a column of 1120 px at most. A window shows more than one part of a page at a time.
 - On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns.
+- The parts of a skill are in turn on the floor color and on paper. A line separates them.
 - `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
 - The output of a skill is a stack of plates. Each plate has a name and a real example.
+
+## One scale
+
+All pages use these sizes. A picture is shown at its own size and never scaled up, so a line, a word and a sign look the same everywhere.
+
+| What                                | Size   |
+| ----------------------------------- | ------ |
+| The edge of a block, wide picture   | 40 px  |
+| The edge of a block, small picture  | 32 px  |
+| The line of a drawing               | 2.5 px |
+| The line of a box, a tile or a part | 3 px   |
+| Words on a block                    | 15 px  |
+| Code on a block                     | 14 px  |
+| A label or a message in a picture   | 17 px  |
+| A sign on a block                   | 30 px  |
+| The corner of a box or a tile       | 14 px  |
+
+- The constants are in `src/blocks.ts`, and the tokens are in `src/styles/global.css`. Never set one of these sizes in a scene.
+- Make the block larger when its words do not fit. The build stops when words or a sign are larger than their face, or a drawing is larger than its frame.
+- An icon fills its frame of 240 by 190, so its blocks have their own size. All icons have the same frame, the same line and the same tile.
 
 ## Color
 
@@ -43,7 +66,7 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 | --------- | --------- | ------------------------------------------ |
 | ink       | `#1E2833` | Text, lines and the footer                 |
 | paper     | `#FFFFFF` | The page and the top of a block            |
-| floor     | `#EDF1F1` | The ground under the blocks                |
+| floor     | `#EDF1F1` | Each second part, and the ground on paper  |
 | grey-2    | `#D3DADC` | The left face of a block                   |
 | grey-3    | `#AEB9BD` | The right face of a block                  |
 | key       | `#F6A623` | The key block, the buttons and the install |
@@ -58,7 +81,8 @@ Text is ink on each color, and paper on ink. Never put paper on orange, because 
 - Bricolage Grotesque at weight 800 is for headlines. Atkinson Hyperlegible Next is for text.
 - A headline stands alone, with no supporting sentence. It says what the reader gets.
 - A sentence ends with a period. A heading, a label or a short example does not.
-- Commit Mono is only for commands.
+- Commit Mono is only for commands, code and the names of files.
+- There are five sizes: `--size-1` for the name of a page, `--size-2` for the heading of a part, 20 px for the heading of a picture or a group, 17 px for text and 15 px for small text.
 
 ## Voice
 
@@ -87,20 +111,6 @@ The pages sound like one developer who tells another what a skill does. They do 
 
 `public/social.png` shows the first headline, the logo and the cube at 1200 by 630. Make it again from `assets/brand/banner.svg` when the headline changes.
 
-## Older pictures of a skill
-
-- These rules are for the pictures in `src/components/pictures/` that are not in blocks yet. They keep their drawings until blocks replace them.
-- A skill can have pictures in place of the text. All skills but `teach-me` have them. A link then goes to its `SKILL.md`.
-- The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
-- A picture shows only what `SKILL.md` says. Each rule has a few words at most.
-- A picture makes sense without an explanation. A box has a name or a real example in it, not only a number or a line.
-- `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
-- The colors keep their jobs: orange is settled and red is a conflict.
-- Nothing needs a click. Each picture plays once when it comes into view, and is still after five seconds at the most.
-- A picture shows a thing, such as a door, a receipt or a scale, and not a box with a word in it. Its motion tells what happens to the thing.
-- A page has one example or one figure that comes back in its parts, such as the coupon or the bug.
-- The styles are the finished picture. The motion only leads to it, so the page is complete without scripts and with less motion.
-
 ## Decision log
 
 - 2027-01-01, approved: a new design of the whole website and the brand. It has blocks in place of pictures of things, and a cube in place of the K.
@@ -109,6 +119,8 @@ The pages sound like one developer who tells another what a skill does. They do 
 - 2027-01-01, approved: the five skills of the Decide group in blocks.
 - 2027-01-01, approved: new words on all pages in the voice above, with a new first headline.
 - 2027-01-01, proposed: signs, words and things with the blocks, on the home page, in the icons and on the pages of Decide and of Build and fix.
+- 2027-01-01, proposed: one scale for all pages, and the last 11 skill pages in blocks. The owner asked for one style, size, type, icon and color on the whole site.
+- 2027-01-01, superseded: the flat pictures of each skill, such as the kitchen, the relay race and the signpost. Blocks replace them.
 - 2027-01-01, rejected: plain blocks over a caption. They did not tell the story of their line.
 - 2027-01-01, rejected: the earlier words. They were clipped slogans and sounded like a machine.
 - 2027-01-01, rejected: a beaver, logs and a heron as characters. The owner asked for more abstract pictures.

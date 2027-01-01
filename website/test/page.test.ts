@@ -210,48 +210,6 @@ void test('no text is cut off on a skill page', async () => {
   assert.deepEqual(problems, {});
 });
 
-/** The words of the tables that go on in a second line. A word can break after a hyphen. */
-function splitWords(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const split: string[] = [];
-    for (const cell of document.querySelectorAll('th, td')) {
-      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        for (const word of (node.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
-          const range = document.createRange();
-          range.setStart(node, word.index);
-          range.setEnd(node, word.index + word[0].length);
-          const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top)));
-          if (lines.size > 1) split.push(word[0]);
-        }
-      }
-    }
-    return split;
-  });
-}
-
-void test('a table does not split a word', async () => {
-  const skills = readdirSync(SKILLS);
-  const problems: Record<string, string[]> = {};
-  const check = async (width: number): Promise<number> => {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
-    let tables = 0;
-    for (const skill of skills) {
-      await page.goto(`${url}skills/${skill}/`);
-      await page.evaluate(() => document.fonts.ready);
-      tables += await page.locator('table').count();
-      const found = await splitWords(page);
-      if (found.length > 0) problems[`${skill} at ${String(width)} px`] = found;
-    }
-    await page.close();
-    return tables;
-  };
-  const tables = await Promise.all([320, 390, 768, 860, 1440, 1920, 2560].map(check));
-  assert.ok(Math.min(...tables) > 0, 'No skill page has a table.');
-  assert.deepEqual(problems, {});
-});
-
 void test('the keyboard reaches each control of a skill page', async () => {
   const page = await open(1280, 800);
   await page.goto(`${url}skills/set-up-dkstack/`);
@@ -268,31 +226,8 @@ void test('the keyboard reaches each control of a skill page', async () => {
   await page.close();
 });
 
-/** The pages with pictures: the home page and the pages of these skills. */
-const PICTURED = [
-  '',
-  'clarify-idea',
-  'write-spec',
-  'plan-slices',
-  'choose-architecture',
-  'audit-codebase',
-  'build-change',
-  'debug-failure',
-  'simplify-code',
-  'optimize-performance',
-  'fix-risks',
-  'set-up-checks',
-  'design-ui',
-  'review-ui',
-  'review-change',
-  'update-docs',
-  'write-clearly',
-  'write-pr',
-  'pick-skill',
-  'deliver-change',
-  'delegate-work',
-  'set-up-dkstack',
-];
+/** The home page and the page of each skill. */
+const PICTURED = ['', ...readdirSync(SKILLS)];
 
 /** The parts of the pictures that do not show, and the text that is wider than its box. */
 function pictureProblems(page: Page): Promise<string[]> {

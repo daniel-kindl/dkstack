@@ -7,7 +7,7 @@ import '../styles/blocks.css';
 
 const word = [...logo.matchAll(/<path fill="#FFFFFF" d="([^"]+)"/g)].at(-1)?.[1];
 if (word === undefined) throw new Error('logo-dark.svg must end with the path of the word.');
-const { viewBox, blocks } = drawScene({ blocks: mark, frame: [212, 212] });
+const { viewBox, blocks } = drawScene(mark);
 ---
 
 <svg class="logo" viewBox="6 0 600 160" role="img" aria-label="dkstack">

@@ -284,6 +284,34 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Ask for a fact that only its `AGENTS.md` has, for example the folder for ADRs.',
     'Each check that did not run, with the step that closes it.',
   ],
+  'teach-me': [
+    'with less help than before',
+    '**Say the goal, then start.**',
+    '**They think first.**',
+    '**One question in each message.**',
+    'A right answer with wrong or missing reasoning is not finished.',
+    '"I don\'t know" is useful.',
+    'When they ask for the answer, give it at once and in full.',
+    'give fewer hints',
+    'When the learner says "prove it", prove the claim, limit it or take it back.',
+    'When they are right and you were wrong, say so.',
+    'give the smallest help that closes it',
+    'Only a new problem that they solve without help shows that they can do it.',
+    '| Missing knowledge | Teach it briefly',
+    'A counterexample that the picture cannot explain.',
+    'Point to the step or the input, not to the fix.',
+    'Ask what would show that it is false.',
+    'A new case where the reasoning fails.',
+    'Show which steps were sound, and why.',
+    'They justify, simplify or reject each decision.',
+    'Give the requirements before the implementation',
+    'Give evidence only when they ask for it.',
+    'Say that it can be wrong',
+    'why the decision seemed right',
+    'Write them after a yes.',
+    'say what they did alone and what they did with help',
+    'Give no grade and no general praise.',
+  ],
 };
 const RENAMED: Readonly<Record<string, string>> = {
   'dk-grill': 'clarify-idea',
@@ -382,28 +410,8 @@ void test('the page lists each skill of the repository once', () => {
   assert.match(html(), new RegExp(`${String(SKILLS.length)} skills\\b`));
 });
 
-void test('a skill page has the whole text of its SKILL.md', () => {
-  const words = (text: string): string => text.replace(/[^\p{L}\p{N}]+/gu, '');
-  const entities: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&', quot: '"' };
-  for (const skill of SKILLS.filter((name) => !(name in PICTURES))) {
-    const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
-    const text = html(`skills/${skill}/`)
-      .replace(/<[^>]*>/g, '')
-      .replace(/&(lt|gt|amp|quot);/g, (_, name: string) => entities[name] ?? '')
-      .replace(/&#(?:x27|39);/g, "'");
-    const lines = source
-      .replace(/^---\n[\s\S]*?\n---\n/, '')
-      .replace(/\]\([^)]*\)/g, ']')
-      .split('\n')
-      .filter((line) => !/^\s*(```|\|[ -|]*$)/.test(line))
-      .map((line) => words(line.replace(/^\s*\d+\. /, '')));
-    assert.ok(lines.length > 10);
-    const page = words(text);
-    for (const line of lines) assert.ok(page.includes(line), `${skill} misses: ${line}`);
-  }
-});
-
 void test('the pictures of a skill show each part and the current rules of its SKILL.md', () => {
+  assert.deepEqual(Object.keys(PICTURES).sort(), SKILLS);
   for (const [skill, rules] of Object.entries(PICTURES)) {
     const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
     for (const rule of rules) {
@@ -432,24 +440,15 @@ void test('the old address of a renamed skill leads to the new one', () => {
   }
 });
 
-void test('a link of a SKILL.md goes to the same file and anchor on GitHub', () => {
+void test('a link of a SKILL.md names a file that exists', () => {
   let files = 0;
   for (const skill of SKILLS) {
     const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
-    const folder = `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/`;
-    const expected = [...source.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => {
-      if (/^(?:https?:|#)/.test(target)) return target;
+    for (const [, target = ''] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(?:https?:|#)/.test(target)) continue;
       files += 1;
       assert.ok(existsSync(join(ROOT, 'skills', skill, target.replace(/#.*$/, ''))), target);
-      return `${folder}${target}`;
-    });
-    // A page with pictures has one link, to the file itself.
-    if (skill in PICTURES) continue;
-    const page = html(`skills/${skill}/`);
-    const start = page.indexOf('class="skill-text"');
-    const text = page.slice(start, page.indexOf('</main>')).split('class="skill-more')[0] ?? '';
-    assert.ok(start > 0);
-    assert.deepEqual(attributes(text, 'href'), expected, skill);
+    }
   }
   assert.ok(files > 5);
 });

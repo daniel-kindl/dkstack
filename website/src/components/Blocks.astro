@@ -15,6 +15,7 @@ const drawing = drawScene(scene);
 <svg
   class="blocks"
   data-scene
+  width={drawing.width}
   viewBox={drawing.viewBox}
   role={label === undefined ? undefined : 'img'}
   aria-label={label}
@@ -32,6 +33,7 @@ const drawing = drawScene(scene);
         <path class={side} d={d} />
       ))}
       {marks.map(({ matrix, d, text, size, isCode }) =>
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
         d === undefined ? (
           <text class:list={['words', { code: isCode }]} transform={matrix} font-size={size}>
             {text}
@@ -67,7 +69,7 @@ const drawing = drawScene(scene);
     <text class:list={['label', { beside: isBeside }]} {x} {y} {style}>
       {text}
       {note !== undefined && (
-        <tspan class="note" {x} dy="24">
+        <tspan class="note" {x} dy="22">
           {note}
         </tspan>
       )}

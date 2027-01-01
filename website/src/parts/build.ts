@@ -1,7 +1,7 @@
 /** The pages of the group Build and fix. */
 import { group, type Block, type Look, type Scene, type Thing } from '../blocks.ts';
 import { board, header, key, plate } from '../scenes.ts';
-import { agent, one, ruledOut, terminal, verdict, words } from './kit.ts';
+import { agent, one, piles, ruledOut, terminal, verdict } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr'];
@@ -9,7 +9,6 @@ const SALES = [2, 3, 4, 5];
 
 /** The sales of each month as a tower. `top` is the look of the top block of March. */
 const sales = (top: Look): Scene => ({
-  unit: 40,
   blocks: SALES.flatMap((height, month) =>
     group([1, 1, height], (_x, _y, z) => ({
       at: [month * 1.7, 0, z],
@@ -22,7 +21,7 @@ const sales = (top: Look): Scene => ({
   things:
     top === 'open'
       ? [{ at: [3.9, 0.5, 4.15], kind: 'agent', words: '212?', step: 28 }]
-      : [{ at: [3.9, 0.5, 4.3], kind: 'pass', step: 28 }],
+      : [{ at: [3.9, 0.5, 4.15], kind: 'agent', words: '1,024', step: 28 }],
   labels: MONTHS.map((text, month) => ({ at: [month * 1.7 + 0.5, 1.8, 0], text })),
 });
 
@@ -35,7 +34,7 @@ const march = (hasBug: boolean): Scene =>
         ? { ...key([0.5, 0, 1], [1.4, 0, 0]), sign: 'bug' }
         : { at: [0.5, 0, 1], look: 'open' },
     ],
-    { unit: 38, things: [{ at: [2.4, 0.1, 1.25], kind: hasBug ? 'fail' : 'pass', step: 12 }] },
+    { things: [{ at: [2.4, 0.1, 1.25], kind: hasBug ? 'fail' : 'pass', step: 12 }] },
   );
 
 const CAUSES = ['Rounding', 'Time zone', 'Lost orders', 'Refunds'];
@@ -65,7 +64,6 @@ const debugFailure: readonly Part[] = [
             step: (2 - time) * 5,
           })),
           {
-            unit: 34,
             things: [0, 1, 2].map((time): Thing => ({
               at: [2.75, 0.5, time * 0.95 + 0.45],
               kind: 'fail',
@@ -83,7 +81,6 @@ const debugFailure: readonly Part[] = [
             words: month,
             look: month === 'Mar' ? 'key' : 'open',
           })),
-          { unit: 32 },
         ),
         title: 'It cuts the data down to one month.',
       },
@@ -142,7 +139,7 @@ const field = (text: string, things: readonly Thing[] = []): Scene =>
       { at: [0, 0, 0], size: [3.4, 0.5, 0.95], look: 'dark' },
       { at: [0.15, 0.5, 0.15], size: [3.1, 0.12, 0.65], words: text, from: [0, 0.8, 0], step: 3 },
     ],
-    { unit: 52, things: [...things, { at: [3.4, 0.1, 1.1], kind: 'pass', step: 10 }] },
+    { things: [...things, { at: [3.4, 0.1, 1.1], kind: 'pass', step: 10 }] },
   );
 
 /** The three results of the coupon. The first ones are done. */
@@ -155,7 +152,6 @@ const results = (done: number): Scene =>
       look: index === done - 1 ? 'key' : index < done ? 'plain' : 'open',
       ...(index === done - 1 ? { from: [0, 0, 1], step: 5 } : {}),
     })),
-    { unit: 36 },
   );
 
 /** The code SAVE10 of a shop. */
@@ -164,14 +160,13 @@ const buildChange: readonly Part[] = [
     title: 'Build a change',
     says: 'The new piece goes in and nothing else breaks.',
     scene: {
-      unit: 52,
       blocks: SHOP.map((name, index): Block => ({
-        at: [index * 1.5, 0, 0],
-        size: [1.5, 1.5, 1.5],
+        at: [index * 1.65, 0, 0],
+        size: [1.65, 1.5, 1.5],
         words: name,
         ...(name === 'Coupon' ? { look: 'key', from: [0, 0, 1.6], step: 6 } : {}),
       })),
-      floors: [[-0.5, -0.5, 8.5, 2.5]],
+      floors: [[-0.5, -0.5, 9.25, 2.5]],
     },
     label: 'A row of five blocks: Search, Cart, Coupon, Pay and Ship. Coupon is new.',
   },
@@ -204,11 +199,11 @@ const buildChange: readonly Part[] = [
       {
         scene: plate(
           [
-            { at: [0, 0, 0], size: [1.2, 1.2, 1.2], words: 'Cart' },
-            { at: [1.2, 0, 0], size: [1.6, 1.2, 1.2], look: 'open' },
-            { at: [2.8, 0, 0], size: [1.2, 1.2, 1.2], words: 'Pay' },
+            { at: [0, 0, 0], size: [1.4, 1.2, 1.2], words: 'Cart' },
+            { at: [1.4, 0, 0], size: [1.6, 1.2, 1.2], look: 'open' },
+            { at: [3, 0, 0], size: [1.4, 1.2, 1.2], words: 'Pay' },
           ],
-          { unit: 36, things: [{ at: [1.9, 0.9, 0.9], kind: 'lens', step: 6 }] },
+          { things: [{ at: [1.9, 0.9, 0.9], kind: 'lens', step: 6 }] },
         ),
         title: 'It makes sure the missing code is why.',
       },
@@ -233,7 +228,7 @@ const buildChange: readonly Part[] = [
         title: 'A wrong code',
       },
       {
-        scene: field('SAVE10 SAVE10'),
+        scene: field('SAVE10 × 2'),
         title: 'The same code twice',
       },
       {
@@ -242,7 +237,7 @@ const buildChange: readonly Part[] = [
             { at: [0, 0, 0], size: [2, 0.35, 3], look: 'dark' },
             { at: [0.15, 0.35, 0.3], size: [1.7, 0.1, 2.4], sign: 'offline' },
           ],
-          { unit: 32, things: [{ at: [2, 0.4, 2.9], kind: 'pass', step: 10 }] },
+          { things: [{ at: [2, 0.4, 2.9], kind: 'pass', step: 10 }] },
         ),
         title: 'No signal',
       },
@@ -252,7 +247,6 @@ const buildChange: readonly Part[] = [
     title: 'Limits',
     says: 'It won’t commit, push or deploy until you say so.',
     scene: {
-      unit: 46,
       blocks: STEPS.map((text, step): Block => ({
         at: [step * 2.1, 0, 0],
         size: [1.9, 1.5, 1.2],
@@ -285,7 +279,6 @@ const simplifyCode: readonly Part[] = [
     title: 'Simplify code',
     says: 'It does the same as before, and now you can follow it.',
     scene: {
-      unit: 44,
       blocks: [
         ...group([4, 4, 4], (x, y, z) => ({
           at: [x * 0.6, y * 0.6, z * 0.6],
@@ -315,21 +308,20 @@ const simplifyCode: readonly Part[] = [
       {
         scene: plate(
           ['Cart', 'Order', 'Mail'].flatMap((name, x): Block[] => [
-            { at: [x * 1.5, 0, 0], size: [1.4, 1, 0.75], words: name },
+            { at: [x * 1.75, 0, 0], size: [1.65, 1, 0.8], words: name },
             {
-              ...key([x * 1.5, 0, 0.75], [0, 0, 1], [1.4, 1, 0.75]),
+              ...key([x * 1.75, 0, 0.8], [0, 0, 1], [1.65, 1, 0.8]),
               words: 'Tax',
               step: 3 + x * 4,
             },
           ]),
-          { unit: 34 },
         ),
         title: 'The same rule in three places.',
       },
       {
         scene: plate(
           [{ at: [0, 0, 0], size: [2.6, 1.2, 1], look: 'dark', words: 'oldTax()', isCode: true }],
-          { unit: 38, things: [{ at: [1.1, 0.4, 1.3], kind: 'agent', words: 'zzz', step: 5 }] },
+          { things: [{ at: [1.1, 0.4, 1.3], kind: 'agent', words: 'zzz', step: 5 }] },
         ),
         title: 'Code that nobody calls.',
       },
@@ -344,7 +336,6 @@ const simplifyCode: readonly Part[] = [
             from: [0, 0, 0.8],
             step: (3 - layer) * 3,
           })),
-          { unit: 35 },
         ),
         title: 'Wrappers around wrappers.',
       },
@@ -354,7 +345,6 @@ const simplifyCode: readonly Part[] = [
             { at: [index * 1.5, -index * 1.5, 0], size: [1.6, 1, 0.8], words: name, look: 'dark' },
             { at: [index * 1.5, -index * 1.5, 0.8], size: [1.6, 1, 0.9], words: '20%' },
           ]),
-          { unit: 36 },
         ),
         title: 'Two that only look alike.',
         text: 'Those both stay.',
@@ -382,7 +372,6 @@ const simplifyCode: readonly Part[] = [
             sign: 'check',
             ...(x === 2 ? { from: [0, 0, 1] as const, step: 5 } : {}),
           })),
-          { unit: 35 },
         ),
         title: 'It changes one thing at a time.',
       },
@@ -395,7 +384,6 @@ const simplifyCode: readonly Part[] = [
             ...(x === 2 ? {} : { sign: 'check' as const }),
           })),
           {
-            unit: 35,
             things: [
               { at: [3.2, 1.2, 1], kind: 'fail', step: 6 },
               { at: [1.9, 0.5, 2.2], kind: 'undo', step: 12 },
@@ -406,7 +394,6 @@ const simplifyCode: readonly Part[] = [
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.5], look: 'dark', sign: 'bug' }], {
-          unit: 36,
           things: [{ at: [0.5, 1, 1.85], kind: 'agent', words: 'found this', step: 6 }],
         }),
         title: 'If it finds a bug, it tells you and leaves it.',
@@ -434,7 +421,6 @@ const optimizePerformance: readonly Part[] = [
     title: 'Optimize performance',
     says: 'It times it before and after.',
     scene: {
-      unit: 40,
       blocks: [
         { at: [0, 0, 0], size: [1.6, 1.6, 4.2], words: '4.2 s', from: [0, 0, 0.6], step: 2 },
         key([3.4, 0, 0], [0, 0, 2], [1.6, 1.6, 0.3]),
@@ -452,7 +438,6 @@ const optimizePerformance: readonly Part[] = [
     title: 'Measure',
     says: 'Reading the file takes almost all of it.',
     scene: {
-      unit: 50,
       blocks: Object.entries(SECONDS).map(([name, seconds], index): Block => ({
         at: [0, index * 1.5, 0],
         size: [seconds * 1.3, 0.9, 0.7],
@@ -460,7 +445,6 @@ const optimizePerformance: readonly Part[] = [
         from: [-0.6, 0, 0],
         step: index * 4,
       })),
-      floors: [[-0.4, -0.4, 6, 4.7]],
       labels: Object.entries(SECONDS).map(([name, seconds], index) => ({
         at: [seconds * 1.3 + 0.25, index * 1.5 + 0.1, 0.1],
         text: `${name} ${String(seconds)} s`,
@@ -480,7 +464,7 @@ const optimizePerformance: readonly Part[] = [
             words: 'Read',
             look: z === 0 ? 'key' : 'open',
           })),
-          { unit: 34, things: [{ at: [2.2, 1.2, 2.5], kind: 'fail', step: 6 }] },
+          { things: [{ at: [2.2, 1.2, 2.5], kind: 'fail', step: 6 }] },
         ),
         title: 'It starts with work nobody needs.',
       },
@@ -491,7 +475,7 @@ const optimizePerformance: readonly Part[] = [
             { ...key([1.3, 0, 0], [0, 0, 1], [1.2, 1.2, 1.2]), sign: 'pen' },
             { at: [2.6, 0, 0], size: [1.2, 1.2, 1.2] },
           ],
-          { unit: 35, things: [{ at: [1.9, 0.6, 1.95], kind: 'clock', step: 12 }] },
+          { things: [{ at: [1.9, 0.6, 1.95], kind: 'clock', step: 12 }] },
         ),
         title: 'It makes one change, then measures.',
       },
@@ -504,18 +488,17 @@ const optimizePerformance: readonly Part[] = [
       {
         scene: plate(
           [
-            { at: [0, 0, 0], size: [1.3, 1.3, 2.8], words: '4.2 s' },
-            key([1.7, -1.7, 0], [0, 0, 1.4], [1.3, 1.3, 0.2]),
+            { at: [0, 0, 0], size: [1.6, 1.3, 2.8], words: '4.2 s' },
+            key([1.9, -1.9, 0], [0, 0, 1.4], [1.6, 1.3, 0.2]),
           ],
-          { unit: 36, things: [{ at: [2.3, -1, 0.9], kind: 'pass', step: 10 }] },
+          { things: [{ at: [2.7, -1.2, 0.9], kind: 'pass', step: 10 }] },
         ),
         title: 'A lot faster, so it stays.',
         text: 'From 4.2 s to 0.3 s',
       },
       {
-        scene: words(['0.30 s', { text: '0.29 s', look: 'open' }], {
-          width: 1.8,
-          things: [{ at: [3, -1.3, 1.6], kind: 'undo', step: 8 }],
+        scene: piles([['0.30 s'], [{ words: '0.29 s', look: 'open' }]], {
+          things: [{ at: [3, -1.3, 1.2], kind: 'undo', step: 8 }],
         }),
         title: 'No real difference, so it’s undone.',
         text: 'From 0.30 s to 0.29 s',
@@ -537,7 +520,7 @@ const optimizePerformance: readonly Part[] = [
 
 /** A wall. The function gives the look of a stone, or nothing for a hole. */
 const wall = (stones: Parameters<typeof group>[1], more: readonly Block[] = []): Scene =>
-  plate([...group([4, 1, 3], stones), ...more], { unit: 27 });
+  plate([...group([4, 1, 3], stones), ...more]);
 
 const GUESSES = ['1234', 'qwerty', 'letmein'];
 
@@ -547,7 +530,6 @@ const fixRisks: readonly Part[] = [
     title: 'Fix risks',
     says: 'Nobody can guess their way in, and you still can get in.',
     scene: {
-      unit: 42,
       blocks: [
         ...group([7, 1, 3], (x, _y, z) => (x === 6 && z === 0 ? undefined : {})),
         ...[0, 1, 2].map((guess): Block => ({
@@ -569,19 +551,17 @@ const fixRisks: readonly Part[] = [
     says: 'It starts with what’s likely and would hurt most.',
     cards: [
       {
-        scene: plate([{ ...key([0, 0, 0], [0, 0, 0.7], [1.7, 1.4, 2.4]), sign: 'alert' }], {
-          unit: 36,
-        }),
+        scene: plate([{ ...key([0, 0, 0], [0, 0, 0.7], [1.7, 1.4, 2.4]), sign: 'alert' }]),
         title: 'Guessed passwords',
         text: 'Likely, and it opens accounts.',
       },
       {
-        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 1.4], sign: 'offline' }], { unit: 36 }),
+        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 1.4], sign: 'offline' }]),
         title: 'Lost orders',
         text: 'Only when the connection drops.',
       },
       {
-        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 0.6], words: 'v1.2' }], { unit: 36 }),
+        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 0.6], words: 'v1.2' }]),
         title: 'An old library',
         text: 'The shop never calls the weak part.',
       },
@@ -626,21 +606,18 @@ const fixRisks: readonly Part[] = [
     says: 'Only you can decide to live with a risk.',
     cards: [
       {
-        scene: one('key', 'lock', [{ at: [1.7, 0.4, 2], kind: 'pass', step: 6 }]),
+        scene: one('key', 'lock', { badge: 'pass' }),
         title: 'Fixed',
         text: 'Guessed passwords',
       },
       {
-        scene: one('plain', 'offline', [
-          { at: [0.7, 0.9, 2.1], kind: 'agent', words: 'fix it?', step: 6 },
-        ]),
+        scene: one('plain', 'offline', { agent: 'fix it?' }),
         title: 'Proposed',
         text: 'Lost orders',
       },
       {
-        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.7], look: 'dark', words: 'v1.2' }], {
-          unit: 38,
-          things: [{ at: [0.7, 0.9, 2.1], kind: 'you', words: 'fine', step: 6 }],
+        scene: plate([{ at: [0, 0, 0], size: [1.5, 1.5, 1.5], look: 'dark', words: 'v1.2' }], {
+          things: [{ at: [0.6, 0.8, 1.9], kind: 'you', words: 'fine', step: 6 }],
         }),
         title: 'Accepted by you',
         text: 'The old library',
@@ -666,7 +643,6 @@ const setUpChecks: readonly Part[] = [
     title: 'Set up checks',
     says: 'A check takes eight seconds. Guessing took two hours.',
     scene: {
-      unit: 42,
       blocks: [
         ...group([3, 3, 3], (x, y, z) => ({
           look: 'dark',
@@ -688,7 +664,6 @@ const setUpChecks: readonly Part[] = [
     title: 'Find the gaps',
     says: 'It runs every command it finds. What has none is a gap.',
     scene: {
-      unit: 44,
       blocks: COMMANDS.map(([, command], index): Block => ({
         at: [0, 0, (5 - index) * 0.86],
         size: [4, 1.1, 0.82],
@@ -708,7 +683,6 @@ const setUpChecks: readonly Part[] = [
     title: 'Close the largest',
     says: 'If a note does the job, it doesn’t write a script.',
     scene: {
-      unit: 44,
       blocks: [0.4, 1, 1.7, 2.5].map((height, index): Block => ({
         at: [index * 1.7, 0, 0],
         size: [1.3, 1.3, height],
@@ -739,7 +713,6 @@ const setUpChecks: readonly Part[] = [
     title: 'The map',
     says: 'The commands go in AGENTS.md, where the next agent finds them.',
     scene: {
-      unit: 46,
       blocks: [
         {
           at: [0, 0, 0],

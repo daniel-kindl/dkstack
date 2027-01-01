@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawScene, group, inOrder, type Block, type Scene } from '../src/blocks.ts';
+import { drawScene, group, inOrder, SMALL, type Block, type Scene } from '../src/blocks.ts';
 import { parts } from '../src/parts/index.ts';
 import { cube, plates, run } from '../src/scenes.ts';
 
@@ -42,14 +42,26 @@ void test('words and a sign lie on a face of their block', () => {
   assert.ok(blocks[1].marks[0]?.d);
 });
 
-void test('blocks of one size have words of one size', () => {
-  const { blocks } = drawScene({
-    blocks: [
-      { at: [0, 0, 0], words: 'Pay' },
-      { at: [1, 0, 0], words: 'Checkout' },
-    ],
-  });
-  assert.equal(blocks[0]?.marks[0]?.size, blocks[1]?.marks[0]?.size);
+void test('the words, the signs and the blocks have the same sizes on all pages', () => {
+  const sizes = new Set<string>();
+  for (const its of Object.values(parts)) {
+    for (const { scene, cards = [] } of its) {
+      for (const one of [...(scene === undefined ? [] : [scene]), ...cards.map((c) => c.scene)]) {
+        assert.ok(one.isIcon !== true && [undefined, SMALL].includes(one.unit));
+        for (const { size, isCode } of drawScene(one).blocks.flatMap(({ marks }) => marks)) {
+          if (size !== undefined)
+            sizes.add(`${isCode === true ? 'code' : 'words'} ${String(size)}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...sizes].sort(), ['code 14', 'words 15']);
+});
+
+void test('words or a sign that are larger than their face are an error', () => {
+  const size = [1, 1, 0.3] as const;
+  assert.throws(() => drawScene({ blocks: [{ at: [0, 0, 0], words: 'Checkout' }] }), /larger/);
+  assert.throws(() => drawScene({ blocks: [{ at: [0, 0, 0], size, sign: 'check' }] }), /larger/);
 });
 
 void test('a message and a floor make the drawing larger', () => {

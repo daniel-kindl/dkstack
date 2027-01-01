@@ -67,9 +67,9 @@ function file(title: string, scene: Scene, line?: number): string {
 /** The content of each file, by its path in the repository. */
 export function brandFiles(): Map<string, string> {
   // The favicon is small, so its lines are thicker.
-  const favicon = file('dkstack', { blocks: mark, frame: [212, 212] }, 9);
+  const favicon = file('dkstack', mark, 9);
   const files = new Map([
-    ['assets/brand/mark.svg', file('dkstack', { blocks: mark, frame: [212, 212] }, 6)],
+    ['assets/brand/mark.svg', file('dkstack', mark, 6)],
     ['assets/brand/favicon.svg', favicon],
     ['website/public/favicon.svg', favicon],
   ]);

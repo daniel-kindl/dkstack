@@ -1,7 +1,7 @@
 /** The pages of the group Decide. */
 import { group, type Block } from '../blocks.ts';
 import { key, plate } from '../scenes.ts';
-import { agent, asks, files, one, ruledOut, terminal } from './kit.ts';
+import { agent, asks, falling, files, findings, one, ruledOut, terminal } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
 const clarifyIdea: readonly Part[] = [
@@ -23,32 +23,26 @@ const clarifyIdea: readonly Part[] = [
     says: 'It keeps asking until there’s nothing left to settle.',
     cards: [
       {
-        scene: plate(
-          [
-            { ...key([0, 0, 0], [0, 0, 1], [1.3, 1.3, 1.3]), sign: 'question' },
-            ...[1, 2].map((later): Block => ({
-              at: [later * 1.5, 0, 0],
-              size: [1.3, 1.3, 1.3],
-              look: 'dark',
-              sign: 'lock',
-            })),
-          ],
-          { unit: 33 },
-        ),
+        scene: plate([
+          { ...key([0, 0, 0], [0, 0, 1], [1.3, 1.3, 1.3]), sign: 'question' },
+          ...[1, 2].map((later): Block => ({
+            at: [later * 1.5, 0, 0],
+            size: [1.3, 1.3, 1.3],
+            look: 'dark',
+            sign: 'lock',
+          })),
+        ]),
         title: 'It only asks what you can answer now.',
       },
       {
-        scene: plate(
-          [
-            ...[0, 1].map((settled): Block => ({
-              at: [settled * 1.3, 0, 0],
-              size: [1.3, 1.3, 1.3],
-              sign: 'check',
-            })),
-            { ...key([2.6, 0, 0], [0, 0, 1], [1.3, 1.3, 1.3]), sign: 'question' },
-          ],
-          { unit: 33 },
-        ),
+        scene: plate([
+          ...[0, 1].map((settled): Block => ({
+            at: [settled * 1.3, 0, 0],
+            size: [1.3, 1.3, 1.3],
+            sign: 'check',
+          })),
+          { ...key([2.6, 0, 0], [0, 0, 1], [1.3, 1.3, 1.3]), sign: 'question' },
+        ]),
         title: 'It starts with what you’ve already settled.',
       },
       {
@@ -61,7 +55,6 @@ const clarifyIdea: readonly Part[] = [
             from: [0, 0, 0.8],
             step: index * 4,
           })),
-          { unit: 30 },
         ),
         title: 'Four questions at most, biggest first.',
       },
@@ -71,7 +64,7 @@ const clarifyIdea: readonly Part[] = [
             { ...key([0, 0, 0], [0, 0, 1], [1.5, 1.5, 1.5]), words: 'A' },
             { at: [1.7, -1.7, 0], size: [1.5, 1.5, 1.5], words: 'B' },
           ],
-          { unit: 32, things: [{ at: [0.5, 0.8, 1.9], kind: 'you', words: 'yes', step: 10 }] },
+          { things: [{ at: [0.5, 0.8, 1.9], kind: 'you', words: 'yes', step: 10 }] },
         ),
         title: 'Say yes and you get what it suggests.',
         text: 'It tells you the alternative too.',
@@ -79,10 +72,10 @@ const clarifyIdea: readonly Part[] = [
       {
         scene: plate(
           [
-            { at: [0, 0, 0], size: [2.2, 1, 1], words: 'No login', from: [0, 0, 0.8], step: 2 },
-            { at: [1.6, -1.6, 0], size: [2.2, 1, 1], words: 'Share', from: [0, 0, 0.8], step: 6 },
+            { at: [0, 0, 0], size: [2.5, 1, 1], words: 'No login', from: [0, 0, 0.8], step: 2 },
+            { at: [2.05, -2.05, 0], size: [1.8, 1, 1], words: 'Share', from: [0, 0, 0.8], step: 6 },
           ],
-          { unit: 35, things: [{ at: [2.1, 0, 1.3], kind: 'fail', step: 12 }] },
+          { things: [{ at: [2.35, -0.6, 1.35], kind: 'fail', step: 12 }] },
         ),
         title: 'It speaks up when two answers clash.',
       },
@@ -97,13 +90,12 @@ const clarifyIdea: readonly Part[] = [
         title: 'A fact it found',
       },
       {
-        scene: one('key', 'check', [{ at: [0.7, 0.9, 2.1], kind: 'you', words: 'this', step: 6 }]),
+        scene: one('key', 'check', { you: 'this' }),
         title: 'A decision you made',
       },
       {
-        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.7], look: 'dark' }], {
-          unit: 38,
-          things: [{ at: [0.7, 0.9, 2.1], kind: 'agent', words: 'probably', step: 6 }],
+        scene: plate([{ at: [0, 0, 0], size: [1.5, 1.5, 1.5], look: 'dark' }], {
+          things: [{ at: [0.6, 0.8, 1.9], kind: 'agent', words: 'probably', step: 6 }],
         }),
         title: 'An assumption',
         text: 'Easy to change later.',
@@ -137,7 +129,6 @@ const writeSpec: readonly Part[] = [
     title: 'Write a specification',
     says: 'Two agents could build from it and end up with the same thing.',
     scene: {
-      unit: 40,
       blocks: [
         { at: [0, 0, 0], size: [2.2, 2.2, 0.3], look: 'key' },
         ...building(3.6, 0.1, 6),
@@ -166,7 +157,6 @@ const writeSpec: readonly Part[] = [
       },
       {
         scene: plate([agent([0, 0, 0], { size: [1.6, 1.6, 1.4] })], {
-          unit: 38,
           things: [{ at: [1.6, 0.2, 2.1], kind: 'clock', step: 6 }],
         }),
         title: 'If only you know, it waits for you.',
@@ -181,31 +171,29 @@ const writeSpec: readonly Part[] = [
           ['R1', 'R2', 'R3'].flatMap((name, index): Block[] => [
             { at: [index * 1.35, 0, 0], size: [1.25, 1.1, 1], words: name },
             {
-              ...key([index * 1.35, 0, 1], [0, 0, 1], [1.25, 1.1, 0.75]),
+              ...key([index * 1.35, 0, 1], [0, 0, 1], [1.25, 1.1, 1]),
               sign: 'check',
               step: 3 + index * 4,
             },
           ]),
-          { unit: 34 },
         ),
         title: 'Every requirement says how to check it.',
       },
       {
         scene: plate(
           group([4, 4, 1], (x, y) => ({
-            at: [x, y, 0],
-            size: [1, 1, y === 2 ? 0.7 : 0.35],
+            at: [x * 0.8, y * 0.8, 0],
+            size: [0.8, 0.8, y === 2 ? 0.7 : 0.35],
             look: y === 2 ? 'key' : 'plain',
             ...(y === 2 ? { from: [0, 0, 0.8] as const, step: 3 + x * 3 } : {}),
           })),
-          { unit: 29, things: [{ at: [3.5, 2.5, 0.7], kind: 'flag', step: 16 }] },
+          { things: [{ at: [2.8, 2, 0.7], kind: 'flag', step: 16 }] },
         ),
         title: 'It marks the one path that has to work.',
         text: 'Say, from signing up to the first order.',
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [2.2, 2.2, 1.7], sign: 'lock', look: 'dark' }], {
-          unit: 34,
           things: [{ at: [1, 1.1, 2], kind: 'you', words: '12 rows, good', step: 8 }],
         }),
         title: 'You can check it without reading the code.',
@@ -221,7 +209,7 @@ const writeSpec: readonly Part[] = [
             { at: [0, 0, 0], size: [2.6, 0.3, 2.3], words: ['Spec', 'R1', 'R2'], isCode: true },
             agent([2.9, 0.5, 0], { size: [1.2, 1.2, 1.1], from: [1, 0, 0], step: 4 }),
           ],
-          { unit: 35, things: [{ at: [2.1, 0.3, 1], kind: 'lens', step: 10 }] },
+          { things: [{ at: [2.1, 0.3, 1], kind: 'lens', step: 10 }] },
         ),
         title: 'Another agent reviews it.',
       },
@@ -235,13 +223,12 @@ const writeSpec: readonly Part[] = [
             from: [0, 0, 0.8],
             step: round * 4,
           })),
-          { unit: 34, things: [{ at: [4.9, 0.3, 1.5], kind: 'pass', step: 18 }] },
+          { things: [{ at: [4.9, 0.3, 1.5], kind: 'pass', step: 18 }] },
         ),
         title: 'Three rounds at most, or five if it’s risky.',
       },
       {
         scene: plate([{ ...key([0, 0, 0], [0, 0, 0.5], [2.4, 1.2, 1.2]), words: 'Spec' }], {
-          unit: 38,
           things: [{ at: [0.9, 0.5, 1.5], kind: 'you', words: 'approved', step: 8 }],
         }),
         title: 'Nobody but you can approve it.',
@@ -285,7 +272,6 @@ const planSlices: readonly Part[] = [
     title: 'Plan slices',
     says: 'Each slice goes through every layer, so you can run it on its own.',
     scene: {
-      unit: 44,
       blocks: SLICES.flatMap((_slice, slice) =>
         LAYERS.map((_layer, layer): Block => ({
           at: [slice * 1.5, 0, layer * 0.8],
@@ -311,18 +297,17 @@ const planSlices: readonly Part[] = [
         title: 'It reads your project first.',
       },
       {
-        scene: asks('Edit or add first?'),
+        scene: asks('Add or edit?'),
         title: 'It asks you what would change the plan.',
       },
       {
         scene: plate(
           [0, 1, 2].map((index): Block => ({
-            at: [index * 1.3, -index * 1.3, 0],
-            size: [1.25, 1.25, 1.25],
+            at: [index * 1.15, -index * 1.15, 0],
+            size: [1.1, 1.1, 1.1],
             look: index === 0 ? 'key' : 'open',
             ...(index === 0 ? { sign: 'question', from: [0, 0, 1] } : {}),
           })),
-          { unit: 29 },
         ),
         title: 'If nobody knows yet, the first slice finds out.',
       },
@@ -337,22 +322,11 @@ const planSlices: readonly Part[] = [
             { at: [0, 0, layer * 0.8], size: [1.2, 2.4, 0.8], look: 'open' },
             key([1.2, 0, layer * 0.8], [0.9, 0, 0], [0.3, 2.4, 0.8]),
           ]),
-          { unit: 34 },
         ),
         title: 'Start with one thin path that works.',
       },
       {
-        scene: plate(
-          [1.9, 1.4, 0.95, 0.5].map((size, index): Block => ({
-            at: [index * 1.3, 0, 0],
-            size: [1.1, 1, size],
-            look: index === 0 ? 'key' : 'plain',
-            ...(index === 0 ? { sign: 'alert' } : {}),
-            from: [0, 0, 0.8],
-            step: index * 4,
-          })),
-          { unit: 31 },
-        ),
+        scene: falling('alert'),
         title: 'Try the riskiest guess early.',
       },
       {
@@ -365,23 +339,20 @@ const planSlices: readonly Part[] = [
             from: [0, 0, 0.8],
             step: index * 4,
           })),
-          { unit: 30, things: [{ at: [2.4, 0.2, 2.9], kind: 'pass', step: 14 }] },
+          { things: [{ at: [2.4, 0.2, 2.9], kind: 'pass', step: 14 }] },
         ),
         title: 'Everything you asked for has a slice.',
       },
       {
-        scene: plate(
-          [
-            ...group([1, 3, 3], (x, y, z) => ({
-              at: [x + 2.6, y * 0.75, z * 0.65],
-              size: [0.75, 0.75, 0.65],
-              look: 'key',
-            })),
-            { at: [1.3, 0, 0], size: [0.75, 2.25, 1.95] },
-            { at: [0, 0, 0], size: [0.75, 2.25, 1.95] },
-          ],
-          { unit: 31 },
-        ),
+        scene: plate([
+          ...group([1, 3, 3], (x, y, z) => ({
+            at: [x + 2.6, y * 0.75, z * 0.65],
+            size: [0.75, 0.75, 0.65],
+            look: 'key',
+          })),
+          { at: [1.3, 0, 0], size: [0.75, 2.25, 1.95] },
+          { at: [0, 0, 0], size: [0.75, 2.25, 1.95] },
+        ]),
         title: 'Only the next slice gets a detailed plan.',
       },
     ],
@@ -418,7 +389,6 @@ const chooseArchitecture: readonly Part[] = [
     title: 'Choose the architecture',
     says: 'It tells you which one it would pick and why. The call is yours.',
     scene: {
-      unit: 42,
       blocks: [
         ...[0, 1, 2].map((z): Block => ({ at: [0, 0.5, z], from: [0, 0, 0.7], step: z * 2 })),
         ...group([2, 2, 1], (x, y) => ({
@@ -458,7 +428,6 @@ const chooseArchitecture: readonly Part[] = [
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.8, 1.8, 1.3], look: 'dark' }], {
-          unit: 36,
           things: [
             { at: [1.8, 1.8, 0.8], kind: 'fail', step: 10 },
             { at: [0.4, 1, 1.6], kind: 'you', words: 'we always use it', step: 6 },
@@ -472,19 +441,17 @@ const chooseArchitecture: readonly Part[] = [
     title: 'Simplest first',
     cards: [
       {
-        scene: plate([{ ...key([0, 0, 0], [0, 0, 1], [1.9, 1.9, 1.6]), words: 'App' }], {
-          unit: 36,
-        }),
+        scene: plate([{ ...key([0, 0, 0], [0, 0, 1], [1.9, 1.9, 1.6]), words: 'App' }]),
         title: 'Start with one thing to deploy.',
       },
       {
         scene: plate(
           [
-            { at: [0, 0, 0], size: [1.9, 1.6, 1.5], words: 'App' },
-            { at: [1.9, 0.65, 0.4], size: [0.8, 0.3, 0.3], look: 'dark' },
-            { ...key([2.7, 0.2, 0], [1, 0, 0], [1.4, 1.2, 1.1]), words: 'Mail' },
+            { at: [0, 0, 0], size: [1.8, 1.5, 1.5], words: 'App' },
+            { at: [1.8, 0.65, 0.4], size: [0.6, 0.3, 0.3], look: 'dark' },
+            { ...key([2.4, 0.2, 0], [1, 0, 0], [1.4, 1.2, 1.1]), words: 'Mail' },
           ],
-          { unit: 33, things: [{ at: [3.1, 0.4, 1.5], kind: 'you', words: 'too slow', step: 12 }] },
+          { things: [{ at: [2.8, 0.5, 1.3], kind: 'you', words: 'slow', step: 12 }] },
         ),
         title: 'Split it once you can say why.',
       },
@@ -510,7 +477,6 @@ const auditCodebase: readonly Part[] = [
     title: 'Audit a codebase',
     says: 'It only reads. Your code stays exactly as it is.',
     scene: {
-      unit: 40,
       blocks: group([4, 4, 3], (x, y, z) =>
         ['3 1 1', '1 3 2', '0 3 0', '3 3 0'].includes(`${String(x)} ${String(y)} ${String(z)}`)
           ? { look: 'key' }
@@ -525,31 +491,18 @@ const auditCodebase: readonly Part[] = [
     title: 'Look',
     cards: [
       {
-        scene: plate(
-          [
-            {
-              at: [0, 0, 0],
-              size: [3, 0.3, 2.6],
-              words: ['Scope', '- login', '- invoices'],
-              isCode: true,
-            },
-          ],
-          { unit: 38 },
-        ),
+        scene: plate([
+          {
+            at: [0, 0, 0],
+            size: [3, 0.3, 2.6],
+            words: ['Scope', '- login', '- invoices'],
+            isCode: true,
+          },
+        ]),
         title: 'It writes down what it will look at.',
       },
       {
-        scene: plate(
-          [1.9, 1.4, 0.95, 0.5].map((size, index): Block => ({
-            at: [index * 1.3, 0, 0],
-            size: [1.1, 1, size],
-            look: index === 0 ? 'key' : 'plain',
-            ...(index === 0 ? { sign: 'alert' } : {}),
-            from: [0, 0, 0.8],
-            step: index * 4,
-          })),
-          { unit: 31 },
-        ),
+        scene: falling('alert'),
         title: 'It starts with the biggest risk.',
       },
       {
@@ -561,28 +514,14 @@ const auditCodebase: readonly Part[] = [
   {
     title: 'Findings',
     says: 'If it can’t confirm something, it doesn’t call it a finding.',
-    cards: [
-      {
-        scene: plate([{ ...key([0, 0, 0], [0, 0, 0.7], [2, 2, 2]), sign: 'alert' }], { unit: 39 }),
-        title: 'P0',
-        text: 'Security holes and lost data',
-      },
-      {
-        scene: plate([{ at: [0, 0, 0], size: [1.6, 1.6, 1.6], sign: 'bug' }], { unit: 39 }),
-        title: 'P1',
-        text: 'Things that don’t work',
-      },
-      {
-        scene: plate([{ at: [0, 0, 0], size: [1.2, 1.2, 1.2], sign: 'question' }], { unit: 39 }),
-        title: 'P2',
-        text: 'Weak tests',
-      },
-      {
-        scene: plate([{ at: [0, 0, 0], size: [0.8, 0.8, 0.8], sign: 'pen' }], { unit: 39 }),
-        title: 'P3',
-        text: 'Small stuff',
-      },
-    ],
+    cards: findings(['alert', 'bug', 'question', 'pen']).map((scene, index) => ({
+      scene,
+      title: `P${String(index)}`,
+      text:
+        ['Security holes and lost data', 'Things that don’t work', 'Weak tests', 'Small stuff'][
+          index
+        ] ?? '',
+    })),
   },
   {
     title: 'Report',

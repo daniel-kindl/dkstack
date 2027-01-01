@@ -28,13 +28,12 @@ interface Layer {
 }
 
 const LAYER = 2.3;
-const STEP = 1.32;
+const STEP = 1.22;
 
 /** A stack of plates with a name beside each one, the first on top. The stack grows from the ground. */
 export function stack(layers: readonly Layer[]): Scene {
   const height = (index: number): number => (layers.length - 1 - index) * STEP;
   return {
-    unit: 46,
     blocks: layers.map(({ look = 'plain' }, index): Block => ({
       at: [0, 0, height(index)],
       size: [LAYER, LAYER, 0.42],

@@ -26,9 +26,11 @@ const { parts } = Astro.props;
       <ul
         class:list={[
           'cards',
-          { five: cards.length === 5, wide: cards.some((card) => card.scene.labels !== undefined) },
+          {
+            four: cards.length % 4 === 0 || cards.length === 7,
+            wide: cards.some((card) => card.scene.labels !== undefined),
+          },
         ]}
-        style={`--columns: ${String(cards.length)}`}
       >
         {cards.map((card) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
