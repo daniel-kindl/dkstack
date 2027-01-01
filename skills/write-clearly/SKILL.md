@@ -20,6 +20,7 @@ Write for one reader. Before you write, know what they must know or do next.
 
 - Change only what makes the text clearer for its reader: a buried point, a wrong or missing fact, repetition or filler.
 - Keep the author's words, voice, claims and hedges. Do not make the text more formal.
+- A recommendation or an opinion that the author did not give goes next to the text, never in it.
 - If the text is already clear, return it unchanged, with one short line that says so.
 - To shorten, cut what the reader will not use. Never cut a needed fact, risk or limit.
 - To humanize, cut what sounds like a machine and say the plain thing. Cut praise, drama, filler, lists of three for rhythm, "not only X but Y", and a last line that repeats the point. Do not invent a story, a feeling or a mistake.
