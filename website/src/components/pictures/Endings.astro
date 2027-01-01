@@ -1,0 +1,75 @@
+---
+/** The four ways in which a question ends. The skills that decide share this rule. */
+const endings = [
+  { name: 'A fact', mark: 'M144 38l11 11 21-25' },
+  { name: 'Your decision', mark: 'M160 20a8 8 0 1 1 0 16a8 8 0 1 1 0-16M143 56c0-20 34-20 34 0' },
+  { name: 'Easy to undo', mark: 'M147 29h20a10 10 0 0 1 0 20h-14M156 18l-11 11 11 11' },
+  { name: 'Out of scope', mark: 'M145 36h30' },
+];
+---
+
+<ul class="endings" data-scene>
+  {endings.map(({ name, mark }, index) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <li>
+      <svg viewBox="0 0 200 72" aria-hidden="true">
+        <g class="pop" style={`--i: ${String(index * 5)}`}>
+          <circle cx="36" cy="36" r="34" fill="var(--violet)" />
+          <text x="36" y="50" fill="var(--graphite)" style="font-size: 40px">
+            ?
+          </text>
+        </g>
+        <path
+          class="draw"
+          style={`--i: ${String(4 + index * 5)}`}
+          pathLength="1"
+          d="M80 36H114"
+          stroke="var(--chalk)"
+          stroke-width="5"
+        />
+        <g class="pop" style={`--i: ${String(8 + index * 5)}`}>
+          <circle cx="160" cy="36" r="34" fill="var(--lime)" />
+          <path class="mark" d={mark} />
+        </g>
+      </svg>
+      <h3>{name}</h3>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .endings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  li {
+    display: grid;
+    gap: clamp(16px, 2vw, 40px);
+    padding: clamp(14px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
+    background: var(--raised);
+    color: var(--chalk);
+  }
+
+  li svg {
+    width: 100%;
+  }
+
+  .mark {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 8;
+  }
+
+  h3 {
+    font-size: clamp(17px, 2.2vw, 42px);
+  }
+
+  @media (width >= 860px) {
+    .endings {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

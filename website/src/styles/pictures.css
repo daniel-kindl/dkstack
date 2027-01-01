@@ -1,0 +1,378 @@
+/*
+ * The styles that the pictures of all skills share. The selector adds no weight, so a component can
+ * change each of them.
+ */
+
+:where(.skill-pictures) {
+  section {
+    --muted: #7d8982;
+    --gap: clamp(12px, 1.6vw, 24px);
+    --line: clamp(3px, 0.4vw, 6px);
+
+    overflow: clip;
+    padding: clamp(48px, 7vw, 128px) var(--edge);
+  }
+
+  .light {
+    background: var(--chalk);
+  }
+
+  .dark {
+    background: var(--graphite);
+    color: var(--chalk);
+  }
+
+  .group {
+    background: var(--ground);
+  }
+
+  h2 {
+    margin-bottom: clamp(32px, 4.5vw, 80px);
+    font-size: clamp(44px, 8vw, 160px);
+    letter-spacing: -0.055em;
+  }
+
+  h3 {
+    font-size: clamp(20px, 2.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  text {
+    font-size: 30px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+
+  /* The rules, one on each card. */
+
+  .rules {
+    display: grid;
+    gap: var(--gap);
+    counter-reset: rule;
+  }
+
+  .rules li {
+    display: grid;
+    gap: clamp(20px, 2.4vw, 48px);
+    align-content: space-between;
+    overflow: clip;
+    padding: clamp(20px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
+    background: var(--raised);
+    counter-increment: rule;
+  }
+
+  .rules svg {
+    width: 100%;
+    max-height: 170px;
+  }
+
+  .rules h3 {
+    display: flex;
+    gap: 0.4em;
+  }
+
+  .rules h3::before {
+    color: var(--ground);
+    content: counter(rule);
+  }
+
+  .again {
+    display: flex;
+    gap: clamp(16px, 2vw, 40px);
+    align-items: center;
+    margin-top: var(--gap);
+    padding: clamp(20px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
+    background: var(--ground);
+    color: var(--graphite);
+  }
+
+  .again svg {
+    flex: none;
+    width: clamp(40px, 5vw, 96px);
+  }
+
+  /* What waits. */
+
+  .wait {
+    --stripe: color-mix(in srgb, currentcolor 15%, transparent);
+
+    padding: 12px;
+    border: var(--line) solid;
+    border-radius: 12px;
+    background: repeating-linear-gradient(115deg, transparent 0 12px, var(--stripe) 12px 20px);
+    font-size: clamp(18px, 2.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* A sheet with parts. */
+
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--line);
+    border: var(--line) solid;
+    border-radius: clamp(16px, 2vw, 32px);
+    overflow: clip;
+    background: var(--graphite);
+  }
+
+  .sheet > div {
+    display: grid;
+    gap: clamp(16px, 2vw, 40px);
+    align-content: start;
+    padding: clamp(16px, 2.6vw, 56px);
+    background: var(--chalk);
+  }
+
+  .sheet h3 {
+    font-size: clamp(17px, 2.6vw, 48px);
+  }
+
+  .sheet svg {
+    width: 100%;
+    fill: var(--graphite);
+  }
+
+  @media (width >= 600px) {
+    .rules {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .rules li {
+      grid-column: span 2;
+    }
+
+    .rules .wide {
+      grid-column: span 3;
+    }
+
+    .rules svg {
+      max-height: 340px;
+    }
+  }
+
+  /*
+   * Motion. The styles above are the finished pictures. The script sets data-scene to "wait", which
+   * holds each picture at its first frame, and to "play" when it is in view. Each part starts at its
+   * own step (--i), and a picture is still after five seconds at the most.
+   */
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='wait'],
+    [data-scene='play'] {
+      & .pop {
+        animation: pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .draw {
+        stroke-dasharray: 1;
+        animation: draw 0.45s ease-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .grow {
+        animation: grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .wipe {
+        animation: wipe 0.9s ease-in-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .wipe-right {
+        animation: wipe-right 1.9s linear 0.1s both;
+      }
+
+      & .dots {
+        animation: flow 3.6s cubic-bezier(0.3, 0, 0.3, 1) 1.1s both;
+      }
+
+      & .found {
+        animation: found 0.9s ease-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .sort {
+        animation: sort 1.9s cubic-bezier(0.5, 0, 0.1, 1) 0.1s both;
+      }
+
+      & .press {
+        animation: press 1.5s ease-out 0.2s both;
+      }
+
+      & .meet {
+        animation: meet 0.6s cubic-bezier(0.5, 0, 0.8, 0.5) 0.2s both;
+      }
+
+      & .strike {
+        animation: strike 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.75s both;
+      }
+
+      & .turn {
+        animation: turn 1.4s cubic-bezier(0.5, 0, 0.1, 1) 0.1s both;
+      }
+
+      & .rise {
+        animation: rise 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .stamp {
+        animation: stamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i, 0) * 70ms) both;
+      }
+    }
+
+    [data-scene='wait'] * {
+      animation-play-state: paused !important;
+    }
+  }
+
+  :is(.pop, .grow, .sort, .press, .meet, .strike, .turn, .rise, .stamp) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .grow {
+    transform-origin: left;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100%) view-box;
+  }
+
+  to {
+    clip-path: inset(0) view-box;
+  }
+}
+
+@keyframes wipe-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes flow {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 544;
+  }
+
+  12% {
+    opacity: 1;
+  }
+}
+
+@keyframes found {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  35%,
+  60% {
+    background: var(--lime);
+    color: var(--graphite);
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sort {
+  0%,
+  45% {
+    transform: translateY(var(--from));
+  }
+}
+
+@keyframes press {
+  0%,
+  45% {
+    filter: grayscale(1) brightness(0.55);
+    transform: none;
+  }
+
+  58% {
+    transform: scale(0.9);
+  }
+
+  76% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes meet {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@keyframes strike {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.6);
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-720deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(4deg);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(-20deg);
+  }
+}

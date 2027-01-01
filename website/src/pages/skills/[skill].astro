@@ -3,10 +3,15 @@ import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Command from '../../components/Command.astro';
 import Logo from '../../components/Logo.astro';
+import AuditCodebase from '../../components/pictures/AuditCodebase.astro';
+import ChooseArchitecture from '../../components/pictures/ChooseArchitecture.astro';
 import ClarifyIdea from '../../components/pictures/ClarifyIdea.astro';
+import PlanSlices from '../../components/pictures/PlanSlices.astro';
+import WriteSpec from '../../components/pictures/WriteSpec.astro';
 import Base from '../../layouts/Base.astro';
 import { base, installCommand, repository } from '../../site';
 import { skillGroups } from '../../skills';
+import '../../styles/pictures.css';
 
 export async function getStaticPaths() {
   const entries = await getCollection('skills');
@@ -59,7 +64,7 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     </header>
 
-    {skill.name !== 'clarify-idea' ? (
+    {group.name !== 'Decide' ? (
       <div class="skill-text">
         {parts.map((part) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
@@ -71,7 +76,11 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     ) : (
       <div class:list={['skill-pictures', group.color]}>
-        <ClarifyIdea />
+        {skill.name === 'clarify-idea' && <ClarifyIdea />}
+        {skill.name === 'write-spec' && <WriteSpec />}
+        {skill.name === 'plan-slices' && <PlanSlices />}
+        {skill.name === 'choose-architecture' && <ChooseArchitecture />}
+        {skill.name === 'audit-codebase' && <AuditCodebase />}
         <p class="skill-source">
           <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
         </p>

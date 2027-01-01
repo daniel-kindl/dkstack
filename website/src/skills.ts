@@ -42,7 +42,7 @@ export const skillGroups: readonly SkillGroup[] = [
       {
         name: 'audit-codebase',
         title: 'It shows you where the project is weak.',
-        ask: 'assess this codebase',
+        ask: 'audit this codebase',
       },
     ],
   },

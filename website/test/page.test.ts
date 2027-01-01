@@ -416,6 +416,15 @@ void test('the keyboard reaches each control of a skill page', async () => {
   await page.close();
 });
 
+/** The skills whose page has pictures. */
+const PICTURED = [
+  'clarify-idea',
+  'write-spec',
+  'plan-slices',
+  'choose-architecture',
+  'audit-codebase',
+];
+
 /** The parts of the pictures that do not show, and the text that is wider than its box. */
 function pictureProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -433,54 +442,58 @@ function pictureProblems(page: Page): Promise<string[]> {
   });
 }
 
-void test('the pictures of a skill are complete without motion or scripts, at any size', async () => {
-  const problems: Record<string, string[]> = {};
-  const check = async (width: number): Promise<void> => {
-    for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
-      await page.goto(`${url}skills/clarify-idea/`);
-      assert.ok((await page.locator('[data-scene]').count()) > 5);
-      await page.evaluate(() => document.fonts.ready);
-      const found = await pictureProblems(page);
-      if (found.length > 0) problems[`${String(width)} px, ${JSON.stringify(options)}`] = found;
-      await page.close();
-    }
-  };
-  await Promise.all([320, 390, 560, 768, 860, 1440, 2560].map(check));
-  assert.deepEqual(problems, {});
-});
+for (const skill of PICTURED) {
+  void test(`the pictures of ${skill} are complete without motion or scripts, at any size`, async () => {
+    const problems: Record<string, string[]> = {};
+    const check = async (width: number): Promise<void> => {
+      for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
+        const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
+        await page.goto(`${url}skills/${skill}/`);
+        assert.ok((await page.locator('[data-scene]').count()) >= 5);
+        await page.evaluate(() => document.fonts.ready);
+        const found = await pictureProblems(page);
+        if (found.length > 0) problems[`${String(width)} px, ${JSON.stringify(options)}`] = found;
+        await page.close();
+      }
+    };
+    await Promise.all([320, 390, 560, 768, 860, 1440, 2560].map(check));
+    assert.deepEqual(problems, {});
+  });
+}
 
-void test('each picture plays when it is in view, and is still within five seconds', async () => {
-  const check = async (width: number): Promise<void> => {
-    const page = await browser.newPage({ viewport: { width, height: 800 } });
-    await page.goto(`${url}skills/clarify-idea/`);
-    const scenes = await page.locator('[data-scene]').all();
-    assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
-    for (const scene of scenes) {
-      await scene.evaluate((element) => {
-        element.scrollIntoView({ block: 'center' });
-      });
-      await page.waitForFunction(
-        (element) => element.getAttribute('data-scene') === 'play',
-        await scene.elementHandle(),
+for (const skill of PICTURED) {
+  void test(`each picture of ${skill} plays when it is in view, and is still within five seconds`, async () => {
+    const check = async (width: number): Promise<void> => {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.goto(`${url}skills/${skill}/`);
+      const scenes = await page.locator('[data-scene]').all();
+      assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
+      for (const scene of scenes) {
+        await scene.evaluate((element) => {
+          element.scrollIntoView({ block: 'center' });
+        });
+        await page.waitForFunction(
+          (element) => element.getAttribute('data-scene') === 'play',
+          await scene.elementHandle(),
+        );
+      }
+      const longest = await page.evaluate(() =>
+        Math.max(
+          ...document
+            .getAnimations()
+            .map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
+        ),
       );
-    }
-    const longest = await page.evaluate(() =>
-      Math.max(
-        ...document
-          .getAnimations()
-          .map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
-      ),
-    );
-    assert.ok(longest > 0 && longest <= 5000, `${String(longest)} ms`);
-    await page.evaluate(async () => {
-      await Promise.all(document.getAnimations().map((animation) => animation.finished));
-    });
-    assert.deepEqual(await pictureProblems(page), [], `at ${String(width)} px`);
-    await page.close();
-  };
-  await Promise.all([390, 1440].map(check));
-});
+      assert.ok(longest > 0 && longest <= 5000, `${String(longest)} ms`);
+      await page.evaluate(async () => {
+        await Promise.all(document.getAnimations().map((animation) => animation.finished));
+      });
+      assert.deepEqual(await pictureProblems(page), [], `at ${String(width)} px`);
+      await page.close();
+    };
+    await Promise.all([390, 1440].map(check));
+  });
+}
 
 void test('Copy is not shown when scripts are off', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });

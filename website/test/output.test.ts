@@ -18,9 +18,55 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Check each answer against the earlier decisions. Report a conflict at once.',
     'Stop when each decision that changes the requirements, the design or the feasibility is settled.',
     'Then show the summary and wait for the person to confirm it.',
-    'Do not start to code while an important question is open',
-    'The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions.',
+    'No question stays open.',
+    'Do not start to code while a question is open',
+    'The confirmed decisions, the terms with their meaning, the assumptions and what is out of scope.',
     'ready for the `write-spec`, `plan-slices` or `choose-architecture` skill',
+  ],
+  'write-spec': [
+    'precise enough that two agents would build the same behavior',
+    'Each question ends as a fact that you found, a decision of the owner, an assumption that is easy to reverse, or out of scope.',
+    'When only the owner can answer and no answer comes, the status is BLOCKED.',
+    'Give each requirement a stable ID, such as R-001, and acceptance criteria, such as AC-001.',
+    'Name the critical path',
+    'another agent can check it through a public boundary',
+    'Stop after 3 rounds, or 5 for high risk. Then give the owner each finding that stays as a decision',
+    'Only the owner approves',
+    '- DRAFT:',
+    '- BLOCKED:',
+    '- REVIEWED - AWAITING OWNER APPROVAL:',
+    '- APPROVED:',
+    'List the choices that you made for the owner',
+  ],
+  'plan-slices': [
+    'A slice is one capability that works from end to end and that you can verify alone.',
+    'A plan does not authorize implementation.',
+    'Each question ends as a fact that you found, a decision of the person, an assumption that is easy to reverse, or out of scope.',
+    'When only an experiment can answer, make it the first slice. Give it one question, a time limit, and the next step for each possible result.',
+    'with a walking skeleton. It does one real thing through each boundary of the critical path.',
+    'Early, test the assumption that costs most to find wrong late.',
+    'Give each acceptance criterion to a slice',
+    'Detail only the next slice. Write each later slice as one line.',
+    '## Goal\n## Acceptance criteria\n## Out of scope\n## Decisions and assumptions\n## Risks\n## Slices',
+  ],
+  'choose-architecture': [
+    'You own a recommendation that the person can decide on.',
+    'Ask the person what only they know and what can change the recommendation.',
+    'Test each assumption that decides between the options',
+    'Recommend what fits this need best. What the project or the person used before is a trade-off to name, not the reason.',
+    'one deployable unit first',
+    'Add distribution, events or a framework only for a named need.',
+    'The recommendation, the options with their trade-offs, the facts apart from the assumptions, and the risks. Word the decision so that "yes" accepts your recommendation.',
+  ],
+  'audit-codebase': [
+    'The audit is read-only.',
+    'Write down the scope',
+    'the most likely and most serious risk first',
+    'Check each P0 to P2 finding at its source',
+    'Severity: P0 security hole',
+    'A suspicion is not a finding. Test it until you confirm it or drop it.',
+    'what to fix first',
+    'Name the check that closes each gap.',
   ],
 };
 const RENAMED: Readonly<Record<string, string>> = {
@@ -129,13 +175,14 @@ void test('the pictures of a skill show each part and the current rules of its S
     for (const rule of rules) {
       assert.ok(source.includes(rule), `${skill} changed. Change its pictures too: ${rule}`);
     }
+    const text = source.replace(/^```[\s\S]*?^```$/gm, '');
     const page = html(`skills/${skill}/`);
     const start = page.indexOf('class="skill-pictures');
     assert.ok(start > 0, `${skill} has no pictures`);
     const pictures = page.slice(start, page.indexOf('class="skill-more'));
     assert.deepEqual(
       [...pictures.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]),
-      [...source.matchAll(/^##? (.+)$/gm)].map((match) => match[1]),
+      [...text.matchAll(/^##? (.+)$/gm)].map((match) => match[1]),
     );
     assert.deepEqual(attributes(pictures, 'href'), [
       `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/SKILL.md`,
