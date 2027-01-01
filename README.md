@@ -7,14 +7,14 @@ Skills for the day your agent says it is done, and it is not.
   <img src="assets/brand/header-light.svg" alt="dkstack: skills for AI coding agents." width="1280">
 </picture>
 
-[![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/releases/latest)
-[![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&label=checks&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
-[![Website: read the latest result of its deployment](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/deploy-website.yml?branch=main&label=website&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/deploy-website.yml)
-[![Skills: 22](https://img.shields.io/badge/skills-22-f6a623?style=flat-square&labelColor=1e2833)](#skills)
-[![Format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-1e2833?style=flat-square&labelColor=1e2833)](https://agentskills.io/specification)
-[![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833)](LICENSE)
-[![Last commit: read the history of main](https://img.shields.io/github/last-commit/daniel-kindl/dkstack/main?style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/commits/main)
-[![Stars: see who starred dkstack](https://img.shields.io/github/stars/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/stargazers)
+[![Release: read the latest version and notes.](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/releases/latest)
+[![Checks: read the latest result for pushes to main.](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&label=checks&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
+[![Website: read the latest result of its deployment.](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/deploy-website.yml?branch=main&label=website&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/deploy-website.yml)
+[![Skills: 22.](https://img.shields.io/badge/skills-22-f6a623?style=flat-square&labelColor=1e2833)](#skills)
+[![Format: Agent Skills.](https://img.shields.io/badge/format-Agent_Skills-1e2833?style=flat-square&labelColor=1e2833)](https://agentskills.io/specification)
+[![License: MIT.](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833)](LICENSE)
+[![Last commit: read the history of main.](https://img.shields.io/github/last-commit/daniel-kindl/dkstack/main?style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/commits/main)
+[![Stars: see who starred dkstack.](https://img.shields.io/github/stars/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/stargazers)
 
 Your agent can write code. dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) for the rest of the job. With them, it finds the cause, proves the fix, gets a review from another agent and tells you what it did not test.
 
@@ -36,19 +36,19 @@ That was the whole request. From the first finding to [the merge](https://github
       <img src="assets/brand/run/cause.svg" width="260" alt="A cube that is open at the front. A lens shows the block with the bug."><br>
       <b>First it finds the cause.</b><br>
       "Android logged 'Continuing with installation', then 'Session was abandoned' 1 ms later."<br>
-      <sub>16:28&nbsp;·&nbsp;<a href="skills/debug-failure/SKILL.md">debug&#8209;failure</a></sub>
+      <sub>16:28 · <a href="skills/debug-failure/SKILL.md">debug‑failure</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/red.svg" width="260" alt="24 blocks. Two of them are down, each with a cross."><br>
       <b>Then it writes tests that fail.</b><br>
       "Both fail for the right reason."<br>
-      <sub>16:30&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+      <sub>16:30 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/green.svg" width="260" alt="24 blocks, and all of them stand up."><br>
       <b>Now it fixes the bug.</b><br>
       "Green, 24 of 24."<br>
-      <sub>16:31&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+      <sub>16:31 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
   </tr>
   <tr>
@@ -56,19 +56,19 @@ That was the whole request. From the first finding to [the merge](https://github
       <img src="assets/brand/run/review.svg" width="260" alt="An agent with a lens in front of a sheet with four check marks."><br>
       <b>A second agent reviews the fix.</b><br>
       "The implementation meets all four acceptance criteria."<br>
-      <sub>16:41&nbsp;·&nbsp;<a href="skills/review-change/SKILL.md">review&#8209;change</a></sub>
+      <sub>16:41 · <a href="skills/review-change/SKILL.md">review‑change</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/limits.svg" width="260" alt="A cube with one part that is only a dashed outline with a question mark."><br>
       <b>It says what it did not test.</b><br>
       "NOT RUN: a real Play Protect dialog on the fixed code."<br>
-      <sub>16:47&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+      <sub>16:47 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/merge.svg" width="260" alt="A cube without its last block. The block waits above the gap, under a pointer."><br>
       <b>You decide when to merge.</b><br>
       "test it on the A14 then merge it"<br>
-      <sub>17:02&nbsp;·&nbsp;you&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+      <sub>17:02 · you                        </sub>
     </td>
   </tr>
 </table>
@@ -108,7 +108,7 @@ Select a picture to see how the skill works. Select a name to read its `SKILL.md
 
 Each of these skills ends with no open question.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/clarify-idea/"><img src="assets/brand/icons/clarify-idea.svg" width="96" alt="The page of clarify-idea"></a> | **[clarify-idea](skills/clarify-idea/SKILL.md)**<br>"grill me about this idea"<br>It reads the project to find the facts, then asks you only what you must decide. |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/write-spec/"><img src="assets/brand/icons/write-spec.svg" width="96" alt="The page of write-spec"></a> | **[write-spec](skills/write-spec/SKILL.md)**<br>"write a spec for the CSV export"<br>Requirements that another agent can build and test, with an independent review before you approve them. |
@@ -118,7 +118,7 @@ Each of these skills ends with no open question.
 
 ### Build and fix
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/build-change/"><img src="assets/brand/icons/build-change.svg" width="96" alt="The page of build-change"></a> | **[build-change](skills/build-change/SKILL.md)**<br>"implement the CSV export, do not commit"<br>The change, a test that failed before it, and a check in the real software. No commits. |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/debug-failure/"><img src="assets/brand/icons/debug-failure.svg" width="96" alt="The page of debug-failure"></a> | **[debug-failure](skills/debug-failure/SKILL.md)**<br>"why does the March report show the wrong total?"<br>The cause of a failure, and a command that shows it. It fixes the bug if you ask. |
@@ -129,14 +129,14 @@ Each of these skills ends with no open question.
 
 ### Design
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/design-ui/"><img src="assets/brand/icons/design-ui.svg" width="96" alt="The page of design-ui"></a> | **[design-ui](skills/design-ui/SKILL.md)**<br>"make the settings page look better"<br>Some versions of a screen. You choose, and it continues with the one that you like. |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/review-ui/"><img src="assets/brand/icons/review-ui.svg" width="96" alt="The page of review-ui"></a> | **[review-ui](skills/review-ui/SKILL.md)**<br>"does this page look right?"<br>It uses your screen and shows you what is wrong, with a picture when it can make one. |
 
 ### Check and explain
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/review-change/"><img src="assets/brand/icons/review-change.svg" width="96" alt="The page of review-change"></a> | **[review-change](skills/review-change/SKILL.md)**<br>"review this branch"<br>One clear answer for one exact commit: `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE`. |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/update-docs/"><img src="assets/brand/icons/update-docs.svg" width="96" alt="The page of update-docs"></a> | **[update-docs](skills/update-docs/SKILL.md)**<br>"update the README"<br>It finds the docs that your change made wrong, and corrects them. |
@@ -145,7 +145,7 @@ Each of these skills ends with no open question.
 
 ### Hand over the whole job
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/pick-skill/"><img src="assets/brand/icons/pick-skill.svg" width="96" alt="The page of pick-skill"></a> | **[pick-skill](skills/pick-skill/SKILL.md)**<br>"dk make this faster"<br>Say what you want. It selects the skill. |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/deliver-change/"><img src="assets/brand/icons/deliver-change.svg" width="96" alt="The page of deliver-change"></a> | **[deliver-change](skills/deliver-change/SKILL.md)**<br>"dk fix the negative price bug"<br>The whole path from your request to a pull request that is ready to merge. It never merges. |
@@ -156,7 +156,7 @@ Each of these skills ends with no open question.
 
 No agent starts this skill. Only you can.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+|                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/teach-me/"><img src="assets/brand/icons/teach-me.svg" width="96" alt="The page of teach-me"></a> | **[teach-me](skills/teach-me/SKILL.md)**<br>"/teach-me make me defend this PR"<br>It asks you to explain your code before it explains anything. Then you solve a new problem alone. |
 
