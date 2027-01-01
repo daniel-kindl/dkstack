@@ -1,6 +1,6 @@
 ---
 name: dk-learn
-description: "Runs an engineering learning session that makes the person think first, prove what they claim and apply it alone, so that they need the agent less over time. Works on a pull request, a repository, a concept, an incident, a design or a past mistake. Only a person starts this skill, by its name, for example /dk-learn explain this PR to me. Agents, subagents, the dk router and delivery or review workflows never select or start it, and never suggest it unasked."
+description: "Runs an engineering learning session that makes the person think first, prove what they claim and apply it alone, so that they need the agent less over time. Works on a pull request, a repository, a concept, an incident, a design or a past mistake. Only a person starts this skill, by its name, for example /dk-learn explain this PR to me. Agents, subagents, the pick-skill router and delivery or review workflows never select or start it, and never suggest it unasked."
 disable-model-invocation: true
 ---
 

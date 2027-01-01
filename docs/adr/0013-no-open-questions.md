@@ -1,7 +1,7 @@
 # ADR 0013: A skill ends with no open question
 
 - Status: Accepted
-- Affects: skills/clarify-idea/**, skills/write-spec/**, skills/plan-slices/**, skills/choose-architecture/**, skills/audit-codebase/**, skills/build-change/**, skills/debug-failure/**, skills/simplify-code/**, skills/optimize-performance/**, skills/fix-risks/**, skills/set-up-checks/**, skills/design-ui/**, skills/review-ui/**, skills/review-change/**, skills/update-docs/**, skills/write-clearly/**, skills/write-pr/**
+- Affects: skills/clarify-idea/**, skills/write-spec/**, skills/plan-slices/**, skills/choose-architecture/**, skills/audit-codebase/**, skills/build-change/**, skills/debug-failure/**, skills/simplify-code/**, skills/optimize-performance/**, skills/fix-risks/**, skills/set-up-checks/**, skills/design-ui/**, skills/review-ui/**, skills/review-change/**, skills/update-docs/**, skills/write-clearly/**, skills/write-pr/**, skills/pick-skill/**, skills/deliver-change/**, skills/delegate-work/**, skills/set-up-dkstack/**
 - Date: 2027-01-01
 - Deciders: Daniel Kindl (owner)
 - Author: an agent, at the owner's request in a chat session

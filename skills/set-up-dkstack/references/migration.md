@@ -1,6 +1,38 @@
-# Migration from dkstack v1 or v2
+# Migration from an old dkstack
 
-Read this file only when step 2 of the setup found a `v1` or `v2` setup.
+Read this file only when the setup found `v1`, `v2` or a skill name from before the rename.
+
+## Move the old skill names
+
+The old names have no alias, so an agent that reads one finds no skill. Search `AGENTS.md`, each other agent file, the docs, the templates and the CI files for each old name. Propose to replace each one:
+
+| Old name | New name |
+| --- | --- |
+| `dk-grill` | `clarify-idea` |
+| `dk-spec` | `write-spec` |
+| `dk-plan` | `plan-slices` |
+| `dk-architect` | `choose-architecture` |
+| `dk-audit` | `audit-codebase` |
+| `dk-build` | `build-change` |
+| `dk-debug` | `debug-failure` |
+| `dk-simplify` | `simplify-code` |
+| `dk-optimize` | `optimize-performance` |
+| `dk-harden` | `fix-risks` |
+| `dk-factory` | `set-up-checks` |
+| `dk-design` | `design-ui` |
+| `dk-critique` | `review-ui` |
+| `dk-review` | `review-change` |
+| `dk-docs` | `update-docs` |
+| `dk-write`, `dk-plain` | `write-clearly` |
+| `dk-pr` | `write-pr` |
+| `dk` | `pick-skill` |
+| `dk-deliver` | `deliver-change` |
+| `dk-delegate` | `delegate-work` |
+| `dk-init`, `dk-setup` | `set-up-dkstack` |
+
+- Replace only the name of the skill. A request such as "dk fix this" still works.
+- Keep the old name in a changelog, a decision record and other history.
+- When the folder of an old skill is still installed, propose its removal. Remove it only with an OK that names it. First check that the folder has no change of the person.
 
 ## Move a v1 project
 
@@ -13,7 +45,7 @@ Read this file only when step 2 of the setup found a `v1` or `v2` setup.
 
 - Propose to replace each mention of the `dk-setup` skill with the `set-up-dkstack` skill.
 - Keep the project facts and the project rules.
-- If the `dk-setup` skill folder is installed, tell the owner that v3 does not use it. Remove the folder only with the owner's OK.
+- If the `dk-setup` skill folder is installed, tell the owner that dkstack does not use it any more. Remove the folder only with the owner's OK.
 
 ## v1 script copies
 

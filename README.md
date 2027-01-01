@@ -48,7 +48,7 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v3.0.0
 
 With no tag, the command installs from `main`, which can have changes that are not released yet.
 
-Then ask your agent to use the [set-up-dkstack](skills/set-up-dkstack/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows each change first and applies it only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
+Then ask your agent to use the [set-up-dkstack](skills/set-up-dkstack/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows all changes in one list and applies them only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
 
 ## Use
 
@@ -107,12 +107,12 @@ Each of these skills ends with no open question.
 
 | Skill | What it owns |
 | --- | --- |
-| [pick-skill](skills/pick-skill/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
+| [pick-skill](skills/pick-skill/SKILL.md) | The one skill that fits a request, and what the request allows. |
 | [write-pr](skills/write-pr/SKILL.md) | A pull request that tells the reviewer the truth about the evidence and the risk, with nothing private in it. |
 | [update-docs](skills/update-docs/SKILL.md) | Docs that are true now and that a new reader can follow from start to end. |
 | [write-clearly](skills/write-clearly/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
-| [delegate-work](skills/delegate-work/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
-| [set-up-dkstack](skills/set-up-dkstack/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
+| [delegate-work](skills/delegate-work/SKILL.md) | When a helper pays, its brief, parallel work, a second opinion, and the check of what comes back. |
+| [set-up-dkstack](skills/set-up-dkstack/SKILL.md) | The dkstack setup of a project, and the move from an older version. See [Install](#install). |
 
 ### Learn
 
@@ -132,9 +132,13 @@ npx skills update
 
 Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before you update to a new major version.
 
+### Version 3
+
+In version 3, the skills had names with `dk-`, for example `dk-build`. Each skill now has a plain name, and the old names have no alias. To move a project, install the new skills, then ask your agent to set up dkstack. It finds the old names and proposes the new ones.
+
 ### Version 2
 
-Version 3 replaces `dk-setup` with `set-up-dkstack`, and has no `dk-setup` alias. It adds seven skills. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
+Version 3 replaced `dk-setup`. That skill is now `set-up-dkstack`. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
 
 ### Version 1
 

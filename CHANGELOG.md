@@ -33,6 +33,11 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `update-docs` searches the whole project for what is wrong now, removes it, and follows the page as a new reader.
 - `write-clearly` checks each name, number and link at the end. It has a rule for "humanize", and asks one clear question when the reader must decide.
 - `write-pr` names the commit of the evidence and reads the exit code of each check. It looks for private data before the push, and closes an issue only on purpose.
+- **Breaking:** the skills that take over a whole job have a new name, with no alias: `pick-skill` replaces `dk`, `deliver-change` replaces `dk-deliver`, `delegate-work` replaces `dk-delegate` and `set-up-dkstack` replaces `dk-init`. Their descriptions say only when to use them, and they end with no open question. "dk fix this" still works, but `/dk` is now `/pick-skill`. Consumer action: install the new skills, remove the old folders, then ask your agent to set up dkstack.
+- `pick-skill` is shorter. It explains only the close calls between two skills.
+- `deliver-change` searches for the same mistake everywhere before the next review. It reads the exit code of each check, runs the same list as CI, and writes the review brief after the commit. It posts one line before a long wait.
+- `delegate-work` has one brief for a helper that reads and one for a helper that builds. It ends a helper that failed before it starts another, and limits the review rounds.
+- `set-up-dkstack` finds the old skill names and proposes the new ones. It shows all changes in one list for one OK. It no longer offers a `PRODUCT.md`, a test tool or a mode without questions.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 
