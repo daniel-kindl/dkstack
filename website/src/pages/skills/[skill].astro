@@ -4,9 +4,15 @@ import { getCollection } from 'astro:content';
 import Command from '../../components/Command.astro';
 import Logo from '../../components/Logo.astro';
 import AuditCodebase from '../../components/pictures/AuditCodebase.astro';
+import BuildChange from '../../components/pictures/BuildChange.astro';
 import ChooseArchitecture from '../../components/pictures/ChooseArchitecture.astro';
 import ClarifyIdea from '../../components/pictures/ClarifyIdea.astro';
+import DebugFailure from '../../components/pictures/DebugFailure.astro';
+import FixRisks from '../../components/pictures/FixRisks.astro';
+import OptimizePerformance from '../../components/pictures/OptimizePerformance.astro';
 import PlanSlices from '../../components/pictures/PlanSlices.astro';
+import SetUpChecks from '../../components/pictures/SetUpChecks.astro';
+import SimplifyCode from '../../components/pictures/SimplifyCode.astro';
 import WriteSpec from '../../components/pictures/WriteSpec.astro';
 import Base from '../../layouts/Base.astro';
 import { base, installCommand, repository } from '../../site';
@@ -23,6 +29,9 @@ export async function getStaticPaths() {
     }),
   );
 }
+
+/** The groups whose skills have pictures in place of the text. */
+const PICTURED = ['Decide', 'Build and fix'];
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
@@ -64,7 +73,7 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     </header>
 
-    {group.name !== 'Decide' ? (
+    {!PICTURED.includes(group.name) ? (
       <div class="skill-text">
         {parts.map((part) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
@@ -81,6 +90,12 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
         {skill.name === 'plan-slices' && <PlanSlices />}
         {skill.name === 'choose-architecture' && <ChooseArchitecture />}
         {skill.name === 'audit-codebase' && <AuditCodebase />}
+        {skill.name === 'build-change' && <BuildChange />}
+        {skill.name === 'debug-failure' && <DebugFailure />}
+        {skill.name === 'simplify-code' && <SimplifyCode />}
+        {skill.name === 'optimize-performance' && <OptimizePerformance />}
+        {skill.name === 'fix-risks' && <FixRisks />}
+        {skill.name === 'set-up-checks' && <SetUpChecks />}
         <p class="skill-source">
           <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
         </p>

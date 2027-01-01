@@ -1,0 +1,65 @@
+---
+/** The states that a result can have. */
+interface State {
+  name: string;
+  text: string;
+  look: 'lime' | 'red' | 'plain' | 'open';
+}
+
+interface Props {
+  states: readonly State[];
+}
+
+const { states } = Astro.props;
+---
+
+<ul class="states" data-scene>
+  {states.map(({ name, text, look }, index) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <li class={`pop ${look}`} style={`--i: ${String(index * 7)}`}>
+      <p>{text}</p>
+      <h3>{name}</h3>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .states {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  li {
+    display: grid;
+    gap: clamp(20px, 5vw, 110px);
+    align-content: space-between;
+    padding: clamp(18px, 2.2vw, 44px);
+    border: var(--line) solid var(--graphite);
+    border-radius: clamp(16px, 2vw, 32px);
+  }
+
+  .lime {
+    background: var(--lime);
+  }
+
+  .red {
+    background: var(--red);
+  }
+
+  .open {
+    border-style: dashed;
+  }
+
+  p {
+    font-size: clamp(16px, 1.9vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  @media (width >= 700px) {
+    .states {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -56,6 +56,29 @@
     text-anchor: middle;
   }
 
+  .say {
+    margin-top: clamp(28px, 3.4vw, 64px);
+  }
+
+  /* A picture as wide as the page, and the color and the side of the text in a picture. */
+
+  .scene {
+    width: 100%;
+    max-width: 1500px;
+  }
+
+  .on-dark {
+    fill: var(--chalk);
+  }
+
+  .on-light {
+    fill: var(--graphite);
+  }
+
+  .from-left {
+    text-anchor: start;
+  }
+
   /* The rules, one on each card. */
 
   .rules {
@@ -73,6 +96,16 @@
     border-radius: clamp(16px, 2vw, 32px);
     background: var(--raised);
     counter-increment: rule;
+  }
+
+  .group .rules li {
+    background: var(--graphite);
+    color: var(--chalk);
+  }
+
+  .light .rules li {
+    background: none;
+    border: var(--line) solid;
   }
 
   .rules svg {

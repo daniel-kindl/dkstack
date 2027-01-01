@@ -1,0 +1,219 @@
+---
+/**
+ * The pictures of the optimize-performance page. They show the rules of `skills/optimize-performance/SKILL.md`, one part for
+ * each heading. A test names the rules, and fails when the skill changes.
+ */
+import Facts from './Facts.astro';
+import Line from './Line.astro';
+import Meter from './Meter.astro';
+---
+
+<section class="light">
+  <h2>Optimize performance</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 300"
+    role="img"
+    aria-label="4.2 seconds before, 0.3 seconds after."
+  >
+    <g class="pop" style="--i: 0">
+      <circle cx="130" cy="110" r="94" fill="var(--graphite)" />
+      <path d="M116 4h28" stroke="var(--graphite)" stroke-width="16" />
+      <path d="M130 110V32A78 78 0 1 1 63.9 68.7Z" fill="var(--red)" />
+    </g>
+    <text x="130" y="252" style="font-size: 44px" fill="currentcolor">
+      4.2 s
+    </text>
+    <text x="130" y="290" style="font-size: 26px" fill="currentcolor">
+      Before
+    </text>
+    <Line d="M262 110H338M322 94L338 110L322 126" i={7} />
+    <g class="pop" style="--i: 10">
+      <circle cx="470" cy="110" r="94" fill="var(--graphite)" />
+      <path d="M456 4h28" stroke="var(--graphite)" stroke-width="16" />
+      <path d="M470 110V32A78 78 0 0 1 499.2 37.7Z" fill="var(--lime)" />
+    </g>
+    <text x="470" y="252" style="font-size: 44px" fill="currentcolor">
+      0.3 s
+    </text>
+    <text x="470" y="290" style="font-size: 26px" fill="currentcolor">
+      After
+    </text>
+  </svg>
+  <h3 class="say">Measured, not guessed.</h3>
+</section>
+
+<section class="dark">
+  <h2>Measure</h2>
+  <Meter
+    bars={[
+      { name: 'Read the file', value: '3.9 s', size: 100 },
+      { name: 'Add it up', value: '0.2 s', size: 5 },
+      { name: 'Draw the page', value: '0.1 s', size: 2.5 },
+    ]}
+  />
+  <h3 class="say">Real data, real device. Then the slow part shows.</h3>
+</section>
+
+<section class="group">
+  <h2>Change one thing</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 310"
+    role="img"
+    aria-label="Of three sliders, only Read moves."
+  >
+    <rect
+      class="pop"
+      style="--i: 0"
+      x="20"
+      y="0"
+      width="160"
+      height="250"
+      rx="20"
+      fill="var(--graphite)"
+    />
+    <path d="M100 30V220" stroke="var(--muted)" stroke-width="10" />
+    <rect
+      x="50"
+      y="26"
+      width="100"
+      height="44"
+      rx="12"
+      fill="none"
+      stroke="var(--muted)"
+      stroke-width="5"
+      stroke-dasharray="10 8"
+    />
+    <rect
+      class="pop"
+      style="--i: 8"
+      x="50"
+      y="172"
+      width="100"
+      height="44"
+      rx="12"
+      fill="var(--lime)"
+    />
+    <text x="100" y="294" style="font-size: 32px" fill="currentcolor">
+      Read
+    </text>
+    <rect
+      class="pop"
+      style="--i: 2"
+      x="220"
+      y="0"
+      width="160"
+      height="250"
+      rx="20"
+      fill="var(--graphite)"
+    />
+    <path d="M300 30V220" stroke="var(--muted)" stroke-width="10" />
+    <rect
+      class="pop"
+      style="--i: 2"
+      x="250"
+      y="172"
+      width="100"
+      height="44"
+      rx="12"
+      fill="var(--chalk)"
+    />
+    <text x="300" y="294" style="font-size: 32px" fill="currentcolor">
+      Add
+    </text>
+    <rect
+      class="pop"
+      style="--i: 4"
+      x="420"
+      y="0"
+      width="160"
+      height="250"
+      rx="20"
+      fill="var(--graphite)"
+    />
+    <path d="M500 30V220" stroke="var(--muted)" stroke-width="10" />
+    <rect
+      class="pop"
+      style="--i: 4"
+      x="450"
+      y="180"
+      width="100"
+      height="44"
+      rx="12"
+      fill="var(--chalk)"
+    />
+    <text x="500" y="294" style="font-size: 32px" fill="currentcolor">
+      Draw
+    </text>
+  </svg>
+</section>
+
+<section class="dark">
+  <h2>Measure again</h2>
+  <ol class="rules" data-scene>
+    <li class="wide">
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <rect x="10" y="16" width="380" height="70" rx="12" fill="var(--red)" class="grow" />
+        <text x="34" y="62" style="font-size: 32px" fill="currentcolor" class="from-left on-light">
+          4.2 s
+        </text>
+        <rect
+          x="10"
+          y="120"
+          width="40"
+          height="70"
+          rx="12"
+          fill="var(--lime)"
+          class="grow"
+          style="--i: 6"
+        />
+        <text x="70" y="166" style="font-size: 32px" fill="currentcolor" class="from-left">
+          0.3 s
+        </text>
+      </svg>
+      <h3>A real gain stays.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <rect x="10" y="16" width="180" height="70" rx="12" fill="var(--muted)" class="grow" />
+        <text x="34" y="62" style="font-size: 32px" fill="currentcolor" class="from-left on-light">
+          0.30 s
+        </text>
+        <rect
+          x="10"
+          y="120"
+          width="174"
+          height="70"
+          rx="12"
+          fill="var(--muted)"
+          class="grow"
+          style="--i: 6"
+        />
+        <text x="34" y="166" style="font-size: 32px" fill="currentcolor" class="from-left on-light">
+          0.29 s
+        </text>
+        <Line d="M330 176A52 52 0 1 0 270 130M254 110L270 132L292 116" i={12} />
+      </svg>
+      <h3>No real gain? Undo it.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="light">
+  <h2>Report</h2>
+  <Facts
+    facts={[
+      { name: 'Goal', text: 'Under 0.5 s' },
+      { name: 'Result', text: '4.2 s before, 0.3 s now' },
+      { name: 'Measured with', text: '20,000 entries, 10 runs' },
+      { name: 'Guard', text: 'A test fails above 0.5 s.' },
+    ]}
+  />
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>

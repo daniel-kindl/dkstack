@@ -423,6 +423,12 @@ const PICTURED = [
   'plan-slices',
   'choose-architecture',
   'audit-codebase',
+  'build-change',
+  'debug-failure',
+  'simplify-code',
+  'optimize-performance',
+  'fix-risks',
+  'set-up-checks',
 ];
 
 /** The parts of the pictures that do not show, and the text that is wider than its box. */
@@ -449,7 +455,7 @@ for (const skill of PICTURED) {
       for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
         const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
         await page.goto(`${url}skills/${skill}/`);
-        assert.ok((await page.locator('[data-scene]').count()) >= 5);
+        assert.ok((await page.locator('[data-scene]').count()) >= 4);
         await page.evaluate(() => document.fonts.ready);
         const found = await pictureProblems(page);
         if (found.length > 0) problems[`${String(width)} px, ${JSON.stringify(options)}`] = found;

@@ -1,0 +1,22 @@
+---
+/** A line that is drawn, for use in an SVG. */
+interface Props {
+  d: string;
+  color?: string;
+  width?: number;
+  /** The step at which it starts. */
+  i?: number;
+}
+
+const { d, color = 'currentcolor', width = 7, i = 0 } = Astro.props;
+---
+
+<path
+  class="draw"
+  pathLength="1"
+  style={`--i: ${String(i)}`}
+  d={d}
+  fill="none"
+  stroke={color}
+  stroke-width={width}
+></path>

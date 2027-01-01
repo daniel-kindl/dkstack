@@ -1,0 +1,286 @@
+---
+/**
+ * The pictures of the build-change page. They show the rules of `skills/build-change/SKILL.md`, one part for
+ * each heading. A test names the rules, and fails when the skill changes.
+ */
+import Facts from './Facts.astro';
+import Line from './Line.astro';
+import Mark from './Mark.astro';
+import Tag from './Tag.astro';
+---
+
+<section class="light">
+  <h2>Build a change</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 270"
+    role="img"
+    aria-label="The cart shows an error before, and 0.00 after."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="0" y="20" width="250" height="230" rx="18" fill="var(--graphite)" />
+      <circle cx="24" cy="44" r="6" fill="var(--chalk)" />
+      <circle cx="44" cy="44" r="6" fill="var(--chalk)" />
+      <circle cx="64" cy="44" r="6" fill="var(--chalk)" />
+    </g>
+    <text x="125" y="112" style="font-size: 28px" fill="currentcolor" class="on-dark">
+      Your cart
+    </text>
+    <Tag x={40} y={140} w={170} text="Error" fill="red" i={3} h={76} size={40} />
+    <Line d="M272 135H328M312 119L328 135L312 151" i={6} />
+    <g class="pop" style="--i: 9">
+      <rect x="350" y="20" width="250" height="230" rx="18" fill="var(--graphite)" />
+      <circle cx="374" cy="44" r="6" fill="var(--chalk)" />
+      <circle cx="394" cy="44" r="6" fill="var(--chalk)" />
+      <circle cx="414" cy="44" r="6" fill="var(--chalk)" />
+    </g>
+    <text x="475" y="112" style="font-size: 28px" fill="currentcolor" class="on-dark">
+      Your cart
+    </text>
+    <Tag x={390} y={140} w={170} text="0.00" fill="lime" i={12} h={76} size={40} />
+  </svg>
+  <h3 class="say">It ends with proof.</h3>
+</section>
+
+<section class="dark">
+  <h2>Understand</h2>
+  <ol class="rules" data-scene>
+    <li>
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <Tag x={40} y={10} w={320} text="Empty cart" h={76} />
+        <Line d="M200 92V128M184 112L200 128L216 112" i={3} />
+        <Tag x={40} y={136} w={320} text="Shows 0.00" fill="lime" i={5} h={76} />
+      </svg>
+      <h3>Write the result you can see.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <rect
+          class="pop"
+          style="--i: 4"
+          x="20"
+          y="60"
+          width="110"
+          height="100"
+          rx="12"
+          fill="var(--chalk)"
+        />
+        <text x="75" y="121" style="font-size: 28px" fill="currentcolor" class="on-light">
+          Cart
+        </text>
+        <Line d="M130 110H172" i={7} />
+        <rect
+          class="pop"
+          style="--i: 7"
+          x="172"
+          y="86"
+          width="26"
+          height="48"
+          rx="6"
+          fill="var(--chalk)"
+        />
+        <Line d="M198 98H214M198 122H214" i={8} />
+        <Line d="M224 64L240 84M250 54V80M224 156L240 136M250 166V140" color="var(--red)" i={10} />
+        <rect
+          class="pop"
+          style="--i: 7"
+          x="262"
+          y="86"
+          width="26"
+          height="48"
+          rx="6"
+          fill="var(--chalk)"
+        />
+        <Line d="M288 110H318" i={7} />
+        <Tag x={318} y={60} w={82} text="Pay" i={4} h={100} />
+      </svg>
+      <h3>Include what goes wrong.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <Tag x={20} y={10} w={360} text="remove 2" fill="raised" i={9} isCode edge="var(--muted)" />
+        <Tag x={20} y={86} w={360} text="1  Milk" i={13} />
+        <Tag x={20} y={154} w={360} text="2  Bread" fill="lime" i={16} />
+      </svg>
+      <h3>Build what it needs, too.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="group">
+  <h2>Fail first</h2>
+  <ol class="rules" data-scene>
+    <li class="wide">
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="70" y="10" width="260" height="200" rx="18" fill="var(--chalk)" />
+          <circle cx="94" cy="34" r="6" fill="var(--graphite)" />
+          <circle cx="114" cy="34" r="6" fill="var(--graphite)" />
+          <circle cx="134" cy="34" r="6" fill="var(--graphite)" />
+        </g>
+        <Tag x={110} y={110} w={180} text="Pay" fill="red" i={4} h={70} />
+        <path
+          class="pop"
+          style="--i: 8"
+          d="M250 140v66l16-14 12 26 16-8-12-24h22z"
+          fill="var(--graphite)"
+          stroke="var(--chalk)"
+          stroke-width="5"
+        />
+      </svg>
+      <h3>Check it where you use it.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <Tag x={20} y={20} w={230} text="Want 0.00" h={76} />
+        <Tag x={20} y={124} w={230} text="Got Error" fill="red" i={5} h={76} />
+        <Mark x={326} y={110} kind="fail" r={62} i={10} />
+      </svg>
+      <h3>See it fail first.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="light">
+  <h2>Make it pass</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 330"
+    role="img"
+    aria-label="Fail, pass, tidy up, and again with the next behavior."
+  >
+    <Line d="M185 76H395M379 60L395 76L379 92" i={5} />
+    <Line d="M482 134L412 212M416 188L412 212L436 208" i={12} />
+    <Line d="M188 212L118 134M122 158L118 134L142 138" i={19} />
+    <Tag x={20} y={26} w={165} text="Fail" fill="red" h={100} size={36} />
+    <Tag x={415} y={26} w={165} text="Pass" fill="lime" i={8} h={100} size={36} />
+    <Tag x={202} y={216} w={196} text="Tidy up" fill="graphite" i={15} h={100} size={36} />
+  </svg>
+  <h3 class="say">One behavior at a time.</h3>
+</section>
+
+<section class="dark">
+  <h2>Use it for real</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 360"
+    role="img"
+    aria-label="The cart still works with empty, wrong and repeated input, and with no connection."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="200" y="70" width="200" height="220" rx="18" fill="var(--chalk)" />
+      <circle cx="224" cy="94" r="6" fill="var(--graphite)" />
+      <circle cx="244" cy="94" r="6" fill="var(--graphite)" />
+      <circle cx="264" cy="94" r="6" fill="var(--graphite)" />
+    </g>
+    <text x="300" y="148" style="font-size: 34px" fill="currentcolor" class="on-light">
+      Cart
+    </text>
+    <Mark x={300} y={212} kind="pass" r={42} i={24} />
+    <Tag x={0} y={20} w={150} text="Empty" fill="red" i={4} />
+    <Line d="M150 62L190 100M166 98L190 100L188 76" color="var(--red)" i={6} />
+    <Tag x={450} y={20} w={150} text="Wrong" fill="red" i={9} />
+    <Line d="M450 62L410 100M434 98L410 100L412 76" color="var(--red)" i={11} />
+    <Tag x={0} y={284} w={150} text="Twice" fill="red" i={14} />
+    <Line d="M150 298L190 260M166 262L190 260L188 284" color="var(--red)" i={16} />
+    <Tag x={450} y={284} w={150} text="Offline" fill="red" i={19} />
+    <Line d="M450 298L410 260M434 262L410 260L412 284" color="var(--red)" i={21} />
+  </svg>
+  <h3 class="say">It tries to break its own work.</h3>
+</section>
+
+<section class="group">
+  <h2>Limits</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 270"
+    role="img"
+    aria-label="It changes code and tests. A commit, a push or a deploy waits for your OK."
+  >
+    <rect
+      class="pop"
+      style="--i: 0"
+      x="0"
+      y="10"
+      width="250"
+      height="250"
+      rx="20"
+      fill="var(--graphite)"
+    />
+    <Tag x={30} y={48} w={190} text="Code" fill="lime" i={3} h={72} size={32} />
+    <Tag x={30} y={148} w={190} text="Tests" fill="lime" i={5} h={72} size={32} />
+    <g class="pop" style="--i: 9">
+      <path d="M300 10V260" stroke="var(--graphite)" stroke-width="14" stroke-dasharray="26 14" />
+      <path
+        d="M282 124v-14a18 18 0 0 1 36 0v14"
+        fill="none"
+        stroke="var(--graphite)"
+        stroke-width="9"
+      />
+      <rect
+        x="270"
+        y="122"
+        width="60"
+        height="50"
+        rx="10"
+        fill="var(--chalk)"
+        stroke="var(--graphite)"
+        stroke-width="7"
+      />
+    </g>
+    <Tag
+      x={360}
+      y={14}
+      w={236}
+      text="Commit"
+      fill="none"
+      i={12}
+      h={66}
+      edge="currentcolor"
+      isDashed
+    />
+    <Tag
+      x={360}
+      y={102}
+      w={236}
+      text="Push"
+      fill="none"
+      i={15}
+      h={66}
+      edge="currentcolor"
+      isDashed
+    />
+    <Tag
+      x={360}
+      y={190}
+      w={236}
+      text="Deploy"
+      fill="none"
+      i={18}
+      h={66}
+      edge="currentcolor"
+      isDashed
+    />
+  </svg>
+  <h3 class="say">Only your OK opens the gate.</h3>
+</section>
+
+<section class="light">
+  <h2>Report</h2>
+  <Facts
+    facts={[
+      { name: 'Changed', text: 'An empty cart shows 0.00.' },
+      { name: 'Proof', text: 'It failed before. It passes now.' },
+      { name: 'Not run', text: 'On a phone. No device here.' },
+      { name: 'Next', text: 'Say yes to fix the rounding too.' },
+    ]}
+  />
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>

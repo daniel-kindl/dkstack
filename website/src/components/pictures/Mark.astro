@@ -1,0 +1,26 @@
+---
+/** A round mark for use in an SVG: it passed or it failed. */
+interface Props {
+  x: number;
+  y: number;
+  kind: 'pass' | 'fail';
+  r?: number;
+  /** The step at which it comes in. */
+  i?: number;
+}
+
+const { x, y, kind, r = 30, i = 0 } = Astro.props;
+const fill = { pass: 'var(--lime)', fail: 'var(--red)' }[kind];
+---
+
+<g transform={`translate(${String(x)} ${String(y)}) scale(${String(r / 30)})`}>
+  <g class="pop" style={`--i: ${String(i)}`}>
+    <circle r="30" fill={fill}></circle>
+    <path
+      d={kind === 'pass' ? 'M-14 1L-4 11L14-10' : 'M-11-11L11 11M11-11L-11 11'}
+      fill="none"
+      stroke="var(--graphite)"
+      stroke-width="8"
+    />
+  </g>
+</g>
