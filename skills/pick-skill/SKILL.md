@@ -28,15 +28,17 @@ Never pick or suggest `dk-learn`. For "dk learn", answer only that `/dk-learn` s
 | A faster product, or faster checks | `optimize-performance`, or `set-up-checks` |
 | A new look, or a check of the look | `design-ui`, or `review-ui` |
 
-A small UI change, or the build of a design that the person approved, is a normal change.
+A small UI change, or the build of a design that the person approved, is a normal change: `deliver-change`, or `build-change` with a limit.
 
 ## Add another only for a gap
 
-- The cause is not known: `debug-failure` first.
-- The request is too unclear to test: `clarify-idea` first.
-- High risk, or a pull request: an independent review after the work.
+Add nothing to `deliver-change`. It finds the cause, asks the decisions and gets the review itself. For another skill, add:
 
-`deliver-change` does all of this itself, so add nothing to it. Do not add a specification, a plan or docs only because a skill exists. When a skill that the task needs is not installed, name it and do the work yourself if it is safe. Never say that a missing skill ran.
+- `debug-failure` first, when the cause is not known.
+- `clarify-idea` first, when the request is too unclear to test.
+- An independent review after the work, for high risk or a pull request.
+
+Do not add a specification, a plan or docs only because a skill exists. When a skill that the task needs is not installed, name it and do the work yourself if it is safe. Never say that a missing skill ran.
 
 ## Permission
 
