@@ -7,9 +7,9 @@ Skills for AI coding agents, from the question to the pull request.
   <img src="assets/brand/header-light.svg" alt="dkstack: skills for AI coding agents." width="1280">
 </picture>
 
-[![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&logo=github&logoColor=c7f36b&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/releases/latest)
-[![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=111814&color=111814)](LICENSE)
-[![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=111814&color=111814)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
+[![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&logo=github&logoColor=f6a623&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833)](LICENSE)
+[![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
 
 dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) that give a coding agent the workflows of a careful engineering team. The agent already knows how to write code. dkstack tells it how to finish the job. Understand the problem first. Prove the result where the user sees it. Get an independent review. Stop only at a real end state.
 

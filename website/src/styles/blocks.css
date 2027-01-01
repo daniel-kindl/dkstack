@@ -1,0 +1,115 @@
+/* The blocks: one light from the left, one line around each face, and one color for the key part. */
+
+.blocks {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.blocks path {
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.blocks .floor {
+  fill: var(--floor);
+  stroke: none;
+}
+
+.blocks .guide {
+  fill: none;
+  stroke-dasharray: 1 8;
+}
+
+.blocks .label {
+  fill: currentcolor;
+  font: 700 17px var(--text);
+  text-anchor: middle;
+}
+
+.plain {
+  & .top {
+    fill: #fff;
+  }
+
+  & .left {
+    fill: var(--grey-2);
+  }
+
+  & .right {
+    fill: var(--grey-3);
+  }
+}
+
+.key {
+  & .top {
+    fill: var(--key-light);
+  }
+
+  & .left {
+    fill: var(--key);
+  }
+
+  & .right {
+    fill: var(--key-dark);
+  }
+}
+
+.dark {
+  & .top {
+    fill: var(--grey-4);
+  }
+
+  & .left {
+    fill: #465462;
+  }
+
+  & .right {
+    fill: #323f4c;
+  }
+}
+
+.block.open path {
+  fill: none;
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 7;
+}
+
+/* A block lands: it comes in, goes a little too far and settles. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-scene='wait'], [data-scene='play']).blocks {
+    & .moves {
+      animation: land 0.6s cubic-bezier(0.3, 0.9, 0.3, 1.25) calc(var(--i, 0) * 70ms) both;
+    }
+
+    & .guide,
+    & .label {
+      animation: show 0.5s ease-out calc(var(--i, 0) * 70ms) both;
+    }
+  }
+
+  [data-scene='wait'].blocks * {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

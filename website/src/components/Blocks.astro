@@ -1,0 +1,46 @@
+---
+/** A scene of blocks. Without a label it is decoration, and a screen reader skips it. */
+import { drawScene, type Scene } from '../blocks.ts';
+import '../styles/blocks.css';
+
+interface Props {
+  scene: Scene;
+  label?: string;
+}
+
+const { scene, label } = Astro.props;
+const drawing = drawScene(scene);
+---
+
+<svg
+  class="blocks"
+  data-scene
+  viewBox={drawing.viewBox}
+  role={label === undefined ? undefined : 'img'}
+  aria-label={label}
+  aria-hidden={label === undefined ? 'true' : undefined}
+>
+  {drawing.floors.map((d) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <path class="floor" d={d} />
+  ))}
+  {drawing.blocks.map(({ look, faces, motion }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <g class:list={['block', look, { moves: motion !== undefined }]} style={motion}>
+      {faces.map(({ d, side }) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <path class={side} d={d} />
+      ))}
+    </g>
+  ))}
+  {drawing.guides.map((d) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <path class="guide" d={d} />
+  ))}
+  {drawing.labels.map(({ x, y, text, style }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <text class="label" {x} {y} {style}>
+      {text}
+    </text>
+  ))}
+</svg>

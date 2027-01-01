@@ -1,0 +1,27 @@
+---
+/** The header of each page. */
+import Logo from './Logo.astro';
+import { base } from '../site';
+
+interface Props {
+  /** The address of the GitHub link. */
+  github: string;
+  isHome?: boolean;
+}
+
+const { github, isHome = false } = Astro.props;
+---
+
+<div class="top">
+  {isHome ? (
+    <Logo />
+  ) : (
+    <a href={base}>
+      <Logo />
+    </a>
+  )}
+  <nav aria-label="Main">
+    <a href={`${base}#skills`}>Skills</a>
+    <a href={github}>GitHub</a>
+  </nav>
+</div>

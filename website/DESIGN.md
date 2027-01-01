@@ -1,70 +1,85 @@
 # Design of the website
 
-This file is only for the website. Its values come from `src/styles/global.css`. The logo and the brand colors follow the [brand guide](../assets/brand/README.md).
+This file is only for the website. Its values come from `src/styles/global.css` and `src/styles/blocks.css`. The logo and the brand colors follow the [brand guide](../assets/brand/README.md).
+
+## Blocks
+
+- Each picture is a scene of blocks in one isometric view. There are no characters, no perspective and no second style.
+- The key block is orange. It is the part that the picture is about, so a picture has one idea and little orange.
+- A dashed block is a part that is not there: not clear yet, not tested, ruled out or missing.
+- A dark block is a ground or a tool, not a part of the work.
+- The light comes from the left. The top is the lightest face, and the right face is the darkest.
+- Each face has the same dark line. Nothing has a gradient or a blur.
+- `src/scenes.ts` has the scenes as data, and `src/blocks.ts` draws them. Never draw a block by hand.
+- A number in a picture is true. The pictures of the tests have 24 blocks, and two of them are down, as in the run.
 
 ## The run
 
-- The page tells one real run: [Folium #84](https://github.com/daniel-kindl/folium/pull/84). Never invent a value, a message or an output.
+- The home page tells one real run: [Folium #84](https://github.com/daniel-kindl/folium/pull/84). Never invent a value, a message or an output.
 - A message can be shorter than its source. It never says more than its source.
-- Each panel has one very large value, one headline and the session at that time.
-- The session stays in one place while the panels change behind it. On a phone, that starts at the second panel, because the first one has the install command.
+- Each moment has one picture, one headline, one message, its time and its skill.
 
-## Skill pages
+## Skills
 
-- The first panel has the name of the skill, one headline, a request that starts the skill and the install command.
-- The rest is the full text of `SKILL.md`, or its pictures. The build reads it from `skills/`, so never copy it.
-- The last panel has the other skills of the group.
+- Each skill has its own picture in `plates`. The home page, its own page and its icon use the same one.
+- The first view of a skill page has the name, one headline, a request that starts the skill, the install command and its picture.
+- The page then shows the parts of `SKILL.md` as pictures, in the same order and with the same headings.
+- The end has the other skills of the group.
 
-## Pictures of a skill
+## Color
 
-- A skill can have pictures in place of the text. The groups Decide, Build and fix, Design, Check and explain, and Hand over the whole job have them. A link then goes to its `SKILL.md`.
+| Token     | Hex       | Use                                        |
+| --------- | --------- | ------------------------------------------ |
+| ink       | `#1E2833` | Text, lines and the footer                 |
+| paper     | `#FFFFFF` | The page and the top of a block            |
+| floor     | `#EDF1F1` | The ground under the blocks                |
+| grey-2    | `#D3DADC` | The left face of a block                   |
+| grey-3    | `#AEB9BD` | The right face of a block                  |
+| key       | `#F6A623` | The key block, the buttons and the install |
+| key-light | `#FFC465` | The top of the key block                   |
+| key-dark  | `#D98208` | The right face of the key block            |
+| key-pale  | `#FFE3B3` | A message from the person                  |
+
+Text is ink on each color, and paper on ink. Never put paper on orange, because the contrast is too low.
+
+## Type
+
+- Bricolage Grotesque at weight 800 is for headlines. Atkinson Hyperlegible Next is for text.
+- A headline stands alone, with no supporting sentence. It says what the reader gets.
+- Commit Mono is only for commands.
+
+## Motion
+
+- A block comes in from the place where it belongs, goes a little too far and settles. The key block comes last.
+- Each picture plays once when it comes into view, and is still after five seconds at the most.
+- Nothing needs a click. The plate of a skill lifts under the pointer.
+- The page is complete without scripts and with less motion.
+
+## Share image
+
+`public/social.png` shows the first headline, the logo and the cube at 1200 by 630. Make it again from `assets/brand/banner.svg` when the headline changes.
+
+## Older pictures of a skill
+
+- These rules are for the pictures in `src/components/pictures/` that are not in blocks yet. They keep their drawings until blocks replace them.
+- A skill can have pictures in place of the text. All skills but `teach-me` have them. A link then goes to its `SKILL.md`.
 - The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
 - A picture shows only what `SKILL.md` says. Each rule has a few words at most.
 - A picture makes sense without an explanation. A box has a name or a real example in it, not only a number or a line.
 - `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
-- The colors keep their jobs: lime is settled and red is a conflict. The color of the group is a question or a decision for the person.
+- The colors keep their jobs: orange is settled and red is a conflict.
 - Nothing needs a click. Each picture plays once when it comes into view, and is still after five seconds at the most.
 - A picture shows a thing, such as a door, a receipt or a scale, and not a box with a word in it. Its motion tells what happens to the thing.
 - A page has one example or one figure that comes back in its parts, such as the coupon or the bug.
 - The styles are the finished picture. The motion only leads to it, so the page is complete without scripts and with less motion.
 
-## Color
-
-| Token    | Hex       | Use                                  |
-| -------- | --------- | ------------------------------------ |
-| graphite | `#111814` | Text, the first and the last panel   |
-| chalk    | `#F3F1E8` | Limits, the skills, text on graphite |
-| lime     | `#C7F36B` | A pass, the installation             |
-| red      | `#FF5B49` | A failing test                       |
-| violet   | `#A594FF` | The cause                            |
-| sky      | `#7FC8FF` | The review                           |
-| session  | `#0B100D` | The session                          |
-| raised   | `#1A231E` | Output in the session                |
-| bubble   | `#2A342E` | A message from the person            |
-| line     | `#333A36` | The lines of the session             |
-
-- Each color has one job in the run.
-- On a skill page, the group of the skill gives the color. `src/skills.ts` has the color of each group.
-- Text is graphite on each color. It is chalk on graphite.
-- The mark in the logo is lime on graphite only.
-
-## Type
-
-- Manrope is the only font for text. A headline has weight 800 and text has weight 500.
-- A headline stands alone, with no supporting sentence. It says what the reader gets.
-- Commit Mono is only for commands and output.
-
-## Motion
-
-- The scroll position is the time of the run. Each panel is wiped over the last one, then holds still.
-- The panels are a plain stack when scripts are off or the visitor asks for less motion. They are also a stack when a panel does not fit in the window.
-
-## Share image
-
-`public/social.png` shows the first headline and the logo at 1200 by 630. Make it again when the headline changes.
-
 ## Decision log
 
+- 2027-01-01, approved: a new design of the whole website and the brand. It has blocks in place of pictures of things, and a cube in place of the K.
+- 2027-01-01, proposed: the home page, the page of `debug-failure` and the brand files in blocks.
+- 2027-01-01, rejected: a beaver, logs and a heron as characters. The owner asked for more abstract pictures.
+- 2027-01-01, rejected: flat circles, lines and squares in place of blocks.
+- 2027-01-01, superseded: one color for each panel and for each group, the K, Manrope, and a run that is pinned to the scroll position.
 - 2027-01-01, approved: on `clarify-idea`, which was `dk-grill`, pictures of each part replace the text of `SKILL.md`, with a link to the file.
 - 2027-01-01, approved: the same kind of pictures on `write-spec` and `audit-codebase`.
 - 2027-01-01, approved: the same kind of pictures on `design-ui` and `review-ui`. One is about an app for shared costs, the other about a page to book a table.

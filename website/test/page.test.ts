@@ -7,7 +7,6 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from 'p
 import { serve } from './site.ts';
 
 const SKILLS = join(import.meta.dirname, '..', '..', 'skills');
-const PANELS = 7;
 // Phones with and without the browser bars, a phone on its side, tablets and desktops.
 const SIZES: readonly (readonly [number, number])[] = [
   [320, 568],
@@ -73,21 +72,7 @@ async function frame(page: Page): Promise<void> {
   );
 }
 
-/** Scrolls to the place where one moment of the run holds still. */
-async function rest(page: Page, index: number): Promise<void> {
-  await page.evaluate(
-    ([at, last]) => {
-      const run = document.querySelector<HTMLElement>('[data-run]');
-      const stage = document.querySelector<HTMLElement>('[data-stage]');
-      if (run === null || stage === null) throw new Error('The page has no run.');
-      window.scrollTo(0, ((run.offsetHeight - stage.offsetHeight) * at) / last);
-    },
-    [index, PANELS - 1] as const,
-  );
-  await frame(page);
-}
-
-/** The text that the window or its own panel cuts off. */
+/** The text that the window cuts off. */
 function cutOff(page: Page, scope: string): Promise<string[]> {
   return page.evaluate((selector) => {
     const found = new Set<string>();
@@ -102,34 +87,9 @@ function cutOff(page: Page, scope: string): Promise<string[]> {
           continue;
         const range = document.createRange();
         range.selectNodeContents(walker.currentNode);
-        const session = parent.closest('[data-session]')?.getBoundingClientRect();
-        const panel = parent.closest('[data-panel]')?.getBoundingClientRect();
         for (const box of range.getClientRects()) {
-          const bottom = Math.min(session?.bottom ?? Infinity, panel?.bottom ?? Infinity);
-          const right = Math.min(session?.right ?? Infinity, width);
-          if (box.left < 0 || box.right > right + 0.5 || box.bottom > bottom + 0.5) {
-            found.add(`cut off: ${text.slice(0, 40)}`);
-          }
+          if (box.left < 0 || box.right > width + 0.5) found.add(`cut off: ${text.slice(0, 40)}`);
         }
-      }
-      const session = root.querySelector('[data-session]')?.getBoundingClientRect();
-      const title = root.querySelector('[data-value]');
-      const headline = root.querySelector('h1, h2');
-      if (session !== undefined && headline !== null) {
-        // The box can be lower than its text, so the height comes from the content.
-        const { right, top } = headline.getBoundingClientRect();
-        if (right > session.left && top + headline.scrollHeight > session.top) {
-          found.add('the headline is under the session');
-        }
-      }
-      if (session !== undefined && title !== null) {
-        const range = document.createRange();
-        range.selectNodeContents(title);
-        // The line box is higher than the letters, so the height comes from the element.
-        const { right } = range.getBoundingClientRect();
-        const { bottom } = title.getBoundingClientRect();
-        if (right > session.left && bottom > session.top)
-          found.add('the value is under the session');
       }
     }
     return [...found];
@@ -147,7 +107,7 @@ void test('the page loads each file, and only from its own host', async () => {
   });
   page.on('pageerror', (error) => problems.push(error.message));
   await page.goto(url, { waitUntil: 'load' });
-  await rest(page, 3);
+  await page.locator('footer').scrollIntoViewIfNeeded();
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -158,120 +118,12 @@ void test('no text is cut off at any size, with and without motion', async () =>
     for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       const page = await open(width, height, { reducedMotion });
       const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
-      assert.equal(await page.locator('[data-panel]').count(), PANELS);
-      const found = await cutOff(page, '[data-top], [data-panel], .skills, .install, footer');
+      const found = await cutOff(page, 'body');
       if (found.length > 0) problems[name] = found;
       await page.close();
     }
   }
   assert.deepEqual(problems, {});
-});
-
-void test('each moment of the run fills the window in turn', async () => {
-  for (const [width, height] of [
-    [1440, 900],
-    [1280, 720],
-    [768, 1024],
-    [390, 664],
-    [360, 720],
-  ] as const) {
-    const page = await open(width, height);
-    for (const index of [0, 1, 2, 3, 4, 5, 6, 3, 0]) {
-      await rest(page, index);
-      const shown = await page.evaluate(() => {
-        const panels = [...document.querySelectorAll('[data-panel]')];
-        // The header is over the first 80 px.
-        return [90, innerHeight / 2, innerHeight - 4].map((y) => {
-          const panel = document.elementFromPoint(innerWidth / 2, y)?.closest('[data-panel]');
-          return panel === null || panel === undefined ? -1 : panels.indexOf(panel);
-        });
-      });
-      assert.deepEqual(shown, [index, index, index], `at ${String(width)} px`);
-    }
-    await page.close();
-  }
-});
-
-/** The panel that shows at each height of the window, as a part of it. */
-function shownAt(page: Page, heights: readonly number[]): Promise<number[]> {
-  return page.evaluate((parts) => {
-    const panels = [...document.querySelectorAll('[data-panel]')];
-    return parts.map((part) => {
-      const at = document.elementFromPoint(4, innerHeight * part);
-      return panels.findIndex((panel) => panel.contains(at));
-    });
-  }, heights);
-}
-
-void test('a panel is wiped over the last one, then holds still', async () => {
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 664],
-  ] as const) {
-    const page = await open(width, height);
-    for (let index = 0; index < PANELS - 1; index += 1) {
-      const name = `panel ${String(index)} at ${String(width)} px`;
-      await rest(page, index + 0.5);
-      assert.deepEqual(
-        await shownAt(page, [0.2, 0.45, 0.55, 0.99]),
-        [index, index, index + 1, index + 1],
-        name,
-      );
-      await rest(page, index + 0.35);
-      assert.deepEqual(await shownAt(page, [0.6, 0.99]), [index, index + 1], name);
-      for (const hold of [index + 0.1, index + 0.9]) {
-        const panel = Math.round(hold);
-        await rest(page, hold);
-        assert.deepEqual(await shownAt(page, [0.15, 0.99]), [panel, panel], name);
-      }
-    }
-    await page.close();
-  }
-});
-
-void test('the session stays in one place while the panels change', async () => {
-  for (const [width, height] of [
-    [1440, 900],
-    [860, 700],
-    [768, 1024],
-    [390, 664],
-    [390, 844],
-    [360, 720],
-  ] as const) {
-    const page = await open(width, height);
-    assert.equal(await page.locator('[data-run][data-pinned]').count(), 1);
-    // The first panel has the install command, so on a phone its session starts lower.
-    const first = width < 860 ? 1 : 0;
-    const places = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-session]')].map((session) => {
-        const { x, y, width, height } = session.getBoundingClientRect();
-        return [x, y, width, height].map(Math.round).join(' ');
-      }),
-    );
-    assert.equal(places.length, PANELS);
-    assert.equal(new Set(places.slice(first)).size, 1, `${String(width)} px: ${places.join(', ')}`);
-    await page.close();
-  }
-});
-
-void test('the whole run is on the page without motion or scripts', async () => {
-  for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
-    await page.goto(url);
-    const boxes = await Promise.all(
-      (await page.locator('[data-panel]').all()).map((panel) => panel.boundingBox()),
-    );
-    let end = 0;
-    for (const box of boxes) {
-      assert.ok(box !== null && box.height > 300);
-      assert.ok(
-        Math.abs(box.y - end) < 1,
-        `a panel starts at ${String(box.y)}, not ${String(end)}`,
-      );
-      end = box.y + box.height;
-    }
-    await page.close();
-  }
 });
 
 void test('Copy puts the install command on the clipboard', async () => {
@@ -416,8 +268,9 @@ void test('the keyboard reaches each control of a skill page', async () => {
   await page.close();
 });
 
-/** The skills whose page has pictures. */
+/** The pages with pictures: the home page and the pages of these skills. */
 const PICTURED = [
+  '',
   'clarify-idea',
   'write-spec',
   'plan-slices',
@@ -445,7 +298,7 @@ const PICTURED = [
 function pictureProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const found: string[] = [];
-    for (const element of document.querySelectorAll('.skill-pictures *')) {
+    for (const element of document.querySelectorAll('.skill-pictures *, .blocks, .blocks *')) {
       const name = `${element.tagName} ${element.textContent.trim().slice(0, 30)}`;
       const style = getComputedStyle(element);
       if (style.opacity === '0') found.push(`hidden: ${name}`);
@@ -459,12 +312,14 @@ function pictureProblems(page: Page): Promise<string[]> {
 }
 
 for (const skill of PICTURED) {
-  void test(`the pictures of ${skill} are complete without motion or scripts, at any size`, async () => {
+  const path = skill === '' ? '' : `skills/${skill}/`;
+  const name = skill === '' ? 'the home page' : skill;
+  void test(`the pictures of ${name} are complete without motion or scripts, at any size`, async () => {
     const problems: Record<string, string[]> = {};
     const check = async (width: number): Promise<void> => {
       for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
         const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
-        await page.goto(`${url}skills/${skill}/`);
+        await page.goto(`${url}${path}`);
         assert.ok((await page.locator('[data-scene]').count()) >= 4);
         await page.evaluate(() => document.fonts.ready);
         const found = await pictureProblems(page);
@@ -478,10 +333,12 @@ for (const skill of PICTURED) {
 }
 
 for (const skill of PICTURED) {
-  void test(`each picture of ${skill} plays when it is in view, and is still within five seconds`, async () => {
+  const path = skill === '' ? '' : `skills/${skill}/`;
+  const name = skill === '' ? 'the home page' : skill;
+  void test(`each picture of ${name} plays when it is in view, and is still within five seconds`, async () => {
     const check = async (width: number): Promise<void> => {
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      await page.goto(`${url}skills/${skill}/`);
+      await page.goto(`${url}${path}`);
       const scenes = await page.locator('[data-scene]').all();
       assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
       for (const scene of scenes) {
@@ -518,19 +375,16 @@ void test('Copy is not shown when scripts are off', async () => {
   await page.close();
 });
 
-void test('the mark of the logo is lime on graphite only', async () => {
+void test('each page has the logo with its key block, in the header and in the footer', async () => {
   const page = await open(1280, 800);
   for (const path of ['', ...readdirSync(SKILLS).map((skill) => `skills/${skill}/`)]) {
     await page.goto(`${url}${path}`);
-    const problem = await page.evaluate(() => {
-      const mark = document.querySelector('.top .logo-mark');
-      const ground = document.querySelector('.skill-hero, .start');
-      if (mark === null || ground === null) return 'no logo';
-      const lime = getComputedStyle(mark).fill === 'rgb(199, 243, 107)';
-      const graphite = getComputedStyle(ground).backgroundColor === 'rgb(17, 24, 20)';
-      return lime === graphite ? '' : `lime: ${String(lime)}, graphite: ${String(graphite)}`;
-    });
-    assert.equal(problem, '', path);
+    const keys = page.locator('.logo-mark .key .left');
+    assert.equal(await keys.count(), 2, path);
+    for (const key of await keys.all()) {
+      const fill = await key.evaluate((element) => getComputedStyle(element).fill);
+      assert.equal(fill, 'rgb(246, 166, 35)', path);
+    }
   }
   await page.close();
 });

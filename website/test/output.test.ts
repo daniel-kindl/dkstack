@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { brandFiles } from '../scripts/brand.ts';
+import { plates } from '../src/scenes.ts';
 import { BASE, DIST, ORIGIN, distFile } from './site.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -469,4 +471,20 @@ void test('the install command is the command of the README', () => {
   assert.equal(commands.length, 2);
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   for (const command of commands) assert.ok(readme.includes(`\n${String(command)}\n`));
+});
+
+void test('each skill has its own picture', () => {
+  assert.deepEqual(Object.keys(plates).sort(), SKILLS);
+  const drawings = new Set(Object.values(plates).map((scene) => JSON.stringify(scene.blocks)));
+  assert.equal(drawings.size, SKILLS.length);
+});
+
+void test('the mark, the favicon and the icons are the drawings of the website', () => {
+  for (const [path, content] of brandFiles()) {
+    assert.equal(readFileSync(join(ROOT, path), 'utf8'), content, `${path} is old: npm run brand`);
+  }
+  assert.deepEqual(
+    readdirSync(join(ROOT, 'assets/brand/icons')).sort(),
+    SKILLS.map((skill) => `${skill}.svg`),
+  );
 });

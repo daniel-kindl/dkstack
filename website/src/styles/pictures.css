@@ -472,3 +472,18 @@
     transform: scale(2.6) rotate(-20deg);
   }
 }
+
+/*
+ * The color names of the older pictures, and of the parts that the pictures in blocks share with
+ * them. They stand for the colors of the site.
+ */
+.skill-pictures {
+  --graphite: var(--ink);
+  --chalk: #fff;
+  --lime: var(--key);
+  --red: #e8604c;
+  --raised: #2b3744;
+  --bubble: #2b3744;
+  --session: var(--ink);
+  --ground: var(--grey-2);
+}

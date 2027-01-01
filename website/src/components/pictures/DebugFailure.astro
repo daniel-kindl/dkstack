@@ -3,421 +3,95 @@
  * The pictures of the debug-failure page. They show the rules of its `SKILL.md`, one part for each heading.
  * A test names the rules, and fails when the skill changes.
  */
-import Bug from './Bug.astro';
+import Blocks from '../Blocks.astro';
 import Facts from './Facts.astro';
-import Line from './Line.astro';
-import Mark from './Mark.astro';
-import Tag from './Tag.astro';
+import { debug } from '../../scenes.ts';
+
+const suspects = ['Rounding', 'Time zone', 'Lost orders', 'Refunds'];
 ---
 
-<section class="light">
+<section>
   <h2>Debug a failure</h2>
-  <svg
-    class="scene"
-    data-scene
-    viewBox="0 0 600 330"
-    role="img"
-    aria-label="A chart of the sales. March should be 1,024 and shows 812. A bug sits in the gap."
-  >
-    <rect
-      class="grow-up"
-      style="--i: 0"
-      x="4"
-      y="78"
-      width="130"
-      height="212"
-      rx="12"
-      fill="var(--graphite)"
+  <div class="wide">
+    <Blocks
+      scene={debug.report}
+      label="The sales of four months as towers. The tower of March misses its top block."
     />
-    <text x="69" y="324" style="font-size: 26px" fill="currentcolor">
-      Jan
-    </text>
-    <text class="pop" style="--i: 5" x="69" y="120" style="font-size: 28px" fill="var(--chalk)">
-      940
-    </text>
-    <rect
-      class="grow-up"
-      style="--i: 3"
-      x="158"
-      y="64"
-      width="130"
-      height="226"
-      rx="12"
-      fill="var(--graphite)"
-    />
-    <text x="223" y="324" style="font-size: 26px" fill="currentcolor">
-      Feb
-    </text>
-    <text class="pop" style="--i: 8" x="223" y="106" style="font-size: 28px" fill="var(--chalk)">
-      986
-    </text>
-    <rect
-      class="grow-up"
-      style="--i: 6"
-      x="312"
-      y="118"
-      width="130"
-      height="172"
-      rx="12"
-      fill="var(--red)"
-    />
-    <text x="377" y="324" style="font-size: 26px" fill="currentcolor">
-      March
-    </text>
-    <text
-      class="pop"
-      style="--i: 11"
-      x="377"
-      y="160"
-      style="font-size: 28px"
-      fill="var(--graphite)"
-    >
-      812
-    </text>
-    <rect
-      class="grow-up"
-      style="--i: 9"
-      x="466"
-      y="28"
-      width="130"
-      height="262"
-      rx="12"
-      fill="var(--graphite)"
-    />
-    <text x="531" y="324" style="font-size: 26px" fill="currentcolor">
-      Apr
-    </text>
-    <text class="pop" style="--i: 14" x="531" y="70" style="font-size: 28px" fill="var(--chalk)">
-      1,102
-    </text>
-    <rect
-      class="pop"
-      style="--i: 14"
-      x="315"
-      y="40"
-      width="124"
-      height="70"
-      rx="12"
-      fill="none"
-      stroke="var(--graphite)"
-      stroke-width="6"
-      stroke-dasharray="12 9"
-    />
-    <text class="pop" style="--i: 14" x="377" y="26" style="font-size: 28px" fill="currentcolor">
-      1,024
-    </text>
-    <Bug x={377} y={80} scale={0.72} i={18} />
-  </svg>
-  <h3 class="say">Where are the missing 212?</h3>
+  </div>
+  <p class="says">Where are the missing 212?</p>
 </section>
 
-<section class="dark">
+<section class="deep">
   <h2>Reproduce it</h2>
-  <ol class="rules" data-scene>
+  <ol class="steps">
     <li>
-      <svg viewBox="0 0 300 200" aria-hidden="true">
-        <g class="pop" style="--i: 0">
-          <rect x="0" y="10" width="300" height="180" rx="18" fill="var(--graphite)" />
-          <circle cx="22" cy="32" r="5" fill="var(--chalk)" />
-          <circle cx="40" cy="32" r="5" fill="var(--chalk)" />
-          <circle cx="58" cy="32" r="5" fill="var(--chalk)" />
-        </g>
-        <text class="from-left code" x="24" y="88" style="font-size: 26px" fill="var(--chalk)">
-          $ report march
-        </text>
-        <g class="pop" style="--i: 6">
-          <rect x="24" y="116" width="120" height="52" rx="10" fill="var(--red)" />
-          <text x="84" y="151" style="font-size: 28px" fill="var(--graphite)">
-            812
-          </text>
-        </g>
-      </svg>
+      <Blocks scene={debug.command} />
       <h3>One command.</h3>
     </li>
     <li>
-      <svg viewBox="0 0 300 200" aria-hidden="true">
-        <g class="slide" style="--i: 0; --dy: -50px">
-          <rect x="14" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
-          <text x="56" y="78" style="font-size: 30px" fill="var(--graphite)">
-            812
-          </text>
-        </g>
-        <g class="slide" style="--i: 6; --dy: -50px">
-          <rect x="108" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
-          <text x="150" y="78" style="font-size: 30px" fill="var(--graphite)">
-            812
-          </text>
-        </g>
-        <g class="slide" style="--i: 12; --dy: -50px">
-          <rect x="202" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
-          <text x="244" y="78" style="font-size: 30px" fill="var(--graphite)">
-            812
-          </text>
-        </g>
-        <Mark x={56} y={126} kind="fail" r={26} i={5} />
-        <Mark x={150} y={126} kind="fail" r={26} i={11} />
-        <Mark x={244} y={126} kind="fail" r={26} i={17} />
-      </svg>
+      <Blocks scene={debug.same} />
       <h3>The same failure each time.</h3>
     </li>
     <li>
-      <svg viewBox="0 0 300 200" aria-hidden="true">
-        <rect
-          class="pop"
-          style="--i: 0"
-          x="6"
-          y="20"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 1"
-          x="50"
-          y="20"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 2"
-          x="94"
-          y="20"
-          width="36"
-          height="48"
-          rx="8"
-          fill="var(--red)"
-        />
-        <rect
-          class="pop"
-          style="--i: 3"
-          x="138"
-          y="20"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 4"
-          x="6"
-          y="76"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 5"
-          x="50"
-          y="76"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 6"
-          x="94"
-          y="76"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 7"
-          x="138"
-          y="76"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 8"
-          x="6"
-          y="132"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 9"
-          x="50"
-          y="132"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 10"
-          x="94"
-          y="132"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <rect
-          class="pop"
-          style="--i: 11"
-          x="138"
-          y="132"
-          width="36"
-          height="48"
-          rx="8"
-          fill="#3a443e"
-        />
-        <Line d="M190 100H224M208 84L224 100L208 116" i={13} />
-        <g class="pop" style="--i: 16">
-          <rect x="234" y="62" width="66" height="80" rx="12" fill="var(--red)" />
-          <text x="267" y="112" style="font-size: 26px" fill="var(--graphite)">
-            Mar
-          </text>
-        </g>
-      </svg>
+      <Blocks scene={debug.small} />
       <h3>Shrink it to one month.</h3>
     </li>
   </ol>
 </section>
 
-<section class="group">
+<section>
   <h2>Find the cause</h2>
-  <svg
-    class="scene"
-    data-scene
-    viewBox="0 0 600 380"
-    role="img"
-    aria-label="Three causes are ruled out. The bug is in the refunds."
-  >
-    <Line d="M150 190C220 190 200 40 270 40" color="var(--graphite)" />
-    <Line d="M150 190C220 190 200 140 270 140" color="var(--graphite)" i={2} />
-    <Line d="M150 190C220 190 200 240 270 240" color="var(--graphite)" i={4} />
-    <Line d="M150 190C220 190 200 340 270 340" color="var(--graphite)" i={6} />
-    <g class="pop" style="--i: 0">
-      <circle cx="90" cy="190" r="86" fill="var(--chalk)" />
-      <text x="90" y="182" style="font-size: 44px" fill="var(--graphite)">
-        812
-      </text>
-      <text x="90" y="216" style="font-size: 26px" fill="var(--graphite)">
-        Why?
-      </text>
-    </g>
-    <Tag x={270} y={6} w={330} text="Rounding" fill="graphite" i={6} h={68} isOut size={30} />
-    <Tag x={270} y={106} w={330} text="Time zone" fill="graphite" i={12} h={68} isOut size={30} />
-    <Tag x={270} y={206} w={330} text="Lost orders" fill="graphite" i={18} h={68} isOut size={30} />
-    <Tag x={270} y={306} w={330} text="Refunds" fill="lime" i={24} h={68} size={30} />
-    <Bug x={556} y={338} scale={0.62} i={28} />
-  </svg>
-  <h3 class="say">It rules causes out, one by one.</h3>
+  <div class="split">
+    <Blocks
+      scene={debug.suspects}
+      label="Four causes in a row. Three are ruled out, and one stands."
+    />
+    <ul class="suspects">
+      {suspects.map((name, index) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <li>{index < suspects.length - 1 ? <s>{name}</s> : <strong>{name}</strong>}</li>
+      ))}
+    </ul>
+  </div>
+  <p class="says">It rules causes out, one by one.</p>
 </section>
 
-<section class="light">
+<section class="deep">
   <h2>Prove it</h2>
-  <ol class="proof" data-scene>
-    <li class="pop" style="--i: 0; background: var(--red)">
-      <svg viewBox="0 0 300 170" aria-hidden="true">
-        <Bug x={150} y={84} scale={1.7} i={3} back="var(--red)" />
-      </svg>
-      <p>812</p>
+  <ol class="steps">
+    <li>
+      <Blocks scene={debug.bugIn} />
       <h3>Bug in</h3>
     </li>
-    <li class="pop" style="--i: 9; background: var(--lime)">
-      <svg viewBox="0 0 300 170" aria-hidden="true">
-        <path
-          d="M150 40A44 44 0 1 1 149.9 40Z"
-          fill="none"
-          stroke="var(--graphite)"
-          stroke-width="6"
-          stroke-dasharray="12 10"
-        />
-      </svg>
-      <p>1,024</p>
+    <li>
+      <Blocks scene={debug.bugOut} />
       <h3>Bug out</h3>
     </li>
-    <li class="pop" style="--i: 18; background: var(--red)">
-      <svg viewBox="0 0 300 170" aria-hidden="true">
-        <Bug x={150} y={84} scale={1.7} i={21} back="var(--red)" />
-      </svg>
-      <p>812</p>
+    <li>
+      <Blocks scene={debug.bugBack} />
       <h3>Bug back in</h3>
     </li>
   </ol>
-  <h3 class="say">The failure comes and goes with its cause.</h3>
+  <p class="says">The failure comes and goes with its cause.</p>
 </section>
 
-<section class="dark">
+<section>
   <h2>Fix, only when asked</h2>
-  <ol class="rules" data-scene>
-    <li class="wide">
-      <svg viewBox="0 0 400 200" aria-hidden="true">
-        <g class="pop" style="--i: 0">
-          <path
-            d="M14 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
-            fill="var(--chalk)"
-          />
-          <text x="75.0" y="66" style="font-size: 28px" fill="var(--graphite)">
-            Why?
-          </text>
-        </g>
-        <Line d="M170 56H220M204 40L220 56L204 72" i={4} />
-        <circle
-          class="pop"
-          style="--i: 7"
-          cx="310"
-          cy="92"
-          r="74"
-          fill="none"
-          stroke="var(--chalk)"
-          stroke-width="12"
-        />
-        <path
-          class="pop"
-          style="--i: 7"
-          d="M362 146L396 184"
-          fill="none"
-          stroke="var(--chalk)"
-          stroke-width="18"
-        />
-        <Bug x={310} y={92} scale={1.05} i={9} color="var(--red)" back="var(--graphite)" />
-      </svg>
+  <ul class="steps two">
+    <li>
+      <p class="you">why does the March report show the wrong total?</p>
+      <Blocks scene={debug.found} />
       <h3>You get the cause.</h3>
     </li>
-    <li class="wide">
-      <svg viewBox="0 0 400 200" aria-hidden="true">
-        <g class="pop" style="--i: 0">
-          <path
-            d="M14 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
-            fill="var(--chalk)"
-          />
-          <text x="75.0" y="66" style="font-size: 28px" fill="var(--graphite)">
-            Fix this
-          </text>
-        </g>
-        <Line d="M170 56H220M204 40L220 56L204 72" i={4} />
-        <Bug x={310} y={92} scale={1.05} i={7} color="var(--muted)" back="var(--graphite)" />
-        <Mark x={352} y={140} kind="pass" r={38} i={14} />
-      </svg>
+    <li>
+      <p class="you">fix it</p>
+      <Blocks scene={debug.fixed} />
       <h3>You get the cause and the fix.</h3>
     </li>
-  </ol>
+  </ul>
 </section>
 
-<section class="light">
+<section class="deep">
   <h2>Report</h2>
   <Facts
     facts={[
@@ -434,40 +108,39 @@ import Tag from './Tag.astro';
 </script>
 
 <style>
-  .code {
-    font-family: var(--mono);
-    font-weight: 400;
+  .wide {
+    max-width: 760px;
+    margin-inline: auto;
   }
 
-  .grow-up {
-    transform-box: fill-box;
-    transform-origin: bottom;
-  }
-
-  .proof {
+  .split {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap);
+    gap: 32px;
+    align-items: center;
   }
 
-  .proof li {
-    padding: clamp(12px, 2.4vw, 48px);
-    border-radius: clamp(16px, 2vw, 32px);
+  .suspects {
+    display: grid;
+    gap: 4px;
+    font: 800 clamp(28px, 4vw, 60px) / 1.15 var(--display);
+    letter-spacing: -0.03em;
   }
 
-  .proof svg {
-    width: 100%;
+  s {
+    text-decoration-color: var(--key);
+    text-decoration-thickness: 0.14em;
   }
 
-  .proof p {
-    margin-top: clamp(16px, 2.4vw, 48px);
-    font-size: clamp(24px, 5.6vw, 104px);
-    font-weight: 800;
-    letter-spacing: -0.055em;
-    line-height: 1.1;
+  strong {
+    font-weight: inherit;
+    background: var(--key);
+    padding: 0 0.2em;
+    margin-left: -0.2em;
   }
 
-  .proof h3 {
-    font-size: clamp(14px, 2.2vw, 40px);
+  @media (width >= 760px) {
+    .split {
+      grid-template-columns: 1.5fr 1fr;
+    }
   }
 </style>

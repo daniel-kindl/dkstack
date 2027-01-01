@@ -10,14 +10,12 @@ export interface Skill {
 
 export interface SkillGroup {
   name: string;
-  color: 'violet' | 'red' | 'chalk' | 'sky' | 'lime' | 'graphite';
   skills: readonly Skill[];
 }
 
 export const skillGroups: readonly SkillGroup[] = [
   {
     name: 'Decide',
-    color: 'violet',
     skills: [
       {
         name: 'clarify-idea',
@@ -48,7 +46,6 @@ export const skillGroups: readonly SkillGroup[] = [
   },
   {
     name: 'Build and fix',
-    color: 'red',
     skills: [
       {
         name: 'build-change',
@@ -84,7 +81,6 @@ export const skillGroups: readonly SkillGroup[] = [
   },
   {
     name: 'Design',
-    color: 'chalk',
     skills: [
       {
         name: 'design-ui',
@@ -100,7 +96,6 @@ export const skillGroups: readonly SkillGroup[] = [
   },
   {
     name: 'Check and explain',
-    color: 'sky',
     skills: [
       {
         name: 'review-change',
@@ -122,7 +117,6 @@ export const skillGroups: readonly SkillGroup[] = [
   },
   {
     name: 'Hand over the whole job',
-    color: 'lime',
     skills: [
       {
         name: 'pick-skill',
@@ -148,7 +142,6 @@ export const skillGroups: readonly SkillGroup[] = [
   },
   {
     name: 'Get better yourself',
-    color: 'graphite',
     skills: [
       {
         name: 'teach-me',

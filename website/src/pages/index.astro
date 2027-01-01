@@ -1,9 +1,9 @@
 ---
+import Blocks from '../components/Blocks.astro';
 import Command from '../components/Command.astro';
-import Logo from '../components/Logo.astro';
-import Output from '../components/Output.astro';
-import Panel from '../components/Panel.astro';
+import Top from '../components/Top.astro';
 import Base from '../layouts/Base.astro';
+import { cube, plates, run } from '../scenes.ts';
 import { base, installCommand, repository } from '../site';
 import { skillGroups } from '../skills';
 
@@ -13,154 +13,126 @@ const description =
 
 const skillCount = skillGroups.reduce((sum, group) => sum + group.skills.length, 0);
 
+/** The columns of a group in a row of six. A group of one leaves room for its name. */
+const columns = (skills: number): string => String(skills === 5 ? 6 : Math.max(skills, 2));
+
 // The run is real: https://github.com/daniel-kindl/folium/pull/84. Some messages are shortened.
 // Do not change a value or a message without that source.
-const pullRequest = { text: 'folium #84', url: 'https://github.com/daniel-kindl/folium/pull/84' };
-const failure = [
-  'failed CancelStopsAnInstallThatWaitsAfterItsPrompt',
-  '  Assert.True() Failure',
-  '  Expected: True',
-  '  Actual:   False',
-  'failed ASecondInterruptionAfterTheInstallPromptKeepsWaitingForItsResult',
-];
-const fix = [
-  'UpdateViewModel.cs',
-  '- else if (IsBusy && !CanCancel && !installPromptWasDismissed)',
-  '+ else if (installPromptWasDismissed)',
-  '+ {',
-  '+     AllowCancelAfterPrompt();',
-  '+ }',
-  '+ else if (IsBusy && !CanCancel)',
+const pullRequest = 'https://github.com/daniel-kindl/folium/pull/84';
+const moments = [
+  {
+    scene: run.cause,
+    label: 'A cube that is open at the front. The block that matters is deep inside.',
+    title: 'It finds the cause before it touches the code.',
+    time: '16:28',
+    skill: 'debug-failure',
+    text: 'In your 16:21 attempt, Android logged “Continuing with installation”, then “Session was abandoned” 1 ms later.',
+  },
+  {
+    scene: run.red,
+    label: '24 blocks. 22 stand up, and two are down.',
+    title: 'It makes the test fail first.',
+    time: '16:30',
+    skill: 'deliver-change',
+    text: 'Both fail for the right reason. Next: commit the tests, then make the fix.',
+  },
+  {
+    scene: run.green,
+    label: '24 blocks, and all of them stand up.',
+    title: 'Then it writes the fix.',
+    time: '16:31',
+    skill: 'deliver-change',
+    text: 'Green, 24 of 24.',
+  },
+  {
+    scene: run.review,
+    label: 'A thin plate goes through a cube and shows the layer inside.',
+    title: 'Another agent looks for mistakes.',
+    time: '16:41',
+    skill: 'review-change',
+    text: 'No P0–P3 findings. The implementation meets all four acceptance criteria.',
+  },
+  {
+    scene: run.limits,
+    label: 'A cube with one part that is only a dashed outline.',
+    title: 'It tells you what it didn’t test.',
+    time: '16:47',
+    skill: 'deliver-change',
+    text: 'NOT RUN: a real Play Protect dialog on the fixed code.',
+  },
+  {
+    scene: run.merge,
+    label: 'A cube without its last block. The block waits above the gap.',
+    title: 'The last step is always yours.',
+    time: '17:02',
+    text: 'test it on the A14 then merge it',
+  },
 ];
 ---
 
 <Base title={title} description={description}>
   <main>
-    <div class="run" data-run>
-      <div class="stage" data-stage>
-        <header class="top" data-top>
-          <Logo />
-          <nav aria-label="Main">
-            <a href="#skills">Skills</a>
-            <a href={repository}>GitHub</a>
-          </nav>
-        </header>
-
-        <Panel moment="start" title="Your coding agent, but it finishes the job." time="16:22">
-          <Command slot="action" text={installCommand} />
-          <p class="you">everytime I try to install update for folium it fails</p>
-          <p>I’ll look at the repo, its releases and the connected phone.</p>
-        </Panel>
-
-        <Panel
-          moment="cause"
-          title="It finds the cause before it touches the code."
-          value="1 ms"
-          time="16:28"
-          skill="debug-failure"
-        >
-          <p>
-            I reproduced it on your Pixel, and two things block the update: Google Play Protect, and
-            a bug in Folium.
-          </p>
-          <p>
-            In your 16:21 attempt, Android logged “Continuing with installation”, then “Session was
-            abandoned” 1 ms later.
-          </p>
-        </Panel>
-
-        <Panel
-          moment="red"
-          title="Red means the test can fail."
-          value="22/24"
-          time="16:30"
-          skill="deliver-change"
-        >
-          <Output lines={failure} />
-          <p>Both fail for the right reason. Next: commit the tests, then make the fix.</p>
-        </Panel>
-
-        <Panel
-          moment="green"
-          title="Then it writes the fix."
-          value="24/24"
-          time="16:31"
-          skill="deliver-change"
-        >
-          <Output lines={fix} />
-          <p>Green, 24 of 24.</p>
-        </Panel>
-
-        <Panel
-          moment="review"
-          title="Another agent looks for mistakes."
-          value="0"
-          time="16:41"
-          skill="review-change"
-        >
-          <p>APPROVE, conditional on the full gate passing at ba946ca.</p>
-          <p>No P0–P3 findings. The implementation meets all four acceptance criteria.</p>
-          <p>A real Play Protect interruption remains unverified on the fixed code.</p>
-        </Panel>
-
-        <Panel
-          moment="limits"
-          title="It tells you what it didn’t test."
-          value="Not run"
-          time="16:47"
-          skill="deliver-change"
-          place={pullRequest}
-        >
-          <p>
-            NOT RUN: a real Play Protect dialog on the fixed code. It did not appear on the A14, so
-            the test left the prompt with Home instead.
-          </p>
-        </Panel>
-
-        <Panel
-          moment="merge"
-          title="That part is always up to you."
-          value="merge it"
-          time="16:28 to 17:02"
-        >
-          <p class="you">test it on the A14 then merge it</p>
-          <p>
-            Understood: I’ll test on the A14, then merge. The checks and the independent review
-            still come first.
-          </p>
-          <p>
-            The update fix is merged in Folium #84, after the A14 test, the independent review and
-            all CI checks passed.
-          </p>
-        </Panel>
+    <header class="hero">
+      <Top github={repository} isHome />
+      <div class="hero-text">
+        <h1>Your coding agent, but it finishes the job.</h1>
+        <Command text={installCommand} />
       </div>
-    </div>
+      <div class="hero-cube">
+        <Blocks scene={cube} label="A cube of 64 blocks. The last block closes its corner." />
+      </div>
+    </header>
+
+    <section class="run">
+      <div class="run-start">
+        <h2>One real run.</h2>
+        <p class="you">everytime I try to install update for folium it fails</p>
+        <a href={pullRequest}>folium #84</a>
+      </div>
+      <ol>
+        {moments.map(({ scene, label, title, time, skill, text }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <li>
+            <Blocks scene={scene} label={label} />
+            <h3>{title}</h3>
+            <p class:list={[skill === undefined ? 'you' : 'agent']}>{text}</p>
+            <p class="when">
+              <time>{time}</time>
+              {skill !== undefined && <a href={`${base}skills/${skill}/`}>{skill}</a>}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <section class="skills" id="skills">
-      <h2>
-        {skillCount} skills.
-        <br />
-        Use one or all.
-      </h2>
-      <dl>
+      <h2>{skillCount} skills. Use one or all.</h2>
+      <div class="skill-groups">
         {skillGroups.map((group) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-          <div>
-            <dt>{group.name}</dt>
-            <dd>
+          <div class="skill-group" style={`--columns: ${columns(group.skills.length)}`}>
+            <h3>{group.name}</h3>
+            <ul class="plates">
               {group.skills.map(({ name }) => (
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-                <a href={`${base}skills/${name}/`}>{name}</a>
+                <li>
+                  <a href={`${base}skills/${name}/`}>
+                    <Blocks scene={plates[name] ?? cube} />
+                    {name}
+                  </a>
+                </li>
               ))}
-            </dd>
+            </ul>
           </div>
         ))}
-      </dl>
+      </div>
     </section>
 
     <section class="install">
-      <h2>Get dkstack.</h2>
-      <Command text={installCommand} />
+      <div>
+        <h2>Get dkstack.</h2>
+        <Command text={installCommand} />
+      </div>
       <ol>
         <li>Run the command in your project.</li>
         <li>Pick your skills and your agents.</li>
@@ -170,6 +142,6 @@ const fix = [
   </main>
 
   <script>
-    import '../scripts/run';
+    import '../scripts/scenes';
   </script>
 </Base>
