@@ -1,6 +1,6 @@
 # Review a specification
 
-Use this review when the [dk-spec steps](../SKILL.md) ask for an independent review of a draft specification. The review checks the authored draft, not an implementation diff.
+Use this review when the [write-spec steps](../SKILL.md) ask for an independent review of a draft specification. The review checks the authored draft, not an implementation diff.
 
 ## Who reviews
 

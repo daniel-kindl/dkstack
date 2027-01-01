@@ -61,7 +61,7 @@ export function validateSpec(markdown) {
 
 async function main(args) {
   if (args.length !== 1) {
-    console.error("Usage: node skills/dk-spec/scripts/check-spec.mjs <spec.md>");
+    console.error("Usage: node skills/write-spec/scripts/check-spec.mjs <spec.md>");
     process.exitCode = 2;
     return;
   }

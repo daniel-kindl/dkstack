@@ -1,5 +1,5 @@
 ---
-name: dk-plan
+name: plan-slices
 description: "Plans a feature, a fix, a refactor, a migration or a milestone before implementation: the goal, the acceptance criteria, thin vertical slices that each add a working, verifiable capability, their order by risk and dependencies, how each is proved, the risks and the steps that need an OK. A plan does not authorize implementation. Not needed for a change that one tested slice covers. Triggers: plan this, break this down, implementation plan."
 ---
 

@@ -10,7 +10,7 @@ Select one skill that owns the outcome, add another only for a gap that you can 
 ## Select
 
 1. Find the target. "This" usually means the newest failure, error, diff or file in the conversation. Ask only when the answer changes the result and the context does not give it.
-2. Read the name and description of each installed `dk-` skill. Do not assume a fixed list.
+2. Read the name and description of each installed skill. Do not assume a fixed list.
 3. If the person names an action, for example `dk review`, use that skill.
 4. Otherwise select by the outcome that the person wants, not by a keyword.
 
@@ -23,13 +23,13 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 | The cause of a failure, "why does this fail" | `dk-debug`. Add the fix only when asked. |
 | A verdict on a diff, a branch or a pull request | `dk-review` |
 | An assessment of complexity, or a simplification with no delivery | `dk-simplify` |
-| The health or the risks of a whole system | `dk-audit` |
+| The health or the risks of a whole system | `audit-codebase` |
 | Fixes for security or reliability risks | `dk-harden` |
 | A faster or lighter product | `dk-optimize` |
 | Better ways for agents to run and verify the project, or slow or flaky checks | `dk-factory` |
 | A new screen, a redesign, a wireframe or a palette | `dk-design` |
 | A critique or a check of an existing UI | `dk-critique` |
-| A clear intent, a spec, a plan or an architecture decision | `clarify-idea`, `dk-spec`, `dk-plan` or `dk-architect` |
+| A clear intent, a spec, a plan or an architecture decision | `clarify-idea`, `write-spec`, `plan-slices` or `choose-architecture` |
 
 A minor UI change, for example one label, is a finished change. It needs no design discovery. A build of a design that the person approved is also a finished change.
 

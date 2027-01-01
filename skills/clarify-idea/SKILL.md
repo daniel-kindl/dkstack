@@ -37,4 +37,4 @@ With the summary, offer to save it in a file or an issue, because a chat is easy
 
 ## Output
 
-The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions. They are ready for the `dk-spec`, `dk-plan` or `dk-architect` skill when the person asks.
+The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions. They are ready for the `write-spec`, `plan-slices` or `choose-architecture` skill when the person asks.

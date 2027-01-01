@@ -1,5 +1,5 @@
 ---
-name: dk-audit
+name: audit-codebase
 description: "Assesses the health and the systemic risks of an existing system: a whole repository, a subsystem or one topic, such as security, tests or dependencies. Gives prioritized findings P0 to P3, each with evidence and a confidence, and states what it did not cover. Read-only. No approval verdict and no fixes. To fix security or reliability risks, use dk-harden. To review one change, use dk-review. Triggers: audit, assess this codebase, health check, risk review."
 ---
 

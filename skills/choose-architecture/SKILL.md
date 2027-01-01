@@ -1,5 +1,5 @@
 ---
-name: dk-architect
+name: choose-architecture
 description: "Decides the architecture of software: a new design, the evolution of a system, component boundaries, integrations, a migration or refactoring strategy, or an architecture decision record. Compares realistic options with their trade-offs, tests the key assumptions and recommends the simplest design that meets the needs. Read-only by default. Triggers: architecture, design this system, which approach, write an ADR."
 ---
 

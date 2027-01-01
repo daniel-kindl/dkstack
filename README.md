@@ -89,10 +89,10 @@ Each skill works alone. No skill is a required step before another skill, and no
 | Skill | What it owns |
 | --- | --- |
 | [clarify-idea](skills/clarify-idea/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. Say "grill me". |
-| [dk-spec](skills/dk-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
-| [dk-plan](skills/dk-plan/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
-| [dk-architect](skills/dk-architect/SKILL.md) | A recommendation between realistic options, or an ADR. |
-| [dk-audit](skills/dk-audit/SKILL.md) | An honest picture of the risks in an existing system. Read-only. |
+| [write-spec](skills/write-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
+| [plan-slices](skills/plan-slices/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
+| [choose-architecture](skills/choose-architecture/SKILL.md) | A recommendation between realistic options, or an ADR. |
+| [audit-codebase](skills/audit-codebase/SKILL.md) | An honest picture of the risks in an existing system. Read-only. |
 
 ### Design
 

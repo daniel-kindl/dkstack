@@ -20,8 +20,15 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Then show the summary and wait for the person to confirm it.',
     'Do not start to code while an important question is open',
     'The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions.',
-    'ready for the `dk-spec`, `dk-plan` or `dk-architect` skill',
+    'ready for the `write-spec`, `plan-slices` or `choose-architecture` skill',
   ],
+};
+const RENAMED: Readonly<Record<string, string>> = {
+  'dk-grill': 'clarify-idea',
+  'dk-spec': 'write-spec',
+  'dk-plan': 'plan-slices',
+  'dk-architect': 'choose-architecture',
+  'dk-audit': 'audit-codebase',
 };
 const PAGES = ['', ...SKILLS.map((skill) => `skills/${skill}/`)];
 
@@ -137,7 +144,7 @@ void test('the pictures of a skill show each part and the current rules of its S
 });
 
 void test('the old address of a renamed skill leads to the new one', () => {
-  for (const [before, now] of Object.entries({ 'dk-grill': 'clarify-idea' })) {
+  for (const [before, now] of Object.entries(RENAMED)) {
     assert.ok(!SKILLS.includes(before) && SKILLS.includes(now));
     const target = /http-equiv="refresh" content="0;url=([^"]+)"/.exec(html(`skills/${before}/`));
     assert.equal(target?.[1], `${BASE}skills/${now}/`);

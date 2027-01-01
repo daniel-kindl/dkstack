@@ -1,5 +1,5 @@
 ---
-name: dk-spec
+name: write-spec
 description: "Writes, revises or assesses a software specification before implementation: the problem, the scope, testable requirements with acceptance criteria that another agent can check at a public boundary, and the evidence of done. Tracks the status from draft to independent review to owner approval of an exact revision. Approval does not authorize implementation. Not for a small change with clear behavior. Triggers: write a spec, specification, product spec, feature requirements."
 ---
 

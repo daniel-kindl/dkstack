@@ -6,11 +6,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile } from "./helpers.mjs";
-import { validateSpec } from "../skills/dk-spec/scripts/check-spec.mjs";
+import { validateSpec } from "../skills/write-spec/scripts/check-spec.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const root = new URL("../skills/dk-spec/references/examples/", import.meta.url);
+const root = new URL("../skills/write-spec/references/examples/", import.meta.url);
 
 test("all three formats remain structurally valid but unapproved", async () => {
   for (const file of ["small-feature.md", "new-product.md", "integration.md"]) {
@@ -88,10 +88,10 @@ test("the old long draft status is no longer accepted", async () => {
 // also when Node keeps the symlink path of the main module.
 for (const flags of [[], ["--preserve-symlinks-main"]]) {
   test(`check-spec runs when its skill folder is a symlink ${flags.join(" ")}`.trim(), (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "dk-spec-"));
+    const dir = mkdtempSync(join(tmpdir(), "write-spec-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const link = join(dir, "dk-spec");
-    symlinkSync(join(repoRoot, "skills", "dk-spec"), link, "junction");
+    const link = join(dir, "write-spec");
+    symlinkSync(join(repoRoot, "skills", "write-spec"), link, "junction");
     const r = spawnSync(process.execPath, [...flags, join(link, "scripts", "check-spec.mjs")], { encoding: "utf8" });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /Usage:/);

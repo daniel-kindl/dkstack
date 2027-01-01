@@ -25,22 +25,22 @@ export const skillGroups: readonly SkillGroup[] = [
         ask: 'grill me about this idea',
       },
       {
-        name: 'dk-spec',
+        name: 'write-spec',
         title: 'It writes down what done means.',
         ask: 'write a spec for the CSV export',
       },
       {
-        name: 'dk-plan',
+        name: 'plan-slices',
         title: 'It cuts big work into steps that work.',
         ask: 'break this feature down',
       },
       {
-        name: 'dk-architect',
+        name: 'choose-architecture',
         title: 'It compares the options and picks one.',
         ask: 'which approach should we use for sync?',
       },
       {
-        name: 'dk-audit',
+        name: 'audit-codebase',
         title: 'It shows you where the project is weak.',
         ask: 'assess this codebase',
       },

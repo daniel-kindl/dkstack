@@ -53,8 +53,8 @@ test("a tree with exactly the catalog passes", async () => {
 });
 
 test("a missing skill fails", async () => {
-  const errors = await errorsFor(CATALOG.filter((name) => name !== "dk-audit"));
-  assert.deepEqual(errors, ["skills/dk-audit: a catalog skill is missing"]);
+  const errors = await errorsFor(CATALOG.filter((name) => name !== "audit-codebase"));
+  assert.deepEqual(errors, ["skills/audit-codebase: a catalog skill is missing"]);
 });
 
 test("an extra skill fails", async () => {
@@ -83,7 +83,7 @@ test("the CLI exits 0 on the repository and 1 on a missing skill", async () => {
   try {
     const bad = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     assert.equal(bad.status, 1);
-    assert.match(bad.stderr, /skills\/dk-audit: a catalog skill is missing/);
+    assert.match(bad.stderr, /skills\/audit-codebase: a catalog skill is missing/);
   } finally {
     await removeTree(root);
   }
