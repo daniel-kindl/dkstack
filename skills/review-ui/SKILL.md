@@ -1,5 +1,5 @@
 ---
-name: dk-critique
+name: review-ui
 description: "Use when you critique, review or verify a user interface or a design: usability and visual hierarchy, consistency, UX copy, accessibility, contrast, focus and keyboard use, responsive layout and overflow, interaction states, motion, or a design artifact such as a wireframe, mockup or prototype. Also for a check that a UI follows the approved DESIGN.md. Works on web, desktop, iOS and Android. Read-only unless the person asks for fixes. Gives findings with evidence, and says which checks did not run. Triggers: critique this page, design review, UX review, check accessibility, does this UI look right."
 ---
 

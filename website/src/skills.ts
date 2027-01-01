@@ -87,12 +87,12 @@ export const skillGroups: readonly SkillGroup[] = [
     color: 'chalk',
     skills: [
       {
-        name: 'dk-design',
+        name: 'design-ui',
         title: 'It designs with you, not for you.',
         ask: 'make the settings page look better',
       },
       {
-        name: 'dk-critique',
+        name: 'review-ui',
         title: 'It finds what gets in your users’ way.',
         ask: 'does this page look right?',
       },

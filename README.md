@@ -100,8 +100,8 @@ Each of these skills ends with no open question.
 
 | Skill | What it owns |
 | --- | --- |
-| [dk-design](skills/dk-design/SKILL.md) | A UI design made with you: discovery, alternatives, prototypes and the `PRODUCT.md` and `DESIGN.md` context. You keep the significant decisions. |
-| [dk-critique](skills/dk-critique/SKILL.md) | Findings about a UI or a design artifact, with evidence from a render when one is possible. |
+| [design-ui](skills/design-ui/SKILL.md) | A UI design made with you: discovery, alternatives, prototypes and the `PRODUCT.md` and `DESIGN.md` context. You keep the significant decisions. |
+| [review-ui](skills/review-ui/SKILL.md) | Findings about a UI or a design artifact, with evidence from a render when one is possible. |
 
 ### Support
 

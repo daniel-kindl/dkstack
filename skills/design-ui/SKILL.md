@@ -1,6 +1,6 @@
 ---
-name: dk-design
-description: "Use when you design or redesign a user interface or a user experience: discovery of a new product or screen, information architecture and flows, wireframes, mockups, palettes, type, prototypes, design alternatives, a design system or design tokens, the PRODUCT.md and DESIGN.md design context, or a refinement of an existing UI such as layout, typography, color, motion, UX copy, onboarding, responsive behavior or polish. Works with the person and keeps their authority over significant design decisions. Not for a critique or a verification of a UI only: use dk-critique. Triggers: design this, redesign, wireframe, mockup, prototype, palette, make it look better."
+name: design-ui
+description: "Use when you design or redesign a user interface or a user experience: discovery of a new product or screen, information architecture and flows, wireframes, mockups, palettes, type, prototypes, design alternatives, a design system or design tokens, the PRODUCT.md and DESIGN.md design context, or a refinement of an existing UI such as layout, typography, color, motion, UX copy, onboarding, responsive behavior or polish. Works with the person and keeps their authority over significant design decisions. Not for a critique or a verification of a UI only: use review-ui. Triggers: design this, redesign, wireframe, mockup, prototype, palette, make it look better."
 ---
 
 # Design
@@ -58,7 +58,7 @@ Record the decisions that later work needs. Do not record transcripts or explora
 - In code, use the approved tokens of `DESIGN.md`. Do not hardcode a value that has a token.
 - Put each margin, padding and gap on one spacing scale, also inside controls. Use the scale of `DESIGN.md`, else multiples of 4px.
 - Do not write tests that only assert easily changed style values, for example pixel positions or radii. Test accessibility and behavior rules.
-- Look at the rendered result of each visual change at the sizes that it ships at, when you can render. If you cannot render, say so. Never claim a visual check that did not happen. Use the `dk-critique` skill for a full check when it is installed.
+- Look at the rendered result of each visual change at the sizes that it ships at, when you can render. If you cannot render, say so. Never claim a visual check that did not happen. Use the `review-ui` skill for a full check when it is installed.
 
 ## Report
 

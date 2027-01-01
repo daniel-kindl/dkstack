@@ -144,6 +144,8 @@ const RENAMED: Readonly<Record<string, string>> = {
   'dk-optimize': 'optimize-performance',
   'dk-harden': 'fix-risks',
   'dk-factory': 'set-up-checks',
+  'dk-design': 'design-ui',
+  'dk-critique': 'review-ui',
 };
 const PAGES = ['', ...SKILLS.map((skill) => `skills/${skill}/`)];
 

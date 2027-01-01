@@ -17,6 +17,8 @@ export default defineConfig({
     '/skills/dk-optimize': '/dkstack/skills/optimize-performance/',
     '/skills/dk-harden': '/dkstack/skills/fix-risks/',
     '/skills/dk-factory': '/dkstack/skills/set-up-checks/',
+    '/skills/dk-design': '/dkstack/skills/design-ui/',
+    '/skills/dk-critique': '/dkstack/skills/review-ui/',
   },
   // Commands and output have one color.
   markdown: { syntaxHighlight: false },

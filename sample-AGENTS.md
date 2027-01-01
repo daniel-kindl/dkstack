@@ -20,7 +20,7 @@ The skills often run in this order:
 
 Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `simplify-code`, `fix-risks`, `optimize-performance` and `set-up-checks`. `set-up-checks` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
-Design skills: `dk-design` designs or refines a UI with the owner, and `dk-critique` critiques and verifies a UI.
+Design skills: `design-ui` designs or refines a UI with the owner, and `review-ui` critiques and verifies a UI.
 
 Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 

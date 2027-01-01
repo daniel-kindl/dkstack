@@ -27,8 +27,8 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 | Fixes for security or reliability risks | `fix-risks` |
 | A faster product, or one that uses less memory | `optimize-performance` |
 | Better ways for agents to run and verify the project, or slow or flaky checks | `set-up-checks` |
-| A new screen, a redesign, a wireframe or a palette | `dk-design` |
-| A critique or a check of an existing UI | `dk-critique` |
+| A new screen, a redesign, a wireframe or a palette | `design-ui` |
+| A critique or a check of an existing UI | `review-ui` |
 | A clear intent, a spec, a plan or an architecture decision | `clarify-idea`, `write-spec`, `plan-slices` or `choose-architecture` |
 
 A minor UI change, for example one label, is a finished change. It needs no design discovery. A build of a design that the person approved is also a finished change.
