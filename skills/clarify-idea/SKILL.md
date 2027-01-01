@@ -27,14 +27,18 @@ Recommend what fits this task best. What the person used before is a trade-off t
 
 Challenge a weak assumption or needless complexity, with the reason. Do not open a settled decision again without new evidence. Keep what you saw in the code apart from what you assume.
 
-When nobody can answer, for example in an unattended run, never invent a decision. Take your recommendation as an assumption only when it is easy to reverse. Leave the other decisions open, and stop the work that depends on them.
+When nobody can answer, for example in an unattended run, never invent a decision. Take your recommendation as an assumption only when it is easy to reverse. For the other decisions, stop. Report that the idea is blocked, and ask them again.
 
 ## Done
 
-Stop when each decision that changes the requirements, the design or the feasibility is settled. Then show the summary and wait for the person to confirm it. Give the same summary when the person stops early.
+Stop when each decision that changes the requirements, the design or the feasibility is settled. Then show the summary and wait for the person to confirm it.
 
-With the summary, offer to save it in a file or an issue, because a chat is easy to lose. Do not change files unless the person asks. Do not start to code while an important question is open, and do not turn exploration into a plan unless the person asks.
+No question stays open. Each one ends as a fact that you found, a decision of the person, an assumption that is easy to reverse, or out of scope. "Later" puts a question out of scope, and nothing in scope can depend on it.
+
+When the person stops early, list the questions that remain with your recommended answers, so that one "yes" settles them all.
+
+With the summary, offer to save it in a file or an issue, because a chat is easy to lose. Do not change files unless the person asks. Do not start to code while a question is open, and do not turn exploration into a plan unless the person asks.
 
 ## Output
 
-The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions. They are ready for the `write-spec`, `plan-slices` or `choose-architecture` skill when the person asks.
+The confirmed decisions, the terms with their meaning, the assumptions and what is out of scope. They are ready for the `write-spec`, `plan-slices` or `choose-architecture` skill when the person asks.

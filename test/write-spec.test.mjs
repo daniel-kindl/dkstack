@@ -59,6 +59,26 @@ test("ready revisions reject open questions and blockers", async () => {
   assert.match(errors, /Blockers/);
 });
 
+test("only a blocked specification has an open question", async () => {
+  const spec = await readFile(new URL("small-feature.md", root), "utf8");
+  const open = spec.replace("Open questions: none", "Open questions: Q-001 is the limit 50 or 100? Recommended: 50");
+  assert.match(validateSpec(open).errors.join(" "), /Open questions/);
+  const blocked = validateSpec(open.replace("Status: DRAFT\n", "Status: BLOCKED\n"));
+  assert.deepEqual(blocked.errors, []);
+  assert.equal(blocked.ready, false);
+  assert.match(validateSpec(spec.replace("Status: DRAFT\n", "Status: BLOCKED\n")).errors.join(" "), /BLOCKED needs/);
+});
+
+test("an undecided value outside the question line is an open question", async () => {
+  const spec = await readFile(new URL("small-feature.md", root), "utf8");
+  for (const words of ["TBD", "to be decided", "to be determined"]) {
+    const hidden = spec.replace("existing store.", `existing store. The maximum length is ${words}.`);
+    assert.match(validateSpec(hidden).errors.join(" "), /Undecided/, words);
+  }
+  const product = spec.replace("existing store.", "existing store of the TODO application.");
+  assert.deepEqual(validateSpec(product).errors, []);
+});
+
 test("rejects duplicated and untraced IDs and unsafe states", async () => {
   const spec = await readFile(new URL("small-feature.md", root), "utf8");
   const broken = spec

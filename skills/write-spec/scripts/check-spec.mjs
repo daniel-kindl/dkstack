@@ -31,11 +31,19 @@ export function validateSpec(markdown) {
   if (!/^(APPROVED|BLOCKED|DRAFT|REVIEWED - AWAITING OWNER APPROVAL)$/.test(status)) {
     errors.push("Unknown or unsafe status");
   }
+  const isOpen = (name) => {
+    const match = text.match(new RegExp("^" + name + ": (.+)$", "mi"));
+    return !match || match[1].trim().toLowerCase() !== "none";
+  };
+  const open = ["Open questions", "Blockers"].filter(isOpen);
+  if (status === "BLOCKED") {
+    if (!open.length) errors.push("BLOCKED needs an open question or a blocker");
+  } else {
+    for (const name of open) errors.push(name + " must be explicitly none, or the status BLOCKED");
+    const undecided = text.match(/\b(TBD|to be (?:decided|determined))\b/i);
+    if (undecided) errors.push("Undecided: " + undecided[0]);
+  }
   if (ready) {
-    for (const name of ["Open questions", "Blockers"]) {
-      const match = text.match(new RegExp("^" + name + ": (.+)$", "mi"));
-      if (!match || match[1].trim().toLowerCase() !== "none") errors.push(name + " must be explicitly none before readiness");
-    }
     if (!field("Independent review") || field("Independent review") === "none") errors.push("Independent review evidence required");
   }
   if (approved && (!field("Approval reference") || /^none\b/i.test(field("Approval reference")))) errors.push("Exact owner approval reference required");

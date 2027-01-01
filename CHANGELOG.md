@@ -11,6 +11,13 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 ### Changed
 
 - **Breaking:** the `clarify-idea` skill replaces `dk-grill`, with no alias. "Grill me" still starts it. ADR 0012 records the decision. Consumer action: install `clarify-idea`, remove the `dk-grill` folder, and change the name in your `AGENTS.md`.
+- **Breaking:** four more skills have a new name, with no alias: `write-spec` replaces `dk-spec`, `plan-slices` replaces `dk-plan`, `choose-architecture` replaces `dk-architect` and `audit-codebase` replaces `dk-audit`. Their descriptions say only when to use them. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `clarify-idea`, `write-spec`, `plan-slices`, `choose-architecture` and `audit-codebase` end with no open question. Each question ends as a fact, a decision, an assumption that is easy to reverse, or out of scope. Without an answer that only a person can give, they report that the work is blocked. ADR 0013 records the decision.
+- **Breaking:** `check-spec.mjs` accepts an open question or a blocker only in a BLOCKED specification, and a BLOCKED specification needs one. It rejects "TBD", "to be decided" and "to be determined" in the other states. Consumer action: settle the open questions of each draft, or set its status to BLOCKED.
+- `write-spec` asks the decisions before the review, limits the review to 3 rounds, or 5 for high risk, and lists the choices that it made for you. A later round checks only the changes.
+- `plan-slices` finds the setup that must exist before the first slice, and each slice names the criteria that it proves. A plan needs a review only for high risk.
+- `choose-architecture` recommends what fits the need, not what you used before.
+- `audit-codebase` starts with what to fix first. It tests each suspicion or reports it as a gap, and passes the fixes on when you asked for them.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 

@@ -86,9 +86,11 @@ Each skill works alone. No skill is a required step before another skill, and no
 
 ### Decide before you build
 
+Each of these skills ends with no open question.
+
 | Skill | What it owns |
 | --- | --- |
-| [clarify-idea](skills/clarify-idea/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. Say "grill me". |
+| [clarify-idea](skills/clarify-idea/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, until no question is open. Say "grill me". |
 | [write-spec](skills/write-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
 | [plan-slices](skills/plan-slices/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
 | [choose-architecture](skills/choose-architecture/SKILL.md) | A recommendation between realistic options, or an ADR. |

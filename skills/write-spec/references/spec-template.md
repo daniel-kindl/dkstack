@@ -29,15 +29,15 @@
 In scope: <bounded behaviors>.
 Out of scope: <explicit non-goals>.
 Owner decisions: <D-001, decision, source>.
-Assumptions: <A-001, evidence or path to resolution>.
+Assumptions: <A-001, the evidence, or why it is easy to reverse>.
 Open questions: none
 Blockers: none
 
-<!-- Keep as DRAFT or BLOCKED if any question or blocker remains. -->
+<!-- Settle each question before the review. If only the owner can answer one, write it here and set the status to BLOCKED. -->
 
 ## 5. Requirements and constraints
 
-- R-001: <observable behavior and measure>. AC-001: <measurable acceptance and how to prove it>. Trace: R-001 -> AC-001 -> <future work / evidence>.
+- R-001: <observable behavior and measure>. AC-001: <measurable acceptance and how to prove it>. Trace: R-001 -> AC-001 -> <evidence>.
 - C-001: <constraint and its source>.
 <Include applicable interfaces, invariant rules, failure and edge cases, data/privacy/security, performance, compatibility, dependencies. Keep each requirement uniquely identified and traceable.>
 
