@@ -118,8 +118,8 @@ The pages sound like one developer who tells another what a skill does. They do 
 - 2027-01-01, approved: a smaller layout, so that one part does not fill the window.
 - 2027-01-01, approved: the five skills of the Decide group in blocks.
 - 2027-01-01, approved: new words on all pages in the voice above, with a new first headline.
-- 2027-01-01, proposed: signs, words and things with the blocks. They are on the home page, in the icons and on the pages of Decide and of Build and fix.
-- 2027-01-01, proposed: one scale for all pages, and the last 11 skill pages in blocks. The owner asked for the same style on the whole site.
+- 2027-01-01, approved: signs, words and things with the blocks. They are on the home page, in the icons and on the pages of Decide and of Build and fix.
+- 2027-01-01, approved: one scale for all pages, and the last 11 skill pages in blocks. The owner asked for the same style on the whole site.
 - 2027-01-01, superseded: the flat pictures of each skill, such as the kitchen, the relay race and the signpost. Blocks replace them.
 - 2027-01-01, rejected: plain blocks over a caption. They did not tell the story of their line.
 - 2027-01-01, rejected: the earlier words. They were clipped slogans and sounded like a machine.
