@@ -18,6 +18,13 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `plan-slices` finds the setup that must exist before the first slice, and each slice names the criteria that it proves. A plan needs a review only for high risk.
 - `choose-architecture` recommends what fits the need, not what you used before.
 - `audit-codebase` starts with what to fix first. It tests each suspicion or reports it as a gap, and passes the fixes on when you asked for them.
+- **Breaking:** six more skills have a new name, with no alias: `build-change` replaces `dk-build`, `debug-failure` replaces `dk-debug`, `simplify-code` replaces `dk-simplify`, `optimize-performance` replaces `dk-optimize`, `fix-risks` replaces `dk-harden` and `set-up-checks` replaces `dk-factory`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `build-change` covers bad input and failures from the start, and tries to break the change before the handover.
+- `debug-failure` also starts for a crash or a broken look. Without a proved cause, it reports what it ruled out and the next test.
+- `simplify-code` ranks the areas of a large request and finishes one before the next.
+- `optimize-performance` matches the conditions of the person before the first measurement. Without a fixed goal, it stops after two changes that bring no real gain.
+- `fix-risks` starts from the findings of an audit, an alert or an incident. It tests each suspicion or reports it as a gap.
+- `set-up-checks` is shorter and has the same rules.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 

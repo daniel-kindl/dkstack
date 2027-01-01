@@ -25,7 +25,7 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 | An assessment of complexity, or a simplification with no delivery | `simplify-code` |
 | The health or the risks of a whole system | `audit-codebase` |
 | Fixes for security or reliability risks | `fix-risks` |
-| A faster or lighter product | `optimize-performance` |
+| A faster product, or one that uses less memory | `optimize-performance` |
 | Better ways for agents to run and verify the project, or slow or flaky checks | `set-up-checks` |
 | A new screen, a redesign, a wireframe or a palette | `dk-design` |
 | A critique or a check of an existing UI | `dk-critique` |

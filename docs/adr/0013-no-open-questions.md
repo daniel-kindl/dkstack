@@ -1,7 +1,7 @@
-# ADR 0013: The Decide skills end with no open question
+# ADR 0013: A skill ends with no open question
 
 - Status: Accepted
-- Affects: skills/clarify-idea/**, skills/write-spec/**, skills/plan-slices/**, skills/choose-architecture/**, skills/audit-codebase/**
+- Affects: skills/clarify-idea/**, skills/write-spec/**, skills/plan-slices/**, skills/choose-architecture/**, skills/audit-codebase/**, skills/build-change/**, skills/debug-failure/**, skills/simplify-code/**, skills/optimize-performance/**, skills/fix-risks/**, skills/set-up-checks/**
 - Date: 2027-01-01
 - Deciders: Daniel Kindl (owner)
 - Author: an agent, at the owner's request in a chat session
@@ -16,7 +16,8 @@ The skills that decide before a build gave their open questions as a part of the
 2. The skill asks before it hands over the result, each question with a recommendation.
 3. When only a person can answer and no answer comes, the skill reports that the work is blocked. This is a stop, not a result.
 4. An audit reports a suspicion that it could not test as a gap, with the check that closes it.
-5. `check-spec.mjs` accepts an open question only in a BLOCKED specification.
+5. The skills that build and fix follow the same rule. What they could not prove has the next test or check.
+6. `check-spec.mjs` accepts an open question only in a BLOCKED specification.
 
 ## Options
 
