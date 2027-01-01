@@ -98,7 +98,7 @@ Report each check that you could not run.
 
 ## Finish
 
-Do not commit or open a pull request on your own. With the owner's OK for each action, commit the file changes on a branch with the title `docs: set up dkstack`. Then open a pull request with the `dk-pr` skill.
+Do not commit or open a pull request on your own. With the owner's OK for each action, commit the file changes on a branch with the title `docs: set up dkstack`. Then open a pull request with the `write-pr` skill.
 
 ## Report
 

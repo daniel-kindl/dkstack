@@ -46,7 +46,7 @@ When a check fails, fix the cause. Never skip, disable or weaken a check to make
 - A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. The `dk-deliver` skill gives that OK only for the actions on its authority list.
 - Ask before a decision that is hard to reverse, a change to a public API that others use, or a change to an accepted ADR.
 - Follow the approved decisions of `DESIGN.md`. When it conflicts with `AGENTS.md` or the code, ask first. Do not commit design artifacts unless the person asks.
-- You cannot approve your own change. Use the `dk-review` skill when the change needs an independent review.
+- You cannot approve your own change. Use the `review-change` skill when the change needs an independent review.
 
 ## Report
 

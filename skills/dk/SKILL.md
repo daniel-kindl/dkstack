@@ -21,7 +21,7 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 | A finished change: "fix this", "implement X", "refactor Y" | `dk-deliver`, else `build-change` |
 | Only the code change, or "do not commit" | `build-change` |
 | The cause of a failure, "why does this fail" | `debug-failure`. Add the fix only when asked. |
-| A verdict on a diff, a branch or a pull request | `dk-review` |
+| A verdict on a diff, a branch or a pull request | `review-change` |
 | An assessment of complexity, or a simplification with no delivery | `simplify-code` |
 | The health or the risks of a whole system | `audit-codebase` |
 | Fixes for security or reliability risks | `fix-risks` |

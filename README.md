@@ -59,10 +59,10 @@ Describe the outcome. You do not need to name a skill. The agent reads the skill
 | "Why does the March report show the wrong total?" | `debug-failure` | The root cause with a reproduction command. No files change. |
 | "dk fix the negative price bug" | `dk-deliver` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
 | "Implement the CSV export, do not commit" | `build-change` | The change with red and green evidence and the checks that ran. |
-| "Review this branch" | `dk-review` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
+| "Review this branch" | `review-change` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
 | "Make the tests faster for agents" | `set-up-checks` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
 
-To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. A client that supports slash commands shows it as `/dk`. Name a skill to use it directly, for example `/dk-review`.
+To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. A client that supports slash commands shows it as `/dk`. Name a skill to use it directly, for example `/review-change`.
 
 ## Skills
 
@@ -78,7 +78,7 @@ Each skill works alone. No skill is a required step before another skill, and no
 | --- | --- |
 | [build-change](skills/build-change/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
 | [debug-failure](skills/debug-failure/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
-| [dk-review](skills/dk-review/SKILL.md) | One verdict on one exact revision. It checks that the tests can fail and that the acceptance tests were not weakened. |
+| [review-change](skills/review-change/SKILL.md) | One verdict on one exact revision. It checks that the tests can fail and that the acceptance tests were not weakened. |
 | [simplify-code](skills/simplify-code/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
 | [optimize-performance](skills/optimize-performance/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
 | [fix-risks](skills/fix-risks/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
@@ -108,9 +108,9 @@ Each of these skills ends with no open question.
 | Skill | What it owns |
 | --- | --- |
 | [dk](skills/dk/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
-| [dk-pr](skills/dk-pr/SKILL.md) | A pull request body that tells the reviewer the truth about the evidence and the risk. |
-| [dk-docs](skills/dk-docs/SKILL.md) | Docs that match verified behavior, for users, developers and operators. |
-| [dk-write](skills/dk-write/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
+| [write-pr](skills/write-pr/SKILL.md) | A pull request body that tells the reviewer the truth about the evidence and the risk. |
+| [update-docs](skills/update-docs/SKILL.md) | Docs that match verified behavior, for users, developers and operators. |
+| [write-clearly](skills/write-clearly/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
 | [dk-delegate](skills/dk-delegate/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
 | [dk-init](skills/dk-init/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
 

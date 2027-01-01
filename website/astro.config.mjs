@@ -19,6 +19,10 @@ export default defineConfig({
     '/skills/dk-factory': '/dkstack/skills/set-up-checks/',
     '/skills/dk-design': '/dkstack/skills/design-ui/',
     '/skills/dk-critique': '/dkstack/skills/review-ui/',
+    '/skills/dk-review': '/dkstack/skills/review-change/',
+    '/skills/dk-docs': '/dkstack/skills/update-docs/',
+    '/skills/dk-write': '/dkstack/skills/write-clearly/',
+    '/skills/dk-pr': '/dkstack/skills/write-pr/',
   },
   // Commands and output have one color.
   markdown: { syntaxHighlight: false },

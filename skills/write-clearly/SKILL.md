@@ -1,5 +1,5 @@
 ---
-name: dk-write
+name: write-clearly
 description: "Use when you write or edit text that a person reads: a report after work, a pull request, an issue, a commit message, docs, a README, an email or a status update. Also use when asked to rewrite, shorten, simplify, humanize or review text, or to keep an author's voice."
 ---
 

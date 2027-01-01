@@ -14,15 +14,15 @@ The skills often run in this order:
 2. `write-spec`: write the specification.
 3. `plan-slices`: plan thin vertical slices.
 4. `build-change`: build the change, normally with a failing test first.
-5. `dk-review`: review one revision and give one outcome.
-6. `dk-docs`: update the docs for each affected audience.
-7. `dk-pr`: write the pull request body.
+5. `review-change`: review one revision and give one outcome.
+6. `update-docs`: update the docs for each affected audience.
+7. `write-pr`: write the pull request body.
 
 Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `simplify-code`, `fix-risks`, `optimize-performance` and `set-up-checks`. `set-up-checks` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
 Design skills: `design-ui` designs or refines a UI with the owner, and `review-ui` critiques and verifies a UI.
 
-Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
+Use `write-clearly` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
 
 `dk-learn` is a learning session for the owner. Only the owner starts it, as `/dk-learn`. No agent selects or starts it, or suggests it unasked.
 

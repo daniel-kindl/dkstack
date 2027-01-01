@@ -103,18 +103,18 @@ export const skillGroups: readonly SkillGroup[] = [
     color: 'sky',
     skills: [
       {
-        name: 'dk-review',
+        name: 'review-change',
         title: 'One clear answer: approve or change it.',
         ask: 'review this branch',
       },
-      { name: 'dk-docs', title: 'Docs that match the code.', ask: 'update the README' },
+      { name: 'update-docs', title: 'Docs that match the code.', ask: 'update the README' },
       {
-        name: 'dk-write',
+        name: 'write-clearly',
         title: 'Text that gets to the point.',
         ask: 'shorten this status update',
       },
       {
-        name: 'dk-pr',
+        name: 'write-pr',
         title: 'A pull request that tells the truth.',
         ask: 'write the PR',
       },

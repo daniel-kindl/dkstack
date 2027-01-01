@@ -1,5 +1,5 @@
 ---
-name: dk-pr
+name: write-pr
 description: "Writes or updates a pull request title and body from the real diff: what changed and why, the evidence with the true state of each check, the docs impact and the merge risk. Drafts locally with no OK. A push, a new pull request or an update on the code host needs an explicit OK. Gives no review verdict and never merges. Triggers: write the PR, open a pull request, PR description."
 ---
 
@@ -19,7 +19,7 @@ A conventional commit of 50 characters or fewer, for example `fix: limit retries
 
 ## Body
 
-Follow the template of the project. Without one, use these sections, as short as the change allows. Remove an empty section. A pull request from a bot needs no sections. In each layout, the evidence and the visual verification below must be present. Use the `dk-write` skill for the text.
+Follow the template of the project. Without one, use these sections, as short as the change allows. Remove an empty section. A pull request from a bot needs no sections. In each layout, the evidence and the visual verification below must be present. Use the `write-clearly` skill for the text.
 
 - Summary: what changed, why, and who is affected. Name the places that need the most attention.
 - Evidence: the tests that prove the behavior, and the real state of each check: passed, failed, pending or NOT RUN. Keep verified, unverified and known risks apart. Verified means that you ran the check or read its result for this head.

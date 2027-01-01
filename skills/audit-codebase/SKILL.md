@@ -1,6 +1,6 @@
 ---
 name: audit-codebase
-description: "Use when the person asks to audit a repository, a part of it or one topic such as CI, tests or dependencies, or asks where the risks are. Not for one change: use dk-review."
+description: "Use when the person asks to audit a repository, a part of it or one topic such as CI, tests or dependencies, or asks where the risks are. Not for one change: use review-change."
 ---
 
 # Audit a codebase

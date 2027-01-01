@@ -9,7 +9,7 @@ You own the task until it is ready to merge or truly blocked. The person gives t
 
 Keep small tasks small. A one-line fix needs no specification, no plan and no extra subagent. It still needs proof and an independent review.
 
-Use the `build-change`, `debug-failure`, `dk-review`, `dk-delegate` and `dk-pr` skills when they are installed. Without one, do its job yourself.
+Use the `build-change`, `debug-failure`, `review-change`, `dk-delegate` and `write-pr` skills when they are installed. Without one, do its job yourself.
 
 ## Authority
 
@@ -65,7 +65,7 @@ If you cannot verify the change with what the project has, add the smallest capa
 
 ## 3. Get an independent review
 
-You cannot approve your own change. First merge the latest target branch into the task branch if it is behind, so that the review covers the head that you will deliver. Then start a reviewer that did not write the change, with the `dk-review` skill. Give it the facts and no expected verdict:
+You cannot approve your own change. First merge the latest target branch into the task branch if it is behind, so that the review covers the head that you will deliver. Then start a reviewer that did not write the change, with the `review-change` skill. Give it the facts and no expected verdict:
 
 ```text
 Review only. Report to me only. Do not change files, commit, push, post, approve or merge.
@@ -79,7 +79,7 @@ Before a pull request exists, judge the checks above. Code host checks come late
 Give one outcome: APPROVE, REQUEST CHANGES or INCOMPLETE, with findings P0 to P3 at file:line.
 ```
 
-If no other agent can review, do a self-review with the `dk-review` steps. Then the state is AWAITING_REVIEW, not a done state.
+If no other agent can review, do a self-review with the `review-change` steps. Then the state is AWAITING_REVIEW, not a done state.
 
 For each finding:
 
@@ -105,7 +105,7 @@ Local delivery: keep the commits on the task branch. Do not push. Do not change 
 GitHub delivery, with the commands in [GitHub](references/github.md):
 
 1. Before each push, read `auto_merge`. If it is enabled, or the pull request is in a merge queue, stop with BLOCKED.
-2. Push the task branch. Open a ready pull request with a body from the `dk-pr` skill.
+2. Push the task branch. Open a ready pull request with a body from the `write-pr` skill.
 3. Watch the checks and the reviews. Act only on events newer than the last push.
 4. Fix each failure that the change caused. Answer each review comment with a fix or evidence. A failure that exists on the target branch too is not yours to fix. Report it, and report BLOCKED when it blocks a required check.
 5. After each new head, run the affected checks and get a review of the new head, with the earlier findings.
