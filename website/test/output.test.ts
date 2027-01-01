@@ -453,6 +453,18 @@ void test('a link of a SKILL.md names a file that exists', () => {
   assert.ok(files > 5);
 });
 
+void test('the header has the same links on each page', () => {
+  const links = (path: string): string[] =>
+    attributes(html(path).split('aria-label="Main"')[1]?.split('</nav>')[0] ?? '', 'href');
+  assert.deepEqual(links(''), [
+    `${BASE}#run`,
+    `${BASE}#skills`,
+    `${BASE}#install`,
+    'https://github.com/daniel-kindl/dkstack',
+  ]);
+  for (const path of PAGES) assert.deepEqual(links(path), links(''), path);
+});
+
 void test('a skill page installs its own skill', () => {
   for (const skill of SKILLS) {
     const commands = [

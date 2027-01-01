@@ -13,16 +13,16 @@ The name beside it is the wordmark.
 Logos and marks have transparent backgrounds.
 The SVG files need no font download, script, or external image.
 
-| Asset | Use |
-| --- | --- |
-| [Light logo](logo-light.svg) | Dark wordmark, on a light surface. |
-| [Dark logo](logo-dark.svg) | White wordmark, on a dark surface. |
-| [One-color logo](logo-mono.svg) | One dark color, on a light surface. |
-| [Mark](mark.svg) | The Cube alone, on a light or a dark surface. |
-| [Favicon](favicon.svg) | The Cube with thicker lines, for small sizes. |
-| [Light header](header-light.svg) | README header on white, 1280 by 360. |
-| [Dark header](header-dark.svg) | README header on dark, 1280 by 360. |
-| [Social banner](banner.svg) | Banner on dark, 1280 by 640. |
+| Asset                            | Use                                           |
+| -------------------------------- | --------------------------------------------- |
+| [Light logo](logo-light.svg)     | Dark wordmark, on a light surface.            |
+| [Dark logo](logo-dark.svg)       | White wordmark, on a dark surface.            |
+| [One-color logo](logo-mono.svg)  | One dark color, on a light surface.           |
+| [Mark](mark.svg)                 | The Cube alone, on a light or a dark surface. |
+| [Favicon](favicon.svg)           | The Cube with thicker lines, for small sizes. |
+| [Light header](header-light.svg) | README header on white, 1280 by 360.          |
+| [Dark header](header-dark.svg)   | README header on dark, 1280 by 360.           |
+| [Social banner](banner.svg)      | Banner on dark, 1280 by 640.                  |
 
 Keep the proportions of the Cube, and keep its face on the left side.
 Leave clear space around each logo, as wide as half of the Cube.
@@ -68,15 +68,15 @@ A test fails when a file is old. The script keeps the lettering of the logos, th
 
 ## Colors
 
-| Color | Hex | Use |
-| --- | --- | --- |
-| Green | `#3DD68C` | The Cube and the key block. The top is `#8FF0B4`, and the right face is `#1FA565`. |
-| Dark | `#141B23` | The website, the dark header and the banner. |
-| Ink | `#10161D` | Lines, and text on a light or green surface. |
-| White | `#FFFFFF` | Light surfaces, the top of a block and text on dark. |
-| Orange | `#F6A623` | Only what is broken. The top is `#FFC465`, and the right face is `#D98208`. |
-| Light grey | `#D3DADC` | The left face of a block. |
-| Grey | `#AEB9BD` | The right face of a block. |
+| Color      | Hex       | Use                                                                                |
+| ---------- | --------- | ---------------------------------------------------------------------------------- |
+| Green      | `#3DD68C` | The Cube and the key block. The top is `#8FF0B4`, and the right face is `#1FA565`. |
+| Dark       | `#141B23` | The website, the dark header and the banner.                                       |
+| Ink        | `#10161D` | Lines, and text on a light or green surface.                                       |
+| White      | `#FFFFFF` | Light surfaces, the top of a block and text on dark.                               |
+| Orange     | `#F6A623` | Only what is broken. The top is `#FFC465`, and the right face is `#D98208`.        |
+| Light grey | `#D3DADC` | The left face of a block.                                                          |
+| Grey       | `#AEB9BD` | The right face of a block.                                                         |
 
 Use ink text on green and on orange. Do not use white text on them.
 Use white badge text on dark for readable contrast.
@@ -96,7 +96,7 @@ The source font is [Bricolage Grotesque in Google Fonts](https://github.com/goog
 
 The headers fit the README. The larger banner fits a social preview or announcement.
 
-![dkstack banner: for when your agent says it’s done and it isn’t.](banner.svg)
+![dkstack banner: make your coding agent prove it’s done.](banner.svg)
 
 The README selects its header with a picture element and a dark-theme media query.
 Its fallback is the light header. Text above the header states the purpose of the project.
@@ -106,16 +106,16 @@ Use relative asset paths inside this repository so a branch preview shows that b
 
 The README uses linked [Shields.io](https://shields.io/) badges, all with a dark label. Only the number of skills is green.
 
-| Badge | Source | Destination |
-| --- | --- | --- |
-| Release | Latest published GitHub release, excluding prereleases. | Latest release. |
-| Checks | The validate workflow, restricted to pushes on main. | Workflow runs for pushes on main. |
-| Website | The workflow that deploys the website, on main. | Runs of that workflow. |
-| Skills | The number is in the address. Change it with the number of skills. | The skills in the README. |
-| Format | Fixed text. | The Agent Skills specification. |
-| License | GitHub license metadata. | Repository license. |
-| Last commit | The last commit on main. | The history of main. |
-| Stars | GitHub stars. | The people who starred the repository. |
+| Badge       | Source                                                             | Destination                            |
+| ----------- | ------------------------------------------------------------------ | -------------------------------------- |
+| Release     | Latest published GitHub release, excluding prereleases.            | Latest release.                        |
+| Checks      | The validate workflow, restricted to pushes on main.               | Workflow runs for pushes on main.      |
+| Website     | The workflow that deploys the website, on main.                    | Runs of that workflow.                 |
+| Skills      | The number is in the address. Change it with the number of skills. | The skills in the README.              |
+| Format      | Fixed text.                                                        | The Agent Skills specification.        |
+| License     | GitHub license metadata.                                           | Repository license.                    |
+| Last commit | The last commit on main.                                           | The history of main.                   |
+| Stars       | GitHub stars.                                                      | The people who starred the repository. |
 
 The badges need a network connection.
 Shields.io and GitHub cache badge images, so a badge can show an older value.

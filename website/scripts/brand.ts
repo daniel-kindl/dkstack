@@ -173,7 +173,7 @@ const SHEETS: Readonly<Record<string, Sheet>> = {
     color: INK,
   },
   banner: {
-    title: 'dkstack. For when your agent says it’s done and it isn’t.',
+    title: 'dkstack. Make your coding agent prove it’s done.',
     size: [1280, 640],
     ground: { fill: PAGE, radius: 0, floor: GROUND },
     mark: [98, 90, 0.3585],

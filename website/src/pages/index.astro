@@ -2,13 +2,15 @@
 import Blocks from '../components/Blocks.astro';
 import Cube from '../components/Cube.astro';
 import Command from '../components/Command.astro';
+import Icon from '../components/Icon.astro';
+import Plates from '../components/Plates.astro';
 import Top from '../components/Top.astro';
 import Base from '../layouts/Base.astro';
-import { cube, plates, run } from '../scenes.ts';
+import { run } from '../scenes.ts';
 import type { Scene } from '../blocks.ts';
 import type { Mood } from '../cube.ts';
-import { base, installCommand, repository } from '../site';
-import { skillGroups } from '../skills';
+import { base, installCommand } from '../site';
+import { groupId, skillCount, skillGroups } from '../skills';
 
 interface Moment {
   scene: Scene;
@@ -26,11 +28,6 @@ interface Moment {
 const title = 'dkstack, skills for AI coding agents';
 const description =
   'Skills for coding agents. They get your agent to find the cause, prove the fix, have another agent review it and tell you what it didn’t test.';
-
-const skillCount = skillGroups.reduce((sum, group) => sum + group.skills.length, 0);
-
-/** The columns of a group in a row of six. A group of one leaves room for its name. */
-const columns = (skills: number): string => String(skills === 5 ? 6 : Math.max(skills, 2));
 
 // The run is real: https://github.com/daniel-kindl/folium/pull/84. Some messages are shortened.
 // Do not change a value or a message without that source.
@@ -95,21 +92,34 @@ const moments: readonly Moment[] = [
 <Base title={title} description={description}>
   <main>
     <header class="hero">
-      <Top github={repository} isHome />
+      <Top isHome />
       <div class="hero-text">
-        <h1>For when your agent says it’s done and it isn’t.</h1>
+        <h1>Make your coding agent prove it’s done.</h1>
         <Command text={installCommand} />
+        <p class="links">
+          <a href="#skills">
+            See the {skillCount} skills
+            <Icon name="down" />
+          </a>
+          <a href="#run">
+            Watch it fix a real bug
+            <Icon name="down" />
+          </a>
+        </p>
       </div>
       <div class="hero-cube">
         <Cube mood="rest" size={380} />
       </div>
     </header>
 
-    <section class="run">
+    <section class="run" id="run">
       <div class="run-start">
         <h2>One real bug, start to finish</h2>
         <p class="you">everytime I try to install update for folium it fails</p>
-        <a href={pullRequest}>folium #84</a>
+        <a class="link" href={pullRequest}>
+          <Icon name="pull" />
+          folium #84
+        </a>
       </div>
       <ol>
         {moments.map(({ scene, mood, isOther = false, label, title, time, skill, text }) => (
@@ -127,7 +137,12 @@ const moments: readonly Moment[] = [
             )}
             <p class="when">
               <time>{time}</time>
-              {skill !== undefined && <a href={`${base}skills/${skill}/`}>{skill}</a>}
+              {skill !== undefined && (
+                <a class="link" href={`${base}skills/${skill}/`}>
+                  {skill}
+                  <Icon name="next" />
+                </a>
+              )}
             </p>
           </li>
         ))}
@@ -137,27 +152,17 @@ const moments: readonly Moment[] = [
     <section class="skills" id="skills">
       <h2>{skillCount} skills, and you won’t need them all</h2>
       <div class="skill-groups">
-        {skillGroups.map((group) => (
+        {skillGroups.map(({ name, skills }) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-          <div class="skill-group" style={`--columns: ${columns(group.skills.length)}`}>
-            <h3>{group.name}</h3>
-            <ul class="plates">
-              {group.skills.map(({ name }) => (
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-                <li>
-                  <a href={`${base}skills/${name}/`}>
-                    <Blocks scene={plates[name] ?? cube} />
-                    {name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div class="skill-group" id={groupId(name)}>
+            <h3>{name}</h3>
+            <Plates {skills} />
           </div>
         ))}
       </div>
     </section>
 
-    <section class="install">
+    <section class="install" id="install">
       <div>
         <h2>Install it</h2>
         <Command text={installCommand} />

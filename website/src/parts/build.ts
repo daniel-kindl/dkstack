@@ -510,7 +510,7 @@ const optimizePerformance: readonly Part[] = [
             words: 'Read',
             look: z === 0 ? 'key' : 'open',
           })),
-          { things: [{ at: [2.2, 1.2, 2.5], kind: 'fail', step: 6 }] },
+          { things: [{ at: [2.2, 1.2, 2.5], kind: 'out', step: 6 }] },
         ),
         title: 'It starts with work nobody needs.',
         label: 'One Read stays, and two go.',

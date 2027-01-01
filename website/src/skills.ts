@@ -17,6 +17,9 @@ export interface SkillGroup {
   skills: readonly Skill[];
 }
 
+/** The id of a group on the home page. */
+export const groupId = (name: string): string => name.toLowerCase().replaceAll(' ', '-');
+
 export const skillGroups: readonly SkillGroup[] = [
   {
     name: 'Decide',
@@ -181,3 +184,5 @@ export const skillGroups: readonly SkillGroup[] = [
     ],
   },
 ];
+
+export const skillCount = skillGroups.reduce((sum, group) => sum + group.skills.length, 0);

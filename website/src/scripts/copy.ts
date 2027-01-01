@@ -4,16 +4,17 @@ const SHOWN_MS = 1500;
 
 async function copy(button: HTMLButtonElement): Promise<void> {
   const command = button.parentElement?.querySelector('[data-command]');
-  if (command === null || command === undefined) return;
+  const word = button.querySelector('span');
+  if (command === null || command === undefined || word === null) return;
   try {
     await navigator.clipboard.writeText(command.textContent);
-    button.textContent = 'Copied';
+    word.textContent = 'Copied';
   } catch {
     getSelection()?.selectAllChildren(command);
-    button.textContent = 'Selected';
+    word.textContent = 'Selected';
   }
   setTimeout(() => {
-    button.textContent = 'Copy';
+    word.textContent = 'Copy';
   }, SHOWN_MS);
 }
 

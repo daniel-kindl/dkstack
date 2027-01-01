@@ -1,0 +1,28 @@
+---
+/** Skills as links: the picture, the name and what it does. */
+import Blocks from './Blocks.astro';
+import { cube, plates } from '../scenes.ts';
+import { base } from '../site';
+import type { Skill } from '../skills';
+
+interface Props {
+  skills: readonly Skill[];
+}
+
+const { skills } = Astro.props;
+---
+
+<ul class="plates">
+  {skills.map(({ name, title }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <li>
+      <a href={`${base}skills/${name}/`}>
+        <Blocks scene={plates[name] ?? cube} />
+        <span>
+          <strong>{name}</strong>
+          {title}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -3,13 +3,15 @@ import type { InferGetStaticPropsType } from 'astro';
 import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
 import Cube from '../../components/Cube.astro';
+import Icon from '../../components/Icon.astro';
 import Parts from '../../components/Parts.astro';
+import Plates from '../../components/Plates.astro';
 import Top from '../../components/Top.astro';
 import Base from '../../layouts/Base.astro';
 import { parts } from '../../parts/index.ts';
 import { cube, plates } from '../../scenes.ts';
 import { base, installCommand, repository } from '../../site';
-import { skillGroups } from '../../skills';
+import { groupId, skillCount, skillGroups } from '../../skills';
 
 export function getStaticPaths() {
   return skillGroups.flatMap((group) =>
@@ -24,7 +26,8 @@ export function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { group, skill, pictures } = Astro.props;
-const folder = `${repository}/blob/main/skills/${skill.name}`;
+const others = group.skills.filter(({ name }) => name !== skill.name);
+const file = `${repository}/blob/main/skills/${skill.name}/SKILL.md`;
 ---
 
 <Base
@@ -33,8 +36,11 @@ const folder = `${repository}/blob/main/skills/${skill.name}`;
 >
   <main>
     <header class="skill-hero">
-      <Top github={`${folder}/SKILL.md`} />
+      <Top />
       <div class="skill-name">
+        <p class="links">
+          <a href={`${base}#${groupId(group.name)}`}>{group.name}</a>
+        </p>
         <h1>{skill.name}</h1>
       </div>
       <div class="skill-ask">
@@ -44,6 +50,12 @@ const folder = `${repository}/blob/main/skills/${skill.name}`;
         </div>
         <p class="you">{skill.ask}</p>
         <Command text={`${installCommand} --skill ${skill.name}`} />
+        <p class="links">
+          <a href={file}>
+            <Icon name="file" />
+            Read SKILL.md
+          </a>
+        </p>
       </div>
       <div class="skill-plate">
         <Blocks scene={plates[skill.name] ?? cube} />
@@ -54,28 +66,18 @@ const folder = `${repository}/blob/main/skills/${skill.name}`;
       <Parts parts={pictures} />
       <div class="skill-source">
         <Cube mood="done" size={96} />
-        <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
+        <a href={file}>Read SKILL.md</a>
       </div>
     </div>
 
-    {group.skills.length > 1 && (
-      <nav class="skill-more" aria-labelledby="more">
-        <h2 id="more">{group.name}</h2>
-        <ul class="plates">
-          {group.skills
-            .filter(({ name }) => name !== skill.name)
-            .map(({ name }) => (
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-              <li>
-                <a href={`${base}skills/${name}/`}>
-                  <Blocks scene={plates[name] ?? cube} />
-                  {name}
-                </a>
-              </li>
-            ))}
-        </ul>
-      </nav>
-    )}
+    <nav class="skill-more" aria-labelledby="more">
+      <h2 id="more">{others.length > 0 ? group.name : 'More skills'}</h2>
+      {others.length > 0 && <Plates skills={others} />}
+      <a class="link" href={`${base}#skills`}>
+        See all {skillCount} skills
+        <Icon name="next" />
+      </a>
+    </nav>
   </main>
 
   <script>

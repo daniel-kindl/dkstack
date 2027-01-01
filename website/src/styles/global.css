@@ -114,6 +114,52 @@ button {
   outline-offset: 4px;
 }
 
+/* Each link that is not a tile or a part of a menu: bold, with a green line and often an icon. */
+
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.filled {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.link,
+.links a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-self: start;
+  font-weight: 700;
+  text-decoration-color: var(--key);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.link .icon,
+.links .icon {
+  color: var(--key);
+}
+
+.link:hover,
+.links a:hover {
+  color: var(--key-light);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+
 /* The header and the logo. */
 
 .logo {
@@ -148,6 +194,9 @@ button {
 }
 
 .top nav a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   padding: 8px 0;
   text-decoration: none;
 }
@@ -182,7 +231,11 @@ button {
 
 .command button {
   flex: none;
-  min-width: 92px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 108px;
   min-height: 44px;
   padding: 0 14px;
   border-radius: 7px;
@@ -292,14 +345,6 @@ h1 {
   padding: var(--space) var(--edge) 28px;
 }
 
-.run-start a {
-  justify-self: start;
-  font-weight: 700;
-  text-decoration-color: var(--key);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
-}
-
 .run ol {
   display: grid;
   gap: clamp(28px, 3vw, 44px) 32px;
@@ -325,13 +370,9 @@ h1 {
 .when {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.when a {
-  text-underline-offset: 4px;
-  text-decoration-thickness: 2px;
 }
 
 /* The skills, each on its plate. */
@@ -341,52 +382,60 @@ h1 {
 }
 
 .skill-groups {
-  display: grid;
-  gap: 32px var(--gap);
   margin-top: 28px;
-
-  --gap: 14px;
 }
 
 .skill-group {
   display: grid;
-  gap: 12px;
+  gap: 16px 44px;
   align-content: start;
+  padding: 24px 0;
+  border-top: var(--rule);
 }
+
+.skill-group:last-child {
+  padding-bottom: 0;
+}
+
+/* A picture beside the name of the skill and what it does. */
 
 .plates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
 .plates a {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
   height: 100%;
-  padding: 10px 2px 12px;
+  padding: 10px 16px 10px 12px;
   border: var(--rule);
   border-radius: var(--radius);
   background: var(--band);
   box-shadow: 0 0 0 var(--ink);
-  font-size: var(--size-small);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
+  line-height: 1.35;
   text-decoration: none;
+  text-wrap: balance;
   transition:
     transform 0.18s ease-out,
+    border-color 0.18s ease-out,
     box-shadow 0.18s ease-out;
 }
 
-.plates .blocks {
-  width: 150px;
-  margin-inline: auto;
+.plates strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 800 var(--size-3) / 1.15 var(--display);
+  letter-spacing: -0.02em;
 }
 
 .plates a:hover {
-  box-shadow: 0 6px 0 var(--ink);
-  transform: translateY(-6px);
+  border-color: var(--key);
+  box-shadow: 0 4px 0 var(--ink);
+  transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -447,7 +496,9 @@ h1 {
 }
 
 .skill-name {
-  padding-top: 12px;
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
 }
 
 /* The longest name has 20 letters and stays on one line. */
@@ -597,7 +648,7 @@ h1 {
   }
 
   .plates {
-    grid-template-columns: repeat(auto-fill, 170px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -613,13 +664,13 @@ h1 {
 
   .hero-text {
     align-content: center;
-    padding: 16px 0 56px var(--edge);
+    padding: 40px 0 64px var(--edge);
   }
 
   .hero-cube {
     align-self: center;
     justify-self: center;
-    margin: 0 var(--edge) 56px 0;
+    margin: 24px var(--edge) 48px 0;
   }
 
   .run-start {
@@ -666,6 +717,11 @@ h1 {
     margin: 0 var(--edge) 28px 0;
   }
 
+  /* The name of a group at the side, as on the page of a skill. */
+  .skill-group {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
   .part {
     grid-template-columns: 220px minmax(0, 1fr);
   }
@@ -682,20 +738,6 @@ h1 {
 @media (width >= 1180px) {
   .cards.four {
     --columns: 4;
-  }
-
-  /* Six plates fill a row. A group takes as many columns as it has skills. */
-  .skill-groups {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .skill-group {
-    grid-column: span var(--columns);
-  }
-
-  .skill-group .plates {
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: var(--gap);
   }
 
   .run ol {
@@ -717,8 +759,41 @@ footer .logo {
 footer nav {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   gap: 8px 28px;
-  margin-top: 28px;
+  margin-top: 24px;
   font-weight: 600;
+}
+
+footer nav a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  text-decoration: none;
+}
+
+footer nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--key);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+@media (width < 560px) {
+  .top .wide-only {
+    display: none;
+  }
+}
+
+@media (width >= 900px) {
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+  }
+
+  footer nav {
+    margin-top: 0;
+  }
 }

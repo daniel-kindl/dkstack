@@ -42,7 +42,9 @@ The Cube is the mascot and the logo: one green block with a face on its left sid
 - The page then shows the parts of `SKILL.md` as pictures, in the same order and with the same headings. A link goes to the file.
 - A page has one example that comes back in its parts, such as the coupon or the bug. It shows only what `SKILL.md` says.
 - `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
-- The end has the other skills of the group.
+- The name of the group is over the name of the skill. It goes back to the group on the home page.
+- The end has the other skills of the group and a link to all skills.
+- A tile has the picture of a skill, its name and what it does. The home page and the skill pages use the same tile.
 
 ## Layout
 
@@ -51,6 +53,14 @@ The Cube is the mascot and the logo: one green block with a face on its left sid
 - The parts of a skill are in turn on the band and on the page color. A line separates them.
 - `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
 - The output of a skill is a stack of plates. Each plate has a name and a real example. A phone has its own stack, with smaller plates and shorter lines.
+
+## Links and icons
+
+- The header has the same links on all pages. "GitHub" always goes to the repository, and "Read SKILL.md" goes to the file.
+- A link in a page is bold, with a green line. Use the classes `link` and `links`, and no other style.
+- `src/components/Icon.astro` has all icons. An icon stands beside a word and has the line of the drawings.
+- An arrow to the right goes to another page. An arrow down stays on the page. A link to another site has the icon of its target.
+- Only the `Copy` button is a filled button, because the install command is the first thing to do.
 
 ## One scale
 
@@ -124,7 +134,7 @@ The pages sound like one developer who tells another what a skill does. They do 
 
 - A block comes in from the place where it belongs, goes a little too far and settles. The key block comes last.
 - Each picture plays once when it comes into view, and is still after five seconds at the most.
-- Nothing needs a click. The plate of a skill lifts under the pointer.
+- Nothing needs a click. The tile of a skill lifts under the pointer.
 - The page is complete without scripts and with less motion.
 
 ## Share image
@@ -133,6 +143,8 @@ The pages sound like one developer who tells another what a skill does. They do 
 
 ## Decision log
 
+- 2027-01-02, proposed: the headline "Make your coding agent prove it’s done." It replaces "For when your agent says it’s done and it isn’t.", which did not say what dkstack is for.
+- 2027-01-02, proposed: tiles that say what each skill does, with the groups at the side, one style of link and one set of icons. The owner asked for a better hierarchy.
 - 2027-01-01, approved: the Cube as the mascot, as a green block with its face on one side. It replaces the cube with an orange corner as the logo, and it is in all assets that show the agent.
 - 2027-01-01, approved: a dark website with a green accent. It replaces the white pages and the orange accent.
 - 2027-01-01, proposed: orange is only for what is broken, and the website has no light version.
