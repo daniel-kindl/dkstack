@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from 'astro';
 import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
+import Cube from '../../components/Cube.astro';
 import Parts from '../../components/Parts.astro';
 import Top from '../../components/Top.astro';
 import Base from '../../layouts/Base.astro';
@@ -37,7 +38,10 @@ const folder = `${repository}/blob/main/skills/${skill.name}`;
         <h1>{skill.name}</h1>
       </div>
       <div class="skill-ask">
-        <p class="skill-title">{skill.title}</p>
+        <div class="skill-says">
+          <Cube mood={skill.mood} size={120} />
+          <p class="skill-title">{skill.title}</p>
+        </div>
         <p class="you">{skill.ask}</p>
         <Command text={`${installCommand} --skill ${skill.name}`} />
       </div>
@@ -48,9 +52,10 @@ const folder = `${repository}/blob/main/skills/${skill.name}`;
 
     <div class="skill-pictures">
       <Parts parts={pictures} />
-      <p class="skill-source">
+      <div class="skill-source">
+        <Cube mood="done" size={96} />
         <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
-      </p>
+      </div>
     </div>
 
     {group.skills.length > 1 && (

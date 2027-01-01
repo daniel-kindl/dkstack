@@ -1,7 +1,7 @@
 /** The pages of the group Check and explain. */
 import type { Block } from '../blocks.ts';
 import { key, plate } from '../scenes.ts';
-import { agent, findings, one, page, pile, row, terminal, verdict } from './kit.ts';
+import { agent, cube, findings, one, page, pile, row, terminal, verdict } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
 /** A change that takes 10% off the price. */
@@ -78,7 +78,7 @@ const reviewChange: readonly Part[] = [
         scene: plate(
           [
             { at: [0, 0, 0], size: [1.4, 1.1, 1.1], words: 'Cart' },
-            { ...key([2.9, 0, 0], [0, 0, 1], [1.6, 1.1, 1.1]), words: 'off()' },
+            { ...key([2.9, 0, 0], [0, 0, 1], [1.6, 1.1, 1.1]), look: 'wrong', words: 'off()' },
           ],
           { things: [{ at: [2.15, 0.55, 0.5], kind: 'fail', step: 8 }] },
         ),
@@ -168,7 +168,7 @@ const reviewChange: readonly Part[] = [
     says: 'Whoever wrote it can’t approve it.',
     cards: [
       {
-        scene: plate([agent([0, 0, 0], { size: [1.6, 1.6, 1.4] })], {
+        scene: plate([cube([0, 0, 0], { size: [1.6, 1.6, 1.6] })], {
           things: [
             { at: [0.6, 0.8, 1.7], kind: 'agent', words: 'I approve', step: 6 },
             { at: [1.6, 0.3, 0.9], kind: 'fail', step: 12 },

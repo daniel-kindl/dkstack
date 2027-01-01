@@ -30,14 +30,12 @@ export const cube: Scene = {
   floors: [[-0.55, -0.55, 5.1, 5.1]],
 };
 
-/** The mark of dkstack: one cube, and the key block drawn over its front corner. */
+/** The mark of dkstack: the Cube at rest. */
 export const mark: Scene = {
   unit: 50,
   frame: [212, 212],
-  blocks: [
-    { at: [0, 0, 0], size: [2, 2, 2] },
-    { at: [1, 1, 1], look: 'key' },
-  ],
+  isIcon: true,
+  blocks: [{ at: [0, 0, 0], size: [2, 2, 2], look: 'key', sign: 'eyes' }],
 };
 
 const FAILED = new Set(['2 1', '4 2']);
@@ -48,7 +46,7 @@ const tests = (isFixed: boolean): Scene => ({
   unit: SMALL,
   blocks: group([6, 4, 1], (x, y) => {
     const isFailed = FAILED.has(`${String(x)} ${String(y)}`);
-    const look: Look = isFailed ? 'key' : 'plain';
+    const look: Look = !isFailed ? 'plain' : isFixed ? 'key' : 'wrong';
     const at = [x, y, 0] as const;
     if (!isFailed) return { at, size: [1, 1, 0.8], look, ...(isFixed ? {} : { step: x + y }) };
     return isFixed
@@ -73,7 +71,7 @@ export const run = {
     unit: SMALL,
     blocks: [
       ...group([3, 3, 3], (x, y, z) => {
-        if (x === 1 && y === 1 && z === 1) return { look: 'key', sign: 'bug' };
+        if (x === 1 && y === 1 && z === 1) return { look: 'wrong', sign: 'bug' };
         return x > 0 && y > 0 && z > 0 ? undefined : {};
       }),
       { at: [3.6, 0.2, 0], from: [-1.6, 0.8, 2], step: 6 },
@@ -189,10 +187,10 @@ const icon = (blocks: readonly Block[], things: readonly Thing[] = []): Scene =>
 
 /** The picture of each skill. It has signs and things, but no words: an icon has no font. */
 export const plates: Readonly<Record<string, Scene>> = {
-  // An agent with a question.
+  // The Cube with a question.
   'clarify-idea': icon([
-    { at: [0, 0, 0], size: [1.5, 1.5, 1.3], look: 'dark', sign: 'eyes' },
-    { ...key([1.9, -0.9, 0], [0, 0, 1.2], [1.9, 1.9, 1.9]), sign: 'question' },
+    { at: [0, 0, 0], size: [1.7, 1.7, 1.7], look: 'key', sign: 'eyes' },
+    { ...key([2.1, -0.9, 0], [0, 0, 1.2], [1.7, 1.7, 1.7]), look: 'plain', sign: 'question' },
   ]),
   // A sheet, and its last line says how to check it.
   'write-spec': icon([
@@ -236,7 +234,7 @@ export const plates: Readonly<Record<string, Scene>> = {
   'debug-failure': icon([
     { at: [0, 0, 0], size: [2.6, 1, 2.6] },
     { at: [1.7, 1, 0], size: [0.9, 1.6, 0.9] },
-    { ...key([0, 1.2, 0], [0, 0, 1], [1.5, 1.4, 1.5]), sign: 'bug' },
+    { ...key([0, 1.2, 0], [0, 0, 1], [1.5, 1.4, 1.5]), look: 'wrong', sign: 'bug' },
   ]),
   // The same height with fewer parts.
   'simplify-code': icon([
@@ -336,9 +334,9 @@ export const plates: Readonly<Record<string, Scene>> = {
     ),
     [{ at: [0.5, 0.5, 4], kind: 'flag', step: 12 }],
   ),
-  // An agent and its helpers, each with a part of the job.
+  // The Cube and its helpers, each with a part of the job.
   'delegate-work': icon([
-    { at: [0, 0, 0], size: [1.8, 1.8, 1.8], look: 'dark', sign: 'eyes' },
+    { at: [0, 0, 0], size: [1.8, 1.8, 1.8], look: 'key', sign: 'eyes' },
     ...[
       [-0.8, 2.3],
       [2.3, -0.8],

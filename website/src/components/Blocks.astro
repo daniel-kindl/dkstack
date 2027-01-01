@@ -34,14 +34,14 @@ const drawing = drawScene(scene);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
         <path class={side} d={d} />
       ))}
-      {marks.map(({ matrix, d, text, size, isCode }) =>
+      {marks.map(({ matrix, d, text, size, isCode, isEyes }) =>
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
         d === undefined ? (
           <text class:list={['words', { code: isCode }]} transform={matrix} font-size={size}>
             {text}
           </text>
         ) : (
-          <path class="sign" transform={matrix} d={d} />
+          <path class:list={['sign', { eyes: isEyes }]} transform={matrix} d={d} />
         ),
       )}
     </g>

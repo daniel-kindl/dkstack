@@ -1,7 +1,7 @@
 # Brand assets
 
-The mark of dkstack is a cube with one orange block in its corner. The orange block is the last one, the one that finishes the job.
-The name beside the cube is the wordmark.
+The mark of dkstack is the Cube: one green block with a face on its left side.
+The name beside it is the wordmark.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="header-dark.svg">
@@ -18,21 +18,37 @@ The SVG files need no font download, script, or external image.
 | [Light logo](logo-light.svg) | Dark wordmark, on a light surface. |
 | [Dark logo](logo-dark.svg) | White wordmark, on a dark surface. |
 | [One-color logo](logo-mono.svg) | One dark color, on a light surface. |
-| [Mark](mark.svg) | The cube alone, on a light or a dark surface. |
-| [Favicon](favicon.svg) | The cube with thicker lines, for small sizes. |
+| [Mark](mark.svg) | The Cube alone, on a light or a dark surface. |
+| [Favicon](favicon.svg) | The Cube with thicker lines, for small sizes. |
 | [Light header](header-light.svg) | README header on white, 1280 by 360. |
-| [Dark header](header-dark.svg) | README header on ink, 1280 by 360. |
-| [Social banner](banner.svg) | Banner on orange, 1280 by 640. |
+| [Dark header](header-dark.svg) | README header on dark, 1280 by 360. |
+| [Social banner](banner.svg) | Banner on dark, 1280 by 640. |
 
-Keep the proportions of the cube and the place of its orange block.
-Leave clear space around each logo, as wide as the orange block.
+Keep the proportions of the Cube, and keep its face on the left side.
+Leave clear space around each logo, as wide as half of the Cube.
 Use the mark alone when the full logo would be less than 120 px wide.
 Use the favicon below 32 px.
+
+## The Cube
+
+The Cube is also the mascot. The folder `cube/` has it in six moods.
+
+<p>
+  <img src="cube/rest.svg" width="120" alt="At rest.">
+  <img src="cube/thinking.svg" width="120" alt="Thinking: its eyes look up.">
+  <img src="cube/working.svg" width="120" alt="Working: it hops.">
+  <img src="cube/stuck.svg" width="120" alt="Stuck: it is orange and its eyes are shut.">
+  <img src="cube/done.svg" width="120" alt="Done: its eyes are happy.">
+  <img src="cube/asking.svg" width="120" alt="Asking: it waits for you.">
+</p>
+
+Each file moves for five seconds at the most, then it is still. With less motion in the system settings, it does not move.
+The Cube is the agent of the person. Another agent has the same face on a dark block.
 
 ## Icons
 
 Each skill has an icon, with the name of the skill as its file name.
-An icon is a scene of blocks. The orange block is the part that the skill is about.
+An icon is a scene of blocks. The green block is the part that the skill is about. An orange block is broken.
 
 ![The icon of each skill.](icon-sheet.svg)
 
@@ -41,27 +57,29 @@ Use empty alt text for an icon beside that name.
 
 ## Pictures of the run
 
-The README tells one real run with the six pictures in `run/`. Each one has a white tile, because its dashed lines do not show on a dark page.
+The README tells one real run with the six pictures in `run/`. Each one has a dark tile, so that it looks the same on a light and on a dark page.
 Keep the words of the README equal to the run on the home page of the website.
 
 ## Make the files again
 
 The website draws the same pictures from `website/src/scenes.ts`.
-After a change there, run `npm run brand` in `website/`. It writes the mark, the favicon, the icons and the pictures of the run.
-A test fails when a file is old. The logos, the headers, the banner and the icon sheet need a change by hand.
+After a change there, run `npm run brand` in `website/`. It writes all SVG files in this folder.
+A test fails when a file is old. The script keeps the lettering of the logos, the headers and the banner.
 
 ## Colors
 
 | Color | Hex | Use |
 | --- | --- | --- |
-| Ink | `#1E2833` | Lines, text and dark surfaces. |
-| Paper | `#FFFFFF` | Light surfaces, the top of a block and text on ink. |
-| Orange | `#F6A623` | The key block. Its top is `#FFC465`, and its right face is `#D98208`. |
+| Green | `#3DD68C` | The Cube and the key block. The top is `#8FF0B4`, and the right face is `#1FA565`. |
+| Dark | `#141B23` | The website, the dark header and the banner. |
+| Ink | `#10161D` | Lines, and text on a light or green surface. |
+| White | `#FFFFFF` | Light surfaces, the top of a block and text on dark. |
+| Orange | `#F6A623` | Only what is broken. The top is `#FFC465`, and the right face is `#D98208`. |
 | Light grey | `#D3DADC` | The left face of a block. |
 | Grey | `#AEB9BD` | The right face of a block. |
 
-Use ink text on orange. Do not use white text on orange.
-Use white badge text on ink for readable contrast.
+Use ink text on green and on orange. Do not use white text on them.
+Use white badge text on dark for readable contrast.
 The checks and website badges keep the live result text supplied by Shields.io.
 
 ## Type
@@ -86,7 +104,7 @@ Use relative asset paths inside this repository so a branch preview shows that b
 
 ## Badges
 
-The README uses linked [Shields.io](https://shields.io/) badges, all with an ink label. Only the number of skills is orange.
+The README uses linked [Shields.io](https://shields.io/) badges, all with a dark label. Only the number of skills is green.
 
 | Badge | Source | Destination |
 | --- | --- | --- |

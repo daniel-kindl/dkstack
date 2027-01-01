@@ -5,8 +5,11 @@
 
 import { SIGNS, THINGS, type Fill, type Sign, type ThingName } from './signs.ts';
 
-/** `plain` is the material, `key` is the part that matters, `open` is a part that is not there. */
-export type Look = 'plain' | 'key' | 'dark' | 'open';
+/**
+ * `plain` is the material, `key` is the part that matters, `wrong` is broken, `dark` is a tool or an
+ * agent, and `open` is a part that is not there.
+ */
+export type Look = 'plain' | 'key' | 'wrong' | 'dark' | 'open';
 
 type Point = readonly [x: number, y: number, z: number];
 
@@ -79,6 +82,7 @@ interface Face {
 /** A line of words or a sign, with the matrix that lays it on its face. */
 interface Mark {
   matrix: string;
+  isEyes?: boolean;
   /** The path of a sign. */
   d?: string;
   text?: string;
@@ -203,6 +207,10 @@ function marksOf(block: Block, unit: number, isIcon: boolean): Mark[] {
   };
   if (sign !== undefined) {
     const room = Math.min(wide, high) * unit;
+    // The eyes of an agent grow with it. All other signs have one size.
+    if (sign === 'eyes') {
+      return [{ d: SIGNS.eyes, matrix: matrix((room * 0.83) / 24, 0, 0), isEyes: true }];
+    }
     if (!isIcon && room < SIGN) throw new Error(`The sign ${sign} is larger than its face.`);
     return [{ d: SIGNS[sign], matrix: matrix((isIcon ? room * 0.8 : SIGN) / 24, 0, 0) }];
   }

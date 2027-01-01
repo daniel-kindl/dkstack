@@ -31,7 +31,7 @@ const march = (hasBug: boolean): Scene =>
     [
       { at: [0, 0, 0], size: [2.4, 1, 1], words: hasBug ? '812' : '1,024' },
       hasBug
-        ? { ...key([0.5, 0, 1], [1.4, 0, 0]), sign: 'bug' }
+        ? { ...key([0.5, 0, 1], [1.4, 0, 0]), look: 'wrong', sign: 'bug' }
         : { at: [0.5, 0, 1], look: 'open' },
     ],
     { things: [{ at: [2.4, 0.1, 1.25], kind: hasBug ? 'fail' : 'pass', step: 12 }] },
@@ -93,7 +93,7 @@ const debugFailure: readonly Part[] = [
     title: 'Find the cause',
     says: 'It tests each suspect until one is left.',
     cards: CAUSES.map((title, index) => ({
-      scene: index === CAUSES.length - 1 ? one('key', 'bug') : ruledOut(),
+      scene: index === CAUSES.length - 1 ? one('wrong', 'bug') : ruledOut(),
       title,
       label: index === CAUSES.length - 1 ? 'This is the bug.' : 'Ruled out.',
     })),
@@ -292,7 +292,7 @@ const buildChange: readonly Part[] = [
       floors: [[-0.5, -0.5, 9.2, 2.5]],
       things: [{ at: [3.1, 0.9, 2.3], kind: 'you', words: 'not yet', step: 14 }],
     },
-    label: 'Four blocks. Code is orange. Commit, Push and Deploy are dark, and you say: not yet.',
+    label: 'Four blocks. Code is green. Commit, Push and Deploy are dark, and you say: not yet.',
   },
   {
     title: 'Report',
@@ -439,7 +439,7 @@ const simplifyCode: readonly Part[] = [
         label: 'The third step fails, so it goes back to the second.',
       },
       {
-        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.5], look: 'dark', sign: 'bug' }], {
+        scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.5], look: 'wrong', sign: 'bug' }], {
           things: [{ at: [0.5, 1, 1.85], kind: 'agent', words: 'found this', step: 6 }],
         }),
         title: 'If it finds a bug, it tells you and leaves it.',
@@ -478,7 +478,7 @@ const optimizePerformance: readonly Part[] = [
       ],
       things: [{ at: [4.2, 0.8, 1.2], kind: 'clock', step: 12 }],
     },
-    label: 'A high tower for 4.2 seconds, and a flat orange one for 0.3 seconds.',
+    label: 'A high tower for 4.2 seconds, and a flat green one for 0.3 seconds.',
   },
   {
     title: 'Measure',
@@ -603,7 +603,9 @@ const fixRisks: readonly Part[] = [
     says: 'It starts with what’s likely and would hurt most.',
     cards: [
       {
-        scene: plate([{ ...key([0, 0, 0], [0, 0, 0.7], [1.7, 1.4, 2.4]), sign: 'alert' }]),
+        scene: plate([
+          { ...key([0, 0, 0], [0, 0, 0.7], [1.7, 1.4, 2.4]), look: 'wrong', sign: 'alert' },
+        ]),
         title: 'Guessed passwords',
         text: 'Likely, and it opens accounts.',
       },
@@ -718,7 +720,7 @@ const setUpChecks: readonly Part[] = [
         { at: [5.3, 3.1, 0], text: '8 seconds' },
       ],
     },
-    label: 'A large dark cube for two hours, and one orange block for eight seconds.',
+    label: 'A large dark cube for two hours, and one green block for eight seconds.',
   },
   {
     title: 'Find the gaps',
@@ -754,7 +756,7 @@ const setUpChecks: readonly Part[] = [
       labels: FIXES.map((text, index) => ({ at: [index * 1.7 + 0.65, 2.3, 0], text })),
       things: [{ at: [0.65, 0.65, 0.95], kind: 'pass', step: 18 }],
     },
-    label: 'Four blocks that get higher: a note, a flag, a script and a test. The note is orange.',
+    label: 'Four blocks that get higher: a note, a flag, a script and a test. The note is green.',
   },
   {
     title: 'Prove each command',
@@ -789,7 +791,7 @@ const setUpChecks: readonly Part[] = [
       ],
       floors: [[-0.5, -0.5, 6.7, 4.6]],
     },
-    label: 'An orange sheet named AGENTS.md with three commands. Three agents look at it.',
+    label: 'A green sheet named AGENTS.md with three commands. Three agents look at it.',
   },
   {
     title: 'Report',

@@ -20,18 +20,29 @@
 }
 
 :root {
-  --ink: #1e2833;
-  --paper: #fff;
-  --floor: #edf1f1;
+  color-scheme: dark;
+
+  /* The page is dark. Ink is the line of the drawings, and the text on a light or green surface. */
+  --page: #141b23;
+  --band: #1b242e;
+  --raised: #24303c;
+  --edge-line: #3a4856;
+  --text-color: #f3f6f7;
+  --ink: #10161d;
+  --ground: #2b3744;
+  --white: #fff;
   --grey-2: #d3dadc;
   --grey-3: #aeb9bd;
   --grey-4: #7f8d94;
-  --key: #f6a623;
-  --key-light: #ffc465;
-  --key-pale: #ffe3b3;
-  --key-dark: #d98208;
+  --key: #3dd68c;
+  --key-light: #8ff0b4;
+  --key-pale: #c9f8da;
+  --key-dark: #1fa565;
+  --wrong: #f6a623;
+  --wrong-light: #ffc465;
+  --wrong-dark: #d98208;
   /* One line for the boxes, and one for the pictures. */
-  --rule: 3px solid var(--ink);
+  --rule: 2px solid var(--edge-line);
   --line: 2.5px;
   --radius: 14px;
   /* The sizes of the type. There are no others. */
@@ -56,8 +67,8 @@
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--page);
+  color: var(--text-color);
   font: 500 var(--size-text) / 1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -99,7 +110,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid currentcolor;
+  outline: 3px solid var(--text-color);
   outline-offset: 4px;
 }
 
@@ -112,6 +123,11 @@ button {
 
 .logo-mark path {
   stroke-width: 7px;
+}
+
+.logo-mark .logo-eyes {
+  fill: none;
+  stroke-width: 4.2px;
 }
 
 .logo-word {
@@ -155,7 +171,7 @@ button {
   padding: 7px 7px 7px 16px;
   border: var(--rule);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--raised);
   box-shadow: 0 6px 0 var(--ink);
 }
 
@@ -169,9 +185,9 @@ button {
   min-width: 92px;
   min-height: 44px;
   padding: 0 14px;
-  border: var(--rule);
   border-radius: 7px;
   background: var(--key);
+  color: var(--ink);
   font: 700 var(--size-text) var(--text);
 }
 
@@ -200,18 +216,18 @@ button {
   justify-self: start;
   max-width: 100%;
   padding: 12px 18px;
-  border: var(--rule);
   border-radius: var(--radius) var(--radius) var(--radius) 4px;
   line-height: 1.4;
 }
 
 .agent {
-  background: var(--paper);
+  background: var(--ground);
 }
 
 .you {
   border-radius: var(--radius) var(--radius) 4px;
   background: var(--key-pale);
+  color: var(--ink);
 }
 
 /* The first view: the words, and the cube that gets its last block. */
@@ -241,9 +257,31 @@ h1 {
   line-height: 0.98;
 }
 
+.hero-cube .cube {
+  width: min(380px, 66vw);
+  height: auto;
+}
+
 .hero-cube {
   width: fit-content;
   margin: 28px auto 36px;
+}
+
+/* The Cube beside what it says. */
+
+.cube-says {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+}
+
+.cube-says .cube {
+  flex: none;
+  margin-left: -8px;
+}
+
+.cube-says .agent {
+  margin-bottom: 10px;
 }
 
 /* The run. */
@@ -280,7 +318,7 @@ h1 {
 }
 
 .run li .you,
-.run li .agent {
+.run li .cube-says {
   align-self: start;
 }
 
@@ -329,7 +367,7 @@ h1 {
   padding: 10px 2px 12px;
   border: var(--rule);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--band);
   box-shadow: 0 0 0 var(--ink);
   font-size: var(--size-small);
   font-weight: 700;
@@ -365,7 +403,7 @@ h1 {
   align-items: end;
   padding: var(--space) var(--edge);
   border-top: var(--rule);
-  background: var(--key);
+  background: var(--band);
 }
 
 .install > div {
@@ -389,6 +427,7 @@ h1 {
 }
 
 .install li::before {
+  color: var(--key);
   content: counter(step);
 }
 
@@ -414,6 +453,17 @@ h1 {
 /* The longest name has 20 letters and stays on one line. */
 .skill-name h1 {
   white-space: nowrap;
+}
+
+.skill-says {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.skill-says .cube {
+  flex: none;
+  margin: -12px 0 0 -14px;
 }
 
 .skill-title {
@@ -443,17 +493,13 @@ h1 {
   border-bottom: var(--rule);
 }
 
-/* Each second band of a page is grey, and its ground is darker. */
+/* Each second band of a page is a little lighter. */
 .run,
 .part:nth-child(odd) {
   border-bottom: var(--rule);
-  background: var(--floor);
+  background: var(--band);
 
-  --open: var(--floor);
-}
-
-:is(.run, .part:nth-child(odd)) .blocks {
-  --floor: #dfe5e6;
+  --open: var(--band);
 }
 
 .part-text {
@@ -518,14 +564,23 @@ h1 {
 }
 
 .skill-source {
-  padding: 24px var(--edge);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px var(--edge) 24px;
   border-bottom: var(--rule);
-  background: var(--key);
+  color: var(--key);
   font: 800 var(--size-2) / 1.2 var(--display);
   letter-spacing: -0.035em;
 }
 
+.skill-source .cube {
+  flex: none;
+  margin-left: -12px;
+}
+
 .skill-source a {
+  margin-top: 12px;
   text-decoration-thickness: 0.07em;
   text-underline-offset: 0.14em;
 }
@@ -653,7 +708,6 @@ h1 {
 footer {
   padding: 40px var(--edge) 24px;
   background: var(--ink);
-  color: var(--paper);
 }
 
 footer .logo {

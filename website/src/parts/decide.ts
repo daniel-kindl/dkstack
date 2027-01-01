@@ -1,7 +1,7 @@
 /** The pages of the group Decide. */
 import { group, type Block } from '../blocks.ts';
 import { key, plate } from '../scenes.ts';
-import { agent, asks, falling, files, findings, one, ruledOut, terminal } from './kit.ts';
+import { agent, asks, cube, falling, files, findings, one, ruledOut, terminal } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
 const clarifyIdea: readonly Part[] = [
@@ -148,7 +148,7 @@ const writeSpec: readonly Part[] = [
         [-0.3, 3.2, 2.8, 4.3],
       ],
     },
-    label: 'Two agents, each with an equal building, and one orange sheet between them.',
+    label: 'Two agents, each with an equal building, and one green sheet between them.',
   },
   {
     title: 'Questions first',
@@ -164,7 +164,7 @@ const writeSpec: readonly Part[] = [
         label: 'The agent asks: which columns?',
       },
       {
-        scene: plate([agent([0, 0, 0], { size: [1.6, 1.6, 1.4] })], {
+        scene: plate([cube([0, 0, 0], { size: [1.6, 1.6, 1.6] })], {
           things: [{ at: [1.6, 0.2, 2.1], kind: 'clock', step: 6 }],
         }),
         title: 'If only you know, it waits for you.',
@@ -429,7 +429,7 @@ const chooseArchitecture: readonly Part[] = [
         text,
       })),
     },
-    label: 'Three buildings, A, B and C. B is orange and has a check mark.',
+    label: 'Three buildings, A, B and C. B is green and has a check mark.',
   },
   {
     title: 'Options',
@@ -504,7 +504,7 @@ const auditCodebase: readonly Part[] = [
       floors: [[-0.6, -0.6, 5.4, 5.4]],
       things: [{ at: [4, 1.5, 1.5], kind: 'lens', step: 8 }],
     },
-    label: 'A large block of grey parts. Four of the parts are orange.',
+    label: 'A large block of grey parts. Four of the parts are green.',
   },
   {
     title: 'Look',

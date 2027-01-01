@@ -138,15 +138,18 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
 
   void test('no text is cut off at any size, with and without motion', async () => {
     const problems: Record<string, string[]> = {};
-    for (const [width, height] of SIZES) {
-      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-        const page = await open(width, height, { reducedMotion });
-        const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
+    const check = async (reducedMotion: 'no-preference' | 'reduce'): Promise<void> => {
+      const page = await open(320, 568, { reducedMotion });
+      // A new size for the same page is a lot faster than a new page for each size.
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height });
         const found = await cutOff(page, 'body');
+        const name = `${String(width)} x ${String(height)}, ${reducedMotion}`;
         if (found.length > 0) problems[name] = found;
-        await page.close();
       }
-    }
+      await page.close();
+    };
+    await Promise.all([check('no-preference'), check('reduce')]);
     assert.deepEqual(problems, {});
   });
 
@@ -222,18 +225,18 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
   void test('no text is cut off on a skill page', async () => {
     const skills = readdirSync(SKILLS);
     const problems: Record<string, string[]> = {};
-    const check = async (width: number): Promise<void> => {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
-      for (const skill of skills) {
-        await page.goto(`${url}skills/${skill}/`);
-        await page.evaluate(() => document.fonts.ready);
-        assert.equal(await page.locator('h1').textContent(), skill);
+    const page = await browser.newPage();
+    for (const skill of skills) {
+      await page.goto(`${url}skills/${skill}/`);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('h1').textContent(), skill);
+      for (const width of [320, 390, 768, 859, 860, 1440, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
         const found = await cutOff(page, 'body');
         if (found.length > 0) problems[`${skill} at ${String(width)} px`] = found;
       }
-      await page.close();
-    };
-    await Promise.all([320, 390, 768, 859, 860, 1440, 2560].map(check));
+    }
+    await page.close();
     assert.deepEqual(problems, {});
   });
 
@@ -258,21 +261,18 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
     const name = skill === '' ? 'the home page' : skill;
     void test(`the pictures of ${name} are complete without motion or scripts, at any size`, async () => {
       const problems: Record<string, string[]> = {};
-      const check = async (width: number): Promise<void> => {
-        for (const options of [
-          { reducedMotion: 'reduce' },
-          { javaScriptEnabled: false },
-        ] as const) {
-          const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
-          await page.goto(`${url}${path}`);
-          assert.ok((await page.locator('[data-scene]').count()) >= 4);
-          await page.evaluate(() => document.fonts.ready);
+      for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
+        const page = await browser.newPage(options);
+        await page.goto(`${url}${path}`);
+        assert.ok((await page.locator('[data-scene]').count()) >= 4);
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of [320, 390, 560, 768, 860, 1440, 2560]) {
+          await page.setViewportSize({ width, height: 900 });
           const found = await pictureProblems(page);
           if (found.length > 0) problems[`${String(width)} px, ${JSON.stringify(options)}`] = found;
-          await page.close();
         }
-      };
-      await Promise.all([320, 390, 560, 768, 860, 1440, 2560].map(check));
+        await page.close();
+      }
       assert.deepEqual(problems, {});
     });
   }
@@ -383,6 +383,21 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
     assert.deepEqual(outside, []);
   });
 
+  void test('the eyes of the Cube follow the pointer, and stay with less motion', async () => {
+    const look = async (reducedMotion: 'no-preference' | 'reduce', x: number): Promise<number> => {
+      const page = await open(1280, 800, { reducedMotion });
+      await page.mouse.move(x, 300);
+      const value = await page
+        .locator('.hero .cube')
+        .evaluate((cube) => parseFloat(getComputedStyle(cube).getPropertyValue('--look')) || 0);
+      await page.close();
+      return value;
+    };
+    assert.ok((await look('no-preference', 10)) < -5);
+    assert.ok((await look('no-preference', 1270)) > 5);
+    assert.equal(await look('reduce', 10), 0);
+  });
+
   void test('Copy is not shown when scripts are off', async () => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.goto(url);
@@ -390,7 +405,7 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
     await page.close();
   });
 
-  void test('each page has the logo with its key block, in the header and in the footer', async () => {
+  void test('each page has the Cube as its logo, in the header and in the footer', async () => {
     const page = await open(1280, 800);
     for (const path of ['', ...readdirSync(SKILLS).map((skill) => `skills/${skill}/`)]) {
       await page.goto(`${url}${path}`);
@@ -398,7 +413,7 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
       assert.equal(await keys.count(), 2, path);
       for (const key of await keys.all()) {
         const fill = await key.evaluate((element) => getComputedStyle(element).fill);
-        assert.equal(fill, 'rgb(246, 166, 35)', path);
+        assert.equal(fill, 'rgb(61, 214, 140)', path);
       }
     }
     await page.close();

@@ -24,7 +24,9 @@ const partsOf = (entry: Entry): Exclude<Entry, string> =>
 
 /** An entry without what is not set. */
 const shown = (entry: Entry): Pick<Block, 'words' | 'sign' | 'look'> => {
-  const { words, sign, look } = partsOf(entry);
+  const { words, sign, look: own, badge } = partsOf(entry);
+  // A part that fails is broken, and not the part to look for.
+  const look = own === 'key' && badge === 'fail' ? 'wrong' : own;
   return {
     ...(words === undefined ? {} : { words }),
     ...(sign === undefined ? {} : { sign }),
@@ -46,7 +48,7 @@ const message = ({ you, agent: its }: Options, at: Block['at'], step: number): T
   ...(its === undefined ? [] : [{ at, kind: 'agent' as const, words: its, step }]),
 ];
 
-/** An agent: a dark block with two eyes. */
+/** Another agent, such as a helper or a reviewer: a dark block with two eyes. */
 export const agent = (at: Block['at'], more: Partial<Block> = {}): Block => ({
   at,
   size: [1.2, 1.2, 1.1],
@@ -54,6 +56,10 @@ export const agent = (at: Block['at'], more: Partial<Block> = {}): Block => ({
   sign: 'eyes',
   ...more,
 });
+
+/** The Cube, which is the agent of the person. */
+export const cube = (at: Block['at'], more: Partial<Block> = {}): Block =>
+  agent(at, { look: 'key', ...more });
 
 /** One large block with a sign or a word. */
 export const one = (look: Look, sign?: Sign, options: Options & { words?: string } = {}): Scene =>
@@ -164,7 +170,7 @@ export function piles(
 
 /** What a test wants and what it gets. */
 export const verdict = (want: string, got: string): Scene =>
-  pile([want === got ? got : { words: got, look: 'key' }, want], {
+  pile([want === got ? got : { words: got, look: 'wrong' }, want], {
     badge: want === got ? 'pass' : 'fail',
   });
 
@@ -230,7 +236,7 @@ export const findings = (signs: readonly [Sign, Sign, Sign, Sign]): Scene[] =>
     const size = [2, 1.6, 1.3, 1][index] ?? 1;
     return plate([
       index === 0
-        ? { ...key([0, 0, 0], [0, 0, 0.7], [size, size, size]), sign }
+        ? { ...key([0, 0, 0], [0, 0, 0.7], [size, size, size]), look: 'wrong', sign }
         : { at: [0, 0, 0], size: [size, size, size], sign },
     ]);
   });

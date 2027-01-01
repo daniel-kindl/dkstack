@@ -1,11 +1,27 @@
 ---
 import Blocks from '../components/Blocks.astro';
+import Cube from '../components/Cube.astro';
 import Command from '../components/Command.astro';
 import Top from '../components/Top.astro';
 import Base from '../layouts/Base.astro';
 import { cube, plates, run } from '../scenes.ts';
+import type { Scene } from '../blocks.ts';
+import type { Mood } from '../cube.ts';
 import { base, installCommand, repository } from '../site';
 import { skillGroups } from '../skills';
+
+interface Moment {
+  scene: Scene;
+  /** How the Cube feels about it. Without it, the person says the message. */
+  mood?: Mood;
+  /** Whether another agent than yours says it. */
+  isOther?: boolean;
+  label: string;
+  title: string;
+  time: string;
+  skill?: string;
+  text: string;
+}
 
 const title = 'dkstack, skills for AI coding agents';
 const description =
@@ -19,9 +35,10 @@ const columns = (skills: number): string => String(skills === 5 ? 6 : Math.max(s
 // The run is real: https://github.com/daniel-kindl/folium/pull/84. Some messages are shortened.
 // Do not change a value or a message without that source.
 const pullRequest = 'https://github.com/daniel-kindl/folium/pull/84';
-const moments = [
+const moments: readonly Moment[] = [
   {
     scene: run.cause,
+    mood: 'thinking',
     label: 'A cube that is open at the front. A lens shows the block with the bug, deep inside.',
     title: 'First it works out what went wrong.',
     time: '16:28',
@@ -30,6 +47,7 @@ const moments = [
   },
   {
     scene: run.red,
+    mood: 'stuck',
     label: '24 blocks. 22 stand up. Two are down, each with a cross.',
     title: 'Then it writes tests that fail.',
     time: '16:30',
@@ -38,6 +56,7 @@ const moments = [
   },
   {
     scene: run.green,
+    mood: 'done',
     label: '24 blocks, and all of them stand up. The two that were down have a check mark.',
     title: 'Now it fixes the bug.',
     time: '16:31',
@@ -46,6 +65,8 @@ const moments = [
   },
   {
     scene: run.review,
+    mood: 'working',
+    isOther: true,
     label: 'An agent with a lens in front of a sheet with four check marks.',
     title: 'A second agent reviews the fix.',
     time: '16:41',
@@ -54,6 +75,7 @@ const moments = [
   },
   {
     scene: run.limits,
+    mood: 'asking',
     label: 'A cube with one part that is only a dashed outline with a question mark.',
     title: 'It tells you what it didn’t test.',
     time: '16:47',
@@ -79,7 +101,7 @@ const moments = [
         <Command text={installCommand} />
       </div>
       <div class="hero-cube">
-        <Blocks scene={cube} label="A cube of 64 blocks. The last block closes its corner." />
+        <Cube mood="rest" size={380} />
       </div>
     </header>
 
@@ -90,12 +112,19 @@ const moments = [
         <a href={pullRequest}>folium #84</a>
       </div>
       <ol>
-        {moments.map(({ scene, label, title, time, skill, text }) => (
+        {moments.map(({ scene, mood, isOther = false, label, title, time, skill, text }) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
           <li>
             <Blocks scene={scene} label={label} />
             <h3>{title}</h3>
-            <p class:list={[skill === undefined ? 'you' : 'agent']}>{text}</p>
+            {mood === undefined ? (
+              <p class="you">{text}</p>
+            ) : (
+              <div class="cube-says">
+                <Cube {mood} {isOther} size={84} />
+                <p class="agent">{text}</p>
+              </div>
+            )}
             <p class="when">
               <time>{time}</time>
               {skill !== undefined && <a href={`${base}skills/${skill}/`}>{skill}</a>}
@@ -142,6 +171,7 @@ const moments = [
   </main>
 
   <script>
+    import '../scripts/gaze';
     import '../scripts/scenes';
   </script>
 </Base>

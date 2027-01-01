@@ -23,7 +23,7 @@ export const SIGNS = {
 export type Sign = keyof typeof SIGNS;
 
 /** The fill of a shape. `none` is a line. */
-export type Fill = 'paper' | 'glass' | 'key' | 'ink' | 'none' | 'light';
+export type Fill = 'paper' | 'glass' | 'key' | 'wrong' | 'none';
 
 interface Shape {
   d: string;
@@ -63,8 +63,8 @@ export const THINGS = {
   fail: [
     17,
     [
-      { d: disc(15), fill: 'ink' },
-      { d: 'M-5 -5L5 5M5 -5L-5 5', fill: 'light' },
+      { d: disc(15), fill: 'wrong' },
+      { d: 'M-5 -5L5 5M5 -5L-5 5', fill: 'none' },
     ],
   ],
   question: [

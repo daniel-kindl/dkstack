@@ -2,15 +2,27 @@
 
 This file is only for the website. Its values come from `src/styles/global.css` and `src/styles/blocks.css`. The logo and the brand colors follow the [brand guide](../assets/brand/README.md).
 
+## The Cube
+
+The Cube is the mascot and the logo: one green block with a face on its left side. It is the agent of the person.
+
+- The face is only on the left side. It is two eyes, and nothing else.
+- It has six moods: `rest`, `thinking`, `working`, `stuck`, `done` and `asking`. Only `stuck` is orange.
+- It stands beside what it says: a message of the run, the headline of a skill and the link to `SKILL.md`. `src/skills.ts` has the mood of each skill page.
+- Another agent, such as a helper or a reviewer, has the same face on a dark block.
+- It moves for five seconds at the most. After that, only its eyes follow the pointer, and only on the home page.
+- `src/cube.ts` draws it, and `src/styles/cube.css` moves it. The files for the README come from the same two files.
+
 ## Blocks
 
 - Each picture is a scene of blocks in one isometric view, and flat things can stand with them. There is no perspective and no second style.
-- The key block is orange. It is the part that the picture is about, so a picture has one idea and little orange.
+- The key block is green. It is the part that the picture is about, so a picture has one idea and little green.
+- An orange block is broken: a bug, a failed test or the worst risk. Nothing else is orange.
 - A dashed block is a part that is not there: not clear yet, not tested, ruled out or missing.
-- A dark block is a ground, a tool or an agent. An agent has two eyes.
+- A dark block is a ground, a tool or another agent. The green block with two eyes is the Cube.
 - A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face. Or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
 - `src/signs.ts` has the signs and the things. `src/parts/kit.ts` has the pictures that come back: a file, a terminal, a question, an agent and a test.
-- A badge with a check mark passed. A badge with a cross failed or is ruled out. A white message is from the agent, and a pale orange one is from the person.
+- A badge with a check mark passed. A badge with a cross failed or is ruled out. A dark message is from the agent, and a pale green one is from the person.
 - An icon has no words, because it has no font.
 - The light comes from the left. The top is the lightest face, and the right face is the darkest.
 - Each face has the same dark line. Nothing has a gradient or a blur.
@@ -36,7 +48,7 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 
 - The content is a column of 1120 px at most. A window shows more than one part of a page at a time.
 - On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns, or in one below 360 px.
-- The parts of a skill are in turn on the floor color and on paper. A line separates them.
+- The parts of a skill are in turn on the band and on the page color. A line separates them.
 - `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
 - The output of a skill is a stack of plates. Each plate has a name and a real example. A phone has its own stack, with smaller plates and shorter lines.
 
@@ -49,7 +61,7 @@ All pages use these sizes. A picture is shown at its own size and never scaled u
 | The edge of a block, wide picture   | 40 px  |
 | The edge of a block, small picture  | 32 px  |
 | The line of a drawing               | 2.5 px |
-| The line of a box, a tile or a part | 3 px   |
+| The line of a box, a tile or a part | 2 px   |
 | Words on a block                    | 15 px  |
 | Code on a block                     | 14 px  |
 | A label or a message in a picture   | 17 px  |
@@ -62,20 +74,26 @@ All pages use these sizes. A picture is shown at its own size and never scaled u
 
 ## Color
 
-| Token     | Hex                             | Use                                          |
-| --------- | ------------------------------- | -------------------------------------------- |
-| ink       | `#1E2833`                       | Text, lines and the footer                   |
-| paper     | `#FFFFFF`                       | The page and the top of a block              |
-| floor     | `#EDF1F1`                       | Each second part, and the ground on paper    |
-| grey-2    | `#D3DADC`                       | The left face of a block                     |
-| grey-3    | `#AEB9BD`                       | The right face of a block                    |
-| dark      | `#7F8D94`, `#465462`, `#323F4C` | The top, left and right face of a dark block |
-| key       | `#F6A623`                       | The key block, the buttons and the install   |
-| key-light | `#FFC465`                       | The top of the key block                     |
-| key-dark  | `#D98208`                       | The right face of the key block              |
-| key-pale  | `#FFE3B3`                       | A message from the person                    |
+The website is dark, and it has no light version.
 
-Text is ink on each color, and paper on ink. Never put paper on orange, because the contrast is too low.
+| Token     | Hex                             | Use                                                     |
+| --------- | ------------------------------- | ------------------------------------------------------- |
+| page      | `#141B23`                       | The page                                                |
+| band      | `#1B242E`                       | Each second part, and the tiles                         |
+| raised    | `#24303C`                       | The install command, and a message in a picture         |
+| ground    | `#2B3744`                       | The ground under the blocks, and a message of the agent |
+| edge-line | `#3A4856`                       | The line of a box, a tile or a part                     |
+| text      | `#F3F6F7`                       | Text                                                    |
+| ink       | `#10161D`                       | The lines of a drawing, text on green, and the footer   |
+| white     | `#FFFFFF`                       | The top of a block                                      |
+| grey-2    | `#D3DADC`                       | The left face of a block                                |
+| grey-3    | `#AEB9BD`                       | The right face of a block, and dashed lines             |
+| dark      | `#7F8D94`, `#465462`, `#323F4C` | The top, left and right face of a dark block            |
+| key       | `#8FF0B4`, `#3DD68C`, `#1FA565` | The top, left and right face of the key block           |
+| wrong     | `#FFC465`, `#F6A623`, `#D98208` | The top, left and right face of a broken block          |
+| key-pale  | `#C9F8DA`                       | A message from the person                               |
+
+Text on green, pale green or orange is ink. Never put white on green, because the contrast is too low.
 
 ## Type
 
@@ -111,10 +129,15 @@ The pages sound like one developer who tells another what a skill does. They do 
 
 ## Share image
 
-`public/social.png` shows the first headline, the logo and the cube at 1200 by 630. Make it again from `assets/brand/banner.svg` when the headline changes.
+`public/social.png` shows the first headline, the logo and the Cube at 1200 by 630. Make it again from `assets/brand/banner.svg` when the headline changes.
 
 ## Decision log
 
+- 2027-01-01, approved: the Cube as the mascot, as a green block with its face on one side. It replaces the cube with an orange corner as the logo, and it is in all assets that show the agent.
+- 2027-01-01, approved: a dark website with a green accent. It replaces the white pages and the orange accent.
+- 2027-01-01, proposed: orange is only for what is broken, and the website has no light version.
+- 2027-01-01, rejected: a face with one eye on each side of the front edge.
+- 2027-01-01, rejected: a light or a dark cube with the last block on its head.
 - 2027-01-01, approved: a new design of the whole website and the brand. It has blocks in place of pictures of things, and a cube in place of the K.
 - 2027-01-01, approved: the home page, the page of `debug-failure` and the brand files in blocks.
 - 2027-01-01, approved: a smaller layout, so that one part does not fill the window.

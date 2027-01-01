@@ -1,0 +1,25 @@
+---
+/** The Cube in one of its moods. It is decoration, because the words beside it say the same. */
+import { CUBE_VIEW, cubeBody, type Mood } from '../cube.ts';
+import '../styles/cube.css';
+
+interface Props {
+  mood: Mood;
+  /** Another agent than yours. It is dark. */
+  isOther?: boolean;
+  /** The width and the height in pixels. */
+  size: number;
+}
+
+const { mood, isOther = false, size } = Astro.props;
+---
+
+<svg
+  class:list={['cube', mood, { other: isOther }]}
+  data-scene
+  width={size}
+  height={size}
+  viewBox={CUBE_VIEW}
+  aria-hidden="true"
+  set:html={cubeBody(mood)}
+/>

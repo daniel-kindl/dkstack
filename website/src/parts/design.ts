@@ -30,7 +30,7 @@ const designUi: readonly Part[] = [
       blocks: [...idea('table', 0), ...idea('number', 3.5, true), ...idea('pairs', 7)],
       things: [{ at: [5.9, 0.6, 1.1], kind: 'cursor', step: 10 }],
     },
-    label: 'Three screens of one app. The middle one is orange, with your pointer on it.',
+    label: 'Three screens of one app. The middle one is green, with your pointer on it.',
   },
   {
     title: 'Understand',
@@ -144,7 +144,7 @@ const reviewUi: readonly Part[] = [
           words: time,
         })),
         { at: [0.3, 0.35, 1.4], size: [5.2, 0.15, 0.75], words: 'Name' },
-        { ...key([0.3, 0.35, 0.3], [0, 1, 0], [5.2, 0.2, 0.8]), words: 'Error 2' },
+        { ...key([0.3, 0.35, 0.3], [0, 1, 0], [5.2, 0.2, 0.8]), look: 'wrong', words: 'Error 2' },
       ],
       things: [{ at: [5, 0.55, 0.6], kind: 'lens', step: 10 }],
     },
@@ -154,7 +154,7 @@ const reviewUi: readonly Part[] = [
   {
     title: 'Use it',
     says: 'It tries to book a table, like anyone would.',
-    scene: row(['Open', '19:00', 'Anna', { words: 'Error 2', look: 'key' }], {
+    scene: row(['Open', '19:00', 'Anna', { words: 'Error 2', look: 'wrong' }], {
       isLarge: true,
       badge: 'fail',
     }),
@@ -167,7 +167,7 @@ const reviewUi: readonly Part[] = [
         scene: board([
           header,
           { at: [0.3, 0.3, 1], size: [1.35, 0.15, 1.05] },
-          key([1.95, 0.3, 0.55], [0, 0.7, 0.45], [1.35, 0.15, 1.05]),
+          { ...key([1.95, 0.3, 0.55], [0, 0.7, 0.45], [1.35, 0.15, 1.05]), look: 'wrong' },
         ]),
         title: 'Is everything in its place?',
         label: 'One box is out of line.',

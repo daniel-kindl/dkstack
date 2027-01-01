@@ -1,7 +1,7 @@
 /** The pages of the group Hand over the whole job. */
 import type { Block, Scene, Thing } from '../blocks.ts';
 import { key, plate } from '../scenes.ts';
-import { agent, asks, files, one, page, pile, piles, row, terminal, verdict } from './kit.ts';
+import { agent, asks, cube, files, one, page, pile, piles, row, terminal, verdict } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
 const pickSkill: readonly Part[] = [
@@ -308,7 +308,7 @@ const delegateWork: readonly Part[] = [
     says: 'It hands out the work but still runs the show.',
     scene: {
       blocks: [
-        agent([1.4, 1.4, 0], { size: [2, 2, 1.8] }),
+        cube([1.4, 1.4, 0], { size: [2, 2, 2] }),
         ...[
           ['Tests', -0.6, 4.2],
           ['Docs', 4.2, -0.6],
@@ -336,8 +336,8 @@ const delegateWork: readonly Part[] = [
       },
       {
         scene: plate([
-          agent([0, 0, 0], { size: [1.6, 1.4, 1.2] }),
-          { ...key([0, 0, 1.2], [0, 0, 1], [1.6, 1.4, 0.8]), words: 'Typo' },
+          cube([0, 0, 0], { size: [1.6, 1.4, 1.3] }),
+          { ...key([0, 0, 1.3], [0, 0, 1], [1.6, 1.4, 0.8]), look: 'plain', words: 'Typo' },
         ]),
         title: 'It does the small stuff itself.',
         label: 'The agent fixes the typo.',
@@ -453,7 +453,7 @@ const setUpDkstack: readonly Part[] = [
         text,
       })),
     },
-    label: 'One orange sheet, AGENTS.md. Claude, Codex and Cursor read it.',
+    label: 'One green sheet, AGENTS.md. Claude, Codex and Cursor read it.',
   },
   {
     title: 'Look first',

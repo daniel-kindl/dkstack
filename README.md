@@ -7,14 +7,16 @@ Skills for the day your agent says it is done, and it is not.
   <img src="assets/brand/header-light.svg" alt="dkstack: skills for AI coding agents." width="1280">
 </picture>
 
-[![Release: read the latest version and notes.](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/releases/latest)
-[![Checks: read the latest result for pushes to main.](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&label=checks&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
-[![Website: read the latest result of its deployment.](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/deploy-website.yml?branch=main&label=website&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/deploy-website.yml)
-[![Skills: 22.](https://img.shields.io/badge/skills-22-f6a623?style=flat-square&labelColor=1e2833)](#skills)
-[![Format: Agent Skills.](https://img.shields.io/badge/format-Agent_Skills-1e2833?style=flat-square&labelColor=1e2833)](https://agentskills.io/specification)
-[![License: MIT.](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833)](LICENSE)
-[![Last commit: read the history of main.](https://img.shields.io/github/last-commit/daniel-kindl/dkstack/main?style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/commits/main)
-[![Stars: see who starred dkstack.](https://img.shields.io/github/stars/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/stargazers)
+<p>
+  <a href="https://github.com/daniel-kindl/dkstack/releases/latest"><img src="https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&amp;labelColor=18202a&amp;color=18202a&amp;logo=github&amp;logoColor=3dd68c" alt="Release: read the latest version and notes."></a>
+  <a href="https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&amp;event=push&amp;label=checks&amp;style=flat-square&amp;labelColor=18202a&amp;color=18202a" alt="Checks: read the latest result for pushes to main."></a>
+  <a href="https://github.com/daniel-kindl/dkstack/actions/workflows/deploy-website.yml"><img src="https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/deploy-website.yml?branch=main&amp;label=website&amp;style=flat-square&amp;labelColor=18202a&amp;color=18202a" alt="Website: read the latest result of its deployment."></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/skills-22-3dd68c?style=flat-square&amp;labelColor=18202a" alt="Skills: 22."></a>
+  <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/format-Agent_Skills-18202a?style=flat-square&amp;labelColor=18202a" alt="Format: Agent Skills."></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&amp;labelColor=18202a&amp;color=18202a" alt="License: MIT."></a>
+  <a href="https://github.com/daniel-kindl/dkstack/commits/main"><img src="https://img.shields.io/github/last-commit/daniel-kindl/dkstack/main?style=flat-square&amp;labelColor=18202a&amp;color=18202a" alt="Last commit: read the history of main."></a>
+  <a href="https://github.com/daniel-kindl/dkstack/stargazers"><img src="https://img.shields.io/github/stars/daniel-kindl/dkstack?style=flat-square&amp;labelColor=18202a&amp;color=18202a&amp;logo=github&amp;logoColor=3dd68c" alt="Stars: see who starred dkstack."></a>
+</p>
 
 Your agent can write code. dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) for the rest of the job. With them, it finds the cause, proves the fix, gets a review from another agent and tells you what it did not test.
 
@@ -35,19 +37,19 @@ That was the whole request. From the first finding to [the merge](https://github
     <td width="33%" valign="top">
       <img src="assets/brand/run/cause.svg" width="260" alt="A cube that is open at the front. A lens shows the block with the bug."><br>
       <b>First it finds the cause.</b><br>
-      "Android logged 'Continuing with installation', then 'Session was abandoned' 1 ms later."<br>
+      <img src="assets/brand/cube/thinking.svg" width="56" align="left" alt="">"Android logged 'Continuing with installation', then 'Session was abandoned' 1 ms later."<br>
       <sub>16:28 · <a href="skills/debug-failure/SKILL.md">debug‑failure</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/red.svg" width="260" alt="24 blocks. Two of them are down, each with a cross."><br>
       <b>Then it writes tests that fail.</b><br>
-      "Both fail for the right reason."<br>
+      <img src="assets/brand/cube/stuck.svg" width="56" align="left" alt="">"Both fail for the right reason."<br>
       <sub>16:30 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/brand/run/green.svg" width="260" alt="24 blocks, and all of them stand up."><br>
       <b>Now it fixes the bug.</b><br>
-      "Green, 24 of 24."<br>
+      <img src="assets/brand/cube/done.svg" width="56" align="left" alt="">"Green, 24 of 24."<br>
       <sub>16:31 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
   </tr>
@@ -61,7 +63,7 @@ That was the whole request. From the first finding to [the merge](https://github
     <td width="33%" valign="top">
       <img src="assets/brand/run/limits.svg" width="260" alt="A cube with one part that is only a dashed outline with a question mark."><br>
       <b>It says what it did not test.</b><br>
-      "NOT RUN: a real Play Protect dialog on the fixed code."<br>
+      <img src="assets/brand/cube/asking.svg" width="56" align="left" alt="">"NOT RUN: a real Play Protect dialog on the fixed code."<br>
       <sub>16:47 · <a href="skills/deliver-change/SKILL.md">deliver‑change</a></sub>
     </td>
     <td width="33%" valign="top">

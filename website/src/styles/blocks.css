@@ -29,12 +29,13 @@
 }
 
 .blocks .floor {
-  fill: var(--floor);
+  fill: var(--ground);
   stroke: none;
 }
 
 .blocks .guide {
   fill: none;
+  stroke: var(--grey-3);
   stroke-dasharray: 1 8;
 }
 
@@ -54,7 +55,7 @@
 
 .plain {
   & .top {
-    fill: #fff;
+    fill: var(--white);
   }
 
   & .left {
@@ -80,6 +81,20 @@
   }
 }
 
+.wrong {
+  & .top {
+    fill: var(--wrong-light);
+  }
+
+  & .left {
+    fill: var(--wrong);
+  }
+
+  & .right {
+    fill: var(--wrong-dark);
+  }
+}
+
 .dark {
   & .top {
     fill: var(--grey-4);
@@ -95,7 +110,8 @@
 }
 
 .block.open path {
-  fill: var(--open, #fff);
+  fill: var(--open, var(--page));
+  stroke: var(--grey-3);
   stroke-dasharray: 6 6;
 }
 
@@ -105,6 +121,10 @@
   fill: none;
   stroke-width: 2.6px;
   stroke-dasharray: none;
+}
+
+.blocks .block .sign.eyes {
+  stroke-width: 4.2px;
 }
 
 .blocks .words {
@@ -120,18 +140,23 @@
   text-anchor: start;
 }
 
-.blocks .dark .sign {
-  stroke: #fff;
+.blocks :is(.dark, .open) .sign {
+  stroke: var(--white);
 }
 
-.blocks .dark .words {
-  fill: #fff;
+.blocks :is(.dark, .open) .words {
+  fill: var(--white);
 }
 
 /* The flat things with the blocks. */
 
 .blocks .fill-paper {
-  fill: #fff;
+  fill: var(--white);
+}
+
+.blocks .agent .fill-paper {
+  fill: var(--raised);
+  stroke: var(--grey-3);
 }
 
 .blocks .you .fill-paper {
@@ -144,6 +169,7 @@
 }
 
 .blocks .lens .fill-none {
+  stroke: var(--grey-4);
   stroke-width: 8px;
 }
 
@@ -151,21 +177,25 @@
   fill: var(--key);
 }
 
-.blocks .fill-ink {
-  fill: var(--ink);
+.blocks .fill-wrong {
+  fill: var(--wrong);
 }
 
 .blocks .fill-none {
   fill: none;
 }
 
-.blocks .fill-light {
-  fill: none;
-  stroke: #fff;
-}
-
 .blocks .thing .label {
   fill: var(--ink);
+}
+
+.blocks .agent .label {
+  fill: var(--text-color);
+}
+
+/* The pole of a flag stands on the page, which is dark. */
+.blocks .flag .fill-none {
+  stroke: var(--grey-3);
 }
 
 /* A block lands: it comes in, goes a little too far and settles. */
