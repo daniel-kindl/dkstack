@@ -28,6 +28,11 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - **Breaking:** the two design skills have a new name, with no alias: `design-ui` replaces `dk-design` and `review-ui` replaces `dk-critique`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
 - `design-ui` names the decisions that are yours. It uses real examples, looks at each mockup before you do, and keeps each version that you saw. After two rejected rounds, it asks for an example that you like.
 - `review-ui` does the main task of the screen first. Its goal is WCAG 2.2 AA. It also checks 320 px and the frames of a motion.
+- **Breaking:** the skills that check and explain have a new name, with no alias: `review-change` replaces `dk-review`, `update-docs` replaces `dk-docs`, `write-clearly` replaces `dk-write` and `write-pr` replaces `dk-pr`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `review-change` reports every place of a defect at once. A second review checks the fixes and not the whole change again. It uses the real product when the change is visible.
+- `update-docs` searches the whole project for what is wrong now, removes it, and follows the page as a new reader.
+- `write-clearly` checks each name, number and link at the end. It has a rule for "humanize", and asks one clear question when the reader must decide.
+- `write-pr` names the commit of the evidence and reads the exit code of each check. It looks for private data before the push, and closes an issue only on purpose.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 

@@ -1,9 +1,9 @@
 ---
 name: write-clearly
-description: "Use when you write or edit text that a person reads: a report after work, a pull request, an issue, a commit message, docs, a README, an email or a status update. Also use when asked to rewrite, shorten, simplify, humanize or review text, or to keep an author's voice."
+description: "Use when you write or edit text that a person reads, such as a report, an issue, an email or docs, or when the person asks to shorten, simplify or humanize a text."
 ---
 
-# Write for the reader
+# Write clearly
 
 Write for one reader. Before you write, know what they must know or do next.
 
@@ -11,6 +11,7 @@ Write for one reader. Before you write, know what they must know or do next.
 - Keep each risk, failure, limit and open question, and say it plainly. Do not hide bad news.
 - Report results, not activity. Leave out the steps, the history and the trivia that the reader did not ask for.
 - Use plain, specific words: names, numbers, commands. Keep the technical terms. Do not add a fact, a cause or a promise that you do not have.
+- When the reader must decide, ask one clear question and recommend an answer. Put it where they see it first.
 - Say each thing once. No preamble, no recap, no offer of more help.
 - Use a list or a heading only when the reader will scan it.
 - Follow the template and the conventions of the project.
@@ -21,7 +22,14 @@ Write for one reader. Before you write, know what they must know or do next.
 - Keep the author's words, voice, claims and hedges. Do not make the text more formal.
 - If the text is already clear, return it unchanged, with one short line that says so.
 - To shorten, cut what the reader will not use. Never cut a needed fact, risk or limit.
+- To humanize, cut what sounds like a machine and say the plain thing. Cut praise, drama, filler, lists of three for rhythm, "not only X but Y", and a last line that repeats the point. Do not invent a story, a feeling or a mistake.
 - To review without a rewrite, quote each problem and give a short fix.
+
+## Read it once more
+
+Read the text once as its reader, from the top. They must know the point after the first lines, and what to do at the end.
+
+Check each name, number, date, quote and link against its source. Mark what you could not check, or leave it out.
 
 ## Other rules
 

@@ -1,35 +1,47 @@
 ---
 name: write-pr
-description: "Writes or updates a pull request title and body from the real diff: what changed and why, the evidence with the true state of each check, the docs impact and the merge risk. Drafts locally with no OK. A push, a new pull request or an update on the code host needs an explicit OK. Gives no review verdict and never merges. Triggers: write the PR, open a pull request, PR description."
+description: "Use when the person asks to write, open or update a pull request or its description."
 ---
 
 # Write a pull request
 
-You own the title and the body of a pull request. This skill gives no verdict and never merges.
+You own a title and a body that tell the reviewer the truth. This skill gives no verdict and never merges.
 
-A draft in the chat or in a local file, a local check of the branch and a readiness check need no OK. A readiness check changes nothing. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `dk-deliver` skill gives it for the task branch. Open a draft pull request only with an OK, and never call incomplete work ready.
+A draft in the chat or in a local file needs no OK. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `dk-deliver` skill gives it for the task branch.
 
-## Before you write
+## Look inside
 
-Read the real diff, the commits, the base and the linked issues. Write only what the diff shows. Look for uncommitted changes and files that you did not expect. If the change mixes unrelated work, recommend a split. Keep secrets and private data out of the title, the body and the commits.
+Read the real diff, the commits, the base and the linked issues. Write only what the diff shows. Look for uncommitted changes and files that you did not expect. If the change mixes unrelated work, recommend a split.
 
-## Title
+## Write it
 
-A conventional commit of 50 characters or fewer, for example `fix: limit retries to three`, unless the project has another rule.
+The title is a conventional commit of 50 characters or fewer, for example `fix: limit retries to three`, unless the project has another rule.
 
-## Body
-
-Follow the template of the project. Without one, use these sections, as short as the change allows. Remove an empty section. A pull request from a bot needs no sections. In each layout, the evidence and the visual verification below must be present. Use the `write-clearly` skill for the text.
+For the body, follow the template of the project. Without one, use these parts, as short as the change allows, and leave out an empty one:
 
 - Summary: what changed, why, and who is affected. Name the places that need the most attention.
-- Evidence: the tests that prove the behavior, and the real state of each check: passed, failed, pending or NOT RUN. Keep verified, unverified and known risks apart. Verified means that you ran the check or read its result for this head.
-- For a rendered UI change, add `Visual verification: <PASS, FAIL or NOT RUN>, <evidence>`.
-- Docs: the affected docs, or one line on why none change.
-- Risk and rollback: for a low risk, one sentence and how to undo it. For a higher risk, the blast radius, compatibility, migration and rollback.
-- References: the issue links, for example `Closes #12`.
+- Evidence: the tests that prove the behavior, and each check as below.
+- For a rendered UI change, `Visual verification: <PASS, FAIL or NOT RUN>, <evidence>`.
+- Docs: what changed, or one line on why nothing changed.
+- Risk: how likely it is to break something, and how to undo it. For a high risk, also who is hit, compatibility and migration.
+- References: the linked issues.
 
-After a material change to the code, update the body. Keep the edits of other people.
+A pull request from a bot needs no parts, but it needs the evidence. Use the `write-clearly` skill for the text. When the code changes, update the body and its evidence. Keep the edits of other people.
+
+## Prove it
+
+Name the commit that the evidence is for. Give each check as passed, failed, pending or NOT RUN. Write passed only when you read its exit code, or its result on the code host, for that commit. The last lines of a log are not enough. After a new commit, each earlier result is old. Run the check again, or write NOT RUN.
+
+Say what nobody tested, and the known risks.
+
+## Before it is public
+
+- Look at each picture, path, log and commit message for a secret, a private name, an address or a customer. Remove it before the push. A later edit does not hide it.
+- `close`, `fix` or `resolve` before `#12` closes that issue at the merge, also in the middle of a sentence. Write it only for an issue that the change finishes. For the others, write `Part of #12`.
+- Work that is not complete is a draft, with what is missing. Open a draft only with an OK.
 
 ## Report
 
-What you prepared, the true publication state with the links, and the actions that are left.
+The title and the link, or the place of the draft. Then its true state: draft, open, pushed or only local. Then the one next step that you recommend.
+
+No question stays open. Give each choice of the person with your recommendation.

@@ -15,7 +15,7 @@ The skills often run in this order:
 3. `plan-slices`: plan thin vertical slices.
 4. `build-change`: build the change, normally with a failing test first.
 5. `review-change`: review one revision and give one outcome.
-6. `update-docs`: update the docs for each affected audience.
+6. `update-docs`: correct the docs that the change makes wrong.
 7. `write-pr`: write the pull request body.
 
 Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `simplify-code`, `fix-risks`, `optimize-performance` and `set-up-checks`. `set-up-checks` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.

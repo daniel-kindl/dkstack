@@ -1,26 +1,38 @@
 ---
 name: update-docs
-description: "Keeps documentation true after a change: assesses the impact on users, developers and operators, and updates only the affected README, guide, API reference, CONTRIBUTING file, migration note or runbook to match verified behavior. Also creates or reviews docs on request. Triggers: docs, document this, update the README, write a runbook."
+description: "Use when the person asks to write, update or check a README, a guide, a runbook or other docs, or when a change makes the docs wrong."
 ---
 
-# Keep the docs true
+# Update the docs
 
-You own docs that match what the software does now. In a review or an assessment, do not change files unless the person asks.
+You own docs that are true now and that a new reader can follow. When the person asks only for a check, do not change files.
 
-## Steps
+## Find what is wrong
 
-1. Check each audience apart:
-   - Users: purpose, installation, first use, workflows and limits.
-   - Developers: setup, architecture, checks and contribution.
-   - Operators, only for a deployed or operated system: deployment, configuration, monitoring and recovery.
-2. For an audience that the change does not affect, record a one-line reason. Do not force an edit.
-3. Change only the pages that the change affects. Keep one authoritative place for each fact, and link to it.
-4. Check each command, path, link and example against the current version. Run an example when it is practical. Do not call an example verified if it did not run.
+1. Name who reads the docs: users, developers, or the people who operate the system. Name what each one wants to do.
+2. Read the change, or the part of the software that the docs describe.
+3. Search the whole project for each old name, command, path, value and picture. Include examples, comments, templates and help texts.
+4. List each place that is wrong now. A page that stays true stays as it is.
 
-Describe only verified behavior. Use the code, the tests and the approved decisions as the source, and mark a planned feature as planned. When the docs and the code disagree, report it. Do not change code to make the docs true. Verify operator steps only in a safe, authorized test environment. Use the `write-clearly` skill for the text.
+## Fix it
 
-Write the impact record to a pull request or an issue only with an explicit OK. Do not show secrets. Give a dangerous example only when the reader needs it, with a warning.
+- Correct the text or remove it. Do not add a note next to a sentence that is not true any more.
+- Keep one place for each fact, and link to it from the others.
+- Describe only what you verified in the code, the tests or an approved decision. Mark a planned feature as planned.
+- Say what the reader can do, in the order in which they do it. Use the `write-clearly` skill for the text.
+- Keep history in the changelog, old versions and decision records. Do not rewrite it.
+- Never show a secret. Give a dangerous command only when the reader needs it, with a warning before it.
+
+When the docs and the code disagree, find out which one is right from the tests, the history and the decisions. Correct the docs when the code is right. When the code looks wrong, do not change it, and do not make the docs describe the mistake. Report it with your recommendation.
+
+## Follow it
+
+Do what the page says, as a new reader: a clean folder, only the steps on the page, from the first to the last. Note each step that fails, is missing or needs knowledge that the page does not give. Fix the page and start again from that step.
+
+Check each link, path, name and value that you touched. Run steps that operate a system only in a safe test environment that you may use. An example that did not run is not verified.
 
 ## Report
 
-The pages that changed, the reason for each unaffected audience, the checks that ran and each check that did not run.
+The pages that changed and what is true now. What you followed from start to end. Then each step that did not run, with the check that closes it.
+
+No question stays open. Give each choice of the person with your recommendation. Write to a pull request or an issue only with an explicit OK.

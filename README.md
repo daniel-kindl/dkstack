@@ -78,7 +78,7 @@ Each skill works alone. No skill is a required step before another skill, and no
 | --- | --- |
 | [build-change](skills/build-change/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
 | [debug-failure](skills/debug-failure/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
-| [review-change](skills/review-change/SKILL.md) | One verdict on one exact revision. It checks that the tests can fail and that the acceptance tests were not weakened. |
+| [review-change](skills/review-change/SKILL.md) | One verdict on one exact revision. It reports every place of a defect at once, and checks that the tests can fail and were not weakened. |
 | [simplify-code](skills/simplify-code/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
 | [optimize-performance](skills/optimize-performance/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
 | [fix-risks](skills/fix-risks/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
@@ -108,8 +108,8 @@ Each of these skills ends with no open question.
 | Skill | What it owns |
 | --- | --- |
 | [dk](skills/dk/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
-| [write-pr](skills/write-pr/SKILL.md) | A pull request body that tells the reviewer the truth about the evidence and the risk. |
-| [update-docs](skills/update-docs/SKILL.md) | Docs that match verified behavior, for users, developers and operators. |
+| [write-pr](skills/write-pr/SKILL.md) | A pull request that tells the reviewer the truth about the evidence and the risk, with nothing private in it. |
+| [update-docs](skills/update-docs/SKILL.md) | Docs that are true now and that a new reader can follow from start to end. |
 | [write-clearly](skills/write-clearly/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
 | [dk-delegate](skills/dk-delegate/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
 | [dk-init](skills/dk-init/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
