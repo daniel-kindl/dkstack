@@ -609,6 +609,21 @@ footer .logo-mark {
   text-underline-offset: 4px;
 }
 
+.skill-source {
+  padding: clamp(40px, 5vw, 88px) var(--edge);
+  background: var(--graphite);
+  color: var(--chalk);
+  font-size: clamp(28px, 4.5vw, 88px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.skill-source a {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
 .skill-more {
   display: grid;
   gap: 24px clamp(24px, 4vw, 80px);

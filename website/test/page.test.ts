@@ -461,7 +461,7 @@ void test('each picture plays when it is in view, and is still within five secon
         element.scrollIntoView({ block: 'center' });
       });
       await page.waitForFunction(
-        (element) => element?.getAttribute('data-scene') === 'play',
+        (element) => element.getAttribute('data-scene') === 'play',
         await scene.elementHandle(),
       );
     }

@@ -1,0 +1,975 @@
+---
+/**
+ * The pictures of the dk-grill page. They show the rules of `skills/dk-grill/SKILL.md`, one part for
+ * each heading. A test names the rules, and fails when the skill changes.
+ */
+const DECISIONS = [2, 5, 8];
+const questions = Array.from({ length: 10 }, (_, index) => {
+  const start = 5 + index * 10;
+  const before = DECISIONS.filter((decision) => decision < index).length;
+  const isDecision = DECISIONS.includes(index);
+  // The facts end in the left box, and the decisions in the right one.
+  const end = isDecision ? 68 + before * 12 : 5 + (index - before) * 7.7;
+  return {
+    isDecision,
+    start,
+    path: `M${String(start)} 0C${String(start)} 55 ${String(end)} 45 ${String(end)} 100`,
+  };
+});
+// A thick line covers a thin one.
+const strands = questions
+  .filter(({ isDecision }) => !isDecision)
+  .concat(questions.filter(({ isDecision }) => isDecision));
+
+const sources = ['Docs', 'Code', 'Past decisions', 'A test run'];
+
+const QUESTIONS_IN_ROUNDS = 5;
+const rounds = [2, 4, 5].map((settled, round) => ({
+  name: `Round ${String(round + 1)}`,
+  questions: Array.from({ length: QUESTIONS_IN_ROUNDS }, (_, index) => ({
+    isSettled: index >= QUESTIONS_IN_ROUNDS - settled,
+    order: round * 6 + QUESTIONS_IN_ROUNDS - index,
+  })),
+}));
+
+const next = ['dk-spec', 'dk-plan', 'dk-architect'];
+---
+
+<section class="light">
+  <h2>Grill me</h2>
+  <div data-scene>
+    <div class="questions" aria-hidden="true">
+      {questions.map(({ isDecision, start }, index) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <span
+          class:list={['pop', { decision: isDecision }]}
+          style={`--x: ${String(start)}%; --i: ${String(index)}`}
+        >
+          ?
+        </span>
+      ))}
+    </div>
+    <svg class="flow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <g class="wipe" style="--i: 8">
+        {strands.map(({ isDecision, path }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <path class:list={[{ decision: isDecision }]} d={path} />
+        ))}
+      </g>
+      {strands.map(({ isDecision, path }) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <path class:list={['dots', { decision: isDecision }]} d={path} />
+      ))}
+    </svg>
+    <div class="answers">
+      <div class="facts pop" style="--i: 15">
+        <h3>Facts</h3>
+        <p>The agent finds them.</p>
+        <ul>
+          {sources.map((source, index) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <li class="found" style={`--i: ${String(20 + index * 5)}`}>
+              {source}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="decisions pop" style="--i: 17">
+        <h3>Decisions</h3>
+        <p>You make them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <h2>Rounds</h2>
+  <ol class="rules">
+    <li class="wide" data-scene>
+      <svg viewBox="0 0 320 150" aria-hidden="true">
+        <g fill="none" stroke="var(--chalk)" stroke-width="4">
+          <path class="draw" style="--i: 4" pathLength="1" d="M62 75C105 75 100 36 142 36"></path>
+          <path class="draw" style="--i: 4" pathLength="1" d="M62 75C105 75 100 114 142 114"></path>
+        </g>
+        <g class="pop" style="--i: 1">
+          <circle cx="40" cy="75" r="25" fill="var(--lime)"></circle>
+          <path d="M29 76l8 8 15-17" fill="none" stroke="var(--graphite)" stroke-width="6"></path>
+        </g>
+        <g class="pop" style="--i: 9">
+          <circle cx="162" cy="36" r="25" fill="var(--violet)"></circle>
+          <text x="162" y="47" fill="var(--graphite)">
+            ?
+          </text>
+        </g>
+        <g class="pop" style="--i: 11">
+          <circle cx="162" cy="114" r="25" fill="var(--violet)"></circle>
+          <text x="162" y="125" fill="var(--graphite)">
+            ?
+          </text>
+        </g>
+        <g
+          class="pop"
+          style="--i: 15"
+          fill="none"
+          stroke="var(--muted)"
+          stroke-width="4"
+          stroke-dasharray="7 7"
+        >
+          <path d="M190 36H250"></path>
+          <circle cx="276" cy="36" r="23"></circle>
+          <text x="276" y="47" fill="var(--muted)" stroke="none">
+            ?
+          </text>
+        </g>
+      </svg>
+      <h3>Ask only what is ready.</h3>
+    </li>
+    <li class="wide" data-scene>
+      <svg viewBox="0 0 320 150" aria-hidden="true">
+        <g class="pop" style="--i: 2">
+          <rect x="20" y="4" width="280" height="88" rx="14" fill="var(--lime)"></rect>
+        </g>
+        <g fill="none" stroke="var(--graphite)" stroke-width="6">
+          <path class="draw" style="--i: 6" pathLength="1" d="M40 33l7 7 13-15"></path>
+          <path class="draw" style="--i: 11" pathLength="1" d="M40 65l7 7 13-15"></path>
+        </g>
+        <g fill="var(--graphite)">
+          <rect class="grow" style="--i: 7" x="78" y="28" width="196" height="9" rx="4.5"></rect>
+          <rect class="grow" style="--i: 12" x="78" y="60" width="150" height="9" rx="4.5"></rect>
+        </g>
+        <g fill="var(--muted)">
+          <rect class="grow" style="--i: 17" x="40" y="110" width="234" height="9" rx="4.5"></rect>
+          <rect class="grow" style="--i: 19" x="40" y="132" width="170" height="9" rx="4.5"></rect>
+        </g>
+      </svg>
+      <h3>Start with what is settled.</h3>
+    </li>
+    <li data-scene>
+      <svg viewBox="0 0 220 150" aria-hidden="true">
+        <g class="sort" style="--from: 32px">
+          <rect y="2" width="220" height="62" rx="12" fill="var(--violet)"></rect>
+          <text x="26" y="44" fill="var(--graphite)">
+            1
+          </text>
+        </g>
+        <g class="sort" style="--from: 32px">
+          <rect y="74" width="144" height="42" rx="10" fill="#8375ca"></rect>
+          <text x="26" y="105" fill="var(--graphite)">
+            2
+          </text>
+        </g>
+        <g class="sort" style="--from: -124px">
+          <rect y="124" width="84" height="26" rx="8" fill="#6a5fa5"></rect>
+          <text x="26" y="145" fill="var(--graphite)" style="font-size: 21px">
+            3
+          </text>
+        </g>
+      </svg>
+      <h3>Largest effect first.</h3>
+    </li>
+    <li data-scene>
+      <svg viewBox="0 0 220 150" aria-hidden="true">
+        <g class="press">
+          <rect y="2" width="220" height="82" rx="16" fill="var(--lime)"></rect>
+          <text
+            x="110"
+            y="61"
+            fill="var(--graphite)"
+            style="font-size: 52px; letter-spacing: -2.5px"
+          >
+            Yes
+          </text>
+        </g>
+        <g class="pop" style="--i: 3">
+          <rect
+            x="2"
+            y="98"
+            width="216"
+            height="48"
+            rx="12"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="4"
+          ></rect>
+          <text x="110" y="129" fill="var(--chalk)" style="font-size: 21px">
+            Alternative
+          </text>
+        </g>
+      </svg>
+      <h3>Yes takes the advice.</h3>
+    </li>
+    <li data-scene>
+      <svg viewBox="0 0 220 150" aria-hidden="true">
+        {[-1, 1].map((side) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <g class="meet" style={`--from: ${String(side * 70)}px`}>
+            <g transform={`translate(${String(side * 54)} 0) rotate(${String(side * 5)} 110 80)`}>
+              <rect x="59" y="26" width="102" height="106" rx="14" fill="var(--chalk)" />
+              <path
+                d="M78 54h62M78 74h42"
+                stroke="var(--graphite)"
+                stroke-width="8"
+                stroke-linecap="round"
+              />
+            </g>
+          </g>
+        ))}
+        <path
+          class="strike"
+          d="M126 2L94 76h26l-18 70 50-88h-28l22-56z"
+          fill="var(--red)"
+          stroke="var(--raised)"
+          stroke-width="6"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      <h3>Catch each conflict.</h3>
+    </li>
+  </ol>
+  <div class="again" data-scene>
+    <svg
+      class="turn"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentcolor"
+      stroke-width="6"
+      aria-hidden="true"
+    >
+      <path d="M40 24a16 16 0 1 1-5-11.6"></path>
+      <path d="M37 2v12H25"></path>
+    </svg>
+    <h3>Again, until nothing important is open.</h3>
+  </div>
+</section>
+
+<section class="group">
+  <h2>Done</h2>
+  <div class="track" data-scene>
+    {rounds.map(({ name, questions: inRound }) => (
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+      <div class="round">
+        {inRound.map(({ isSettled, order }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <svg class="pop" style={`--i: ${String(order)}`} viewBox="0 0 48 48" aria-hidden="true">
+            {isSettled ? (
+              <>
+                <circle cx="24" cy="24" r="24" fill="var(--graphite)" />
+                <path d="M13 25l8 8 14-17" fill="none" stroke="var(--lime)" stroke-width="6" />
+              </>
+            ) : (
+              <>
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="22"
+                  fill="none"
+                  stroke="var(--graphite)"
+                  stroke-width="3.5"
+                  stroke-dasharray="6.4 5.12"
+                />
+                <text x="24" y="33" fill="var(--graphite)" style="font-size: 25px">
+                  ?
+                </text>
+              </>
+            )}
+          </svg>
+        ))}
+        <h3>{name}</h3>
+      </div>
+    ))}
+    <div class="summary">
+      <svg viewBox="0 0 180 232" aria-hidden="true">
+        <g class="rise" style="--i: 19">
+          <rect width="180" height="232" rx="20" fill="var(--chalk)"></rect>
+          <g stroke="var(--graphite)" stroke-width="9" stroke-linecap="round">
+            <path class="draw" style="--i: 24" pathLength="1" d="M28 36H150"></path>
+            <path class="draw" style="--i: 26" pathLength="1" d="M28 64H122"></path>
+            <path class="draw" style="--i: 28" pathLength="1" d="M28 92H138"></path>
+          </g>
+        </g>
+        <g class="stamp" style="--i: 34">
+          <circle cx="116" cy="168" r="42" fill="var(--lime)"></circle>
+          <path
+            d="M95 170l15 15 28-33"
+            fill="none"
+            stroke="var(--graphite)"
+            stroke-width="11"
+          ></path>
+        </g>
+      </svg>
+      <h3>You confirm</h3>
+    </div>
+    <p class="wait wipe-right">No code yet</p>
+  </div>
+</section>
+
+<section class="light">
+  <h2>Output</h2>
+  <div data-scene>
+    <div class="sheet">
+      <div>
+        <h3>Decisions</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[190, 140, 170].map((width, index) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(index * 32)})`}>
+              <g class="pop" style={`--i: ${String(2 + index * 2)}`}>
+                <circle cx="14" cy="14" r="14" fill="var(--lime)" />
+                <path d="M7 15l5 5 9-11" fill="none" stroke="var(--graphite)" stroke-width="4" />
+              </g>
+              <rect
+                class="grow"
+                style={`--i: ${String(3 + index * 2)}`}
+                x="42"
+                y="10"
+                width={width}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div>
+        <h3>Terms</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[74, 50, 92].map((width, index) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(index * 32)})`}>
+              <rect
+                class="grow"
+                style={`--i: ${String(6 + index * 2)}`}
+                width={width}
+                height="28"
+                rx="8"
+                fill="var(--violet)"
+              />
+              <rect
+                class="grow"
+                style={`--i: ${String(8 + index * 2)}`}
+                x={width + 14}
+                y="10"
+                width={120 - index * 14}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div>
+        <h3>Still open</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[150, 100].map((width, index) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(index * 32)})`}>
+              <g class="pop" style={`--i: ${String(12 + index * 2)}`}>
+                <circle
+                  cx="14"
+                  cy="14"
+                  r="12.5"
+                  fill="none"
+                  stroke="var(--graphite)"
+                  stroke-width="3"
+                  stroke-dasharray="4.4 3.45"
+                />
+                <text x="14" y="20" style="font-size: 16px">
+                  ?
+                </text>
+              </g>
+              <rect
+                class="grow"
+                style={`--i: ${String(13 + index * 2)}`}
+                x="42"
+                y="10"
+                width={width}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div>
+        <h3>Assumptions</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          <g
+            fill="none"
+            stroke="var(--graphite)"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="0.1 15"
+          >
+            {[200, 140, 170].map((width, index) => (
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+              <path
+                class="pop"
+                style={`--i: ${String(17 + index * 2)}`}
+                d={`M5 ${String(14 + index * 32)}h${String(width)}`}
+              />
+            ))}
+          </g>
+        </svg>
+      </div>
+    </div>
+    <svg class="join" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        class="wipe"
+        style="--i: 22"
+        d="M50 0C50 60 16 40 16 100M50 0V100M50 0C50 60 84 40 84 100"
+      ></path>
+    </svg>
+    <ul class="next">
+      {next.map((skill, index) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <li class="pop" style={`--i: ${String(30 + index * 2)}`}>
+          {skill}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>
+
+<style>
+  section {
+    --muted: #7d8982;
+    --gap: clamp(12px, 1.6vw, 24px);
+    --line: clamp(3px, 0.4vw, 6px);
+
+    overflow: clip;
+    padding: clamp(48px, 7vw, 128px) var(--edge);
+  }
+
+  .light {
+    background: var(--chalk);
+  }
+
+  .dark {
+    background: var(--graphite);
+    color: var(--chalk);
+  }
+
+  .group {
+    background: var(--ground);
+  }
+
+  h2 {
+    margin-bottom: clamp(32px, 4.5vw, 80px);
+    font-size: clamp(44px, 8vw, 160px);
+    letter-spacing: -0.055em;
+  }
+
+  h3 {
+    font-size: clamp(20px, 2.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  text {
+    font-size: 30px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+
+  /* The questions, and the lines to who answers them. */
+
+  .questions {
+    --size: clamp(24px, 5vw, 80px);
+
+    position: relative;
+    height: var(--size);
+  }
+
+  .questions span {
+    position: absolute;
+    left: calc(var(--x) - var(--size) / 2);
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--graphite);
+    color: var(--chalk);
+    font-size: calc(var(--size) * 0.55);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .questions .decision {
+    background: var(--ground);
+    color: var(--graphite);
+  }
+
+  .flow {
+    width: 100%;
+    height: clamp(150px, 20vw, 400px);
+  }
+
+  .flow path {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .flow .decision {
+    stroke: var(--ground);
+    stroke-width: 8;
+  }
+
+  /* A dash without a length and with round ends is a dot. */
+  .flow .dots {
+    stroke-dasharray: 0 64;
+    stroke-dashoffset: -32;
+    stroke-linecap: round;
+    stroke-width: 11;
+  }
+
+  .flow .dots.decision {
+    stroke: var(--graphite);
+    stroke-width: 15;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 56fr 40fr;
+    gap: 4%;
+  }
+
+  .answers > div {
+    padding: clamp(16px, 2.6vw, 56px) clamp(12px, 2.6vw, 56px);
+    border-radius: clamp(16px, 2vw, 32px);
+  }
+
+  .facts {
+    background: var(--graphite);
+    color: var(--chalk);
+  }
+
+  .decisions {
+    background: var(--ground);
+  }
+
+  .answers h3 {
+    font-size: clamp(17px, 5.4vw, 112px);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .answers p {
+    margin-top: clamp(8px, 1.2vw, 24px);
+    font-size: clamp(16px, 2.2vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .facts ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: clamp(16px, 2.4vw, 48px);
+  }
+
+  .facts li {
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--bubble);
+    font-size: clamp(14px, 1.6vw, 28px);
+    font-weight: 700;
+  }
+
+  /* The five rules of a round. */
+
+  .rules {
+    display: grid;
+    gap: var(--gap);
+    counter-reset: rule;
+  }
+
+  .rules li {
+    display: grid;
+    gap: clamp(20px, 2.4vw, 48px);
+    align-content: space-between;
+    overflow: clip;
+    padding: clamp(20px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
+    background: var(--raised);
+    counter-increment: rule;
+  }
+
+  .rules svg {
+    width: 100%;
+    max-height: 170px;
+  }
+
+  .rules h3 {
+    display: flex;
+    gap: 0.4em;
+  }
+
+  .rules h3::before {
+    color: var(--ground);
+    content: counter(rule);
+  }
+
+  .again {
+    display: flex;
+    gap: clamp(16px, 2vw, 40px);
+    align-items: center;
+    margin-top: var(--gap);
+    padding: clamp(20px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
+    background: var(--ground);
+    color: var(--graphite);
+  }
+
+  .again svg {
+    flex: none;
+    width: clamp(40px, 5vw, 96px);
+  }
+
+  /* The rounds until the person confirms. */
+
+  .track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+    gap: clamp(20px, 3vw, 56px) clamp(8px, 2vw, 40px);
+    align-items: end;
+  }
+
+  .round,
+  .summary {
+    display: grid;
+    gap: clamp(8px, 1vw, 20px);
+    justify-items: center;
+  }
+
+  .round svg {
+    width: clamp(30px, 6vw, 112px);
+  }
+
+  .summary svg {
+    width: 100%;
+    max-width: clamp(96px, 24vw, 440px);
+  }
+
+  .track h3 {
+    margin-top: 8px;
+    font-size: clamp(14px, 2.4vw, 44px);
+    white-space: nowrap;
+  }
+
+  .wait {
+    grid-column: 1 / 4;
+    padding: 12px;
+    border: var(--line) solid;
+    border-radius: 12px;
+    background: repeating-linear-gradient(115deg, transparent 0 12px, #11181426 12px 20px);
+    font-size: clamp(18px, 2.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* What comes out, and the skills that use it. */
+
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--line);
+    border: var(--line) solid;
+    border-radius: clamp(16px, 2vw, 32px);
+    overflow: clip;
+    background: var(--graphite);
+  }
+
+  .sheet > div {
+    display: grid;
+    gap: clamp(16px, 2vw, 40px);
+    align-content: start;
+    padding: clamp(16px, 2.6vw, 56px);
+    background: var(--chalk);
+  }
+
+  .sheet h3 {
+    font-size: clamp(17px, 2.6vw, 48px);
+  }
+
+  .sheet svg {
+    width: 100%;
+    fill: var(--graphite);
+  }
+
+  .join {
+    width: 100%;
+    height: clamp(64px, 9vw, 200px);
+  }
+
+  .join path {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 40px);
+  }
+
+  .next li {
+    padding: clamp(16px, 2vw, 40px) 0;
+    border-radius: clamp(12px, 1.4vw, 24px);
+    background: var(--graphite);
+    color: var(--chalk);
+    font-size: clamp(13px, 3.4vw, 64px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  @media (width >= 600px) {
+    .rules {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .rules li {
+      grid-column: span 2;
+    }
+
+    .rules .wide {
+      grid-column: span 3;
+    }
+
+    .rules svg {
+      max-height: 340px;
+    }
+  }
+
+  /*
+   * Motion. The styles above are the finished pictures. The script sets data-scene to "wait", which
+   * holds each picture at its first frame, and to "play" when it is in view. Each part starts at its
+   * own step (--i), and a picture is still after five seconds at the most.
+   */
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='wait'],
+    [data-scene='play'] {
+      & .pop {
+        animation: pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .draw {
+        stroke-dasharray: 1;
+        animation: draw 0.45s ease-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .grow {
+        animation: grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .wipe {
+        animation: wipe 0.9s ease-in-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .wipe-right {
+        animation: wipe-right 1.9s linear 0.1s both;
+      }
+
+      & .dots {
+        animation: flow 3.6s cubic-bezier(0.3, 0, 0.3, 1) 1.1s both;
+      }
+
+      & .found {
+        animation: found 0.9s ease-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .sort {
+        animation: sort 1.9s cubic-bezier(0.5, 0, 0.1, 1) 0.1s both;
+      }
+
+      & .press {
+        animation: press 1.5s ease-out 0.2s both;
+      }
+
+      & .meet {
+        animation: meet 0.6s cubic-bezier(0.5, 0, 0.8, 0.5) 0.2s both;
+      }
+
+      & .strike {
+        animation: strike 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.75s both;
+      }
+
+      & .turn {
+        animation: turn 1.4s cubic-bezier(0.5, 0, 0.1, 1) 0.1s both;
+      }
+
+      & .rise {
+        animation: rise 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .stamp {
+        animation: stamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i, 0) * 70ms) both;
+      }
+    }
+
+    [data-scene='wait'] * {
+      animation-play-state: paused !important;
+    }
+  }
+
+  :is(.pop, .grow, .sort, .press, .meet, .strike, .turn, .rise, .stamp) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .grow {
+    transform-origin: left;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 0 100%) view-box;
+    }
+
+    to {
+      clip-path: inset(0) view-box;
+    }
+  }
+
+  @keyframes wipe-right {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes flow {
+    from {
+      opacity: 0;
+      stroke-dashoffset: 544;
+    }
+
+    12% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes found {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    35%,
+    60% {
+      background: var(--lime);
+      color: var(--graphite);
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sort {
+    0%,
+    45% {
+      transform: translateY(var(--from));
+    }
+  }
+
+  @keyframes press {
+    0%,
+    45% {
+      filter: grayscale(1) brightness(0.55);
+      transform: none;
+    }
+
+    58% {
+      transform: scale(0.9);
+    }
+
+    76% {
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes meet {
+    from {
+      opacity: 0;
+      transform: translateX(var(--from));
+    }
+  }
+
+  @keyframes strike {
+    from {
+      opacity: 0;
+      transform: translateY(-60px) scale(1.6);
+    }
+  }
+
+  @keyframes turn {
+    from {
+      transform: rotate(-720deg);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(60px) rotate(4deg);
+    }
+  }
+
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(2.6) rotate(-20deg);
+    }
+  }
+</style>

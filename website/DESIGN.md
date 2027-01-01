@@ -12,8 +12,18 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 ## Skill pages
 
 - The first panel has the name of the skill, one headline, a request that starts the skill and the install command.
-- The rest is the full text of `SKILL.md`. The build reads it from `skills/`, so never copy it.
+- The rest is the full text of `SKILL.md`, or its pictures. The build reads it from `skills/`, so never copy it.
 - The last panel has the other skills of the group.
+
+## Pictures of a skill
+
+- A skill can have pictures in place of the text. `dk-grill` is the first one. A link then goes to its `SKILL.md`.
+- The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
+- A picture shows only what `SKILL.md` says. Each rule has a few words at most.
+- `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
+- The colors keep their jobs: lime is settled, red is a conflict, and the color of the group is a question or a decision for the person.
+- Nothing needs a click. Each picture plays once when it comes into view, and is still after five seconds at the most.
+- The styles are the finished picture. The motion only leads to it, so the page is complete without scripts and with less motion.
 
 ## Color
 
@@ -52,6 +62,8 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 
 ## Decision log
 
+- 2027-01-01, approved: on `dk-grill`, pictures of each part replace the text of `SKILL.md`, with a link to the file.
+- 2027-01-01, rejected: one scene for the skill, such as a session, a map, a grill, cards or a 3D model, and a scene that needs clicks.
 - 2026-12-26, proposed: a page for each skill, with a color for each group and the full `SKILL.md`.
 - 2026-12-26, approved: one real run in panels of one color, in the spirit of the Ocho, Kynex and Folium websites.
 - 2026-12-26, rejected: pages about the parts of the logo or a list of the skills. They did not show what the reader gets.

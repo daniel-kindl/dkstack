@@ -3,6 +3,7 @@ import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Command from '../../components/Command.astro';
 import Logo from '../../components/Logo.astro';
+import Grill from '../../components/pictures/Grill.astro';
 import Base from '../../layouts/Base.astro';
 import { base, installCommand, repository } from '../../site';
 import { skillGroups } from '../../skills';
@@ -58,15 +59,24 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     </header>
 
-    <div class="skill-text">
-      {parts.map((part) => (
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <section>
-          <Fragment set:html={part.heading} />
-          <div class="prose" set:html={part.body} />
-        </section>
-      ))}
-    </div>
+    {skill.name !== 'dk-grill' ? (
+      <div class="skill-text">
+        {parts.map((part) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <section>
+            <Fragment set:html={part.heading} />
+            <div class="prose" set:html={part.body} />
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class:list={['skill-pictures', group.color]}>
+        <Grill />
+        <p class="skill-source">
+          <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
+        </p>
+      </div>
+    )}
 
     {group.skills.length > 1 && (
       <nav class:list={['skill-more', group.color]} aria-labelledby="more">

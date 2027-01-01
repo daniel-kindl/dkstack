@@ -1,0 +1,23 @@
+/**
+ * Plays each picture once, when it comes into view. Without this script, or when the visitor asks
+ * for less motion, the pictures are complete from the start.
+ */
+const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (!lessMotion.matches) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        target.setAttribute('data-scene', 'play');
+      }
+    },
+    // A picture starts when its top is well above the lower edge of the window.
+    { rootMargin: '0px 0px -25% 0px' },
+  );
+  for (const scene of document.querySelectorAll('[data-scene]')) {
+    scene.setAttribute('data-scene', 'wait');
+    observer.observe(scene);
+  }
+}
