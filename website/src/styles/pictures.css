@@ -489,6 +489,10 @@
 }
 
 /* These pictures are made for the full width. They get smaller to fit the column of the site. */
+.in-old > section {
+  --edge: clamp(20px, 5vw, 96px);
+}
+
 @media (width >= 1180px) {
   .in-old > section {
     zoom: 0.66;
