@@ -67,6 +67,14 @@ export const THINGS = {
       { d: 'M-5 -5L5 5M5 -5L-5 5', fill: 'none' },
     ],
   ],
+  /** Ruled out or refused. Nothing is broken, so it has no color. */
+  out: [
+    17,
+    [
+      { d: disc(15), fill: 'paper' },
+      { d: 'M-5 -5L5 5M5 -5L-5 5', fill: 'none' },
+    ],
+  ],
   question: [
     17,
     [

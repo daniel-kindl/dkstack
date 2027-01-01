@@ -58,7 +58,7 @@ Use empty alt text for an icon beside that name.
 ## Pictures of the run
 
 The README tells one real run with the six pictures in `run/`. Each one has a dark tile, so that it looks the same on a light and on a dark page.
-Keep the words of the README equal to the run on the home page of the website.
+Keep the facts of the README equal to the run on the home page of the website. The words can be shorter.
 
 ## Make the files again
 

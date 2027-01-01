@@ -22,7 +22,7 @@ The Cube is the mascot and the logo: one green block with a face on its left sid
 - A dark block is a ground, a tool or another agent. The green block with two eyes is the Cube.
 - A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face. Or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
 - `src/signs.ts` has the signs and the things. `src/parts/kit.ts` has the pictures that come back: a file, a terminal, a question, an agent and a test.
-- A badge with a check mark passed. A badge with a cross failed or is ruled out. A dark message is from the agent, and a pale green one is from the person.
+- A badge with a check mark passed. An orange badge with a cross failed. A white badge with a cross is ruled out or refused. A dark message is from the agent, and a pale green one is from the person.
 - An icon has no words, because it has no font.
 - The light comes from the left. The top is the lightest face, and the right face is the darkest.
 - Each face has the same dark line. Nothing has a gradient or a blur.

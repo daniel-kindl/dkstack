@@ -171,7 +171,7 @@ const reviewChange: readonly Part[] = [
         scene: plate([cube([0, 0, 0], { size: [1.6, 1.6, 1.6] })], {
           things: [
             { at: [0.6, 0.8, 1.7], kind: 'agent', words: 'I approve', step: 6 },
-            { at: [1.6, 0.3, 0.9], kind: 'fail', step: 12 },
+            { at: [1.6, 0.3, 0.9], kind: 'out', step: 12 },
           ],
         }),
         title: 'The author',
@@ -373,6 +373,7 @@ const writeClearly: readonly Part[] = [
       blocks: [
         {
           ...key([0, 0, 0], [0, 0, 1], [3.7, 0.35, 2]),
+          look: 'wrong',
           words: ['The import', 'takes 14 s'],
           isCode: true,
         },
@@ -454,7 +455,7 @@ const writePr: readonly Part[] = [
       ],
       things: [
         { at: [2.7, 0.2, 2.1], kind: 'pass', step: 10 },
-        { at: [6.3, 0.2, 2.1], kind: 'fail', step: 14 },
+        { at: [6.3, 0.2, 2.1], kind: 'out', step: 14 },
       ],
     },
     label: 'The retry limit and its test go in. A new logo and notes.txt stay out.',
@@ -489,8 +490,8 @@ const writePr: readonly Part[] = [
       {
         scene: pile([
           'upload ok',
-          { words: 'key=9f3a', look: 'dark', badge: 'fail' },
-          { words: 'anna@home', look: 'dark', badge: 'fail' },
+          { words: 'key=9f3a', look: 'dark', badge: 'out' },
+          { words: 'anna@home', look: 'dark', badge: 'out' },
         ]),
         title: 'Nothing private gets out.',
         label: '“upload ok” stays. A key and an address are crossed out.',

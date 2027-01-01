@@ -227,7 +227,7 @@ export const asks = (question: string): Scene =>
 /** What it looked at and dropped. */
 export const ruledOut = (): Scene =>
   plate([{ at: [0, 0, 0], size: [1.5, 1.5, 1.5], look: 'open' }], {
-    things: [{ at: [1.5, 1.5, 1.5], kind: 'fail', step: 6 }],
+    things: [{ at: [1.5, 1.5, 1.5], kind: 'out', step: 6 }],
   });
 
 /** Findings from the most serious one to the smallest one. The larger, the worse. */
@@ -247,7 +247,7 @@ export const falling = (first: Sign): Scene =>
     [1.9, 1.4, 0.95, 0.5].map((size, index): Block => ({
       at: [index * 1.3, 0, 0],
       size: [1.1, 1, size],
-      look: index === 0 ? 'key' : 'plain',
+      look: index === 0 ? 'wrong' : 'plain',
       ...(index === 0 ? { sign: first } : {}),
       from: [0, 0, 0.8],
       step: index * 4,

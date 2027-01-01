@@ -70,18 +70,18 @@ That was the whole request. From the first finding to [the merge](https://github
       <img src="assets/brand/run/merge.svg" width="260" alt="A cube without its last block. The block waits above the gap, under a pointer."><br>
       <b>You decide when to merge.</b><br>
       "test it on the A14 then merge it"<br>
-      <sub>17:02 · you                        </sub>
+      <sub>16:28 to 17:02 · you                  </sub>
     </td>
   </tr>
 </table>
 
 ## What you can count on
 
-- **You merge.** No skill merges a pull request, pushes to your default branch or makes a release.
+- **You decide when to merge.** No skill merges, pushes or releases without your OK. When you ask for `deliver-change`, it can push its task branch, but it never merges.
 - **A question gets an answer, not a change.** The skills that can change code only analyze until you ask for the change.
 - **A test fails first.** The agent shows you the failure before the change and the pass after it. It does not change an acceptance test to make it pass.
 - **The author does not do the review.** With `deliver-change`, an agent that did not write the change reviews the exact commit that you get.
-- **"Done" is one of four states.** `deliver-change` ends with `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`.
+- **The end has a name.** `deliver-change` always ends in one of four states: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`.
 - **A check that did not run has the label `NOT RUN`**, with the reason.
 - **Each skill works alone.** Install one or all of them. A small fix stays small.
 
@@ -89,7 +89,7 @@ That was the whole request. From the first finding to [the merge](https://github
 
 The [skills CLI](https://github.com/vercel-labs/skills) needs Node.js. Run the command above in your project. It asks which skills you want and which agents you use.
 
-Then say "set up dkstack" to your agent, one time. It shows you an `AGENTS.md` with the hard limits and the facts of your project, and writes it only after your OK. You can read [the template](sample-AGENTS.md) first.
+Then say "set up dkstack" to your agent, one time. It shows you an `AGENTS.md` with the hard limits and the facts of your project, and writes it only after your OK. It also makes each of your agents read that file. It changes GitHub labels and settings only when you ask. You can read [the template](sample-AGENTS.md) first.
 
 | To | Run |
 | --- | --- |
@@ -134,7 +134,7 @@ Each of these skills ends with no open question.
 |                          | You say, and you get |
 | :---: | --- |
 | <a href="https://daniel-kindl.github.io/dkstack/skills/design-ui/"><img src="assets/brand/icons/design-ui.svg" width="96" alt="The page of design-ui"></a> | **[design-ui](skills/design-ui/SKILL.md)**<br>"make the settings page look better"<br>Some versions of a screen. You choose, and it continues with the one that you like. |
-| <a href="https://daniel-kindl.github.io/dkstack/skills/review-ui/"><img src="assets/brand/icons/review-ui.svg" width="96" alt="The page of review-ui"></a> | **[review-ui](skills/review-ui/SKILL.md)**<br>"does this page look right?"<br>It uses your screen and shows you what is wrong, with a picture when it can make one. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/review-ui/"><img src="assets/brand/icons/review-ui.svg" width="96" alt="The page of review-ui"></a> | **[review-ui](skills/review-ui/SKILL.md)**<br>"does this page look right?"<br>It uses your app and shows you what is wrong, with a picture when it can make one. |
 
 ### Check and explain
 
@@ -160,7 +160,7 @@ No agent starts this skill. Only you can.
 
 |                          | You say, and you get |
 | :---: | --- |
-| <a href="https://daniel-kindl.github.io/dkstack/skills/teach-me/"><img src="assets/brand/icons/teach-me.svg" width="96" alt="The page of teach-me"></a> | **[teach-me](skills/teach-me/SKILL.md)**<br>"/teach-me make me defend this PR"<br>It asks you to explain your code before it explains anything. Then you solve a new problem alone. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/teach-me/"><img src="assets/brand/icons/teach-me.svg" width="96" alt="The page of teach-me"></a> | **[teach-me](skills/teach-me/SKILL.md)**<br>"/teach-me make me defend this PR"<br>It asks you to explain your code before it explains anything. Then you solve a new problem alone. If you agree, it keeps notes in `~/.dkstack/learning.md`. |
 
 ## Update
 

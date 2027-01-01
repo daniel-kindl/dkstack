@@ -222,7 +222,7 @@ const reviewUi: readonly Part[] = [
         label: 'The note says: pale hint has 2.05, needs 4.5.',
       },
       {
-        scene: one('open', undefined, { agent: 'I like blue', badge: 'fail' }),
+        scene: one('open', undefined, { agent: 'I like blue', badge: 'out' }),
         title: 'Its own taste doesn’t count.',
         label: 'The agent says: I like blue. It is crossed out.',
       },

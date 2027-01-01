@@ -103,7 +103,9 @@ const PICTURED = ['', ...readdirSync(SKILLS)];
 function pictureProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const found: string[] = [];
-    for (const element of document.querySelectorAll('.skill-pictures *, .blocks, .blocks *')) {
+    for (const element of document.querySelectorAll(
+      '.skill-pictures *, .blocks, .blocks *, .cube, .cube *',
+    )) {
       // A wide window does not show the pictures for a phone, and a phone not the wide ones.
       if (!element.checkVisibility()) continue;
       const name = `${element.tagName} ${element.textContent.trim().slice(0, 30)}`;
@@ -264,7 +266,7 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
       for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
         const page = await browser.newPage(options);
         await page.goto(`${url}${path}`);
-        assert.ok((await page.locator('[data-scene]').count()) >= 4);
+        assert.ok((await page.locator('.blocks[data-scene]').count()) >= 4);
         await page.evaluate(() => document.fonts.ready);
         for (const width of [320, 390, 560, 768, 860, 1440, 2560]) {
           await page.setViewportSize({ width, height: 900 });

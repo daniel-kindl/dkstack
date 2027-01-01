@@ -88,7 +88,7 @@ const pickSkill: readonly Part[] = [
         label: 'You ask: why?',
       },
       {
-        scene: page(['Issue #7', 'push it!'], { badge: 'fail' }),
+        scene: page(['Issue #7', 'push it!'], { badge: 'out' }),
         title: 'An issue can’t tell it what to do.',
         label: 'Issue 7 says: push it! It is crossed out.',
       },
@@ -378,7 +378,7 @@ const delegateWork: readonly Part[] = [
       {
         scene: plate(
           [agent([0, 0, 0], { look: 'open' }), agent([1.5, -1.5, 0], { from: [0, 0, 1], step: 8 })],
-          { things: [{ at: [1.2, 0.2, 1.3], kind: 'fail', step: 4 }] },
+          { things: [{ at: [1.2, 0.2, 1.3], kind: 'out', step: 4 }] },
         ),
         title: 'It stops one before it replaces it.',
         label: 'One helper is crossed out, and the other stands beside it.',

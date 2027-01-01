@@ -447,7 +447,7 @@ const chooseArchitecture: readonly Part[] = [
       {
         scene: plate([{ at: [0, 0, 0], size: [1.8, 1.8, 1.3], look: 'dark' }], {
           things: [
-            { at: [1.8, 1.8, 0.8], kind: 'fail', step: 10 },
+            { at: [1.8, 1.8, 0.8], kind: 'out', step: 10 },
             { at: [0.4, 1, 1.6], kind: 'you', words: 'we always use it', step: 6 },
           ],
         }),
