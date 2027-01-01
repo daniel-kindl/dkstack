@@ -6,6 +6,23 @@ import { BASE, DIST, ORIGIN, distFile } from './site.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const SKILLS = readdirSync(join(ROOT, 'skills')).sort();
+/** The skills whose page has pictures in place of the text, with the rules that the pictures show. */
+const PICTURES: Readonly<Record<string, readonly string[]>> = {
+  'dk-grill': [
+    "Facts are your job. Decisions are the person's job.",
+    'read the docs, the decisions and the code, and run something',
+    'Ask only the decisions whose prerequisites are settled.',
+    'Start each round with "Settled so far"',
+    'Number the questions, largest effect first.',
+    'Word each question so that "yes" accepts your recommendation. Name a credible alternative',
+    'Check each answer against the earlier decisions. Report a conflict at once.',
+    'Stop when each decision that changes the requirements, the design or the feasibility is settled.',
+    'Then show the summary and wait for the person to confirm it.',
+    'Do not start to code while an important question is open',
+    'The confirmed decisions, the terms with their meaning, the questions that stay open and the assumptions.',
+    'ready for the `dk-spec`, `dk-plan` or `dk-architect` skill',
+  ],
+};
 const PAGES = ['', ...SKILLS.map((skill) => `skills/${skill}/`)];
 
 const html = (path = ''): string => readFileSync(join(DIST, path, 'index.html'), 'utf8');
@@ -81,7 +98,7 @@ void test('the page lists each skill of the repository once', () => {
 void test('a skill page has the whole text of its SKILL.md', () => {
   const words = (text: string): string => text.replace(/[^\p{L}\p{N}]+/gu, '');
   const entities: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&', quot: '"' };
-  for (const skill of SKILLS) {
+  for (const skill of SKILLS.filter((name) => !(name in PICTURES))) {
     const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
     const text = html(`skills/${skill}/`)
       .replace(/<[^>]*>/g, '')
@@ -99,9 +116,29 @@ void test('a skill page has the whole text of its SKILL.md', () => {
   }
 });
 
+void test('the pictures of a skill show each part and the current rules of its SKILL.md', () => {
+  for (const [skill, rules] of Object.entries(PICTURES)) {
+    const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
+    for (const rule of rules) {
+      assert.ok(source.includes(rule), `${skill} changed. Change its pictures too: ${rule}`);
+    }
+    const page = html(`skills/${skill}/`);
+    const start = page.indexOf('class="skill-pictures');
+    assert.ok(start > 0, `${skill} has no pictures`);
+    const pictures = page.slice(start, page.indexOf('class="skill-more'));
+    assert.deepEqual(
+      [...pictures.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]),
+      [...source.matchAll(/^##? (.+)$/gm)].map((match) => match[1]),
+    );
+    assert.deepEqual(attributes(pictures, 'href'), [
+      `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/SKILL.md`,
+    ]);
+  }
+});
+
 void test('a link of a SKILL.md goes to the same file and anchor on GitHub', () => {
   let files = 0;
-  for (const skill of SKILLS) {
+  for (const skill of SKILLS.filter((name) => !(name in PICTURES))) {
     const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
     const folder = `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/`;
     const expected = [...source.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => {

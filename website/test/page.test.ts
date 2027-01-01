@@ -416,6 +416,72 @@ void test('the keyboard reaches each control of a skill page', async () => {
   await page.close();
 });
 
+/** The parts of the pictures that do not show, and the text that is wider than its box. */
+function pictureProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    for (const element of document.querySelectorAll('.skill-pictures *')) {
+      const name = `${element.tagName} ${element.textContent.trim().slice(0, 30)}`;
+      const style = getComputedStyle(element);
+      if (style.opacity === '0') found.push(`hidden: ${name}`);
+      if (/[1-9]/.test(style.clipPath)) found.push(`clipped: ${name}`);
+      if (element instanceof HTMLElement && style.display !== 'inline') {
+        if (element.scrollWidth > element.clientWidth + 1) found.push(`too wide: ${name}`);
+      }
+    }
+    return found;
+  });
+}
+
+void test('the pictures of a skill are complete without motion or scripts, at any size', async () => {
+  const problems: Record<string, string[]> = {};
+  const check = async (width: number): Promise<void> => {
+    for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
+      await page.goto(`${url}skills/dk-grill/`);
+      assert.ok((await page.locator('[data-scene]').count()) > 5);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await pictureProblems(page);
+      if (found.length > 0) problems[`${String(width)} px, ${JSON.stringify(options)}`] = found;
+      await page.close();
+    }
+  };
+  await Promise.all([320, 390, 560, 768, 860, 1440, 2560].map(check));
+  assert.deepEqual(problems, {});
+});
+
+void test('each picture plays when it is in view, and is still within five seconds', async () => {
+  const check = async (width: number): Promise<void> => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.goto(`${url}skills/dk-grill/`);
+    const scenes = await page.locator('[data-scene]').all();
+    assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
+    for (const scene of scenes) {
+      await scene.evaluate((element) => {
+        element.scrollIntoView({ block: 'center' });
+      });
+      await page.waitForFunction(
+        (element) => element?.getAttribute('data-scene') === 'play',
+        await scene.elementHandle(),
+      );
+    }
+    const longest = await page.evaluate(() =>
+      Math.max(
+        ...document
+          .getAnimations()
+          .map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
+      ),
+    );
+    assert.ok(longest > 0 && longest <= 5000, `${String(longest)} ms`);
+    await page.evaluate(async () => {
+      await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    });
+    assert.deepEqual(await pictureProblems(page), [], `at ${String(width)} px`);
+    await page.close();
+  };
+  await Promise.all([390, 1440].map(check));
+});
+
 void test('Copy is not shown when scripts are off', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto(url);
