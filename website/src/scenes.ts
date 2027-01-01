@@ -123,10 +123,45 @@ export const key = (
   ...(size === undefined ? {} : { size }),
 });
 
+/** Blocks in a level row, from the left to the right. */
+export const row = (looks: readonly Look[], unit = SMALL): Scene =>
+  plate(
+    looks.map((look, index) => ({
+      at: [index * 1.15, -index * 1.15, 0],
+      look,
+      ...(look === 'key' ? { from: [0, 0, 1.2] as const, step: 5 } : {}),
+    })),
+    { unit },
+  );
+
+/** A test: a level on three blocks. It lies flat on all of them only when the check passes. */
+export const level = (isPassing: boolean): Scene =>
+  plate(
+    [
+      { at: [0, 0, 0], size: [4, 1.8, 0.35], look: 'dark' },
+      ...[0, 1, 2].map((x): Block => {
+        const isShort = !isPassing && x === 1;
+        return {
+          at: [0.3 + x * 1.2, 0.4, 0.35],
+          size: [1, 1, isShort ? 0.4 : 1],
+          look: isShort ? 'key' : 'plain',
+        };
+      }),
+      {
+        at: [0.1, 0.65, 1.35],
+        size: [3.8, 0.5, 0.35],
+        look: isPassing ? 'key' : 'plain',
+        from: [0, 0, 1],
+        step: 5,
+      },
+    ],
+    { unit: 30 },
+  );
+
 /** The screen of an app, seen from the left: a board with a header and its parts. */
-const board = (parts: readonly Block[]): Scene =>
+export const board = (parts: readonly Block[]): Scene =>
   plate([{ at: [0, 0, 0], size: [3.6, 0.3, 3] }, ...parts], { unit: 30 });
-const header: Block = { at: [0.3, 0.3, 2.35], size: [3, 0.15, 0.35], look: 'dark' };
+export const header: Block = { at: [0.3, 0.3, 2.35], size: [3, 0.15, 0.35], look: 'dark' };
 
 /** The picture of each skill. */
 export const plates: Readonly<Record<string, Scene>> = {
@@ -211,14 +246,7 @@ export const plates: Readonly<Record<string, Scene>> = {
     { unit: 29 },
   ),
   // A level on the blocks shows that they have the same height.
-  'set-up-checks': plate(
-    [
-      { at: [0, 0, 0], size: [4, 1.8, 0.35], look: 'dark' },
-      ...[0, 1, 2].map((x): Block => ({ at: [0.3 + x * 1.2, 0.4, 0.35] })),
-      key([0.1, 0.65, 1.35], [0, 0, 1], [3.8, 0.5, 0.35]),
-    ],
-    { unit: 30 },
-  ),
+  'set-up-checks': level(true),
   'design-ui': board([
     header,
     { at: [0.3, 0.3, 1], size: [1.35, 0.15, 1.05], from: [0, 0.8, 0], step: 2 },

@@ -3,18 +3,13 @@ import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
-import BuildChange from '../../components/pictures/BuildChange.astro';
 import DelegateWork from '../../components/pictures/DelegateWork.astro';
 import DeliverChange from '../../components/pictures/DeliverChange.astro';
 import DesignUi from '../../components/pictures/DesignUi.astro';
-import FixRisks from '../../components/pictures/FixRisks.astro';
-import OptimizePerformance from '../../components/pictures/OptimizePerformance.astro';
 import PickSkill from '../../components/pictures/PickSkill.astro';
 import ReviewChange from '../../components/pictures/ReviewChange.astro';
 import ReviewUi from '../../components/pictures/ReviewUi.astro';
-import SetUpChecks from '../../components/pictures/SetUpChecks.astro';
 import SetUpDkstack from '../../components/pictures/SetUpDkstack.astro';
-import SimplifyCode from '../../components/pictures/SimplifyCode.astro';
 import UpdateDocs from '../../components/pictures/UpdateDocs.astro';
 import WriteClearly from '../../components/pictures/WriteClearly.astro';
 import WritePr from '../../components/pictures/WritePr.astro';
@@ -95,11 +90,6 @@ const texts = text.split(/(?=<h[12][ >])/).map((part) => {
     ) : (
       <div class:list={['skill-pictures', inBlocks === undefined ? 'in-old' : 'in-blocks']}>
         {inBlocks !== undefined && <Parts parts={inBlocks} />}
-        {skill.name === 'build-change' && <BuildChange />}
-        {skill.name === 'simplify-code' && <SimplifyCode />}
-        {skill.name === 'optimize-performance' && <OptimizePerformance />}
-        {skill.name === 'fix-risks' && <FixRisks />}
-        {skill.name === 'set-up-checks' && <SetUpChecks />}
         {skill.name === 'design-ui' && <DesignUi />}
         {skill.name === 'review-ui' && <ReviewUi />}
         {skill.name === 'review-change' && <ReviewChange />}
