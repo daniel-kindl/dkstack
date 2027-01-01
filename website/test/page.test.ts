@@ -435,6 +435,10 @@ const PICTURED = [
   'update-docs',
   'write-clearly',
   'write-pr',
+  'pick-skill',
+  'deliver-change',
+  'delegate-work',
+  'set-up-dkstack',
 ];
 
 /** The parts of the pictures that do not show, and the text that is wider than its box. */

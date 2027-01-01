@@ -1,0 +1,410 @@
+---
+/**
+ * The pictures of the delegate-work page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
+ */
+import Facts from './Facts.astro';
+import Icon from './Icon.astro';
+import Line from './Line.astro';
+import Mark from './Mark.astro';
+import Tag from './Tag.astro';
+---
+
+<section class="light">
+  <h2>Delegate work</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 300"
+    role="img"
+    aria-label="A head cook between two helpers. One helper makes the soup, the other one the cake."
+  >
+    <g class="pop" style="--i: 6">
+      <circle cx="84" cy="112" r="34" fill="var(--muted)" />
+      <path d="M26 228V212A58 54 0 0 1 142 212V228Z" fill="var(--muted)" />
+      <path
+        d="M54 90V66C22 60 36 24 62 32C70 10 98 10 106 32C132 24 146 60 114 66V90Z"
+        fill="var(--chalk)"
+        stroke="var(--graphite)"
+        stroke-width="6"
+      />
+    </g>
+    <g class="pop" style="--i: 0">
+      <circle cx="300" cy="104" r="34" fill="var(--graphite)" />
+      <path d="M242 220V204A58 54 0 0 1 358 204V220Z" fill="var(--graphite)" />
+      <path
+        d="M270 82V58C238 52 252 16 278 24C286 2 314 2 322 24C348 16 362 52 330 58V82Z"
+        fill="var(--chalk)"
+        stroke="var(--graphite)"
+        stroke-width="6"
+      />
+    </g>
+    <g class="pop" style="--i: 9">
+      <circle cx="516" cy="112" r="34" fill="var(--muted)" />
+      <path d="M458 228V212A58 54 0 0 1 574 212V228Z" fill="var(--muted)" />
+      <path
+        d="M486 90V66C454 60 468 24 494 32C502 10 530 10 538 32C564 24 578 60 546 66V90Z"
+        fill="var(--chalk)"
+        stroke="var(--graphite)"
+        stroke-width="6"
+      />
+    </g>
+    <rect x="0" y="222" width="600" height="16" rx="4" fill="var(--graphite)" />
+    <text x="300" y="284" style="font-size: 30px" fill="currentcolor">
+      Head cook
+    </text>
+    <Tag x={4} y={240} w={160} text="Soup" fill="lime" i={12} h={56} size={30} />
+    <Tag x={436} y={240} w={160} text="Cake" fill="lime" i={15} h={56} size={30} />
+  </svg>
+  <h3 class="say">It gives parts away, and keeps the kitchen.</h3>
+</section>
+
+<section class="group">
+  <h2>Decide if it pays</h2>
+  <ol class="rules" data-scene>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <circle cx="200" cy="100" r="86" fill="var(--chalk)" />
+        </g>
+        <Icon name="eye" x={200} y={100} scale={2.6} color="var(--graphite)" i={5} />
+      </svg>
+      <h3>Fresh eyes.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="66" y="76" width="110" height="66" rx="10" fill="var(--lime)" />
+          <path d="M52 94H190" fill="none" stroke="var(--lime)" stroke-width="12" />
+          <rect x="112" y="56" width="18" height="14" rx="4" fill="var(--lime)" />
+        </g>
+        <text x="121" y="122" style="font-size: 26px" fill="var(--graphite)">
+          Soup
+        </text>
+        <g class="pop" style="--i: 3">
+          <rect x="224" y="76" width="110" height="66" rx="10" fill="var(--lime)" />
+          <path d="M210 94H348" fill="none" stroke="var(--lime)" stroke-width="12" />
+          <rect x="270" y="56" width="18" height="14" rx="4" fill="var(--lime)" />
+        </g>
+        <text x="279" y="122" style="font-size: 26px" fill="var(--graphite)">
+          Rice
+        </text>
+        <path d="M40 168H380" fill="none" stroke="var(--muted)" stroke-width="10" />
+      </svg>
+      <h3>Two pots at once.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <rect
+          class="pop"
+          style="--i: 0"
+          x="14"
+          y="150"
+          width="150"
+          height="22"
+          rx="5"
+          fill="var(--muted)"
+        />
+        <rect
+          class="pop"
+          style="--i: 2"
+          x="20"
+          y="124"
+          width="150"
+          height="22"
+          rx="5"
+          fill="var(--chalk)"
+        />
+        <rect
+          class="pop"
+          style="--i: 4"
+          x="26"
+          y="98"
+          width="150"
+          height="22"
+          rx="5"
+          fill="var(--muted)"
+        />
+        <rect
+          class="pop"
+          style="--i: 6"
+          x="32"
+          y="72"
+          width="150"
+          height="22"
+          rx="5"
+          fill="var(--chalk)"
+        />
+        <rect
+          class="pop"
+          style="--i: 8"
+          x="38"
+          y="46"
+          width="150"
+          height="22"
+          rx="5"
+          fill="var(--muted)"
+        />
+        <Line d="M206 108H256M240 92L256 108L240 124" i={12} />
+        <Tag x={276} y={74} w={120} text="2 eggs" fill="lime" i={15} h={66} size={30} />
+      </svg>
+      <h3>Much to read, a short answer.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <path
+            d="M200 30C246 30 268 92 268 124A68 62 0 0 1 132 124C132 92 154 30 200 30Z"
+            fill="var(--chalk)"
+          />
+        </g>
+        <Mark x={300} y={52} kind="pass" r={28} i={8} />
+      </svg>
+      <h3>An egg? It boils it itself.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="dark">
+  <h2>Write the brief</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 290"
+    role="img"
+    aria-label="A recipe card with the goal, the place, what is ruled out and the report. My guess and the name of the guest stay off the card."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="4" y="4" width="370" height="282" rx="16" fill="var(--chalk)" />
+      <rect x="4" y="4" width="370" height="46" rx="16" fill="var(--lime)" />
+      <rect x="4" y="30" width="370" height="20" rx="0" fill="var(--lime)" />
+      <text class="from-left" x="28" y="38" style="font-size: 28px" fill="var(--graphite)">
+        For the soup
+      </text>
+    </g>
+    <g class="pop" style="--i: 3">
+      <text class="from-left" x="28" y="98" style="font-size: 24px" fill="#5b665f">
+        Goal
+      </text>
+      <text class="from-left" x="128" y="98" style="font-size: 26px" fill="var(--graphite)">
+        Tomato soup
+      </text>
+    </g>
+    <g class="pop" style="--i: 7">
+      <text class="from-left" x="28" y="152" style="font-size: 24px" fill="#5b665f">
+        Where
+      </text>
+      <text class="from-left" x="128" y="152" style="font-size: 26px" fill="var(--graphite)">
+        Left stove
+      </text>
+    </g>
+    <g class="pop" style="--i: 11">
+      <text class="from-left" x="28" y="206" style="font-size: 24px" fill="#5b665f">
+        Not
+      </text>
+      <text class="from-left" x="128" y="206" style="font-size: 26px" fill="var(--graphite)">
+        No cream here
+      </text>
+    </g>
+    <g class="pop" style="--i: 15">
+      <text class="from-left" x="28" y="260" style="font-size: 24px" fill="#5b665f">
+        Tell me
+      </text>
+      <text class="from-left" x="128" y="260" style="font-size: 26px" fill="var(--graphite)">
+        3 lines
+      </text>
+    </g>
+    <Tag x={404} y={40} w={192} text="My guess" fill="muted" i={19} h={70} size={28} isOut />
+    <Tag x={404} y={150} w={192} text="Anna N." fill="muted" i={24} h={70} size={28} isOut />
+  </svg>
+  <h3 class="say">All that it needs, and nothing private.</h3>
+</section>
+
+<section class="group">
+  <h2>Run them side by side</h2>
+  <ol class="rules" data-scene>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="6" y="112" width="138" height="76" rx="10" fill="var(--muted)" />
+          <circle cx="75" cy="150" r="20" fill="var(--graphite)" />
+        </g>
+        <g class="pop" style="--i: 4">
+          <rect x="20" y="42" width="110" height="66" rx="10" fill="var(--lime)" />
+          <path d="M6 60H144" fill="none" stroke="var(--lime)" stroke-width="12" />
+          <rect x="66" y="22" width="18" height="14" rx="4" fill="var(--lime)" />
+        </g>
+        <text x="75" y="88" style="font-size: 26px" fill="var(--graphite)">
+          Soup
+        </text>
+        <g class="pop" style="--i: 4">
+          <rect x="156" y="112" width="138" height="76" rx="10" fill="var(--muted)" />
+          <circle cx="225" cy="150" r="20" fill="var(--graphite)" />
+        </g>
+        <g class="pop" style="--i: 8">
+          <rect x="170" y="42" width="110" height="66" rx="10" fill="var(--lime)" />
+          <path d="M156 60H294" fill="none" stroke="var(--lime)" stroke-width="12" />
+          <rect x="216" y="22" width="18" height="14" rx="4" fill="var(--lime)" />
+        </g>
+        <text x="225" y="88" style="font-size: 26px" fill="var(--graphite)">
+          Cake
+        </text>
+      </svg>
+      <h3>To each its own pot.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={70} y={8} w={160} text="Salt" fill="lime" h={62} size={32} />
+        <Line
+          d="M150 72V100M70 132V112Q70 100 82 100H218Q230 100 230 112V132"
+          color="var(--chalk)"
+          i={5}
+        />
+        <Tag x={6} y={134} w={130} text="Soup" i={10} h={58} />
+        <Tag x={164} y={134} w={130} text="Cake" i={12} h={58} />
+      </svg>
+      <h3>What they share comes first.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={10} y={16} w={280} text="Helper 1" fill="muted" h={68} size={32} isOut />
+        <Tag x={10} y={112} w={280} text="Helper 2" fill="lime" i={12} h={68} size={32} dy={-40} />
+      </svg>
+      <h3>Stop one, then start one.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="light">
+  <h2>Check what comes back</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 280"
+    role="img"
+    aria-label="The helper says that the soup is hot. The thermometer shows 38 degrees, and hot is 70."
+  >
+    <g class="pop" style="--i: 0">
+      <path
+        d="M14 24h264a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-228l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+        fill="var(--graphite)"
+      />
+      <text x="146.0" y="70" style="font-size: 32px" fill="var(--chalk)">
+        The soup is hot!
+      </text>
+    </g>
+    <g class="pop" style="--i: 3">
+      <rect x="76" y="178" width="110" height="66" rx="10" fill="var(--muted)" />
+      <path d="M62 196H200" fill="none" stroke="var(--muted)" stroke-width="12" />
+      <rect x="122" y="158" width="18" height="14" rx="4" fill="var(--muted)" />
+    </g>
+    <path d="M30 262H262" fill="none" stroke="var(--graphite)" stroke-width="10" />
+    <g class="pop" style="--i: 5">
+      <rect
+        x="400"
+        y="8"
+        width="56"
+        height="200"
+        rx="28"
+        fill="none"
+        stroke="var(--graphite)"
+        stroke-width="7"
+      />
+      <circle cx="428" cy="222" r="42" fill="var(--graphite)" />
+    </g>
+    <circle cx="428" cy="222" r="30" fill="var(--red)" />
+    <rect
+      class="grow-up"
+      style="--i: 10"
+      x="414"
+      y="128"
+      width="28"
+      height="80"
+      fill="var(--red)"
+    />
+    <path d="M462 66H486M462 128H486" fill="none" stroke="var(--graphite)" stroke-width="6" />
+    <text class="from-left" x="496" y="76" style="font-size: 32px" fill="var(--graphite)">
+      70°
+    </text>
+    <g class="pop" style="--i: 18">
+      <text class="from-left" x="496" y="138" style="font-size: 36px" fill="var(--graphite)">
+        38°
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">A report is a claim. It measures.</h3>
+</section>
+
+<section class="dark">
+  <h2>Get a second opinion</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 262"
+    role="img"
+    aria-label="A taster who did not cook finds the soup too salty in round 1 and good in round 2. After round 3 it stops."
+  >
+    <g class="pop" style="--i: 0">
+      <circle cx="86" cy="60" r="34" fill="var(--chalk)" />
+      <path d="M28 176V160A58 54 0 0 1 144 160V176Z" fill="var(--chalk)" />
+      <text x="86" y="220" style="font-size: 28px" fill="var(--chalk)">
+        Taster
+      </text>
+    </g>
+    <Icon name="lens" x={166} y={112} scale={1.3} color="var(--chalk)" i={4} />
+    <g class="pop" style="--i: 6">
+      <rect x="236" y="4" width="360" height="72" rx="12" fill="var(--red)" />
+      <text class="from-left" x="258" y="50" style="font-size: 26px" fill="var(--graphite)">
+        Round 1
+      </text>
+      <text class="from-right" x="576" y="50" style="font-size: 28px" fill="var(--graphite)">
+        Too salty
+      </text>
+    </g>
+    <g class="pop" style="--i: 12">
+      <rect x="236" y="92" width="360" height="72" rx="12" fill="var(--lime)" />
+      <text class="from-left" x="258" y="138" style="font-size: 26px" fill="var(--graphite)">
+        Round 2
+      </text>
+      <text class="from-right" x="576" y="138" style="font-size: 28px" fill="var(--graphite)">
+        Good
+      </text>
+    </g>
+    <g class="pop" style="--i: 18">
+      <rect
+        x="236"
+        y="180"
+        width="360"
+        height="72"
+        rx="12"
+        fill="none"
+        stroke="var(--muted)"
+        stroke-width="5"
+        stroke-dasharray="12 9"
+      />
+      <text class="from-left" x="258" y="226" style="font-size: 26px" fill="var(--muted)">
+        Round 3
+      </text>
+      <text class="from-right" x="576" y="226" style="font-size: 28px" fill="var(--muted)">
+        The last one
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">The cook never judges the cook.</h3>
+</section>
+
+<section class="group">
+  <h2>Report</h2>
+  <Facts
+    facts={[
+      { name: 'Soup', text: 'By a helper. I tasted it.', icon: 'check' },
+      { name: 'Cake', text: 'By me', icon: 'pen' },
+      { name: 'Missing', text: 'Nuts. Ask the guest first.', icon: 'gap' },
+      { name: 'Next', text: 'Say yes to serve it.', icon: 'next', isLime: true },
+    ]}
+  />
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>

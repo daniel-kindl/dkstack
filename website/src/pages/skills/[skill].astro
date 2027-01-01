@@ -8,13 +8,17 @@ import BuildChange from '../../components/pictures/BuildChange.astro';
 import ChooseArchitecture from '../../components/pictures/ChooseArchitecture.astro';
 import ClarifyIdea from '../../components/pictures/ClarifyIdea.astro';
 import DebugFailure from '../../components/pictures/DebugFailure.astro';
+import DelegateWork from '../../components/pictures/DelegateWork.astro';
+import DeliverChange from '../../components/pictures/DeliverChange.astro';
 import DesignUi from '../../components/pictures/DesignUi.astro';
 import FixRisks from '../../components/pictures/FixRisks.astro';
 import OptimizePerformance from '../../components/pictures/OptimizePerformance.astro';
+import PickSkill from '../../components/pictures/PickSkill.astro';
 import PlanSlices from '../../components/pictures/PlanSlices.astro';
 import ReviewChange from '../../components/pictures/ReviewChange.astro';
 import ReviewUi from '../../components/pictures/ReviewUi.astro';
 import SetUpChecks from '../../components/pictures/SetUpChecks.astro';
+import SetUpDkstack from '../../components/pictures/SetUpDkstack.astro';
 import SimplifyCode from '../../components/pictures/SimplifyCode.astro';
 import UpdateDocs from '../../components/pictures/UpdateDocs.astro';
 import WriteClearly from '../../components/pictures/WriteClearly.astro';
@@ -37,7 +41,13 @@ export async function getStaticPaths() {
 }
 
 /** The groups whose skills have pictures in place of the text. */
-const PICTURED = ['Decide', 'Build and fix', 'Design', 'Check and explain'];
+const PICTURED = [
+  'Decide',
+  'Build and fix',
+  'Design',
+  'Check and explain',
+  'Hand over the whole job',
+];
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
@@ -108,6 +118,10 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
         {skill.name === 'update-docs' && <UpdateDocs />}
         {skill.name === 'write-clearly' && <WriteClearly />}
         {skill.name === 'write-pr' && <WritePr />}
+        {skill.name === 'pick-skill' && <PickSkill />}
+        {skill.name === 'deliver-change' && <DeliverChange />}
+        {skill.name === 'delegate-work' && <DelegateWork />}
+        {skill.name === 'set-up-dkstack' && <SetUpDkstack />}
         <p class="skill-source">
           <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
         </p>

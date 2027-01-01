@@ -1,0 +1,264 @@
+---
+/**
+ * The pictures of the set-up-dkstack page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
+ */
+import Facts from './Facts.astro';
+import Icon from './Icon.astro';
+import Line from './Line.astro';
+import Mark from './Mark.astro';
+import Tag from './Tag.astro';
+---
+
+<section class="light">
+  <h2>Set up dkstack</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 310"
+    role="img"
+    aria-label="Three agents, Claude, Codex and Cursor, go to the same house. The plate at its door says AGENTS.md."
+  >
+    <g class="pop" style="--i: 0">
+      <path d="M330 110L457.0 18L584 110V124H562V302H352V124H330Z" fill="var(--graphite)" />
+      <rect x="372" y="146" width="170" height="48" rx="8" fill="var(--lime)" />
+      <text class="code" x="457" y="179" style="font-size: 27px" fill="var(--graphite)">
+        AGENTS.md
+      </text>
+      <rect x="424" y="212" width="66" height="90" rx="6" fill="var(--chalk)" />
+      <circle cx="478" cy="258" r="5" fill="var(--graphite)" />
+    </g>
+    <path d="M0 304H600" fill="none" stroke="var(--graphite)" stroke-width="8" />
+    <Tag x={0} y={58} w={150} text="Claude" fill="graphite" i={4} h={60} size={28} />
+    <Tag x={0} y={138} w={150} text="Codex" fill="graphite" i={8} h={60} size={28} />
+    <Tag x={0} y={218} w={150} text="Cursor" fill="graphite" i={12} h={60} size={28} />
+    <Line d="M160 88C250 88 250 258 330 258H414" color="var(--muted)" width={7} i={8} />
+    <Line d="M160 168C250 168 250 258 330 258H414" color="var(--muted)" width={7} i={12} />
+    <Line d="M160 248C250 248 250 258 330 258H414" color="var(--muted)" width={7} i={16} />
+  </svg>
+  <h3 class="say">Every agent reads the same rules.</h3>
+</section>
+
+<section class="dark">
+  <h2>Look first</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 286"
+    role="img"
+    aria-label="The plan of a house with four rooms: tests, docs, agents and old names. A lens is on the old names."
+  >
+    <g class="pop" style="--i: 0">
+      <rect
+        x="4"
+        y="4"
+        width="592"
+        height="278"
+        rx="8"
+        fill="none"
+        stroke="var(--chalk)"
+        stroke-width="8"
+      />
+      <path
+        d="M300 4V96M300 140V282M4 142H210M260 142H596"
+        fill="none"
+        stroke="var(--chalk)"
+        stroke-width="8"
+      />
+    </g>
+    <g class="pop" style="--i: 4">
+      <text class="from-left" x="28" y="52" style="font-size: 26px" fill="var(--muted)">
+        Tests
+      </text>
+      <text class="from-left code" x="28" y="98" style="font-size: 30px" fill="var(--chalk)">
+        npm test
+      </text>
+    </g>
+    <g class="pop" style="--i: 8">
+      <text class="from-left" x="328" y="52" style="font-size: 26px" fill="var(--muted)">
+        ADRs
+      </text>
+      <text class="from-left code" x="328" y="98" style="font-size: 30px" fill="var(--chalk)">
+        docs/adr
+      </text>
+    </g>
+    <g class="pop" style="--i: 12">
+      <text class="from-left" x="28" y="192" style="font-size: 26px" fill="var(--muted)">
+        Agents
+      </text>
+      <text class="from-left code" x="28" y="238" style="font-size: 30px" fill="var(--chalk)">
+        2 files
+      </text>
+    </g>
+    <g class="pop" style="--i: 16">
+      <text class="from-left" x="328" y="192" style="font-size: 26px" fill="var(--muted)">
+        Old names
+      </text>
+      <text class="from-left code" x="328" y="238" style="font-size: 30px" fill="var(--red)">
+        dk-build
+      </text>
+    </g>
+    <Icon name="lens" x={540} y={230} scale={1.5} color="var(--lime)" i={20} />
+  </svg>
+  <h3 class="say">It reads every room before it asks.</h3>
+</section>
+
+<section class="group">
+  <h2>Show one list</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 324"
+    role="img"
+    aria-label="A list on a clipboard: five new names, one line in CLAUDE.md and the lint command. One yes is enough."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="4" y="20" width="420" height="300" rx="18" fill="var(--chalk)" />
+      <rect x="140" y="2" width="148" height="40" rx="10" fill="var(--graphite)" />
+    </g>
+    <g class="pop" style="--i: 3">
+      <circle cx="44" cy="86" r="17" fill="var(--muted)" />
+      <path d="M36 86h16m-6-7l7 7l-7 7" fill="none" stroke="var(--graphite)" stroke-width="5" />
+      <text class="from-left" x="78" y="96" style="font-size: 28px" fill="var(--graphite)">
+        5 new skill names
+      </text>
+    </g>
+    <g class="pop" style="--i: 7">
+      <circle cx="44" cy="150" r="17" fill="var(--lime)" />
+      <path d="M36 150H52M44 142V158" fill="none" stroke="var(--graphite)" stroke-width="5" />
+      <text class="from-left" x="78" y="160" style="font-size: 28px" fill="var(--graphite)">
+        A line in CLAUDE.md
+      </text>
+    </g>
+    <g class="pop" style="--i: 11">
+      <circle cx="44" cy="214" r="17" fill="var(--lime)" />
+      <path d="M36 214H52M44 206V222" fill="none" stroke="var(--graphite)" stroke-width="5" />
+      <text class="from-left" x="78" y="224" style="font-size: 28px" fill="var(--graphite)">
+        The lint command
+      </text>
+    </g>
+    <g class="pop" style="--i: 15">
+      <circle cx="44" cy="278" r="17" fill="var(--lime)" />
+      <path d="M36 278H52M44 270V286" fill="none" stroke="var(--graphite)" stroke-width="5" />
+      <text class="from-left" x="78" y="288" style="font-size: 28px" fill="var(--graphite)">
+        A SECURITY.md
+      </text>
+    </g>
+    <g class="pop" style="--i: 20">
+      <circle cx="516" cy="164" r="80" fill="var(--graphite)" />
+      <text x="516" y="182" style="font-size: 56px" fill="var(--lime)">
+        Yes
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">One list, one OK.</h3>
+</section>
+
+<section class="light">
+  <h2>Apply it</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 284"
+    role="img"
+    aria-label="The old plate dk-build comes off and build-change goes on. The box with the rules of the project stays closed."
+  >
+    <Tag x={0} y={2} w={290} text="dk-build" fill="muted" h={78} size={36} isCode isOut />
+    <Tag
+      x={0}
+      y={104}
+      w={290}
+      text="build-change"
+      fill="lime"
+      i={11}
+      h={78}
+      size={34}
+      isCode
+      edge="var(--graphite)"
+      dy={-40}
+    />
+    <g class="pop" style="--i: 4">
+      <rect x="352" y="40" width="244" height="142" rx="12" fill="var(--graphite)" />
+      <path d="M352 84H596" fill="none" stroke="var(--chalk)" stroke-width="5" />
+      <rect x="450" y="40" width="48" height="70" rx="0" fill="var(--chalk)" />
+      <text x="474" y="152" style="font-size: 32px" fill="var(--chalk)">
+        Your rules
+      </text>
+    </g>
+    <Icon name="lock" x={474} y={76} scale={0.95} color="var(--graphite)" i={15} />
+    <Tag
+      x={0}
+      y={206}
+      w={600}
+      text="A copy first, when a file is not committed"
+      fill="none"
+      i={18}
+      h={72}
+      size={27}
+      edge="currentcolor"
+      isDashed
+    />
+  </svg>
+  <h3 class="say">The names change. Your text stays.</h3>
+</section>
+
+<section class="dark">
+  <h2>Prove it</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 252"
+    role="img"
+    aria-label="A new agent is asked where the ADRs are and answers docs/adr. A second run finds 0 changes."
+  >
+    <g class="pop" style="--i: 0">
+      <path
+        d="M14 2h332a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-296l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+        fill="var(--chalk)"
+      />
+      <text x="180.0" y="48" style="font-size: 32px" fill="var(--graphite)">
+        Where are the ADRs?
+      </text>
+    </g>
+    <g class="pop" style="--i: 8">
+      <rect x="310" y="92" width="290" height="64" rx="14" fill="var(--lime)" />
+      <text class="code" x="455" y="134" style="font-size: 32px" fill="var(--graphite)">
+        docs/adr
+      </text>
+    </g>
+    <g class="pop" style="--i: 15">
+      <rect x="0" y="178" width="600" height="72" rx="14" fill="var(--raised)" />
+      <text class="from-left" x="24" y="224" style="font-size: 30px" fill="var(--chalk)">
+        Second run
+      </text>
+      <text class="from-right" x="520" y="224" style="font-size: 30px" fill="var(--lime)">
+        0 changes
+      </text>
+    </g>
+    <Mark x={562} y={214} kind="pass" r={24} i={20} />
+  </svg>
+  <h3 class="say">It asks a new agent, and runs again.</h3>
+</section>
+
+<section class="group">
+  <h2>Report</h2>
+  <Facts
+    facts={[
+      { name: 'Found', text: 'Claude and Codex, old names', icon: 'lens' },
+      { name: 'Changed', text: '4 files, no text lost', icon: 'file' },
+      { name: 'Not run', text: 'A new Codex session. Open one.', icon: 'gap' },
+      { name: 'Next', text: 'Say yes to commit it.', icon: 'next', isLime: true },
+    ]}
+  />
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>
+
+<style>
+  .code {
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+</style>
