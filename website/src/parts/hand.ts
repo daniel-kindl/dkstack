@@ -236,7 +236,7 @@ const deliverChange: readonly Part[] = [
       {
         scene: pile([{ words: 'Cart', look: 'key', badge: 'fail' }, 'Order', 'Mail']),
         title: 'The review finds a bug in one place.',
-        label: 'Cart has the bug. Order and Mail are not looked at yet.',
+        label: 'Cart has the bug.',
       },
       {
         scene: pile([
@@ -260,7 +260,7 @@ const deliverChange: readonly Part[] = [
       {
         scene: pile([{ words: '8a3c0e', look: 'key' }, 'a1b2c3', 'main'], { isCode: true }),
         title: 'Or you get commits on your machine.',
-        label: 'Two commits on main: a1b2c3 and 8a3c0e.',
+        label: 'Two commits on top of main: a1b2c3 and 8a3c0e.',
       },
     ],
   },
@@ -340,7 +340,7 @@ const delegateWork: readonly Part[] = [
           { ...key([0, 0, 1.2], [0, 0, 1], [1.6, 1.4, 0.8]), words: 'Typo' },
         ]),
         title: 'It does the small stuff itself.',
-        label: 'The agent holds a typo.',
+        label: 'The agent fixes the typo.',
       },
     ],
   },
@@ -497,12 +497,12 @@ const setUpDkstack: readonly Part[] = [
           { at: [0, 0, 0], size: [2.6, 0.25, 2.1], look: 'open' },
           {
             ...key([0.3, 1.3, 0], [0, -1, 0], [2.6, 0.25, 2.1]),
-            words: ['CLAUDE.md', '.backup'],
+            words: ['CLAUDE.md', '.dkstack-', 'backup'],
             isCode: true,
           },
         ]),
         title: 'It makes a copy when a file isn’t committed.',
-        label: 'The copy has the name CLAUDE.md.backup.',
+        label: 'The copy has the name CLAUDE.md.dkstack-backup.',
       },
     ],
   },

@@ -25,7 +25,7 @@ const reviewChange: readonly Part[] = [
           { words: 'main' },
         ]),
         title: 'It checks one exact commit.',
-        label: 'Commit a1b2c3 on main. A later commit stays out.',
+        label: 'Commit a1b2c3 on top of main. A later commit stays out.',
       },
       {
         scene: one('key', 'flag', { you: 'until June' }),

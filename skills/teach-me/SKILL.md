@@ -63,7 +63,7 @@ When they find a defect or a way that you did not plan, accept it, ask for the e
 
 A picture helps when it shows a flow, a structure or a state that changes. Let them predict before each step of it, and check that it is correct first.
 
-Do not change the project. Put experiments and pictures in a temporary folder outside it.
+Do not change the project. Put experiments and pictures in a temporary folder outside it. A picture loads nothing from the network.
 
 ## Notes
 

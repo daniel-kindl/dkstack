@@ -349,6 +349,32 @@ void test('the words in the pictures of a skill have at least 12 px on a phone',
   assert.deepEqual(small, []);
 });
 
+void test('the words of each picture stay inside the window of a small phone', async () => {
+  const outside: string[] = [];
+  for (const width of [320, 360, 390]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    for (const skill of readdirSync(SKILLS)) {
+      await page.goto(`${url}skills/${skill}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await page.evaluate(() =>
+        [...document.querySelectorAll('.skill-pictures text')]
+          .filter((text) => text.checkVisibility())
+          .filter((text) => {
+            const { left, right } = text.getBoundingClientRect();
+            return left < 0 || right > window.innerWidth;
+          })
+          .map((text) => text.textContent.trim()),
+      );
+      outside.push(...found.map((text) => `${skill} at ${String(width)} px: ${text}`));
+    }
+    await page.close();
+  }
+  assert.deepEqual(outside, []);
+});
+
 void test('Copy is not shown when scripts are off', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto(url);

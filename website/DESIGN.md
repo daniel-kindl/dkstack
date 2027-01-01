@@ -35,7 +35,7 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 ## Layout
 
 - The content is a column of 1120 px at most. A window shows more than one part of a page at a time.
-- On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns.
+- On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns, or in one below 360 px.
 - The parts of a skill are in turn on the floor color and on paper. A line separates them.
 - `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
 - The output of a skill is a stack of plates. Each plate has a name and a real example. A phone has its own stack, with smaller plates and shorter lines.

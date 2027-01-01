@@ -231,14 +231,18 @@ const buildChange: readonly Part[] = [
       {
         scene: results(1),
         title: 'The 10% comes off.',
-        label: 'The first of three blocks is done.',
+        label: 'The code takes 10% off. The old code and the cart are next.',
       },
       {
         scene: results(2),
         title: 'The old code is refused.',
-        label: 'The second of three blocks is done.',
+        label: 'The 10% and the old code are done. The cart is next.',
       },
-      { scene: results(3), title: 'The cart is still there.', label: 'All three blocks are done.' },
+      {
+        scene: results(3),
+        title: 'The cart is still there.',
+        label: 'The 10%, the old code and the cart are done.',
+      },
     ],
   },
   {
@@ -354,7 +358,7 @@ const simplifyCode: readonly Part[] = [
           { things: [{ at: [1.1, 0.4, 1.3], kind: 'agent', words: 'zzz', step: 5 }] },
         ),
         title: 'Code that nobody calls.',
-        label: 'The function oldTax() is asleep.',
+        label: 'Nothing calls oldTax().',
       },
       {
         scene: plate(
@@ -606,7 +610,7 @@ const fixRisks: readonly Part[] = [
       {
         scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 1.4], sign: 'offline' }]),
         title: 'Lost orders',
-        label: 'Ruled out.',
+        label: 'The connection is lost.',
         text: 'Only when the connection drops.',
       },
       {

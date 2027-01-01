@@ -186,9 +186,8 @@ const reviewUi: readonly Part[] = [
         label: 'Empty and loading are fine. Error is not.',
       },
       {
-        scene: {
-          ...board([]),
-          blocks: [1440, 768, 390].map((width, index): Block => ({
+        scene: plate(
+          [1440, 768, 390].map((width, index): Block => ({
             at: [index * 0.5, index * 1.2, 0],
             size: [3.1 - index * 0.8, 0.25, 2.2 - index * 0.35],
             words: [String(width), ''],
@@ -196,7 +195,7 @@ const reviewUi: readonly Part[] = [
             from: [0, 0, 0.8],
             step: index * 4,
           })),
-        },
+        ),
         title: 'Does it fit every screen?',
         label: 'Screens of 390, 768 and 1440 pixels.',
       },

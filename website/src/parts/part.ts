@@ -37,7 +37,7 @@ interface Measures {
 }
 
 const WIDE: Measures = { edge: 2.3, step: 1.22, letters: Infinity };
-const PHONE: Measures = { edge: 1.75, step: 1.8, letters: 23 };
+const PHONE: Measures = { edge: 1.75, step: 1.8, letters: 21 };
 
 /** The words in lines that are not longer than a number of letters. */
 function inLines(words: string, letters: number): string[] {
