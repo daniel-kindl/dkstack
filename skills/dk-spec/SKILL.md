@@ -9,7 +9,7 @@ You own a definition of what must be built and how to prove it, precise enough t
 
 ## Steps
 
-1. Read the goal, the issue, the decisions, the code and the glossary, for example `CONTEXT.md`. When the intent is not clear, settle it first with the `dk-grill` skill.
+1. Read the goal, the issue, the decisions, the code and the glossary, for example `CONTEXT.md`. When the intent is not clear, settle it first with the `clarify-idea` skill.
 2. Fill the [template](references/spec-template.md). Give each section depth in proportion to the risk. The [small feature example](references/examples/small-feature.md) shows how short a simple specification can be.
 3. Give each requirement a stable ID, such as R-001, and acceptance criteria, such as AC-001.
 4. Name the critical path: the thinnest end-to-end flow that proves the product works. Keep the full scope, also the parts that come late.

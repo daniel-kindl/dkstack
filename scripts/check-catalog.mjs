@@ -3,12 +3,14 @@
 // A skill is a folder in skills/ with a SKILL.md file. The check fails for a
 // catalog skill that is missing and for a skill that is not in the catalog.
 // ADR 0003 records the catalog, and ADR 0005 adds dk-deliver, and ADR 0008 adds dk-factory, and ADR 0010 adds dk-learn.
+// ADR 0012 drops the dk- prefix, one skill at a time.
 
 import { readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const CATALOG = [
+  "clarify-idea",
   "dk",
   "dk-architect",
   "dk-audit",
@@ -20,7 +22,6 @@ export const CATALOG = [
   "dk-deliver",
   "dk-docs",
   "dk-factory",
-  "dk-grill",
   "dk-harden",
   "dk-init",
   "dk-learn",

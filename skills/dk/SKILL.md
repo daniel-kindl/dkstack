@@ -29,7 +29,7 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 | Better ways for agents to run and verify the project, or slow or flaky checks | `dk-factory` |
 | A new screen, a redesign, a wireframe or a palette | `dk-design` |
 | A critique or a check of an existing UI | `dk-critique` |
-| A clear intent, a spec, a plan or an architecture decision | `dk-grill`, `dk-spec`, `dk-plan` or `dk-architect` |
+| A clear intent, a spec, a plan or an architecture decision | `clarify-idea`, `dk-spec`, `dk-plan` or `dk-architect` |
 
 A minor UI change, for example one label, is a finished change. It needs no design discovery. A build of a design that the person approved is also a finished change.
 
@@ -38,7 +38,7 @@ A minor UI change, for example one label, is a finished change. It needs no desi
 Add a supporting skill only for a gap that you can name:
 
 - The cause of a failure is unknown: the debug skill first.
-- The requirement is too unclear to test: the grill skill first.
+- The requirement is too unclear to test: the `clarify-idea` skill first.
 - High risk, or a pull request: an independent review after the work.
 
 Do not add a specification, a plan or docs to a small, low-risk change only because the skills exist. `dk-deliver` keeps its own review. Name each skill that the task needs and that is not installed. Then do the work with your normal abilities if it is safe. Never say that a missing skill ran.

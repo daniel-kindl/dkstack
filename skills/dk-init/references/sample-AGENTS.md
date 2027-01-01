@@ -10,7 +10,7 @@ To give the agent a task from the request to a verified result, use `dk-deliver`
 
 The skills often run in this order:
 
-1. `dk-grill`: clarify the intent and the terms.
+1. `clarify-idea`: settle the decisions and the terms.
 2. `dk-spec`: write the specification.
 3. `dk-plan`: plan thin vertical slices.
 4. `dk-build`: build the change, normally with a failing test first.

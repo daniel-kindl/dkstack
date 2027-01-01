@@ -3,7 +3,7 @@ import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Command from '../../components/Command.astro';
 import Logo from '../../components/Logo.astro';
-import Grill from '../../components/pictures/Grill.astro';
+import ClarifyIdea from '../../components/pictures/ClarifyIdea.astro';
 import Base from '../../layouts/Base.astro';
 import { base, installCommand, repository } from '../../site';
 import { skillGroups } from '../../skills';
@@ -59,7 +59,7 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     </header>
 
-    {skill.name !== 'dk-grill' ? (
+    {skill.name !== 'clarify-idea' ? (
       <div class="skill-text">
         {parts.map((part) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
@@ -71,7 +71,7 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </div>
     ) : (
       <div class:list={['skill-pictures', group.color]}>
-        <Grill />
+        <ClarifyIdea />
         <p class="skill-source">
           <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
         </p>

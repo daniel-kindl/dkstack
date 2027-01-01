@@ -438,7 +438,7 @@ void test('the pictures of a skill are complete without motion or scripts, at an
   const check = async (width: number): Promise<void> => {
     for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }] as const) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
-      await page.goto(`${url}skills/dk-grill/`);
+      await page.goto(`${url}skills/clarify-idea/`);
       assert.ok((await page.locator('[data-scene]').count()) > 5);
       await page.evaluate(() => document.fonts.ready);
       const found = await pictureProblems(page);
@@ -453,7 +453,7 @@ void test('the pictures of a skill are complete without motion or scripts, at an
 void test('each picture plays when it is in view, and is still within five seconds', async () => {
   const check = async (width: number): Promise<void> => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
-    await page.goto(`${url}skills/dk-grill/`);
+    await page.goto(`${url}skills/clarify-idea/`);
     const scenes = await page.locator('[data-scene]').all();
     assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
     for (const scene of scenes) {

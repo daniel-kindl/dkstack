@@ -32,6 +32,8 @@ test("the catalog has the 22 skill names", () => {
   assert.ok(CATALOG.includes("dk"));
   assert.ok(CATALOG.includes("dk-init"));
   assert.ok(!CATALOG.includes("dk-setup"));
+  assert.ok(CATALOG.includes("clarify-idea"));
+  assert.ok(!CATALOG.includes("dk-grill"));
 });
 
 // Only a person starts dk-learn. An agent must not select it (ADR 0010).

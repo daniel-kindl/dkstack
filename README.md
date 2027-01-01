@@ -88,7 +88,7 @@ Each skill works alone. No skill is a required step before another skill, and no
 
 | Skill | What it owns |
 | --- | --- |
-| [dk-grill](skills/dk-grill/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. |
+| [clarify-idea](skills/clarify-idea/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, each with a recommendation. Say "grill me". |
 | [dk-spec](skills/dk-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
 | [dk-plan](skills/dk-plan/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
 | [dk-architect](skills/dk-architect/SKILL.md) | A recommendation between realistic options, or an ADR. |

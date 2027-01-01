@@ -10,6 +10,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
+- **Breaking:** the `clarify-idea` skill replaces `dk-grill`, with no alias. "Grill me" still starts it. ADR 0012 records the decision. Consumer action: install `clarify-idea`, remove the `dk-grill` folder, and change the name in your `AGENTS.md`.
+- `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 
 ## [3.5.1] - 2026-12-18

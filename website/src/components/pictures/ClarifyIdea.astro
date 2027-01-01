@@ -1,6 +1,6 @@
 ---
 /**
- * The pictures of the dk-grill page. They show the rules of `skills/dk-grill/SKILL.md`, one part for
+ * The pictures of the clarify-idea page. They show the rules of `skills/clarify-idea/SKILL.md`, one part for
  * each heading. A test names the rules, and fails when the skill changes.
  */
 const DECISIONS = [2, 5, 8];
@@ -36,7 +36,7 @@ const next = ['dk-spec', 'dk-plan', 'dk-architect'];
 ---
 
 <section class="light">
-  <h2>Grill me</h2>
+  <h2>Clarify an idea</h2>
   <div data-scene>
     <div class="questions" aria-hidden="true">
       {questions.map(({ isDecision, start }, index) => (
@@ -146,26 +146,32 @@ const next = ['dk-spec', 'dk-plan', 'dk-architect'];
     </li>
     <li data-scene>
       <svg viewBox="0 0 220 150" aria-hidden="true">
-        <g class="sort" style="--from: 32px">
-          <rect y="2" width="220" height="62" rx="12" fill="var(--violet)"></rect>
-          <text x="26" y="44" fill="var(--graphite)">
+        <g class="sort" style="--from: 24px">
+          <rect y="0" width="220" height="48" rx="12" fill="var(--violet)"></rect>
+          <text x="24" y="35" fill="var(--graphite)" style="font-size: 30px">
             1
           </text>
         </g>
-        <g class="sort" style="--from: 32px">
-          <rect y="74" width="144" height="42" rx="10" fill="#8375ca"></rect>
-          <text x="26" y="105" fill="var(--graphite)">
+        <g class="sort" style="--from: 24px">
+          <rect y="54" width="164" height="38" rx="12" fill="#8d7edb"></rect>
+          <text x="24" y="83" fill="var(--graphite)" style="font-size: 28px">
             2
           </text>
         </g>
-        <g class="sort" style="--from: -124px">
-          <rect y="124" width="84" height="26" rx="8" fill="#6a5fa5"></rect>
-          <text x="26" y="145" fill="var(--graphite)" style="font-size: 21px">
+        <g class="sort" style="--from: 24px">
+          <rect y="98" width="112" height="28" rx="9" fill="#7668b8"></rect>
+          <text x="24" y="120" fill="var(--graphite)" style="font-size: 21px">
             3
           </text>
         </g>
+        <g class="sort" style="--from: -132px">
+          <rect y="132" width="64" height="18" rx="6" fill="#6a5fa5"></rect>
+          <text x="24" y="146" fill="var(--graphite)" style="font-size: 15px">
+            4
+          </text>
+        </g>
       </svg>
-      <h3>Largest effect first.</h3>
+      <h3>Four at most, largest first.</h3>
     </li>
     <li data-scene>
       <svg viewBox="0 0 220 150" aria-hidden="true">

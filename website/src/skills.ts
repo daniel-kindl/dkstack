@@ -20,7 +20,7 @@ export const skillGroups: readonly SkillGroup[] = [
     color: 'violet',
     skills: [
       {
-        name: 'dk-grill',
+        name: 'clarify-idea',
         title: 'It asks only what you must decide.',
         ask: 'grill me about this idea',
       },

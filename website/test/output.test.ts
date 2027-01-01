@@ -8,12 +8,12 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const SKILLS = readdirSync(join(ROOT, 'skills')).sort();
 /** The skills whose page has pictures in place of the text, with the rules that the pictures show. */
 const PICTURES: Readonly<Record<string, readonly string[]>> = {
-  'dk-grill': [
+  'clarify-idea': [
     "Facts are your job. Decisions are the person's job.",
     'read the docs, the decisions and the code, and run something',
     'Ask only the decisions whose prerequisites are settled.',
     'Start each round with "Settled so far"',
-    'Number the questions, largest effect first.',
+    'Ask at most four questions, largest effect first.',
     'Word each question so that "yes" accepts your recommendation. Name a credible alternative',
     'Check each answer against the earlier decisions. Report a conflict at once.',
     'Stop when each decision that changes the requirements, the design or the feasibility is settled.',
@@ -133,6 +133,14 @@ void test('the pictures of a skill show each part and the current rules of its S
     assert.deepEqual(attributes(pictures, 'href'), [
       `https://github.com/daniel-kindl/dkstack/blob/main/skills/${skill}/SKILL.md`,
     ]);
+  }
+});
+
+void test('the old address of a renamed skill leads to the new one', () => {
+  for (const [before, now] of Object.entries({ 'dk-grill': 'clarify-idea' })) {
+    assert.ok(!SKILLS.includes(before) && SKILLS.includes(now));
+    const target = /http-equiv="refresh" content="0;url=([^"]+)"/.exec(html(`skills/${before}/`));
+    assert.equal(target?.[1], `${BASE}skills/${now}/`);
   }
 });
 
