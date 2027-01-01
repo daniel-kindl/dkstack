@@ -66,7 +66,10 @@ const file = `${repository}/blob/main/skills/${skill.name}/SKILL.md`;
       <Parts parts={pictures} />
       <div class="skill-source">
         <Cube mood="done" size={96} />
-        <a href={file}>Read SKILL.md</a>
+        <a href={file}>
+          <Icon name="file" />
+          Read SKILL.md
+        </a>
       </div>
     </div>
 

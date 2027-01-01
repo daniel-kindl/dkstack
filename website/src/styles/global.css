@@ -189,6 +189,11 @@ button {
   font-weight: 700;
 }
 
+.top > a,
+.top > .logo {
+  flex: none;
+}
+
 .top nav {
   display: flex;
   flex: none;
@@ -633,6 +638,9 @@ h1 {
 }
 
 .skill-source a {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
   margin-top: 12px;
   text-decoration-thickness: 0.07em;
   text-underline-offset: 0.14em;
@@ -783,7 +791,7 @@ footer nav a:hover {
 
 @media (width < 360px) {
   .top .logo {
-    height: 34px;
+    height: 32px;
   }
 }
 
