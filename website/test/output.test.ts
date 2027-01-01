@@ -111,7 +111,7 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Rank by impact, likelihood and exposure.',
     'Write a safe test that shows the weakness',
     'Make the smallest change that removes the cause.',
-    'Keep the behavior for valid input.',
+    'Keep the behavior for valid input and the interfaces.',
     'fixed, proposed or accepted by the owner',
     'Only the owner accepts a risk',
   ],
