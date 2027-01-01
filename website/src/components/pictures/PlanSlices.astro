@@ -40,7 +40,7 @@ const details = [
     <ol class="cuts" aria-hidden="true">
       {slices.map(({ short }, index) => (
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <li class:list={['stamp', { first: index === 0 }]} style={`--i: ${String(14 + index * 5)}`}>
+        <li class:list={['pop', { first: index === 0 }]} style={`--i: ${String(14 + index * 5)}`}>
           {short}
         </li>
       ))}
