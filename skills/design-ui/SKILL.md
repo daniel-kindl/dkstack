@@ -57,7 +57,7 @@ An approved mockup is not an OK to change production code. With that OK, use the
 
 Then look at the real screen, in each state and size. Use the `review-ui` skill for a full check. Do not write a test that only repeats a style value.
 
-A commit, a push, a pull request, a deploy or a new dependency needs an explicit OK that names it. The `dk-deliver` skill gives that OK only for the actions on its authority list.
+A commit, a push, a pull request, a deploy or a new dependency needs an explicit OK that names it. The `deliver-change` skill gives that OK only for the actions on its authority list.
 
 ## Report
 

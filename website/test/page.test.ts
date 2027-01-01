@@ -402,7 +402,7 @@ void test('a table does not split a word', async () => {
 
 void test('the keyboard reaches each control of a skill page', async () => {
   const page = await open(1280, 800);
-  await page.goto(`${url}skills/dk-init/`);
+  await page.goto(`${url}skills/set-up-dkstack/`);
   const controls = await page.locator('a, button').all();
   assert.ok(controls.length > 10);
   for (const control of controls) {

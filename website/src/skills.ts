@@ -124,18 +124,26 @@ export const skillGroups: readonly SkillGroup[] = [
     name: 'Hand over the whole job',
     color: 'lime',
     skills: [
-      { name: 'dk', title: 'It picks the right skill for you.', ask: 'dk make this faster' },
       {
-        name: 'dk-deliver',
+        name: 'pick-skill',
+        title: 'It picks the right skill for you.',
+        ask: 'dk make this faster',
+      },
+      {
+        name: 'deliver-change',
         title: 'It takes a change all the way to ready.',
         ask: 'dk fix the negative price bug',
       },
       {
-        name: 'dk-delegate',
+        name: 'delegate-work',
         title: 'It checks the work of its helpers.',
         ask: 'get a second opinion on this',
       },
-      { name: 'dk-init', title: 'It sets up dkstack in your project.', ask: 'set up dkstack' },
+      {
+        name: 'set-up-dkstack',
+        title: 'It sets up dkstack in your project.',
+        ask: 'set up dkstack',
+      },
     ],
   },
   {

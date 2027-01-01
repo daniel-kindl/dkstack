@@ -51,7 +51,7 @@ Do not change the assertion of a failing test to make it pass. If the test is wr
 
 If two different fixes fail, revert them and stop patching. Your model of the system is wrong. Go back to the evidence, and question the premise of the report.
 
-A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. So does a change to an external environment. The `dk-deliver` skill gives that OK only for the actions on its authority list.
+A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. So does a change to an external environment. The `deliver-change` skill gives that OK only for the actions on its authority list.
 
 ## Report
 

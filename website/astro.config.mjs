@@ -23,6 +23,10 @@ export default defineConfig({
     '/skills/dk-docs': '/dkstack/skills/update-docs/',
     '/skills/dk-write': '/dkstack/skills/write-clearly/',
     '/skills/dk-pr': '/dkstack/skills/write-pr/',
+    '/skills/dk': '/dkstack/skills/pick-skill/',
+    '/skills/dk-deliver': '/dkstack/skills/deliver-change/',
+    '/skills/dk-delegate': '/dkstack/skills/delegate-work/',
+    '/skills/dk-init': '/dkstack/skills/set-up-dkstack/',
   },
   // Commands and output have one color.
   markdown: { syntaxHighlight: false },

@@ -1,12 +1,12 @@
 # AGENTS.md
 
-This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `dk-init` skill once.
+This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `set-up-dkstack` skill once.
 
 ## Workflow
 
-Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `dk`.
+Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `pick-skill`, or start the request with "dk".
 
-To give the agent a task from the request to a verified result, use `dk-deliver`. It builds, proves, gets an independent review and fixes the findings. It ends with a pull request that is ready to merge on GitHub, or with local commits. It never merges.
+To give the agent a task from the request to a verified result, use `deliver-change`. It builds, proves, gets an independent review and fixes the findings. It ends with a pull request that is ready to merge on GitHub, or with local commits. It never merges.
 
 The skills often run in this order:
 
@@ -22,7 +22,7 @@ Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `s
 
 Design skills: `design-ui` designs or refines a UI with the owner, and `review-ui` critiques and verifies a UI.
 
-Use `write-clearly` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
+Use `write-clearly` for text that people read. Use `delegate-work` when you start a subagent. Use `set-up-dkstack` to set up or check the project.
 
 `dk-learn` is a learning session for the owner. Only the owner starts it, as `/dk-learn`. No agent selects or starts it, or suggests it unasked.
 

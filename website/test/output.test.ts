@@ -240,6 +240,10 @@ const RENAMED: Readonly<Record<string, string>> = {
   'dk-docs': 'update-docs',
   'dk-write': 'write-clearly',
   'dk-pr': 'write-pr',
+  dk: 'pick-skill',
+  'dk-deliver': 'deliver-change',
+  'dk-delegate': 'delegate-work',
+  'dk-init': 'set-up-dkstack',
 };
 const PAGES = ['', ...SKILLS.map((skill) => `skills/${skill}/`)];
 

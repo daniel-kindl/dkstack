@@ -1,5 +1,5 @@
 ---
-name: dk-delegate
+name: delegate-work
 description: "Decides whether to give part of a task to a subagent, writes its brief, selects a capable agent, runs independent work in parallel, checks what each subagent reports, and runs an independent review loop. Use when you consider a subagent, a second opinion from another agent, or parallel work."
 ---
 

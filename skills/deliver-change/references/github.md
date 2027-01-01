@@ -1,6 +1,6 @@
 # GitHub delivery
 
-The commands for GitHub delivery in the `dk-deliver` skill. Read this file only in GitHub delivery.
+The commands for GitHub delivery in the `deliver-change` skill. Read this file only in GitHub delivery.
 
 The commands use the REST API through `gh api`, because some clients block the GraphQL API. Replace `<owner>`, `<repo>`, `<n>`, `<sha>`, `<base>` and `<remote>` with the values of the task. `<remote>` is the remote that you selected for delivery. For a host other than `github.com`, add `--hostname <host>` to each `gh api` command. A `gh pr` command is also correct when it works in your client.
 

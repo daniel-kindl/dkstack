@@ -68,7 +68,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - 2027-01-01, approved: on `clarify-idea`, which was `dk-grill`, pictures of each part replace the text of `SKILL.md`, with a link to the file.
 - 2027-01-01, approved: the same kind of pictures on `write-spec` and `audit-codebase`.
 - 2027-01-01, approved: the same kind of pictures on `design-ui` and `review-ui`. One is about an app for shared costs, the other about a page to book a table.
-- 2027-01-01, proposed: the same kind of pictures on `review-change`, `update-docs`, `write-clearly` and `write-pr`. They show a diff under a lens, a wrong signpost, a long letter and a parcel with a label.
+- 2027-01-01, approved: the same kind of pictures on `review-change`, `update-docs`, `write-clearly` and `write-pr`. They show a diff under a lens, a wrong signpost, a long letter and a parcel with a label.
 - 2027-01-01, approved: the same kind of pictures on the six skills of the Build and fix group.
 - 2027-01-01, approved: the first pictures of `plan-slices` and `choose-architecture`, with a real example plan in the output of `plan-slices`.
 - 2027-01-01, rejected: the first pictures of `build-change`, about an empty cart. The owner also asked for more polish on the other five.

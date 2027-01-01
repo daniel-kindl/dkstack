@@ -7,7 +7,7 @@ description: "Use when the person asks to write, open or update a pull request o
 
 You own a title and a body that tell the reviewer the truth. This skill gives no verdict and never merges.
 
-A draft in the chat or in a local file needs no OK. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `dk-deliver` skill gives it for the task branch.
+A draft in the chat or in a local file needs no OK. A push, a new pull request or an update on the code host needs an explicit OK for that action. A delivery request to the `deliver-change` skill gives it for the task branch.
 
 ## Look inside
 

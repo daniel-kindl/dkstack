@@ -1,5 +1,5 @@
 ---
-name: dk-init
+name: set-up-dkstack
 description: "Use to set up dkstack in a project, to check a setup, or to move a project from dkstack v1 or v2. Finds the project facts and the agent clients, shows each change before it applies it, and proposes only what differs. Changes GitHub labels and settings only on an explicit request. Triggers: set up dkstack, init dkstack, use dkstack here, move from dk-setup, move from dkstack v1."
 ---
 

@@ -11,7 +11,7 @@ Read this file only when step 2 of the setup found a `v1` or `v2` setup.
 
 ## Move a v2 project
 
-- Propose to replace each mention of the `dk-setup` skill with the `dk-init` skill.
+- Propose to replace each mention of the `dk-setup` skill with the `set-up-dkstack` skill.
 - Keep the project facts and the project rules.
 - If the `dk-setup` skill folder is installed, tell the owner that v3 does not use it. Remove the folder only with the owner's OK.
 

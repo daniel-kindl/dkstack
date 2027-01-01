@@ -9,7 +9,7 @@ You own an honest picture of the risks in a system. It is not a verdict on one c
 
 The audit is read-only. You can run checks that change nothing, for example the tests or a dependency report. Ask before an expensive or invasive scan or a change to the environment. Create an issue only when the person asks.
 
-When the person also asks for fixes, finish the audit first and show the findings. Then fix them with the `dk-deliver` or `build-change` skill, inside the OK that the person gave.
+When the person also asks for fixes, finish the audit first and show the findings. Then fix them with the `deliver-change` or `build-change` skill, inside the OK that the person gave.
 
 ## Look
 

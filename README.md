@@ -23,7 +23,7 @@ Each skill owns one responsibility, has a clear end, and works alone. A typo fix
 - **It delivers working software in thin vertical slices.** The first slice does one real thing from end to end. Each next slice adds one capability and is proved through the real path before the next starts. The plan stays coarse past the next slice and changes with what each slice teaches.
 - **It finds the cause before the fix.** `debug-failure` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
 - **It cannot grade its own work.** An agent that did not write the change reviews the exact head. The implementer does not change the acceptance tests to make them pass. It challenges them with evidence.
-- **It owns the task to a real end state.** `dk-deliver` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
+- **It owns the task to a real end state.** `deliver-change` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
 
 ## Install
 
@@ -48,7 +48,7 @@ npx skills add https://github.com/daniel-kindl/dkstack/tree/v3.0.0
 
 With no tag, the command installs from `main`, which can have changes that are not released yet.
 
-Then ask your agent to use the [dk-init](skills/dk-init/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows each change first and applies it only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
+Then ask your agent to use the [set-up-dkstack](skills/set-up-dkstack/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows each change first and applies it only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
 
 ## Use
 
@@ -57,12 +57,12 @@ Describe the outcome. You do not need to name a skill. The agent reads the skill
 | You say | The agent uses | You get |
 | --- | --- | --- |
 | "Why does the March report show the wrong total?" | `debug-failure` | The root cause with a reproduction command. No files change. |
-| "dk fix the negative price bug" | `dk-deliver` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
+| "dk fix the negative price bug" | `deliver-change` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
 | "Implement the CSV export, do not commit" | `build-change` | The change with red and green evidence and the checks that ran. |
 | "Review this branch" | `review-change` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
 | "Make the tests faster for agents" | `set-up-checks` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
 
-To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. A client that supports slash commands shows it as `/dk`. Name a skill to use it directly, for example `/review-change`.
+To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. Name a skill to use it directly. A client that supports slash commands shows it as a command, for example `/review-change`.
 
 ## Skills
 
@@ -70,7 +70,7 @@ Each skill works alone. No skill is a required step before another skill, and no
 
 ### Deliver
 
-[dk-deliver](skills/dk-deliver/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `build-change` or say "do not commit".
+[deliver-change](skills/deliver-change/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `build-change` or say "do not commit".
 
 ### Build and fix
 
@@ -107,12 +107,12 @@ Each of these skills ends with no open question.
 
 | Skill | What it owns |
 | --- | --- |
-| [dk](skills/dk/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
+| [pick-skill](skills/pick-skill/SKILL.md) | The selection of the smallest set of skills for a request, and what the request authorizes. |
 | [write-pr](skills/write-pr/SKILL.md) | A pull request that tells the reviewer the truth about the evidence and the risk, with nothing private in it. |
 | [update-docs](skills/update-docs/SKILL.md) | Docs that are true now and that a new reader can follow from start to end. |
 | [write-clearly](skills/write-clearly/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
-| [dk-delegate](skills/dk-delegate/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
-| [dk-init](skills/dk-init/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
+| [delegate-work](skills/delegate-work/SKILL.md) | When to start a subagent, its brief, and the check of what it reports. |
+| [set-up-dkstack](skills/set-up-dkstack/SKILL.md) | The dkstack setup of a project. See [Install](#install). |
 
 ### Learn
 
@@ -134,13 +134,13 @@ Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) befor
 
 ### Version 2
 
-Version 3 replaces `dk-setup` with `dk-init`, and has no `dk-setup` alias. It adds seven skills. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
+Version 3 replaces `dk-setup` with `set-up-dkstack`, and has no `dk-setup` alias. It adds seven skills. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
 
 ### Version 1
 
 Version 1 was a set of rules and skills that agents read online from the `v1` branch.
 The `v1` branch is frozen. Projects that point to it keep working, but `v1` gets no more changes.
-To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration). In step 2, use the `dk-init` skill in place of `dk-setup`.
+To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration). In step 2, use the `set-up-dkstack` skill in place of `dk-setup`.
 
 ## Get help
 

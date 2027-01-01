@@ -1,6 +1,6 @@
 ---
 name: build-change
-description: "Use when the person asks to implement, add or change something in the software, or to fix a bug whose cause is known. Not for an unknown cause: use debug-failure. Not for commits, a review and a pull request: use dk-deliver."
+description: "Use when the person asks to implement, add or change something in the software, or to fix a bug whose cause is known. Not for an unknown cause: use debug-failure. Not for commits, a review and a pull request: use deliver-change."
 ---
 
 # Build a change
@@ -43,7 +43,7 @@ When a check fails, fix the cause. Never skip, disable or weaken a check to make
 ## Limits
 
 - Stay in scope. Keep the changes of other people. Keep secrets and personal data out of code, logs and test data.
-- A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. The `dk-deliver` skill gives that OK only for the actions on its authority list.
+- A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. The `deliver-change` skill gives that OK only for the actions on its authority list.
 - Ask before a decision that is hard to reverse, a change to a public API that others use, or a change to an accepted ADR.
 - Follow the approved decisions of `DESIGN.md`. When it conflicts with `AGENTS.md` or the code, ask first. Do not commit design artifacts unless the person asks.
 - You cannot approve your own change. Use the `review-change` skill when the change needs an independent review.

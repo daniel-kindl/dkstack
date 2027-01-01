@@ -2,7 +2,7 @@
 // Check that skills/ has exactly the skills of the dkstack catalog.
 // A skill is a folder in skills/ with a SKILL.md file. The check fails for a
 // catalog skill that is missing and for a skill that is not in the catalog.
-// ADR 0003 records the catalog, and ADR 0005 adds dk-deliver, and ADR 0008 adds set-up-checks as dk-factory, and ADR 0010 adds dk-learn.
+// ADR 0003 records the catalog, and ADR 0005 adds deliver-change as dk-deliver, and ADR 0008 adds set-up-checks as dk-factory, and ADR 0010 adds dk-learn.
 // ADR 0012 drops the dk- prefix, one group of skills at a time.
 
 import { readdir, stat } from "node:fs/promises";
@@ -15,18 +15,18 @@ export const CATALOG = [
   "choose-architecture",
   "clarify-idea",
   "debug-failure",
+  "delegate-work",
+  "deliver-change",
   "design-ui",
-  "dk",
-  "dk-delegate",
-  "dk-deliver",
-  "dk-init",
   "dk-learn",
   "fix-risks",
   "optimize-performance",
+  "pick-skill",
   "plan-slices",
   "review-change",
   "review-ui",
   "set-up-checks",
+  "set-up-dkstack",
   "simplify-code",
   "update-docs",
   "write-clearly",

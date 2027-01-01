@@ -28,9 +28,9 @@ test("the catalog has the 22 skill names", () => {
   assert.ok(CATALOG.includes("set-up-checks"));
   assert.ok(CATALOG.includes("design-ui"));
   assert.ok(CATALOG.includes("review-ui"));
-  assert.ok(CATALOG.includes("dk-deliver"));
-  assert.ok(CATALOG.includes("dk"));
-  assert.ok(CATALOG.includes("dk-init"));
+  assert.ok(CATALOG.includes("deliver-change"));
+  assert.ok(CATALOG.includes("pick-skill"));
+  assert.ok(CATALOG.includes("set-up-dkstack"));
   assert.ok(!CATALOG.includes("dk-setup"));
   assert.ok(CATALOG.includes("clarify-idea"));
   assert.ok(!CATALOG.includes("dk-grill"));
@@ -79,7 +79,7 @@ test("the CLI exits 0 on the repository and 1 on a missing skill", async () => {
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /22 catalog skill\(s\) present/);
 
-  const root = await makeTree({ "skills/dk/SKILL.md": "x\n" });
+  const root = await makeTree({ "skills/pick-skill/SKILL.md": "x\n" });
   try {
     const bad = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     assert.equal(bad.status, 1);

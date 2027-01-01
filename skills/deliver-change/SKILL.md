@@ -1,5 +1,5 @@
 ---
-name: dk-deliver
+name: deliver-change
 description: "Owns a change from the request to a verified, independently reviewed result: understands, builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges. Use when the person asks to deliver or ship a change, says dk deliver, or dk routes a finished change here, for example dk fix this. Not for a question, an analysis, or a request that limits the work, for example do not commit. Triggers: deliver, ship this, dk deliver."
 ---
 
@@ -9,11 +9,11 @@ You own the task until it is ready to merge or truly blocked. The person gives t
 
 Keep small tasks small. A one-line fix needs no specification, no plan and no extra subagent. It still needs proof and an independent review.
 
-Use the `build-change`, `debug-failure`, `review-change`, `dk-delegate` and `write-pr` skills when they are installed. Without one, do its job yourself.
+Use the `build-change`, `debug-failure`, `review-change`, `delegate-work` and `write-pr` skills when they are installed. Without one, do its job yourself.
 
 ## Authority
 
-A request for delivery is the person naming this skill, asking to deliver or ship, or the `dk` skill routing a request here. Only that request is the OK for these actions, for this task only:
+A request for delivery is the person naming this skill, asking to deliver or ship, or the `pick-skill` skill routing a request here. Only that request is the OK for these actions, for this task only:
 
 - Change the files that the task needs. Make a task branch and commit to it.
 - Merge the target branch into the task branch and resolve conflicts.
