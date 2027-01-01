@@ -97,8 +97,8 @@ const pickSkill: readonly Part[] = [
   {
     title: 'Report',
     scene: stack([
-      { name: 'Ran', note: 'First it found the cause, then it fixed it' },
-      { name: 'Review', note: 'Approved, with nothing left to change' },
+      { name: 'Ran', note: 'It found the cause, then it fixed it' },
+      { name: 'Review', note: 'Approved, nothing left to change' },
       { name: 'Not done', note: 'Nobody tested it on Windows', look: 'open' },
       { name: 'Next', note: 'Say yes and it runs there', look: 'key' },
     ]),
@@ -422,7 +422,7 @@ const delegateWork: readonly Part[] = [
   {
     title: 'Report',
     scene: stack([
-      { name: 'Tests', note: 'A helper made them faster, and I ran them' },
+      { name: 'Tests', note: 'A helper sped them up, and I ran them' },
       { name: 'Docs', note: 'Another helper wrote them, and I read them' },
       { name: 'Missing', note: 'Nobody tried it on Windows', look: 'open' },
       { name: 'Next', note: 'Say yes and I’ll try it there', look: 'key' },

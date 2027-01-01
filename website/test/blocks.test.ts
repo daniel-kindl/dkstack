@@ -143,5 +143,9 @@ void test('the words of a stack are in its description, and a phone has its own 
       assert.ok(scene?.label?.includes(`${text}: ${[note].flat().join(' ')}.`), text);
     }
     assert.ok(scene?.narrow !== undefined && drawScene(scene.narrow).width <= 350);
+    // A third line of a note runs into the name of the next plate.
+    for (const { text, note } of scene.narrow.labels ?? []) {
+      assert.ok([note].flat().length <= 2, `${text}: ${[note].flat().join(' ')}`);
+    }
   }
 });
