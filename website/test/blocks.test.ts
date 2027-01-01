@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawScene, group, inOrder, type Block } from '../src/blocks.ts';
+import { drawScene, group, inOrder, type Block, type Scene } from '../src/blocks.ts';
 import { cube, debug, plates, run } from '../src/scenes.ts';
 
 void test('a block is drawn after each block that it covers', () => {
@@ -43,7 +43,8 @@ void test('the two pictures of the tests show the numbers of the run', () => {
 });
 
 void test('each scene can be drawn, and no two of its blocks are in one place', () => {
-  for (const [name, scene] of Object.entries({ cube, ...run, ...debug, ...plates })) {
+  const scenes: Readonly<Record<string, Scene>> = { cube, ...run, ...debug, ...plates };
+  for (const [name, scene] of Object.entries(scenes)) {
     assert.ok(drawScene(scene).blocks.length > 0, name);
     for (const [index, one] of scene.blocks.entries()) {
       for (const other of scene.blocks.slice(index + 1)) {

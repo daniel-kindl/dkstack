@@ -375,7 +375,8 @@ void test('a shared link has a title, a text and an image', () => {
 });
 
 void test('the page lists each skill of the repository once', () => {
-  const listed = attributes(html(), 'href')
+  const list = html().split(' id="skills"')[1]?.split('</section>')[0] ?? '';
+  const listed = attributes(list, 'href')
     .map((href) => /^\/dkstack\/skills\/([^/]+)\/$/.exec(href)?.[1])
     .filter((name) => name !== undefined)
     .sort();

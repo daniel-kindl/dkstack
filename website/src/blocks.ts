@@ -138,6 +138,11 @@ export function drawScene(scene: Scene): Drawing {
       ),
     );
   });
+  // A letter of a label is about 11 wide, and its line is 17 high.
+  for (const { at, text: words } of scene.labels ?? []) {
+    const [x, y] = project(at, unit);
+    points.push([x - words.length * 5.5, y - 17], [x + words.length * 5.5, y + 5]);
+  }
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   const [left, top] = [Math.min(...xs), Math.min(...ys)];
