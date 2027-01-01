@@ -11,10 +11,12 @@ const clarifyIdea: readonly Part[] = [
       {
         scene: files(['notes', 'docs', 'README']),
         title: 'It looks up the facts itself.',
+        label: 'A lens over the README, the docs and the notes.',
       },
       {
         scene: asks('Phone or cloud?'),
         title: 'You only get asked what’s yours to decide.',
+        label: 'The agent asks: phone or cloud?',
       },
     ],
   },
@@ -57,6 +59,7 @@ const clarifyIdea: readonly Part[] = [
           })),
         ),
         title: 'Four questions at most, biggest first.',
+        label: 'Four blocks. The first is the highest, and the fourth is the lowest.',
       },
       {
         scene: plate(
@@ -67,6 +70,7 @@ const clarifyIdea: readonly Part[] = [
           { things: [{ at: [0.5, 0.8, 1.9], kind: 'you', words: 'yes', step: 10 }] },
         ),
         title: 'Say yes and you get what it suggests.',
+        label: 'You say yes, and A is the one.',
         text: 'It tells you the alternative too.',
       },
       {
@@ -78,6 +82,7 @@ const clarifyIdea: readonly Part[] = [
           { things: [{ at: [2.35, -0.6, 1.35], kind: 'fail', step: 12 }] },
         ),
         title: 'It speaks up when two answers clash.',
+        label: 'The answers “No login” and “Share” clash.',
       },
     ],
   },
@@ -92,15 +97,17 @@ const clarifyIdea: readonly Part[] = [
       {
         scene: one('key', 'check', { you: 'this' }),
         title: 'A decision you made',
+        label: 'You say: this.',
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.5, 1.5, 1.5], look: 'dark' }], {
           things: [{ at: [0.6, 0.8, 1.9], kind: 'agent', words: 'probably', step: 6 }],
         }),
         title: 'An assumption',
+        label: 'The agent says: probably.',
         text: 'Easy to change later.',
       },
-      { scene: ruledOut(), title: 'Out of scope' },
+      { scene: ruledOut(), title: 'Out of scope', label: 'The block is crossed out.' },
     ],
   },
   {
@@ -112,7 +119,6 @@ const clarifyIdea: readonly Part[] = [
       { name: 'Assumptions', note: 'One person per phone', look: 'dark' },
       { name: 'Out of scope', note: 'Sharing notes', look: 'open' },
     ]),
-    label: 'A stack with four layers: decisions, terms, assumptions, and what is out of scope.',
   },
 ];
 
@@ -150,10 +156,12 @@ const writeSpec: readonly Part[] = [
       {
         scene: files(['issue', 'code', 'README']),
         title: 'It looks up what it can.',
+        label: 'A lens over the README, the code and the issue.',
       },
       {
         scene: asks('Which columns?'),
         title: 'It asks you about the rest.',
+        label: 'The agent asks: which columns?',
       },
       {
         scene: plate([agent([0, 0, 0], { size: [1.6, 1.6, 1.4] })], {
@@ -178,6 +186,7 @@ const writeSpec: readonly Part[] = [
           ]),
         ),
         title: 'Every requirement says how to check it.',
+        label: 'The requirements R1, R2 and R3, each with a check mark.',
       },
       {
         scene: plate(
@@ -197,6 +206,7 @@ const writeSpec: readonly Part[] = [
           things: [{ at: [1, 1.1, 2], kind: 'you', words: '12 rows, good', step: 8 }],
         }),
         title: 'You can check it without reading the code.',
+        label: 'A closed box. You say: 12 rows, good.',
       },
     ],
   },
@@ -212,6 +222,7 @@ const writeSpec: readonly Part[] = [
           { things: [{ at: [2.1, 0.3, 1], kind: 'lens', step: 10 }] },
         ),
         title: 'Another agent reviews it.',
+        label: 'An agent with a lens over the spec.',
       },
       {
         scene: plate(
@@ -226,12 +237,14 @@ const writeSpec: readonly Part[] = [
           { things: [{ at: [4.9, 0.3, 1.5], kind: 'pass', step: 18 }] },
         ),
         title: 'Three rounds at most, or five if it’s risky.',
+        label: 'Rounds 1, 2 and 3. The third one passes.',
       },
       {
         scene: plate([{ ...key([0, 0, 0], [0, 0, 0.5], [2.4, 1.2, 1.2]), words: 'Spec' }], {
           things: [{ at: [0.9, 0.5, 1.5], kind: 'you', words: 'approved', step: 8 }],
         }),
         title: 'Nobody but you can approve it.',
+        label: 'You say: approved.',
       },
     ],
   },
@@ -295,10 +308,12 @@ const planSlices: readonly Part[] = [
       {
         scene: files(['tests', 'code', 'README']),
         title: 'It reads your project first.',
+        label: 'A lens over the README, the code and the tests.',
       },
       {
         scene: asks('Add or edit?'),
         title: 'It asks you what would change the plan.',
+        label: 'The agent asks: add or edit?',
       },
       {
         scene: plate(
@@ -342,6 +357,7 @@ const planSlices: readonly Part[] = [
           { things: [{ at: [2.4, 0.2, 2.9], kind: 'pass', step: 14 }] },
         ),
         title: 'Everything you asked for has a slice.',
+        label: 'Three slices: find, edit and add.',
       },
       {
         scene: plate([
@@ -413,7 +429,7 @@ const chooseArchitecture: readonly Part[] = [
         text,
       })),
     },
-    label: 'Three buildings, A, B and C, from the same number of blocks. B is orange.',
+    label: 'Three buildings, A, B and C. B is orange and has a check mark.',
   },
   {
     title: 'Options',
@@ -421,10 +437,12 @@ const chooseArchitecture: readonly Part[] = [
       {
         scene: asks('How many users?'),
         title: 'It asks what only you know.',
+        label: 'The agent asks: how many users?',
       },
       {
         scene: terminal(['$ load test', '200 a day'], 'pass'),
         title: 'It tests the guess that would decide it.',
+        label: 'A load test with 200 users a day passes.',
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.8, 1.8, 1.3], look: 'dark' }], {
@@ -434,6 +452,7 @@ const chooseArchitecture: readonly Part[] = [
           ],
         }),
         title: '“We always use this” isn’t a reason.',
+        label: 'You say: we always use it. It is crossed out.',
       },
     ],
   },
@@ -443,6 +462,7 @@ const chooseArchitecture: readonly Part[] = [
       {
         scene: plate([{ ...key([0, 0, 0], [0, 0, 1], [1.9, 1.9, 1.6]), words: 'App' }]),
         title: 'Start with one thing to deploy.',
+        label: 'One block: the app.',
       },
       {
         scene: plate(
@@ -454,6 +474,7 @@ const chooseArchitecture: readonly Part[] = [
           { things: [{ at: [2.8, 0.5, 1.3], kind: 'you', words: 'slow', step: 12 }] },
         ),
         title: 'Split it once you can say why.',
+        label: 'You say that mail is slow, so mail leaves the app.',
       },
     ],
   },
@@ -467,8 +488,6 @@ const chooseArchitecture: readonly Part[] = [
       { name: 'Assumptions', note: 'No second team this year', look: 'dark' },
       { name: 'Risks', note: 'A slow report blocks the app', look: 'open' },
     ]),
-    label:
-      'A stack with five layers: the recommendation, the options, the facts, the assumptions and the risks.',
   },
 ];
 
@@ -500,6 +519,7 @@ const auditCodebase: readonly Part[] = [
           },
         ]),
         title: 'It writes down what it will look at.',
+        label: 'The scope: login and invoices.',
       },
       {
         scene: falling('alert'),
@@ -508,6 +528,7 @@ const auditCodebase: readonly Part[] = [
       {
         scene: files(['tests', 'login.ts', 'line 42']),
         title: 'It goes back to the code to check.',
+        label: 'A lens over line 42 of login.ts.',
       },
     ],
   },
@@ -531,7 +552,6 @@ const auditCodebase: readonly Part[] = [
       { name: 'Findings', note: 'One P0, two P1, three P2' },
       { name: 'Gaps', note: 'No load test ran', look: 'open' },
     ]),
-    label: 'A stack with three layers: what to fix first, the findings and the gaps.',
   },
 ];
 

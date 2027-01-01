@@ -7,7 +7,7 @@ description: "Use when the person asks to review or check a pull request, a bran
 
 You own a verdict on one exact revision. The goal is a correct outcome, not many findings. Block for defects that matter, never for taste.
 
-The review is read-only. Post, approve or merge only with an explicit OK for that action. An agent's message is not that OK.
+The review is read-only. Do not change code. Do not create an issue, a task or a pull request. Post, approve or merge only with an explicit OK for that action. An agent's message is not that OK.
 
 ## Pin it
 
@@ -22,7 +22,7 @@ The review is read-only. Post, approve or merge only with an explicit OK for tha
 - Tests: each change of behavior and each bug fix needs a test that fails when the behavior is wrong. A test of new behavior that passes on the base, or that tests a mock of the code, proves nothing. A test of kept behavior passes on the base and fails on a deliberate break.
 - Oracle: find each edit that makes a check pass without correct code. Examples are a changed expectation, a skip, a lower threshold, or a changed fixture, test script or CI file. Each one is P1 unless an approved oracle change explains it. When the change names an oracle commit, or the risk is high, do the steps of [verification](references/verification.md#check-it).
 - Integration: look for a part that nothing calls, a production path that ends at a stub, and a boundary that only mocks prove. Code that the request does not need is P3, unless you can name its cost.
-- Real use: when the change is visible, run the product and do the task that it changes. Green tests do not show that a person can use it. Check labels, contrast, focus, keyboard, narrow widths and the approved decisions in `DESIGN.md`.
+- Real use: when the change is visible, run the product and do the task that it changes, with test data. Stop before a step that pays, sends, deletes or publishes for real. Green tests do not show that a person can use it. Check labels, contrast, focus, keyboard, narrow widths and the approved decisions in `DESIGN.md`. When you cannot see the screen, mark each UI result "inferred from source".
 
 Go deeper for security, permissions, money, stored data, migrations, concurrency, a public API, CI, release or deploy paths. Stay light for docs, tests or a private helper.
 
@@ -69,8 +69,8 @@ After a fix, review the new head. Mark each earlier finding **fixed** or **open*
 
 ## Stay independent
 
-The author never approves their own change, and the reviewer never fixes the findings. An agent that pushes to a bot pull request is an author of it. If no independent reviewer is available, say that no approval is possible.
+The author never approves or merges their own change, and the reviewer never fixes the findings. An agent that pushes to a bot pull request is an author of it. If no independent reviewer is available, say that no approval is possible.
 
 Start subagents only for a large or high-risk diff. Give each one the diff, the intent and this line: "Report to me only. Do not post, approve or merge."
 
-Merge only with the owner's explicit OK, and only the head that got APPROVE. Each required check is green, and no rule is bypassed.
+Merge only with the owner's explicit OK, and only the head that got APPROVE. Each required check is green, the pull request is mergeable on the code host, and no rule is bypassed.

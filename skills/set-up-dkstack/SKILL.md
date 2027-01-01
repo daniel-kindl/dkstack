@@ -35,7 +35,7 @@ When nothing differs, change nothing and say so.
 
 ## Apply it
 
-- Each file that you change must be committed first. Otherwise copy it to `<file>.dkstack-backup`.
+- Before you change a file, it must be committed in Git with no local change. Otherwise copy it to `<file>.dkstack-backup`.
 - The project owns its facts and rules. dkstack owns the Workflow and Hard limits sections. Never delete or overwrite project text without an OK that names it.
 - When a change fails halfway, restore the files and say what failed.
 - A commit, a push, a pull request or an issue needs its own OK. With it, use a branch and the title `docs: set up dkstack`.

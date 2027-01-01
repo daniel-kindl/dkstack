@@ -49,13 +49,13 @@ If you cannot prove a cause, do not name one. Report what you ruled out, the cau
 
 Do not change the assertion of a failing test to make it pass. If the test is wrong, give the owner the evidence and change it only with their OK.
 
-If two different fixes fail, revert them and stop patching. Your model of the system is wrong. Go back to the evidence, and question the premise of the report.
+Revert each fix that did not help. If two different fixes fail, stop patching. Your model of the system is wrong. Go back to the evidence, and question the premise of the report.
 
 A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. So does a change to an external environment. The `deliver-change` skill gives that OK only for the actions on its authority list.
 
 ## Report
 
-The cause in one or two lines, and how sure you are. The evidence with `file:line`, and the command that reproduces the failure. Why the checks missed it, and the cheapest permanent guard. The fix, or the proposed fix and how to verify it. Name each check that did not run.
+The cause in one or two lines, and how sure you are. Label each claim as observed, inferred or a guess. The evidence with `file:line`, and the command that reproduces the failure. Why the checks missed it, and the cheapest permanent guard. The fix, or the proposed fix and how to verify it. Name each check that did not run.
 
 Remove the temporary log lines and the scratch files on each exit, also in diagnosis.
 

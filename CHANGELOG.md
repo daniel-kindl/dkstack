@@ -25,6 +25,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `optimize-performance` matches the conditions of the person before the first measurement. Without a fixed goal, it stops after two changes that bring no real gain.
 - `fix-risks` starts from the findings of an audit, an alert or an incident. It tests each suspicion or reports it as a gap.
 - `set-up-checks` is shorter and has the same rules.
+- `fix-risks` takes a request that names a vulnerable dependency as the OK to update it.
 - **Breaking:** the two design skills have a new name, with no alias: `design-ui` replaces `dk-design` and `review-ui` replaces `dk-critique`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
 - `design-ui` names the decisions that are yours. It uses real examples, looks at each mockup before you do, and keeps each version that you saw. After two rejected rounds, it asks for an example that you like.
 - `review-ui` does the main task of the screen first. Its goal is WCAG 2.2 AA. It also checks 320 px and the frames of a motion.
@@ -41,7 +42,7 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - **Breaking:** the `teach-me` skill replaces `dk-learn`, with no alias. Only a person starts it, as before. Your notes stay in `~/.dkstack/learning.md`. Consumer action: install `teach-me`, remove the `dk-learn` folder, and change the name in your `AGENTS.md`.
 - `teach-me` says the goal first and asks one short question in each message, never with ready answers. It adds a note only after your OK, and ends with no open point.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
-- The repository has a website in `website/`, with a page for each skill. The skills do not change.
+- The repository has a website in `website/`, with a page for each skill.
 
 ## [3.5.1] - 2026-12-18
 

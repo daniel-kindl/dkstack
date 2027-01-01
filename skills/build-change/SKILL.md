@@ -36,7 +36,7 @@ Do not change or remove an existing expectation of the oracle. When you think th
 3. Try to break the change: empty, wrong and repeated input, a lost connection, a second user.
 4. Compare what you proved with what the person asked for. Close each gap, or name it.
 
-For a UI change, go through each state on the real screen, also on a narrow one and with the keyboard. If you could not see the screen, say so. Never invent a screenshot.
+For a UI change, go through each state on the real screen, also on a narrow one and with the keyboard. Check labels, contrast, focus and the size of the controls. If you could not see the screen, mark each UI result "inferred from source". Never invent a screenshot.
 
 When a check fails, fix the cause. Never skip, disable or weaken a check to make it pass. Claim only what you saw run in this session.
 

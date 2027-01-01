@@ -61,6 +61,6 @@ Done when: <observable result>
 Proves: <acceptance criteria>
 ```
 
-The plan has no open question. Put it where the task asks. Write it to an issue or a pull request only with an explicit OK. If the specification is not approved, say so.
+The plan has no open question. Do not invent a commit, a test result or a decision. Put it where the task asks. Write it to an issue or a pull request only with an explicit OK. If the specification is not approved, say so.
 
 A plan needs no review. For high risk, get one independent review, fix the findings, and ask the person to decide the ones that stay.

@@ -32,7 +32,11 @@ const teachMe: readonly Part[] = [
     title: 'Rules',
     cards: [
       { scene: one('plain', 'flag'), title: 'It says the goal, then starts.' },
-      { scene: asks('what breaks?'), title: 'You think first.' },
+      {
+        scene: asks('what breaks?'),
+        title: 'You think first.',
+        label: 'The agent asks: what breaks?',
+      },
       {
         scene: row([
           { sign: 'question', look: 'key' },
@@ -44,14 +48,17 @@ const teachMe: readonly Part[] = [
       {
         scene: one('plain', 'check', { agent: 'prove it' }),
         title: 'A right answer needs a reason.',
+        label: 'The agent says: prove it.',
       },
       {
         scene: one('key', undefined, { you: 'I don’t know', badge: 'pass' }),
         title: '“I don’t know” is fine.',
+        label: 'You say that you don’t know, and it gets a check mark.',
       },
       {
         scene: one('key', 'eye', { you: 'just tell me' }),
         title: 'Ask for the answer and you get it.',
+        label: 'You say: just tell me.',
       },
       {
         scene: plate(
@@ -73,18 +80,20 @@ const teachMe: readonly Part[] = [
     cards: [
       {
         scene: terminal(['$ node a.js', 'undefined'], 'pass'),
-        title: 'Say “prove it” and it runs the code.',
+        title: 'Say “prove it” and it has to.',
+        label: 'It runs node a.js and shows the result: undefined.',
       },
       {
         scene: one('key', 'check', { agent: 'you’re right' }),
         title: 'If it was wrong, it says so.',
+        label: 'The agent says: you’re right.',
       },
     ],
   },
   {
     title: 'The loop',
     says: 'Only a new problem you solve alone counts.',
-    scene: row(['Problem', 'Try', 'Small hint', 'Check', { words: 'New one', look: 'key' }], {
+    scene: row(['Problem', 'Try', 'Hint', 'Check', { words: 'New', look: 'key' }], {
       isLarge: true,
       badge: 'pass',
     }),
@@ -102,6 +111,7 @@ const teachMe: readonly Part[] = [
       {
         scene: one('plain', undefined, { badge: 'fail' }),
         title: 'You have the wrong picture.',
+        label: 'The block is crossed out.',
         text: 'You get a case that breaks it.',
       },
       {
@@ -109,11 +119,13 @@ const teachMe: readonly Part[] = [
           things: [{ at: [1.9, 0.9, 1.1], kind: 'cursor', step: 14 }],
         }),
         title: 'You missed a step.',
+        label: 'The pointer is on step 2 of 3.',
         text: 'It points at the step, not the fix.',
       },
       {
         scene: one('dark', undefined, { you: 'probably' }),
         title: 'You’re guessing.',
+        label: 'You say: probably.',
         text: 'It asks what would prove you wrong.',
       },
       {
@@ -122,11 +134,13 @@ const teachMe: readonly Part[] = [
           { words: 'Reason', look: 'key', badge: 'fail' },
         ]),
         title: 'Right answer, wrong reason.',
+        label: 'The answer has a check mark, and the reason has a cross.',
         text: 'You get a case where the reason fails.',
       },
       {
         scene: one('key', 'check', { you: 'is it?' }),
         title: 'You’re right but not sure.',
+        label: 'The answer is right, and you ask: is it?',
         text: 'It shows you why it holds.',
       },
     ],
@@ -137,6 +151,7 @@ const teachMe: readonly Part[] = [
       {
         scene: page(['AI wrote it', '+ cache'], { agent: 'why?' }),
         title: 'Defend it',
+        label: 'The AI added a cache. You get asked: why?',
         text: 'Explain each choice, or throw it out.',
       },
       {
@@ -147,11 +162,13 @@ const teachMe: readonly Part[] = [
       {
         scene: one('plain', 'lens', { you: 'show logs' }),
         title: 'Investigate',
+        label: 'You say: show logs.',
         text: 'You only get the evidence you ask for.',
       },
       {
         scene: one('plain', 'bug', { agent: 'I checked!' }),
         title: 'Find what’s wrong',
+        label: 'The AI says: I checked!',
         text: 'Something in the AI’s answer may be off.',
       },
       {
@@ -175,7 +192,6 @@ const teachMe: readonly Part[] = [
       { name: 'With help', note: 'You needed one hint for the fix' },
       { name: 'Next time', note: 'The same bug, in code you don’t know', look: 'open' },
     ]),
-    label: 'A stack with three layers: what you did alone, what you did with help, and next time.',
   },
 ];
 

@@ -11,7 +11,7 @@ Change files only when the person asks for the fixes.
 
 ## Use it
 
-Read the project rules, `PRODUCT.md` and `DESIGN.md` when they exist. Name the main task of the screen and the person who does it. Then do that task in the real UI, from the start to the end. Note each place where you stop, guess or go back, and what the task needs but the screen does not have. When the task cannot end, that is the first finding. Then check the rest.
+Read the project rules, `PRODUCT.md` and `DESIGN.md` when they exist. Name the main task of the screen and the person who does it. Then do that task in the real UI, from the start to the end, with test data in a safe environment. Stop before a step that pays, sends, deletes or publishes for real, and report it as a gap. Note each place where you stop, guess or go back, and what the task needs but the screen does not have. When the task cannot end, that is the first finding. Then check the rest.
 
 This is not a test with users. Say that you simulated it.
 

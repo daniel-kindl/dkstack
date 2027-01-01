@@ -25,20 +25,27 @@ const reviewChange: readonly Part[] = [
           { words: 'main' },
         ]),
         title: 'It checks one exact commit.',
+        label: 'Commit a1b2c3 on main. A later commit stays out.',
       },
       {
         scene: one('key', 'flag', { you: 'until June' }),
         title: 'It checks it against what you asked for.',
+        label: 'You asked for: until June.',
       },
     ],
   },
   {
     title: 'Find the defects',
     cards: [
-      { scene: verdict('June', 'never'), title: 'Is it what you asked for?' },
+      {
+        scene: verdict('June', 'never'),
+        title: 'Is it what you asked for?',
+        label: 'You said June, and the code says never.',
+      },
       {
         scene: page(['AGENTS.md', '- round it', '- test it'], { badge: 'lens' }),
         title: 'Does it follow your rules?',
+        label: 'A lens over AGENTS.md: round it, test it.',
       },
       {
         scene: plate([
@@ -52,14 +59,20 @@ const reviewChange: readonly Part[] = [
           })),
         ]),
         title: 'What else uses this?',
+        label: 'Cart, Mail and Gift stand on off().',
       },
-      { scene: terminal(['$ npm test', 'passed'], 'question'), title: 'Can the test fail at all?' },
+      {
+        scene: terminal(['$ npm test', 'passed'], 'question'),
+        title: 'Can the test fail at all?',
+        label: 'npm test passed, with a question mark.',
+      },
       {
         scene: pile([
           { words: '= 211', look: 'open' },
           { words: '> 0', look: 'key' },
         ]),
         title: 'Did someone loosen a test?',
+        label: 'The test wanted 211. Now it takes all above 0.',
       },
       {
         scene: plate(
@@ -70,6 +83,7 @@ const reviewChange: readonly Part[] = [
           { things: [{ at: [2.15, 0.55, 0.5], kind: 'fail', step: 8 }] },
         ),
         title: 'Is it actually hooked up?',
+        label: 'There is a gap between Cart and off().',
       },
       {
         scene: plate([
@@ -78,6 +92,7 @@ const reviewChange: readonly Part[] = [
           { at: [1.5, 0.9, 0.9], size: [2, 0.2, 1.6], look: 'dark', words: 'News' },
         ]),
         title: 'Can people use it?',
+        label: 'A news box covers the Pay button.',
       },
     ],
   },
@@ -160,6 +175,7 @@ const reviewChange: readonly Part[] = [
           ],
         }),
         title: 'The author',
+        label: 'The author says: I approve. It does not count.',
       },
       {
         scene: plate([agent([0, 0, 0], { size: [1.6, 1.6, 1.4] })], {
@@ -169,6 +185,7 @@ const reviewChange: readonly Part[] = [
           ],
         }),
         title: 'The reviewer',
+        label: 'The reviewer says: I approve. It counts.',
       },
     ],
   },
@@ -230,22 +247,27 @@ const updateDocs: readonly Part[] = [
           { words: '--output', look: 'key' },
         ]),
         title: 'The wrong line goes.',
+        label: '“--out” goes, and “--output” stays.',
       },
       {
         scene: pile([{ words: '50 rows', look: 'key' }, 'Guide'], { badge: 'pass' }),
         title: 'Each fact lives in one place.',
+        label: 'The 50 rows are only in the guide.',
       },
       {
         scene: one('open', undefined, { words: 'PDF', agent: 'planned' }),
         title: 'Planned features say so.',
+        label: 'PDF is only an outline that says: planned.',
       },
       {
         scene: page(['CHANGELOG', '1.0 --out', '2.0 --output'], { look: 'dark' }),
         title: 'The changelog stays as it was.',
+        label: 'The changelog has “--out” for 1.0 and “--output” for 2.0.',
       },
       {
         scene: pile(['Docs 50', 'Test 50', { words: 'Code 5', look: 'key', badge: 'question' }]),
         title: 'If they disagree, it finds out which is right.',
+        label: 'The docs and the test say 50. The code says 5.',
       },
     ],
   },
@@ -265,8 +287,6 @@ const updateDocs: readonly Part[] = [
       { name: 'Not run', note: 'Windows. Someone should try it there', look: 'open' },
       { name: 'Next', note: 'Say yes and the code gets 50 too' },
     ]),
-    label:
-      'A stack with four layers: what changed, what it followed, what did not run, and what is next.',
   },
 ];
 
@@ -279,10 +299,12 @@ const writeClearly: readonly Part[] = [
       {
         scene: pile([{ words: 'It’s faster', look: 'key' }, 'How', 'Thanks']),
         title: 'Start with the point.',
+        label: '“It’s faster” is on top of how and thanks.',
       },
       {
         scene: pile(['It’s faster', { words: 'Big files fail', look: 'key' }]),
         title: 'Leave the bad news in.',
+        label: '“Big files fail” stays under “It’s faster”.',
       },
       {
         scene: pile([
@@ -290,6 +312,7 @@ const writeClearly: readonly Part[] = [
           { words: 'Cut it to 41 s', look: 'key' },
         ]),
         title: 'Say what came out of it.',
+        label: '“Tried a cache” becomes “Cut it to 41 s”.',
       },
       {
         scene: pile([
@@ -297,10 +320,12 @@ const writeClearly: readonly Part[] = [
           { words: 'use', look: 'key' },
         ]),
         title: 'Use plain words.',
+        label: '“utilize” becomes “use”.',
       },
       {
         scene: one('key', 'question', { agent: 'ship? I would' }),
         title: 'Ask one thing and say what you’d do.',
+        label: 'The message says: ship? I would.',
       },
       {
         scene: pile([
@@ -309,6 +334,7 @@ const writeClearly: readonly Part[] = [
           { words: '41 s', look: 'open' },
         ]),
         title: 'Say it once.',
+        label: '“41 s” stays once, and two copies go.',
       },
     ],
   },
@@ -318,18 +344,25 @@ const writeClearly: readonly Part[] = [
       {
         scene: one('plain', 'pen', { you: 'well, it works!' }),
         title: 'It still sounds like you.',
+        label: 'You wrote: well, it works!',
       },
-      { scene: verdict('Back at 3', 'Back at 3'), title: 'If it’s clear, it stays as it is.' },
+      {
+        scene: verdict('Back at 3', 'Back at 3'),
+        title: 'If it’s clear, it stays as it is.',
+        label: '“Back at 3” stays “Back at 3”.',
+      },
       {
         scene: pile([
           { words: 'Seamless!', look: 'open' },
           { words: 'Faster', look: 'key' },
         ]),
         title: 'The robot phrases go.',
+        label: '“Seamless!” becomes “Faster”.',
       },
       {
         scene: page(['Ship now', 'or wait?'], { agent: 'I’d ship' }),
         title: 'It keeps its opinion out of your text.',
+        label: 'Your text asks: ship now or wait? The agent says “I’d ship” beside it, not in it.',
       },
     ],
   },
@@ -364,10 +397,12 @@ const writeClearly: readonly Part[] = [
       {
         scene: page(['20 words', 'one idea'], { badge: 'pass' }),
         title: 'Strict technical English, if you need it.',
+        label: 'Twenty words, one idea.',
       },
       {
         scene: page(['wait(2)', '// bank closed'], { look: 'dark', badge: 'lens' }),
         title: 'Code comments say why.',
+        label: 'After wait(2), the comment says: bank closed.',
       },
     ],
   },
@@ -434,7 +469,6 @@ const writePr: readonly Part[] = [
       { name: 'Docs', note: 'No page names it' },
       { name: 'Risk', note: 'Low. One revert undoes it' },
     ]),
-    label: 'A stack with five sections: what, why, proof, docs and risk.',
   },
   {
     title: 'Prove it',
@@ -459,6 +493,7 @@ const writePr: readonly Part[] = [
           { words: 'anna@home', look: 'dark', badge: 'fail' },
         ]),
         title: 'Nothing private gets out.',
+        label: '“upload ok” stays. A key and an address are crossed out.',
       },
       {
         scene: pile(
@@ -471,10 +506,12 @@ const writePr: readonly Part[] = [
           },
         ),
         title: 'It only closes issues that are done.',
+        label: 'Limit is done. Message is only part of #12.',
       },
       {
         scene: one('open', 'pen', { agent: 'draft' }),
         title: 'Unfinished work opens as a draft.',
+        label: 'An outline that says: draft.',
       },
     ],
   },
@@ -486,7 +523,6 @@ const writePr: readonly Part[] = [
       { name: 'Not run', note: 'A real upload. Try one before you merge', look: 'open' },
       { name: 'Next', note: 'Say yes and it fixes lint, then pushes' },
     ]),
-    label: 'A stack with four layers: the title, the state, what did not run, and what is next.',
   },
 ];
 

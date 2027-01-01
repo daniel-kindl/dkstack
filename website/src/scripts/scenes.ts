@@ -13,8 +13,9 @@ if (!lessMotion.matches) {
         target.setAttribute('data-scene', 'play');
       }
     },
-    // A picture starts when its top is well above the lower edge of the window.
-    { rootMargin: '0px 0px -25% 0px' },
+    // A picture starts when a good part of it shows. A margin would never start the last pictures
+    // of a page in a high window.
+    { threshold: 0.35 },
   );
   for (const scene of document.querySelectorAll('[data-scene]')) {
     scene.setAttribute('data-scene', 'wait');

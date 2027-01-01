@@ -234,6 +234,8 @@ function pictureProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const found: string[] = [];
     for (const element of document.querySelectorAll('.skill-pictures *, .blocks, .blocks *')) {
+      // A wide window does not show the pictures for a phone, and a phone not the wide ones.
+      if (!element.checkVisibility()) continue;
       const name = `${element.tagName} ${element.textContent.trim().slice(0, 30)}`;
       const style = getComputedStyle(element);
       if (style.opacity === '0') found.push(`hidden: ${name}`);
@@ -274,7 +276,7 @@ for (const skill of PICTURED) {
     const check = async (width: number): Promise<void> => {
       const page = await browser.newPage({ viewport: { width, height: 800 } });
       await page.goto(`${url}${path}`);
-      const scenes = await page.locator('[data-scene]').all();
+      const scenes = await page.locator('[data-scene]:visible').all();
       assert.equal(await scenes.at(-1)?.getAttribute('data-scene'), 'wait');
       for (const scene of scenes) {
         await scene.evaluate((element) => {
@@ -302,6 +304,50 @@ for (const skill of PICTURED) {
     await Promise.all([390, 1440].map(check));
   });
 }
+
+void test('the last pictures of a page also play in a high window', async () => {
+  const check = async (skills: readonly string[]): Promise<void> => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 2400 } });
+    for (const skill of skills) {
+      await page.goto(`${url}${skill === '' ? '' : `skills/${skill}/`}`);
+      await page.evaluate(() => {
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[data-scene]')].every((scene) => {
+          const { top, bottom, height } = scene.getBoundingClientRect();
+          const isInView = height > 0 && top >= 0 && bottom <= window.innerHeight;
+          return !isInView || scene.getAttribute('data-scene') === 'play';
+        }),
+      );
+    }
+    await page.close();
+  };
+  const half = PICTURED.length / 2;
+  await Promise.all([check(PICTURED.slice(0, half)), check(PICTURED.slice(half))]);
+});
+
+void test('the words in the pictures of a skill have at least 12 px on a phone', async () => {
+  const page = await open(390, 844);
+  const small: string[] = [];
+  for (const skill of readdirSync(SKILLS)) {
+    await page.goto(`${url}skills/${skill}/`);
+    small.push(
+      ...(await page.evaluate(() =>
+        [...document.querySelectorAll<SVGSVGElement>('.skill-pictures svg')].flatMap((svg) => {
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          return [...svg.querySelectorAll('text')]
+            .filter((text) => svg.checkVisibility() && text.textContent.trim() !== '')
+            .map((text) => ({ text, size: parseFloat(getComputedStyle(text).fontSize) * scale }))
+            .filter(({ size }) => size < 12)
+            .map(({ text, size }) => `${text.textContent.trim()}: ${size.toFixed(1)} px`);
+        }),
+      )),
+    );
+  }
+  await page.close();
+  assert.deepEqual(small, []);
+});
 
 void test('Copy is not shown when scripts are off', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });

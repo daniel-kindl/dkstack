@@ -14,7 +14,7 @@ Use this review when the [write-spec steps](../SKILL.md) ask for an independent 
 2. Check completeness, scope, sources, measurable criteria, trace links, risks, consistency, feasibility and testability. Make the depth match the complexity and the risk.
 3. Check that each requirement links to an acceptance criterion and an evidence method.
 4. Require zero open questions and zero blockers. Look for hidden ones: a value to decide later, a vague word, or an assumption that is hard to reverse.
-5. In a later round, check only the changed lines and what depends on them.
+5. After a small fix, check only the changed lines and what depends on them. After a large change, do each step again.
 
 ## Findings
 

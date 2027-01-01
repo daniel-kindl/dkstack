@@ -53,6 +53,7 @@ const debugFailure: readonly Part[] = [
       {
         scene: terminal(['$ npm test', 'March: 812'], 'fail'),
         title: 'One command shows the bug.',
+        label: 'npm test fails, with 812 for March.',
       },
       {
         scene: plate(
@@ -72,6 +73,7 @@ const debugFailure: readonly Part[] = [
           },
         ),
         title: 'It fails the same way every time.',
+        label: 'Three runs. Each one fails with 812.',
       },
       {
         scene: plate(
@@ -83,6 +85,7 @@ const debugFailure: readonly Part[] = [
           })),
         ),
         title: 'It cuts the data down to one month.',
+        label: 'Only March is left. January, February and April are out.',
       },
     ],
   },
@@ -92,18 +95,20 @@ const debugFailure: readonly Part[] = [
     cards: CAUSES.map((title, index) => ({
       scene: index === CAUSES.length - 1 ? one('key', 'bug') : ruledOut(),
       title,
+      label: index === CAUSES.length - 1 ? 'This is the bug.' : 'Ruled out.',
     })),
   },
   {
     title: 'Prove it',
     says: 'Take the bug out and March is right. Put it back and it’s wrong again.',
     cards: [
-      { scene: march(true), title: 'Bug in' },
+      { scene: march(true), title: 'Bug in', label: 'March says 812, which is wrong.' },
       {
         scene: march(false),
         title: 'Bug out',
+        label: 'March says 1,024, which is right.',
       },
-      { scene: march(true), title: 'Bug back in' },
+      { scene: march(true), title: 'Bug back in', label: 'March says 812, which is wrong again.' },
     ],
   },
   {
@@ -113,8 +118,14 @@ const debugFailure: readonly Part[] = [
         ask: 'why is the total wrong?',
         scene: sales('open'),
         title: 'It tells you why and leaves the code alone.',
+        label: 'The tower of March still misses its top block.',
       },
-      { ask: 'fix it', scene: sales('key'), title: 'It tells you why and fixes it.' },
+      {
+        ask: 'fix it',
+        scene: sales('key'),
+        title: 'It tells you why and fixes it.',
+        label: 'The tower of March is whole and says 1,024.',
+      },
     ],
   },
   {
@@ -125,7 +136,6 @@ const debugFailure: readonly Part[] = [
       { name: 'Missed because', note: 'No test had a refund' },
       { name: 'Fix', note: 'Count each refund once', look: 'key' },
     ]),
-    label: 'A stack with four layers: the cause, the evidence, why it was missed, and the fix.',
   },
 ];
 
@@ -178,7 +188,6 @@ const buildChange: readonly Part[] = [
       { name: 'The code is old', note: 'The shop says it has expired' },
       { name: 'The signal drops', note: 'The cart is still there' },
     ]),
-    label: 'A stack with three results: the code works, the code is old, and the signal drops.',
   },
   {
     title: 'Fail first',
@@ -194,8 +203,13 @@ const buildChange: readonly Part[] = [
           [{ at: [2.6, 0.5, 0.65], kind: 'cursor', step: 10 }],
         ),
         title: 'It tests what a customer sees.',
+        label: 'The code SAVE10 in the shop, with the pointer on Apply.',
       },
-      { scene: verdict('27.00', '30.00'), title: 'It runs the test and sees it fail.' },
+      {
+        scene: verdict('27.00', '30.00'),
+        title: 'It runs the test and sees it fail.',
+        label: 'The test wants 27.00 and gets 30.00.',
+      },
       {
         scene: plate(
           [
@@ -206,6 +220,7 @@ const buildChange: readonly Part[] = [
           { things: [{ at: [1.9, 0.9, 0.9], kind: 'lens', step: 6 }] },
         ),
         title: 'It makes sure the missing code is why.',
+        label: 'A lens over the gap between Cart and Pay.',
       },
     ],
   },
@@ -213,23 +228,37 @@ const buildChange: readonly Part[] = [
     title: 'Make it pass',
     says: 'It finishes one before it starts the next.',
     cards: [
-      { scene: results(1), title: 'The 10% comes off.' },
-      { scene: results(2), title: 'The old code is refused.' },
-      { scene: results(3), title: 'The cart is still there.' },
+      {
+        scene: results(1),
+        title: 'The 10% comes off.',
+        label: 'The first of three blocks is done.',
+      },
+      {
+        scene: results(2),
+        title: 'The old code is refused.',
+        label: 'The second of three blocks is done.',
+      },
+      { scene: results(3), title: 'The cart is still there.', label: 'All three blocks are done.' },
     ],
   },
   {
     title: 'Use it for real',
     says: 'It opens the shop and tries to break it.',
     cards: [
-      { scene: field(' ', [{ at: [1.6, 0.6, 0.5], kind: 'cursor', step: 6 }]), title: 'No code' },
+      {
+        scene: field(' ', [{ at: [1.6, 0.6, 0.5], kind: 'cursor', step: 6 }]),
+        title: 'No code',
+        label: 'The field is empty, and the shop handles it.',
+      },
       {
         scene: field('XYZ'),
         title: 'A wrong code',
+        label: 'The code is XYZ, and the shop handles it.',
       },
       {
         scene: field('SAVE10 × 2'),
         title: 'The same code twice',
+        label: 'The code is SAVE10 two times, and the shop handles it.',
       },
       {
         scene: plate(
@@ -240,6 +269,7 @@ const buildChange: readonly Part[] = [
           { things: [{ at: [2, 0.4, 2.9], kind: 'pass', step: 10 }] },
         ),
         title: 'No signal',
+        label: 'A phone is offline, and the shop handles it.',
       },
     ],
   },
@@ -269,7 +299,6 @@ const buildChange: readonly Part[] = [
       { name: 'Not run', note: 'There’s no iPhone here', look: 'open' },
       { name: 'Next', note: 'Say yes to show what you saved', look: 'key' },
     ]),
-    label: 'A stack with four layers: what changed, the proof, what did not run, and what is next.',
   },
 ];
 
@@ -317,6 +346,7 @@ const simplifyCode: readonly Part[] = [
           ]),
         ),
         title: 'The same rule in three places.',
+        label: 'Cart, Order and Mail each have their own tax.',
       },
       {
         scene: plate(
@@ -324,6 +354,7 @@ const simplifyCode: readonly Part[] = [
           { things: [{ at: [1.1, 0.4, 1.3], kind: 'agent', words: 'zzz', step: 5 }] },
         ),
         title: 'Code that nobody calls.',
+        label: 'The function oldTax() is asleep.',
       },
       {
         scene: plate(
@@ -338,6 +369,7 @@ const simplifyCode: readonly Part[] = [
           })),
         ),
         title: 'Wrappers around wrappers.',
+        label: 'Three times wrap() over one add().',
       },
       {
         scene: plate(
@@ -347,6 +379,7 @@ const simplifyCode: readonly Part[] = [
           ]),
         ),
         title: 'Two that only look alike.',
+        label: 'The tax is 20%, and the tip is 20%.',
         text: 'Those both stay.',
       },
     ],
@@ -355,8 +388,16 @@ const simplifyCode: readonly Part[] = [
     title: 'Pin the behavior',
     says: 'First it pins down what the code does today.',
     cards: [
-      { scene: verdict('36.00', '36.00'), title: 'It adds the tests that are missing.' },
-      { scene: verdict('36.00', '30.00'), title: 'It breaks the code to see them fail.' },
+      {
+        scene: verdict('36.00', '36.00'),
+        title: 'It adds the tests that are missing.',
+        label: 'The test wants 36.00 and gets 36.00.',
+      },
+      {
+        scene: verdict('36.00', '30.00'),
+        title: 'It breaks the code to see them fail.',
+        label: 'The test wants 36.00 and gets 30.00.',
+      },
     ],
   },
   {
@@ -391,12 +432,14 @@ const simplifyCode: readonly Part[] = [
           },
         ),
         title: 'If a test breaks, it goes back a step.',
+        label: 'The third step fails, so it goes back to the second.',
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.7, 1.7, 1.5], look: 'dark', sign: 'bug' }], {
           things: [{ at: [0.5, 1, 1.85], kind: 'agent', words: 'found this', step: 6 }],
         }),
         title: 'If it finds a bug, it tells you and leaves it.',
+        label: 'The agent says: found this.',
       },
     ],
   },
@@ -409,7 +452,6 @@ const simplifyCode: readonly Part[] = [
       { name: 'Bug found', note: 'The tip loses a cent', look: 'dark' },
       { name: 'Next', note: 'Say yes and it fixes the cent', look: 'key' },
     ]),
-    label: 'A stack with four layers: what is simpler, the checks, a bug, and what is next.',
   },
 ];
 
@@ -467,6 +509,7 @@ const optimizePerformance: readonly Part[] = [
           { things: [{ at: [2.2, 1.2, 2.5], kind: 'fail', step: 6 }] },
         ),
         title: 'It starts with work nobody needs.',
+        label: 'One Read stays, and two go.',
       },
       {
         scene: plate(
@@ -479,7 +522,11 @@ const optimizePerformance: readonly Part[] = [
         ),
         title: 'It makes one change, then measures.',
       },
-      { scene: verdict('812', '812'), title: 'The result has to stay right.' },
+      {
+        scene: verdict('812', '812'),
+        title: 'The result has to stay right.',
+        label: 'The result was 812 and still is.',
+      },
     ],
   },
   {
@@ -494,6 +541,7 @@ const optimizePerformance: readonly Part[] = [
           { things: [{ at: [2.7, -1.2, 0.9], kind: 'pass', step: 10 }] },
         ),
         title: 'A lot faster, so it stays.',
+        label: 'A high block becomes a flat one, with a check mark.',
         text: 'From 4.2 s to 0.3 s',
       },
       {
@@ -501,6 +549,7 @@ const optimizePerformance: readonly Part[] = [
           things: [{ at: [3, -1.3, 1.2], kind: 'undo', step: 8 }],
         }),
         title: 'No real difference, so it’s undone.',
+        label: 'The second block is only an outline.',
         text: 'From 0.30 s to 0.29 s',
       },
     ],
@@ -514,7 +563,6 @@ const optimizePerformance: readonly Part[] = [
       { name: 'Trade-off', note: 'None this time' },
       { name: 'Guard', note: 'A test fails above 0.5 s', look: 'dark' },
     ]),
-    label: 'A stack with four layers: the result, how it was measured, the trade-off and a guard.',
   },
 ];
 
@@ -558,11 +606,13 @@ const fixRisks: readonly Part[] = [
       {
         scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 1.4], sign: 'offline' }]),
         title: 'Lost orders',
+        label: 'Ruled out.',
         text: 'Only when the connection drops.',
       },
       {
         scene: plate([{ at: [0, 0, 0], size: [1.7, 1.4, 0.6], words: 'v1.2' }]),
         title: 'An old library',
+        label: 'A flat block: version 1.2.',
         text: 'The shop never calls the weak part.',
       },
     ],
@@ -585,12 +635,14 @@ const fixRisks: readonly Part[] = [
           ],
         ),
         title: 'It shows the hole with a safe test.',
+        label: 'The password 1234 goes into a hole in the wall.',
       },
       {
         scene: wall((x, _y, z) =>
           x === 2 && z === 1 ? { ...key([x, 0, z], [0, 1.6, 0]), sign: 'lock' } : {},
         ),
         title: 'It closes it with the smallest change.',
+        label: 'One block with a lock closes the hole.',
       },
       {
         scene: wall(
@@ -598,6 +650,7 @@ const fixRisks: readonly Part[] = [
           [{ ...key([3, 0.35, 0], [0, 1.8, 0]), words: 'You' }],
         ),
         title: 'It checks that you can still log in.',
+        label: 'You stand in the door.',
       },
     ],
   },
@@ -608,11 +661,13 @@ const fixRisks: readonly Part[] = [
       {
         scene: one('key', 'lock', { badge: 'pass' }),
         title: 'Fixed',
+        label: 'A lock with a check mark.',
         text: 'Guessed passwords',
       },
       {
         scene: one('plain', 'offline', { agent: 'fix it?' }),
         title: 'Proposed',
+        label: 'The agent asks: fix it?',
         text: 'Lost orders',
       },
       {
@@ -620,6 +675,7 @@ const fixRisks: readonly Part[] = [
           things: [{ at: [0.6, 0.8, 1.9], kind: 'you', words: 'fine', step: 6 }],
         }),
         title: 'Accepted by you',
+        label: 'You say that version 1.2 is fine.',
         text: 'The old library',
       },
     ],
@@ -662,7 +718,7 @@ const setUpChecks: readonly Part[] = [
   },
   {
     title: 'Find the gaps',
-    says: 'It runs every command it finds. What has none is a gap.',
+    says: 'It runs every command it safely can. What has none is a gap.',
     scene: {
       blocks: COMMANDS.map(([, command], index): Block => ({
         at: [0, 0, (5 - index) * 0.86],
@@ -702,10 +758,12 @@ const setUpChecks: readonly Part[] = [
       {
         scene: terminal(['$ npm test', '1 failed'], 'fail'),
         title: 'Break the code and the check fails.',
+        label: 'npm test: 1 failed.',
       },
       {
         scene: terminal(['$ npm test', '12 passed'], 'pass'),
         title: 'Put it back and the check passes.',
+        label: 'npm test: 12 passed.',
       },
     ],
   },

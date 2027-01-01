@@ -29,7 +29,7 @@ const THING_FILLS: Readonly<Record<Fill, string>> = {
 };
 
 /** A scene as SVG elements with their own colors, and its viewBox. */
-export function elements(scene: Scene, line = 3): { viewBox: string; body: string } {
+function elements(scene: Scene, line = 3): { viewBox: string; body: string } {
   const { viewBox, blocks, floors, things } = drawScene(scene);
   const body = blocks.map(({ look, faces, marks }) => {
     const [top, left, right] = FILLS[look];

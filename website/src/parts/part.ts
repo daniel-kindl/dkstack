@@ -5,6 +5,8 @@ import type { Block, Look, Scene } from '../blocks.ts';
 export interface Card {
   scene: Scene;
   title: string;
+  /** What the picture adds to the title, for a person who does not see it. */
+  label?: string;
   text?: string;
   /** What the person says before it. */
   ask?: string;
@@ -23,30 +25,61 @@ export interface Part {
 
 interface Layer {
   name: string;
-  note?: string;
+  note: string;
   look?: Look;
 }
 
-const LAYER = 2.3;
-const STEP = 1.22;
+/** The edge of a plate, the distance between two plates, and the longest line of a note. */
+interface Measures {
+  edge: number;
+  step: number;
+  letters: number;
+}
 
-/** A stack of plates with a name beside each one, the first on top. The stack grows from the ground. */
-export function stack(layers: readonly Layer[]): Scene {
-  const height = (index: number): number => (layers.length - 1 - index) * STEP;
+const WIDE: Measures = { edge: 2.3, step: 1.22, letters: Infinity };
+const PHONE: Measures = { edge: 1.75, step: 1.8, letters: 23 };
+
+/** The words in lines that are not longer than a number of letters. */
+function inLines(words: string, letters: number): string[] {
+  const lines: string[] = [];
+  for (const word of words.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= letters) {
+      lines[lines.length - 1] = `${last} ${word}`;
+    } else {
+      lines.push(word);
+    }
+  }
+  return lines;
+}
+
+function plates(layers: readonly Layer[], { edge, step, letters }: Measures): Scene {
+  const height = (index: number): number => (layers.length - 1 - index) * step;
   return {
     blocks: layers.map(({ look = 'plain' }, index): Block => ({
       at: [0, 0, height(index)],
-      size: [LAYER, LAYER, 0.42],
+      size: [edge, edge, 0.42],
       look,
       from: [0, 0, 0.9],
       step: (layers.length - index) * 4,
     })),
-    labels: layers.map(({ name, note }, index) => ({
-      at: [LAYER + 0.25, -0.25, height(index) + (note === undefined ? 0.1 : 0.32)],
-      text: name,
-      ...(note === undefined ? {} : { note }),
-      isBeside: true,
-      step: (layers.length - index) * 4 + 4,
-    })),
+    labels: layers.map(({ name, note }, index) => {
+      const lines = inLines(note, letters);
+      return {
+        // The middle of the text is beside the middle of the plate.
+        at: [edge + 0.25, -0.25, height(index) + 0.05 + lines.length * 0.27],
+        text: name,
+        note: lines,
+        isBeside: true,
+        step: (layers.length - index) * 4 + 4,
+      };
+    }),
   };
 }
+
+/** A stack of plates with a name beside each one, the first on top. The stack grows from the ground. */
+export const stack = (layers: readonly Layer[]): Scene => ({
+  ...plates(layers, WIDE),
+  narrow: plates(layers, PHONE),
+  label: `A stack, from the top. ${layers.map(({ name, note }) => `${name}: ${note}.`).join(' ')}`,
+});

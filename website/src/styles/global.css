@@ -494,6 +494,20 @@ h1 {
   flex-basis: 100%;
 }
 
+/* The pictures of a phone go a little over the text, so that their words stay large enough. */
+@media (width < 560px) {
+  .part-scene,
+  .cards {
+    margin-inline: -12px;
+  }
+}
+
+@media (width < 360px) {
+  .cards {
+    --columns: 1;
+  }
+}
+
 .cards .you {
   justify-self: center;
   margin-bottom: 8px;

@@ -67,6 +67,8 @@ test("only a blocked specification has an open question", async () => {
   assert.deepEqual(blocked.errors, []);
   assert.equal(blocked.ready, false);
   assert.match(validateSpec(spec.replace("Status: DRAFT\n", "Status: BLOCKED\n")).errors.join(" "), /BLOCKED needs/);
+  const cut = spec.replace("Status: DRAFT\n", "Status: BLOCKED\n").replace(/^(Open questions|Blockers): .*\n/gm, "");
+  assert.match(validateSpec(cut).errors.join(" "), /Missing line: Open questions.*Missing line: Blockers/);
 });
 
 test("an undecided value outside the question line is an open question", async () => {

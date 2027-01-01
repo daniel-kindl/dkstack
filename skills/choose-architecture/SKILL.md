@@ -1,6 +1,6 @@
 ---
 name: choose-architecture
-description: "Use when the person asks 'which approach', 'which stack' or for an ADR, or when a technical choice is expensive to change later."
+description: "Use when the person asks 'which approach', 'which stack', for an architecture, a system design or an ADR, or when a technical choice is expensive to change later."
 ---
 
 # Choose the architecture

@@ -7,7 +7,7 @@ description: "Use when the person asks to fix vulnerabilities, or to make the so
 
 You own the reduction of real risk. A defense against a threat that cannot happen is cost with no gain.
 
-Change files only when the person asks for the fix, for example "fix this injection" or "make the login robust". Without that, stop after the ranking. A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. A request to fix a vulnerable dependency is the OK to update that one. The rotation of a secret or a change to an external configuration also needs an OK. Never run an exploit against a live or shared system.
+Change files only when the person asks for the fix, for example "fix this injection" or "make the login robust". Without that, stop after the ranking. A commit, a push, a pull request, a merge, a deploy, a dependency change or a destructive action needs an explicit OK that names it. Only a request that names the dependency is the OK to update it. The rotation of a secret or a change to an external configuration also needs an OK. Never run an exploit against a live or shared system.
 
 ## Rank
 
@@ -21,7 +21,7 @@ A suspicion is not a risk. Test it until you confirm it or drop it.
 
 1. Write a safe test that shows the weakness, for example with a forbidden user or a lost connection. See it fail.
 2. Make the smallest change that removes the cause. Do not add layers of the same defense.
-3. Keep the behavior for valid input. Look for restrictions that you added by accident.
+3. Keep the behavior for valid input and the interfaces. Look for restrictions that you added by accident.
 4. Run the new test and the checks of the changed parts. If the change breaks something, fix it or revert it.
 
 Then take the next one. Stop when the risk that stays costs less than its fix.

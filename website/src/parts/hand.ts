@@ -34,14 +34,17 @@ const pickSkill: readonly Part[] = [
       {
         scene: piles([['Review', 'Commit', 'Code'], [{ words: 'Code', look: 'key' }]]),
         title: 'The whole job, or just the code?',
+        label: 'Code, commit and review, or only code.',
       },
       {
         scene: piles([['Fix', 'Cause'], [{ words: 'Cause', look: 'key' }]]),
         title: 'Just the cause, or the fix too?',
+        label: 'The cause and the fix, or only the cause.',
       },
       {
         scene: piles([['Cart', 'Mail', 'Login'], [{ words: 'Diff', look: 'key' }]]),
         title: 'One change, or the whole system?',
+        label: 'Login, mail and cart, or one diff.',
       },
       {
         scene: piles([
@@ -49,6 +52,7 @@ const pickSkill: readonly Part[] = [
           [{ words: '1 s', look: 'key' }, 'App'],
         ]),
         title: 'A faster app, or faster tests?',
+        label: 'Tests that take 9 s, or an app that takes 1 s.',
       },
       {
         scene: piles([
@@ -56,6 +60,7 @@ const pickSkill: readonly Part[] = [
           [{ sign: 'eye', look: 'key' }, 'Check'],
         ]),
         title: 'A new design, or a check of this one?',
+        label: 'Design with a pen, or check with an eye.',
       },
     ],
   },
@@ -72,11 +77,20 @@ const pickSkill: readonly Part[] = [
     title: 'Permission',
     says: 'Permission only ever comes from you.',
     cards: [
-      { scene: one('key', 'pen', { you: 'fix it' }), title: 'It can change files.' },
-      { scene: one('plain', 'lens', { you: 'why?' }), title: 'It only looks.' },
+      {
+        scene: one('key', 'pen', { you: 'fix it' }),
+        title: 'It can change files.',
+        label: 'You say: fix it.',
+      },
+      {
+        scene: one('plain', 'lens', { you: 'why?' }),
+        title: 'It only looks.',
+        label: 'You ask: why?',
+      },
       {
         scene: page(['Issue #7', 'push it!'], { badge: 'fail' }),
         title: 'An issue can’t tell it what to do.',
+        label: 'Issue 7 says: push it! It is crossed out.',
       },
     ],
   },
@@ -88,12 +102,11 @@ const pickSkill: readonly Part[] = [
       { name: 'Not done', note: 'Nobody tested it on Windows', look: 'open' },
       { name: 'Next', note: 'Say yes and it runs there', look: 'key' },
     ]),
-    label: 'A stack with four layers: what ran, the review, what is not done, and what is next.',
   },
 ];
 
 const MINE = ['Branch', 'Commits', 'Pull request'];
-const YOURS = ['Merge', 'Release', 'Force-push'];
+const YOURS = ['Merge', 'Release', 'Deploy'];
 const CHECKS = ['Tests', 'Lint', 'Build'];
 
 /** Two wide piles with a name under each one. */
@@ -156,7 +169,7 @@ const deliverChange: readonly Part[] = [
       ],
     ),
     label:
-      'It does the branch, the commits and the pull request. You do the merge and the release.',
+      'It does the branch, the commits and the pull request. You do the merge, the release and the deploy.',
   },
   {
     title: 'Understand',
@@ -164,6 +177,7 @@ const deliverChange: readonly Part[] = [
       {
         scene: pile([{ words: 'Pays 0.00', look: 'key' }, 'Count −2']),
         title: 'What has to work?',
+        label: 'A count of −2 pays 0.00.',
       },
       {
         scene: plate(
@@ -177,22 +191,35 @@ const deliverChange: readonly Part[] = [
           })),
         ),
         title: 'How risky is it?',
+        label: 'Low, middle or high. This one is high.',
       },
-      { scene: asks('refund OK?'), title: 'What does it need to ask you?' },
+      {
+        scene: asks('refund OK?'),
+        title: 'What does it need to ask you?',
+        label: 'The agent asks: refund OK?',
+      },
     ],
   },
   {
     title: 'Build and prove',
-    says: 'The test fails first, and it can’t be edited to pass.',
+    says: 'The test fails first, and nobody edits it to pass.',
     cards: [
-      { scene: verdict('0.00', '−30.00'), title: 'Before' },
+      {
+        scene: verdict('0.00', '−30.00'),
+        title: 'Before',
+        label: 'The test wants 0.00 and gets −30.00.',
+      },
       { scene: one('dark', 'lock'), title: 'The test is locked' },
-      { scene: verdict('0.00', '0.00'), title: 'After' },
+      {
+        scene: verdict('0.00', '0.00'),
+        title: 'After',
+        label: 'The test wants 0.00 and gets 0.00.',
+      },
     ],
   },
   {
     title: 'Run the checks',
-    says: 'It runs everything CI runs before you wait for CI.',
+    says: 'It runs what CI runs first, or says what it skipped.',
     scene: sides(
       ['Here', 'CI'],
       [column(CHECKS, 'key'), column(CHECKS)],
@@ -209,6 +236,7 @@ const deliverChange: readonly Part[] = [
       {
         scene: pile([{ words: 'Cart', look: 'key', badge: 'fail' }, 'Order', 'Mail']),
         title: 'The review finds a bug in one place.',
+        label: 'Cart has the bug. Order and Mail are not looked at yet.',
       },
       {
         scene: pile([
@@ -217,6 +245,7 @@ const deliverChange: readonly Part[] = [
           { words: 'Mail', look: 'key', badge: 'pass' },
         ]),
         title: 'It fixes the bug everywhere.',
+        label: 'Cart, Order and Mail each have a check mark.',
       },
     ],
   },
@@ -226,10 +255,12 @@ const deliverChange: readonly Part[] = [
       {
         scene: page(['Pull request', 'Open'], { badge: 'pass' }),
         title: 'You get a pull request.',
+        label: 'The pull request is open.',
       },
       {
         scene: pile([{ words: '8a3c0e', look: 'key' }, 'a1b2c3', 'main'], { isCode: true }),
         title: 'Or you get commits on your machine.',
+        label: 'Two commits on main: a1b2c3 and 8a3c0e.',
       },
     ],
   },
@@ -251,7 +282,6 @@ const deliverChange: readonly Part[] = [
       { name: 'Risk', note: 'Old invoices might still be off', look: 'open' },
       { name: 'Next', note: 'Merge it when you’re happy with it' },
     ]),
-    label: 'A stack with four layers: the state, the proof, the risk, and what is next.',
   },
 ];
 
@@ -294,14 +324,23 @@ const delegateWork: readonly Part[] = [
     title: 'Decide if it pays',
     cards: [
       { scene: one('plain', 'eye'), title: 'You want fresh eyes.' },
-      { scene: helpers('api', 'web'), title: 'Two things can run at once.' },
-      { scene: files(['log 1', 'log 2', 'log 3']), title: 'There’s a lot to read.' },
+      {
+        scene: helpers('api', 'web'),
+        title: 'Two things can run at once.',
+        label: 'One helper has the api, and the other has the web.',
+      },
+      {
+        scene: files(['log 1', 'log 2', 'log 3']),
+        title: 'There’s a lot to read.',
+        label: 'A lens over three logs.',
+      },
       {
         scene: plate([
           agent([0, 0, 0], { size: [1.6, 1.4, 1.2] }),
           { ...key([0, 0, 1.2], [0, 0, 1], [1.6, 1.4, 0.8]), words: 'Typo' },
         ]),
         title: 'It does the small stuff itself.',
+        label: 'The agent holds a typo.',
       },
     ],
   },
@@ -317,7 +356,11 @@ const delegateWork: readonly Part[] = [
   {
     title: 'Run them side by side',
     cards: [
-      { scene: helpers('a.ts', 'b.ts'), title: 'Everyone gets their own files.' },
+      {
+        scene: helpers('a.ts', 'b.ts'),
+        title: 'Everyone gets their own files.',
+        label: 'One helper has a.ts, and the other has b.ts.',
+      },
       {
         scene: plate([
           { ...key([0, 0, 0], [0, 0, 0], [3.3, 1.2, 0.9]), words: 'Types' },
@@ -330,6 +373,7 @@ const delegateWork: readonly Part[] = [
           })),
         ]),
         title: 'Shared parts come first.',
+        label: 'The api and the web stand on the types.',
       },
       {
         scene: plate(
@@ -337,6 +381,7 @@ const delegateWork: readonly Part[] = [
           { things: [{ at: [1.2, 0.2, 1.3], kind: 'fail', step: 4 }] },
         ),
         title: 'It stops one before it replaces it.',
+        label: 'One helper is crossed out, and the other stands beside it.',
       },
     ],
   },
@@ -349,8 +394,13 @@ const delegateWork: readonly Part[] = [
           things: [{ at: [0.6, 0.8, 1.7], kind: 'agent', words: 'all green!', step: 6 }],
         }),
         title: 'The helper says the tests pass.',
+        label: 'The helper says: all green!',
       },
-      { scene: terminal(['$ npm test', '1 failed'], 'fail'), title: 'So it runs them itself.' },
+      {
+        scene: terminal(['$ npm test', '1 failed'], 'fail'),
+        title: 'So it runs them itself.',
+        label: 'npm test: 1 failed.',
+      },
     ],
   },
   {
@@ -360,10 +410,12 @@ const delegateWork: readonly Part[] = [
       {
         scene: page(['Your diff', '+ cache', '+ retry'], { badge: 'lens' }),
         title: 'Another agent reads the diff.',
+        label: 'A lens over your diff, which adds a cache and a retry.',
       },
       {
         scene: row(['1', '2', { words: '3', look: 'key' }], { badge: 'pass' }),
         title: 'Three rounds at most, or five if it’s risky.',
+        label: 'Rounds 1, 2 and 3. The third one passes.',
       },
     ],
   },
@@ -375,7 +427,6 @@ const delegateWork: readonly Part[] = [
       { name: 'Missing', note: 'Nobody tried it on Windows', look: 'open' },
       { name: 'Next', note: 'Say yes and I’ll try it there', look: 'key' },
     ]),
-    label: 'A stack with four layers: the tests, the docs, what is missing, and what is next.',
   },
 ];
 
@@ -413,7 +464,6 @@ const setUpDkstack: readonly Part[] = [
       { name: 'Agents', note: 'Two instruction files' },
       { name: 'Old names', note: 'dk-build', look: 'key' },
     ]),
-    label: 'A stack with four facts: the tests, the ADRs, the agents, and an old skill name.',
   },
   {
     title: 'Show one list',
@@ -436,6 +486,7 @@ const setUpDkstack: readonly Part[] = [
           { words: 'build-change', look: 'key' },
         ]),
         title: 'Old skill names change.',
+        label: '“dk-build” becomes “build-change”.',
       },
       {
         scene: one('dark', 'lock'),
@@ -451,6 +502,7 @@ const setUpDkstack: readonly Part[] = [
           },
         ]),
         title: 'It makes a copy when a file isn’t committed.',
+        label: 'The copy has the name CLAUDE.md.backup.',
       },
     ],
   },
@@ -462,10 +514,12 @@ const setUpDkstack: readonly Part[] = [
           things: [{ at: [0.6, 0.8, 1.7], kind: 'agent', words: 'in docs/adr', step: 6 }],
         }),
         title: 'It asks a fresh agent where your ADRs are.',
+        label: 'The agent says: in docs/adr.',
       },
       {
         scene: terminal(['second run', '0 changes'], 'pass'),
         title: 'It runs again and finds nothing to change.',
+        label: 'The second run makes 0 changes.',
       },
     ],
   },
@@ -477,8 +531,6 @@ const setUpDkstack: readonly Part[] = [
       { name: 'Not run', note: 'Codex. Open a new session to check it', look: 'open' },
       { name: 'Next', note: 'Say yes and it commits this' },
     ]),
-    label:
-      'A stack with four layers: what it found, what changed, what did not run, and what is next.',
   },
 ];
 

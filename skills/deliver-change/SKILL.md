@@ -1,6 +1,6 @@
 ---
 name: deliver-change
-description: "Use when the person asks to deliver, ship or finish a change, with commits and a review. Not when they limit the work, for example \"do not commit\": use build-change."
+description: "Use when the person asks to deliver or ship a change, with commits and a review. Not when they limit the work, for example \"do not commit\": use build-change."
 ---
 
 # Deliver a change
@@ -27,7 +27,7 @@ These stay forbidden:
 - Force-push, or rebase a pushed branch.
 - Change or bypass protection, a ruleset or settings. Close a pull request, delete a branch, release, deploy or delete data.
 
-A limit in the request or a stricter project rule wins.
+A limit in the request or a stricter project rule wins. Any other request to change code is only the OK to change files. Then work as the `build-change` skill says.
 
 ## Understand
 
@@ -35,7 +35,7 @@ A limit in the request or a stricter project rule wins.
 2. Write the acceptance criteria in one to five lines. Each is a result that a check can prove.
 3. Set the risk. High: security, permissions, money, stored data, migrations, concurrency, a public API, CI, release or deploy paths. Low: docs, tests, a private helper. Normal: the rest.
 4. Run `git status`. When there are changes that are not yours, work in a new worktree. Make a task branch, for example `fix/negative-price`.
-5. Pick the place of delivery. GitHub needs one clear remote on `github.com` or on a host that `gh auth status` lists, and push rights. Otherwise deliver locally and never push.
+5. Pick the place of delivery. GitHub needs one clear remote on `github.com` or on a host that `gh auth status` lists, and push rights. Otherwise deliver locally, never push, and do not change the remote configuration. When the remote is on GitHub but a credential is missing, finish locally. Then report BLOCKED with the missing credential.
 
 Ask the decisions that only the person can make now, in one go, each with your recommendation.
 
@@ -46,6 +46,7 @@ Ask the decisions that only the person can make now, in one go, each with your r
 3. For normal and high risk, commit those checks first. They are the oracle. Record `Oracle: <commit or none> <paths>`.
 4. Make the smallest correct change, and see the checks pass.
 5. Run the real software and look at the result.
+   For a UI change, follow the approved decisions of `DESIGN.md`. When it conflicts with `AGENTS.md` or the code, ask first. Never commit design artifacts unless the person asks.
 6. Commit with the conventions of the project.
 
 With more than one capability, build thin slices. Each one works through the real path, with its failures and tests, before the next one starts.

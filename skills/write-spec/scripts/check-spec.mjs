@@ -31,11 +31,11 @@ export function validateSpec(markdown) {
   if (!/^(APPROVED|BLOCKED|DRAFT|REVIEWED - AWAITING OWNER APPROVAL)$/.test(status)) {
     errors.push("Unknown or unsafe status");
   }
-  const isOpen = (name) => {
+  const open = ["Open questions", "Blockers"].filter((name) => {
     const match = text.match(new RegExp("^" + name + ": (.+)$", "mi"));
-    return !match || match[1].trim().toLowerCase() !== "none";
-  };
-  const open = ["Open questions", "Blockers"].filter(isOpen);
+    if (!match) errors.push("Missing line: " + name);
+    return match && match[1].trim().toLowerCase() !== "none";
+  });
   if (status === "BLOCKED") {
     if (!open.length) errors.push("BLOCKED needs an open question or a blocker");
   } else {

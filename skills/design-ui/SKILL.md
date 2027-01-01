@@ -15,7 +15,7 @@ Fit the work to the request:
 
 ## Understand
 
-Read the project rules, `PRODUCT.md`, `DESIGN.md`, the components and the tokens. Look at the UI as it is now. All of `DESIGN.md` is approved, except log entries that are proposed, superseded or rejected. When two sources conflict, ask which one is right.
+Read the project rules, `PRODUCT.md`, `DESIGN.md`, the components and the tokens. Look at the UI as it is now. All of `DESIGN.md` is approved, except log entries that are proposed, superseded or rejected. When two sources conflict, ask which one is right, and change no file until they answer.
 
 Then find out who uses the UI, what they want to get done and how it should feel. Ask only what changes the design, each question with your recommendation. When the person likes another product, look at it and name what works there.
 
@@ -28,9 +28,9 @@ Show the decision in the simplest form: a text or a diagram for a flow, a pictur
 1. Decide the structure first, then the look. Show two or three real alternatives, side by side in one picture. They differ in the idea, not only in the color.
 2. Use names, values and examples as in real use, never "Person 1". Without real data, make some up and say so.
 3. For the alternative that the person selected, show the states: loading, empty, error, disabled and focus.
-4. Look at the rendered result before the person does. Use each size that it ships at, else 320, 390 and 1440 px wide. Check contrast, overflow and the size of the controls. Compare it with what they approved.
+4. Look at the rendered result before the person does. Use each size that it ships at, else 320, 390 and 1440 px wide. Check contrast, overflow and the size of the controls. Compare it with what they approved. If you cannot render it, say so. Never claim a visual check that did not happen.
 
-Mockups go in a temporary folder outside the repository, and load nothing from the network. Do not commit them. Send private material to an external service only with the person's OK. Keep each version that the person saw, so that they can have it back.
+Mockups go in a temporary folder outside the repository, and load nothing from the network. Do not commit them, and do not change a Git config or an ignore file for them. Send private material to an external service only with the person's OK. Keep each version that the person saw, so that they can have it back.
 
 ## Decide
 
@@ -45,7 +45,7 @@ Stop at each large decision and ask. That message is short: the picture, your re
 
 ## Record
 
-Write down the decisions that later work needs. Create a file only after the person approves a decision, and keep the structure of a file that exists.
+Write down the decisions that later work needs. Create a file only after the person approves a decision, and keep the structure of a file that exists. Read a sidecar such as `.impeccable/design.json`, and keep it unchanged.
 
 - `PRODUCT.md`: the users, the purpose, the tasks, the brand and the principles.
 - `DESIGN.md`: the visual system, with the tokens in the frontmatter and the rules in the body. Take only values that are approved or in the code.

@@ -44,7 +44,8 @@ export interface Thing {
 interface Label {
   at: Point;
   text: string;
-  note?: string;
+  /** The second line, or more lines when it is long. */
+  note?: string | readonly string[];
   step?: number;
   /** The text starts at its place. Without it, the place is the middle of the text. */
   isBeside?: boolean;
@@ -62,6 +63,10 @@ export interface Scene {
   frame?: readonly [width: number, height: number];
   /** The length of one edge. Without it, the one of a wide picture. */
   unit?: number;
+  /** What it shows, for a person who does not see it. */
+  label?: string;
+  /** The same picture for a phone. Without it, a phone shows a smaller one. */
+  narrow?: Scene;
   /** Whether it is a picture of a skill, which fills its frame and has signs as large as it can. */
   isIcon?: boolean;
 }
@@ -81,7 +86,7 @@ interface Mark {
   isCode?: boolean;
 }
 
-export interface DrawnThing {
+interface DrawnThing {
   kind: Thing['kind'];
   x: number;
   y: number;
@@ -92,7 +97,7 @@ export interface DrawnThing {
   middle: readonly [x: number, y: number];
 }
 
-export interface DrawnBlock {
+interface DrawnBlock {
   look: Look;
   faces: readonly Face[];
   marks: readonly Mark[];
@@ -107,7 +112,12 @@ interface Drawing {
   floors: readonly string[];
   guides: readonly string[];
   things: readonly DrawnThing[];
-  labels: readonly (Omit<Label, 'at' | 'step'> & { x: number; y: number; style: string })[];
+  labels: readonly (Omit<Label, 'at' | 'step' | 'note'> & {
+    x: number;
+    y: number;
+    style: string;
+    notes: readonly string[];
+  })[];
 }
 
 /** The length of an edge in a wide picture, and in a small one. */
@@ -306,12 +316,13 @@ function pointsOf(scene: Scene, unit: number): (readonly [number, number])[] {
       ),
     );
   });
-  // A letter of a label is at most 9.6 wide. Its line is 17 high, and its note goes 22 under it.
-  for (const { at, text: words, note = '', isBeside = false } of scene.labels ?? []) {
+  // A letter of a label is at most 9.6 wide. Its line is 17 high, and each line of its note goes 22 under it.
+  for (const { at, text: words, note = [], isBeside = false } of scene.labels ?? []) {
     const [x, y] = project(at, unit);
-    const half = Math.max(words.length * 9.6, note.length * 8.4) / 2;
+    const notes = [note].flat();
+    const half = Math.max(words.length * 9.6, ...notes.map((line) => line.length * 8.4)) / 2;
     const middle = isBeside ? x + half : x;
-    points.push([middle - half, y - 18], [middle + half, y + (note === '' ? 6 : 28)]);
+    points.push([middle - half, y - 18], [middle + half, y + 6 + notes.length * 22]);
   }
   for (const [x, y, w, d] of scene.floors ?? []) {
     for (const a of [x, x + w]) points.push(project([a, y, 0], unit), project([a, y + d, 0], unit));
@@ -368,9 +379,9 @@ export function drawScene(scene: Scene): Drawing {
       (ends) => `M${ends.map((end) => project(end, unit).map(text).join(' ')).join('L')}`,
     ),
     things: (scene.things ?? []).map((thing) => drawThing(thing, unit)),
-    labels: (scene.labels ?? []).map(({ at, step = 0, ...label }) => {
+    labels: (scene.labels ?? []).map(({ at, step = 0, note = [], ...label }) => {
       const [x, y] = project(at, unit);
-      return { ...label, x, y, style: `--i: ${String(step)}` };
+      return { ...label, notes: [note].flat(), x, y, style: `--i: ${String(step)}` };
     }),
   };
 }

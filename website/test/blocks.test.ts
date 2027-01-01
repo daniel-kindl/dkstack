@@ -114,3 +114,34 @@ void test('each scene can be drawn, and no two of its blocks are in one place', 
     }
   }
 });
+
+void test('each picture that adds something to its words has a description', () => {
+  const missing: string[] = [];
+  for (const [skill, its] of Object.entries(parts)) {
+    for (const { title, scene, label, cards = [] } of its) {
+      if (scene !== undefined && (label ?? scene.label) === undefined) missing.push(title);
+      for (const card of cards) {
+        const { blocks, things = [], label: own } = card.scene;
+        const says = ['you', 'agent', 'pass', 'fail', 'question'];
+        const isExample =
+          blocks.some(({ words = [] }) => [words].flat().join('').trim() !== '') ||
+          things.some(({ kind }) => says.includes(kind));
+        if (isExample && (card.label ?? own) === undefined) missing.push(`${skill}: ${card.title}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+void test('the words of a stack are in its description, and a phone has its own stack', () => {
+  const stacks = Object.values(parts)
+    .flatMap((its) => its.flatMap(({ scene, cards = [] }) => [scene, ...cards.map((c) => c.scene)]))
+    .filter((scene) => scene?.narrow !== undefined);
+  assert.ok(stacks.length > 20);
+  for (const scene of stacks) {
+    for (const { text, note } of scene?.labels ?? []) {
+      assert.ok(scene?.label?.includes(`${text}: ${[note].flat().join(' ')}.`), text);
+    }
+    assert.ok(scene?.narrow !== undefined && drawScene(scene.narrow).width <= 350);
+  }
+});

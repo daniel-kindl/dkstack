@@ -1,6 +1,6 @@
 /** The pages of the group Design. */
 import type { Block, Scene } from '../blocks.ts';
-import { board, header, key } from '../scenes.ts';
+import { board, header, key, plate } from '../scenes.ts';
 import { one, page, pile, row } from './kit.ts';
 import { stack, type Part } from './part.ts';
 
@@ -35,10 +35,15 @@ const designUi: readonly Part[] = [
   {
     title: 'Understand',
     cards: [
-      { scene: row(['Anna', 'Ben', 'Chris']), title: 'It asks who uses it.' },
+      {
+        scene: row(['Anna', 'Ben', 'Chris']),
+        title: 'It asks who uses it.',
+        label: 'Anna, Ben and Chris.',
+      },
       {
         scene: one('plain', undefined, { words: '12.00', you: 'who owes me?' }),
         title: 'It asks what they want from it.',
+        label: 'The screen says 12.00. You ask: who owes me?',
       },
     ],
   },
@@ -46,9 +51,13 @@ const designUi: readonly Part[] = [
     title: 'Show',
     says: 'You get three different ideas to compare.',
     cards: [
-      { scene: alone('number'), title: 'One big number' },
-      { scene: alone('table'), title: 'A table' },
-      { scene: alone('pairs'), title: 'Who pays whom' },
+      { scene: alone('number'), title: 'One big number', label: 'A screen with 12.00 in large.' },
+      { scene: alone('table'), title: 'A table', label: 'A screen with three rows.' },
+      {
+        scene: alone('pairs'),
+        title: 'Who pays whom',
+        label: 'A screen with two pairs of people.',
+      },
     ],
   },
   {
@@ -59,6 +68,7 @@ const designUi: readonly Part[] = [
           things: [{ at: [1.9, 0.9, 1.1], kind: 'cursor', step: 14 }],
         }),
         title: 'You pick.',
+        label: 'A, B and C, with your pointer on B.',
       },
       {
         scene: row(
@@ -69,10 +79,12 @@ const designUi: readonly Part[] = [
           { you: 'no' },
         ),
         title: 'Say no and it tries something else.',
+        label: 'You say no to A, and D takes its place.',
       },
       {
         scene: pile([{ words: 'v3', look: 'key' }, 'v2', 'v1']),
         title: 'It keeps the old versions.',
+        label: 'Versions 1, 2 and 3.',
       },
     ],
   },
@@ -84,18 +96,19 @@ const designUi: readonly Part[] = [
       { name: 'A table', note: 'Rejected', look: 'open' },
       { name: 'Who pays whom', note: 'Rejected', look: 'open' },
     ]),
-    label: 'A stack with three decisions. One is approved, and two are rejected.',
   },
   {
     title: 'Build it, only when asked',
     cards: [
       {
         scene: one('open', undefined, { you: 'looks good' }),
-        title: 'It won’t build a mockup just because you like it.',
+        title: 'Liking a mockup isn’t a yes to build it.',
+        label: 'You say: looks good. Nothing is built.',
       },
       {
         scene: one('key', 'check', { you: 'build it' }),
         title: 'It builds it when you say so.',
+        label: 'You say: build it. Now it is built.',
       },
     ],
   },
@@ -107,14 +120,12 @@ const designUi: readonly Part[] = [
       { name: 'Not checked', note: 'A real phone, there isn’t one here', look: 'open' },
       { name: 'Next', note: 'Say yes and it builds it' },
     ]),
-    label:
-      'A stack with four layers: the decision, the mockups, what was not checked, and what is next.',
   },
 ];
 
 /** One idea alone, as a small picture. */
 function alone(kind: Parameters<typeof idea>[0]): Scene {
-  return { ...board([]), blocks: idea(kind, 0, true) };
+  return plate(idea(kind, 0, true));
 }
 
 const TIMES = ['18:00', '19:00', '20:00'];
@@ -159,6 +170,7 @@ const reviewUi: readonly Part[] = [
           key([1.95, 0.3, 0.55], [0, 0.7, 0.45], [1.35, 0.15, 1.05]),
         ]),
         title: 'Is everything in its place?',
+        label: 'One box is out of line.',
       },
       {
         scene: pile([
@@ -166,10 +178,12 @@ const reviewUi: readonly Part[] = [
           { words: 'Table full', look: 'key' },
         ]),
         title: 'Do the words help?',
+        label: '“Error 2” becomes “Table full”.',
       },
       {
         scene: pile(['Empty', 'Loading', { words: 'Error', look: 'key', badge: 'fail' }]),
         title: 'Does each state work?',
+        label: 'Empty and loading are fine. Error is not.',
       },
       {
         scene: {
@@ -184,6 +198,7 @@ const reviewUi: readonly Part[] = [
           })),
         },
         title: 'Does it fit every screen?',
+        label: 'Screens of 390, 768 and 1440 pixels.',
       },
       {
         scene: pile([
@@ -191,6 +206,7 @@ const reviewUi: readonly Part[] = [
           { words: 'Pale 2.05', look: 'open', badge: 'fail' },
         ]),
         title: 'Can everyone read it?',
+        label: 'Dark text has a contrast of 18.0 and passes. Pale text has 2.05 and fails.',
       },
       {
         scene: row([{ look: 'open' }, { look: 'plain' }, { look: 'key' }], { badge: 'clock' }),
@@ -204,10 +220,12 @@ const reviewUi: readonly Part[] = [
       {
         scene: page(['Pale hint', 'has 2.05', 'needs 4.5'], { badge: 'lens' }),
         title: 'Every problem comes with proof.',
+        label: 'The note says: pale hint has 2.05, needs 4.5.',
       },
       {
         scene: one('open', undefined, { agent: 'I like blue', badge: 'fail' }),
         title: 'Its own taste doesn’t count.',
+        label: 'The agent says: I like blue. It is crossed out.',
       },
     ],
   },
@@ -219,8 +237,6 @@ const reviewUi: readonly Part[] = [
       { name: 'Gap', note: 'Nobody tried a screen reader', look: 'open' },
       { name: 'Next', note: 'Say yes and it fixes all four' },
     ]),
-    label:
-      'A stack with four layers: whether it is ready, what to fix first, a gap, and what is next.',
   },
 ];
 

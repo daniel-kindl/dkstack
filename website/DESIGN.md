@@ -38,11 +38,11 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 - On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns.
 - The parts of a skill are in turn on the floor color and on paper. A line separates them.
 - `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
-- The output of a skill is a stack of plates. Each plate has a name and a real example.
+- The output of a skill is a stack of plates. Each plate has a name and a real example. A phone has its own stack, with smaller plates and shorter lines.
 
 ## One scale
 
-All pages use these sizes. A picture is shown at its own size and never scaled up, so a line, a word and a sign look the same everywhere.
+All pages use these sizes. A picture is shown at its own size and never scaled up, so a line, a word and a sign look the same everywhere. A phone can show a smaller picture, but its words have at least 12 px at a width of 390 px.
 
 | What                                | Size   |
 | ----------------------------------- | ------ |
@@ -62,17 +62,18 @@ All pages use these sizes. A picture is shown at its own size and never scaled u
 
 ## Color
 
-| Token     | Hex       | Use                                        |
-| --------- | --------- | ------------------------------------------ |
-| ink       | `#1E2833` | Text, lines and the footer                 |
-| paper     | `#FFFFFF` | The page and the top of a block            |
-| floor     | `#EDF1F1` | Each second part, and the ground on paper  |
-| grey-2    | `#D3DADC` | The left face of a block                   |
-| grey-3    | `#AEB9BD` | The right face of a block                  |
-| key       | `#F6A623` | The key block, the buttons and the install |
-| key-light | `#FFC465` | The top of the key block                   |
-| key-dark  | `#D98208` | The right face of the key block            |
-| key-pale  | `#FFE3B3` | A message from the person                  |
+| Token     | Hex                             | Use                                          |
+| --------- | ------------------------------- | -------------------------------------------- |
+| ink       | `#1E2833`                       | Text, lines and the footer                   |
+| paper     | `#FFFFFF`                       | The page and the top of a block              |
+| floor     | `#EDF1F1`                       | Each second part, and the ground on paper    |
+| grey-2    | `#D3DADC`                       | The left face of a block                     |
+| grey-3    | `#AEB9BD`                       | The right face of a block                    |
+| dark      | `#7F8D94`, `#465462`, `#323F4C` | The top, left and right face of a dark block |
+| key       | `#F6A623`                       | The key block, the buttons and the install   |
+| key-light | `#FFC465`                       | The top of the key block                     |
+| key-dark  | `#D98208`                       | The right face of the key block              |
+| key-pale  | `#FFE3B3`                       | A message from the person                    |
 
 Text is ink on each color, and paper on ink. Never put paper on orange, because the contrast is too low.
 
@@ -97,6 +98,7 @@ The pages sound like one developer who tells another what a skill does. They do 
 
 ## Look at each picture
 
+- A picture with words, a message or a badge has a description for people who do not see it. It gives the example, not the look. A test fails without it.
 - Check that it shows what its words say, that nothing touches, hides or gets cut off, and that it has the weight of its neighbors.
 - When the words change, look at the picture again.
 

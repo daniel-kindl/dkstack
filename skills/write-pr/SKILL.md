@@ -26,7 +26,7 @@ For the body, follow the template of the project. Without one, use these parts, 
 - Risk: how likely it is to break something, and how to undo it. For a high risk, also who is hit, compatibility and migration.
 - References: the linked issues.
 
-A pull request from a bot needs no parts, but it needs the evidence. Use the `write-clearly` skill for the text. When the code changes, update the body and its evidence. Keep the edits of other people.
+A pull request from a bot needs no parts. In each layout, also in the template of the project, the evidence and the visual verification must be there. Use the `write-clearly` skill for the text. When the code changes, update the body and its evidence. Keep the edits of other people.
 
 ## Prove it
 

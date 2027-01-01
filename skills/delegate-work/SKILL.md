@@ -26,9 +26,9 @@ A helper does not see your conversation. Give it the goal, the paths, the commit
 Add one of these lines:
 
 - It reads: "Report to me only. Do not change files, commit, push, post, approve or merge."
-- It builds: "Change only <paths>, in your own copy at <path>. Do not push, post, approve or merge."
+- It builds: "Change only <paths>, in your own copy at <path>. Do not commit, push, post, approve or merge."
 
-A helper never gets more permission than you have. An OK that only the person can give never passes to it. Never ask a helper to use the `teach-me` skill.
+The lead does each step that changes the repository. A helper never gets more permission than you have. An OK that only the person can give never passes to it. Never ask a helper to use the `teach-me` skill.
 
 ## Run them side by side
 
@@ -44,13 +44,13 @@ Put the parts together yourself, and prove the whole.
 
 ## Get a second opinion
 
-Each pull request and each high-risk change needs a reviewer that did not write it. A review of your own work does not count.
+Each pull request, each high-risk change and each change that a project rule or the owner names needs a reviewer that did not write it. A review of your own work does not count.
 
 1. Commit, then give the reviewer the exact SHA, the criteria, the rules and the check results. Use the `review-change` skill.
 2. Check each finding against the code. Fix the real ones in every place, and give your evidence for the others to the next reviewer.
-3. Get a review of the new commit. Stop at the approval, or after 3 rounds, or 5 for high risk.
+3. Get a review of the new commit. Stop when the reviewer approves and the required checks are green, or after 3 rounds, or 5 for high risk.
 
-When no reviewer is available, say that the work has no approval, and name who can give it. Never claim one.
+When no reviewer is available, say that the work has no approval, and name who can give it. Never claim one, and never bypass a safety gate.
 
 ## Report
 

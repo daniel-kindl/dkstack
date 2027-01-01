@@ -157,7 +157,7 @@ export const plate = (
 });
 
 /** The screen of an app, seen from the left: a board with a header and its parts. */
-export const screen = (
+const screen = (
   parts: readonly Block[],
   things: readonly Thing[] = [],
 ): [Block[], readonly Thing[]] => [[{ at: [0, 0, 0], size: [3.6, 0.3, 3] }, ...parts], things];

@@ -7,6 +7,20 @@
   overflow: visible;
 }
 
+.blocks.on-phone {
+  display: none;
+}
+
+@media (width < 560px) {
+  .blocks.on-wide {
+    display: none;
+  }
+
+  .blocks.on-phone {
+    display: block;
+  }
+}
+
 .blocks path {
   stroke: var(--ink);
   stroke-width: var(--line);

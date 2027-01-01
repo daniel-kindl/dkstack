@@ -6,14 +6,16 @@ import '../styles/blocks.css';
 interface Props {
   scene: Scene;
   label?: string;
+  /** The windows that show it. Without it, all of them. */
+  on?: 'phone' | 'wide';
 }
 
-const { scene, label } = Astro.props;
+const { scene, label, on } = Astro.props;
 const drawing = drawScene(scene);
 ---
 
 <svg
-  class="blocks"
+  class:list={['blocks', on !== undefined && `on-${on}`]}
   data-scene
   width={drawing.width}
   viewBox={drawing.viewBox}
@@ -64,15 +66,16 @@ const drawing = drawScene(scene);
       </g>
     </g>
   ))}
-  {drawing.labels.map(({ x, y, text, note, isBeside, style }) => (
+  {drawing.labels.map(({ x, y, text, notes, isBeside, style }) => (
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
     <text class:list={['label', { beside: isBeside }]} {x} {y} {style}>
       {text}
-      {note !== undefined && (
+      {notes.map((note) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
         <tspan class="note" {x} dy="22">
           {note}
         </tspan>
-      )}
+      ))}
     </text>
   ))}
 </svg>
