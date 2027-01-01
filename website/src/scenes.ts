@@ -72,9 +72,10 @@ export const run = {
   limits: {
     frame: STEP,
     unit: 47,
-    blocks: group([3, 3, 3], (x, y, z) =>
-      x === 2 && y > 0 && z > 0 ? { look: 'open', step: 6 + y + z } : {},
-    ),
+    blocks: [
+      ...group([3, 3, 3], (x, y, z) => (x > 0 && y > 0 && z > 0 ? undefined : {})),
+      { at: [1, 1, 1], size: [2, 2, 2], look: 'open', from: [0, 0, 0.8], step: 6 },
+    ],
     floors: [[-0.5, -0.5, 4.4, 4.4]],
   },
   merge: {
