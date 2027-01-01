@@ -175,6 +175,8 @@ export function page(lines: readonly string[], options: Options & { look?: Look 
   // The lens gets its own place under the lines.
   const rows = badge === 'lens' ? [...lines, ''] : lines;
   const height = Math.max(2, rows.length * (isLarge === true ? 0.72 : 0.78) + 0.2);
+  const corner: Thing['at'] =
+    badge === 'lens' ? [width * 0.72, 0.35, 0.3] : [width, 0.1, height + 0.1];
   return scene(
     [{ at: [0, 0, 0], size: [width, 0.35, height], look, words: rows, isCode: true }],
     [
@@ -183,7 +185,7 @@ export function page(lines: readonly string[], options: Options & { look?: Look 
         ? []
         : [
             {
-              at: badge === 'lens' ? [width * 0.72, 0.35, 0.3] : [width, 0.1, height + 0.1],
+              at: corner,
               kind: badge,
               step: 8,
             },

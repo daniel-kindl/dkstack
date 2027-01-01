@@ -421,7 +421,8 @@ void test('the pictures of a skill show each part and the current rules of its S
     const page = html(`skills/${skill}/`);
     const start = page.indexOf('class="skill-pictures');
     assert.ok(start > 0, `${skill} has no pictures`);
-    const pictures = page.slice(start, page.indexOf('class="skill-more'));
+    // A skill that is alone in its group has no other skills after its pictures.
+    const [pictures = ''] = page.slice(start).split(/class="skill-more|<\/main>/);
     assert.deepEqual(
       [...pictures.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]),
       [...text.matchAll(/^##? (.+)$/gm)].map((match) => match[1]),
