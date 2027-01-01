@@ -1,0 +1,346 @@
+---
+/**
+ * The pictures of the update-docs page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
+ */
+import Facts from './Facts.astro';
+import Icon from './Icon.astro';
+import Line from './Line.astro';
+import Mark from './Mark.astro';
+import Tag from './Tag.astro';
+---
+
+<section class="light">
+  <h2>Update the docs</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 330"
+    role="img"
+    aria-label="A signpost. The old board --out hangs down. A new board --output points to the file top.csv."
+  >
+    <rect x="138" y="4" width="22" height="322" rx="6" fill="var(--graphite)" />
+    <path d="M0 322H600" fill="none" stroke="var(--graphite)" stroke-width="8" />
+    <g transform="translate(149 56) rotate(34)">
+      <g class="swing" style="--i: 0; --turn: -34deg; --at: 0px 0px">
+        <g transform="translate(-149 -56)">
+          <path d="M96 20H276L312 56L276 92H96Z" fill="var(--red)" />
+          <text
+            class="from-left code"
+            x="170"
+            y="68"
+            style="font-size: 36px"
+            fill="var(--graphite)"
+          >
+            --out
+          </text>
+        </g>
+      </g>
+    </g>
+    <circle cx="149" cy="56" r="7" fill="var(--chalk)" />
+    <g class="pop" style="--i: 10">
+      <path d="M96 196H342L378 232L342 268H96Z" fill="var(--lime)" />
+      <text class="from-left code" x="170" y="244" style="font-size: 36px" fill="var(--graphite)">
+        --output
+      </text>
+      <circle cx="149" cy="232" r="7" fill="var(--graphite)" />
+    </g>
+    <g class="pop" style="--i: 16">
+      <path d="M464 150H552L592 190V318H464Z" fill="var(--graphite)" />
+      <path d="M552 150L592 190H552Z" fill="var(--muted)" />
+      <text class="code" x="528" y="252" style="font-size: 27px" fill="var(--chalk)">
+        top.csv
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">The sign points to the right place again.</h3>
+</section>
+
+<section class="dark">
+  <h2>Find what is wrong</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 258"
+    role="img"
+    aria-label="The README, the guide, the example and the template still say --out. The license is fine."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="2" y="2" width="112" height="156" rx="12" fill="var(--chalk)" />
+      <text x="58" y="40" style="font-size: 21px" fill="var(--graphite)">
+        README
+      </text>
+      <path d="M18 62h80M18 80h56" fill="none" stroke="var(--muted)" stroke-width="8" />
+    </g>
+    <g class="pop" style="--i: 3">
+      <rect x="123" y="2" width="112" height="156" rx="12" fill="var(--chalk)" />
+      <text x="179" y="40" style="font-size: 21px" fill="var(--graphite)">
+        Guide
+      </text>
+      <path d="M139 62h80M139 80h56" fill="none" stroke="var(--muted)" stroke-width="8" />
+    </g>
+    <g class="pop" style="--i: 6">
+      <rect x="244" y="2" width="112" height="156" rx="12" fill="var(--chalk)" />
+      <text x="300" y="40" style="font-size: 21px" fill="var(--graphite)">
+        Example
+      </text>
+      <path d="M260 62h80M260 80h56" fill="none" stroke="var(--muted)" stroke-width="8" />
+    </g>
+    <g class="pop" style="--i: 9">
+      <rect x="365" y="2" width="112" height="156" rx="12" fill="var(--chalk)" />
+      <text x="421" y="40" style="font-size: 21px" fill="var(--graphite)">
+        Template
+      </text>
+      <path d="M381 62h80M381 80h56" fill="none" stroke="var(--muted)" stroke-width="8" />
+    </g>
+    <g class="pop" style="--i: 12">
+      <rect x="486" y="2" width="112" height="156" rx="12" fill="var(--chalk)" />
+      <text x="542" y="40" style="font-size: 21px" fill="var(--graphite)">
+        License
+      </text>
+      <path d="M502 62h80M502 80h56" fill="none" stroke="var(--muted)" stroke-width="8" />
+    </g>
+    <g class="pop" style="--i: 8">
+      <rect x="8" y="98" width="100" height="44" rx="8" fill="var(--red)" />
+      <text class="code" x="58" y="128" style="font-size: 26px" fill="var(--graphite)">
+        --out
+      </text>
+    </g>
+    <g class="pop" style="--i: 12">
+      <rect x="129" y="98" width="100" height="44" rx="8" fill="var(--red)" />
+      <text class="code" x="179" y="128" style="font-size: 26px" fill="var(--graphite)">
+        --out
+      </text>
+    </g>
+    <g class="pop" style="--i: 16">
+      <rect x="250" y="98" width="100" height="44" rx="8" fill="var(--red)" />
+      <text class="code" x="300" y="128" style="font-size: 26px" fill="var(--graphite)">
+        --out
+      </text>
+    </g>
+    <g class="pop" style="--i: 20">
+      <rect x="371" y="98" width="100" height="44" rx="8" fill="var(--red)" />
+      <text class="code" x="421" y="128" style="font-size: 26px" fill="var(--graphite)">
+        --out
+      </text>
+    </g>
+    <Mark x={542} y={122} kind="pass" r={22} i={24} />
+    <g class="pop" style="--i: 0">
+      <rect x="2" y="182" width="596" height="72" rx="14" fill="var(--raised)" />
+      <text class="from-left code" x="60" y="228" style="font-size: 32px" fill="var(--chalk)">
+        --out
+      </text>
+      <text class="from-right" x="574" y="228" style="font-size: 32px" fill="var(--red)">
+        4 places
+      </text>
+    </g>
+    <Icon name="lens" x={36} y={216} scale={0.7} color="var(--chalk)" i={2} />
+  </svg>
+  <h3 class="say">It looks in the whole project.</h3>
+</section>
+
+<section class="group">
+  <h2>Fix it</h2>
+  <ol class="rules" data-scene>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={20} y={14} w={260} text="--out" fill="muted" h={70} size={32} isCode isOut />
+        <Tag
+          x={20}
+          y={112}
+          w={260}
+          text="--output"
+          fill="lime"
+          i={10}
+          h={70}
+          size={32}
+          isCode
+          dy={-40}
+        />
+      </svg>
+      <h3>The old line goes.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={50} y={4} w={200} text="50 rows" fill="lime" h={68} size={32} />
+        <Line d="M68 134V104Q68 92 80 92H104V80" color="var(--chalk)" i={5} />
+        <Line d="M232 134V104Q232 92 220 92H196V80" color="var(--chalk)" i={8} />
+        <Tag x={0} y={134} w={138} text="README" i={5} h={60} size={26} />
+        <Tag x={162} y={134} w={138} text="Guide" i={8} h={60} size={26} />
+      </svg>
+      <h3>One place for a fact.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag
+          x={20}
+          y={22}
+          w={260}
+          text="PDF file"
+          fill="none"
+          h={84}
+          size={34}
+          edge="var(--muted)"
+          isDashed
+        />
+        <g transform="translate(214 124) rotate(-8)">
+          <g class="stamp" style="--i: 8">
+            <rect x="-84" y="-28" width="168" height="56" rx="10" fill="var(--lime)" />
+            <text x="0" y="10" style="font-size: 30px" fill="var(--graphite)">
+              planned
+            </text>
+          </g>
+        </g>
+      </svg>
+      <h3>Planned says planned.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="20" y="104" width="360" height="76" rx="12" fill="var(--muted)" />
+          <text
+            class="from-left code"
+            x="44"
+            y="152"
+            style="font-size: 28px"
+            fill="var(--graphite)"
+          >
+            1.0 adds --out
+          </text>
+        </g>
+        <Icon name="lock" x={346} y={142} scale={0.95} color="var(--graphite)" i={8} />
+        <g class="slide" style="--i: 5; --dy: -40px">
+          <rect x="20" y="14" width="360" height="76" rx="12" fill="var(--lime)" />
+          <text class="from-left code" x="44" y="62" style="font-size: 28px" fill="var(--graphite)">
+            2.0 renames it
+          </text>
+        </g>
+      </svg>
+      <h3>History stays.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="0" y="10" width="128" height="104" rx="12" fill="var(--lime)" />
+          <text x="64" y="46" style="font-size: 24px" fill="var(--graphite)">
+            Docs
+          </text>
+          <text x="64" y="96" style="font-size: 44px" fill="var(--graphite)">
+            50
+          </text>
+        </g>
+        <g class="pop" style="--i: 4">
+          <rect x="136" y="10" width="128" height="104" rx="12" fill="var(--lime)" />
+          <text x="200" y="46" style="font-size: 24px" fill="var(--graphite)">
+            Test
+          </text>
+          <text x="200" y="96" style="font-size: 44px" fill="var(--graphite)">
+            50
+          </text>
+        </g>
+        <g class="pop" style="--i: 8">
+          <rect x="272" y="10" width="128" height="104" rx="12" fill="var(--red)" />
+          <text x="336" y="46" style="font-size: 24px" fill="var(--graphite)">
+            Code
+          </text>
+          <text x="336" y="96" style="font-size: 44px" fill="var(--graphite)">
+            5
+          </text>
+        </g>
+        <Tag
+          x={0}
+          y={134}
+          w={400}
+          text="Fix the code?"
+          fill="none"
+          i={15}
+          h={58}
+          size={28}
+          edge="var(--chalk)"
+          dy={30}
+        />
+      </svg>
+      <h3>Docs or code? It finds out.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="dark">
+  <h2>Follow it</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 270"
+    role="img"
+    aria-label="A bridge of the steps Folder, Copy, Sample, Run and Read. The plank Sample was missing and drops into its place. A reader gets across."
+  >
+    <path d="M6 24V166M594 24V166" fill="none" stroke="var(--muted)" stroke-width="14" />
+    <path d="M6 32Q300 150 594 32" fill="none" stroke="var(--muted)" stroke-width="7" />
+    <path d="M62 50V150" fill="none" stroke="var(--muted)" stroke-width="5" />
+    <path d="M181 79V150" fill="none" stroke="var(--muted)" stroke-width="5" />
+    <path d="M300 91V150" fill="none" stroke="var(--muted)" stroke-width="5" />
+    <path d="M419 79V150" fill="none" stroke="var(--muted)" stroke-width="5" />
+    <path d="M538 50V150" fill="none" stroke="var(--muted)" stroke-width="5" />
+    <Tag x={6} y={150} w={112} text="Folder" h={62} size={27} />
+    <Tag x={125} y={150} w={112} text="Copy" i={3} h={62} size={27} />
+    <Tag x={363} y={150} w={112} text="Run" i={9} h={62} size={27} />
+    <Tag x={482} y={150} w={112} text="Read" i={12} h={62} size={27} />
+    <rect
+      x="244"
+      y="150"
+      width="112"
+      height="62"
+      rx="12"
+      fill="none"
+      stroke="var(--muted)"
+      stroke-width="4"
+      stroke-dasharray="10 8"
+    />
+    <Tag x={244} y={150} w={112} text="Sample" fill="lime" i={18} h={62} size={27} dy={-120} />
+    <path
+      d="M20 240q15-14 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0"
+      fill="none"
+      stroke="var(--ground)"
+      stroke-width="6"
+    />
+    <path
+      d="M40 262q15-14 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0"
+      fill="none"
+      stroke="var(--ground)"
+      stroke-width="6"
+    />
+    <g class="slide" style="--i: 26; --dx: -230px">
+      <circle cx="538" cy="82" r="17" fill="var(--lime)" />
+      <path
+        d="M538 99V126M538 126L524 150M538 126L552 150M518 112H558"
+        fill="none"
+        stroke="var(--lime)"
+        stroke-width="9"
+      />
+    </g>
+  </svg>
+  <h3 class="say">It walks each step, and finds the missing one.</h3>
+</section>
+
+<section class="light">
+  <h2>Report</h2>
+  <Facts
+    facts={[
+      { name: 'Changed', text: 'Four pages have the new name.', icon: 'file' },
+      { name: 'Followed', text: 'The README, start to end', icon: 'check' },
+      { name: 'Not run', text: 'On Windows. Try it on one.', icon: 'gap' },
+      { name: 'Next', text: 'Say yes to set 50 in the code.', icon: 'next', isLime: true },
+    ]}
+  />
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>
+
+<style>
+  .code {
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+</style>

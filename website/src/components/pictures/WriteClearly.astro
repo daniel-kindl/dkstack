@@ -1,0 +1,358 @@
+---
+/**
+ * The pictures of the write-clearly page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
+ */
+import Line from './Line.astro';
+import Mark from './Mark.astro';
+import Tag from './Tag.astro';
+---
+
+<section class="light">
+  <h2>Write clearly</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 340"
+    role="img"
+    aria-label="A long letter with the point near its end becomes a short note: 41 seconds, not 95. Over 2 GB it fails. Ship on Tuesday?"
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="4" y="4" width="214" height="332" rx="16" fill="var(--graphite)" />
+      <text class="from-left" x="28" y="44" style="font-size: 24px" fill="var(--chalk)">
+        Dear team,
+      </text>
+    </g>
+    <path
+      d="M28 70h166M28 92h150M28 114h166M28 136h120M28 158h166M28 180h158M28 202h90"
+      fill="none"
+      stroke="var(--muted)"
+      stroke-width="8"
+    />
+    <rect
+      class="pop"
+      style="--i: 4"
+      x="20"
+      y="216"
+      width="182"
+      height="34"
+      rx="6"
+      fill="var(--lime)"
+    />
+    <text x="111" y="241" style="font-size: 24px" fill="var(--graphite)">
+      41 s, not 95
+    </text>
+    <path
+      d="M28 272h166M28 294h140M28 316h100"
+      fill="none"
+      stroke="var(--muted)"
+      stroke-width="8"
+    />
+    <Line d="M240 170H294M278 154L294 170L278 186" width={10} i={10} />
+    <g class="slide" style="--i: 14; --dx: -60px">
+      <rect
+        x="316"
+        y="52"
+        width="280"
+        height="236"
+        rx="16"
+        fill="var(--chalk)"
+        stroke="var(--graphite)"
+        stroke-width="6"
+      />
+      <rect x="332" y="68" width="248" height="62" rx="8" fill="var(--lime)" />
+      <text x="456" y="112" style="font-size: 34px" fill="var(--graphite)">
+        41 s, not 95
+      </text>
+    </g>
+    <g class="pop" style="--i: 20">
+      <text class="from-left" x="342" y="180" style="font-size: 25px" fill="var(--graphite)">
+        Over 2 GB it fails.
+      </text>
+    </g>
+    <g class="pop" style="--i: 24">
+      <text class="from-left" x="342" y="246" style="font-size: 25px" fill="var(--graphite)">
+        Ship on Tuesday?
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">The point, not the page.</h3>
+  <ol class="rules" data-scene>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g class="slide" style="--i: 6; --dy: 126px">
+          <rect x="10" y="8" width="280" height="58" rx="10" fill="var(--lime)" />
+          <text x="150" y="48" style="font-size: 32px" fill="var(--graphite)">
+            It is faster
+          </text>
+        </g>
+        <path
+          d="M18 98h264M18 126h230M18 154h250M18 182h150"
+          fill="none"
+          stroke="var(--muted)"
+          stroke-width="10"
+        />
+      </svg>
+      <h3>The point comes first.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <path d="M18 20h250M18 46h210" fill="none" stroke="var(--muted)" stroke-width="10" />
+          <path d="M18 154h250M18 180h160" fill="none" stroke="var(--muted)" stroke-width="10" />
+        </g>
+        <Tag x={10} y={72} w={280} text="Big files fail" fill="red" i={6} h={58} size={32} />
+      </svg>
+      <h3>Bad news stays.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={10} y={4} w={280} text="Tried a cache" fill="muted" h={52} size={32} isOut />
+        <Tag x={10} y={64} w={280} text="Cut the cache" fill="muted" i={5} h={52} size={32} isOut />
+        <Tag x={10} y={126} w={280} text="41 s" fill="lime" i={13} h={68} size={40} />
+      </svg>
+      <h3>Results, not steps.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={10} y={14} w={280} text="utilize" fill="muted" h={70} size={38} isOut />
+        <Tag x={10} y={112} w={280} text="use" fill="lime" i={10} h={74} size={44} />
+      </svg>
+      <h3>Plain words.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <path
+            d="M14 4h262a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-226l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+            fill="var(--graphite)"
+          />
+          <text x="145.0" y="50" style="font-size: 30px" fill="var(--chalk)">
+            Ship on Tuesday?
+          </text>
+        </g>
+        <Tag x={96} y={122} w={204} text="I would." fill="lime" i={8} h={68} size={34} />
+      </svg>
+      <h3>One question, one tip.</h3>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <Tag x={10} y={4} w={280} text="41 s" fill="lime" h={56} size={32} />
+        <Tag x={10} y={70} w={280} text="41 s" fill="muted" i={4} h={56} size={32} isOut />
+        <Tag x={10} y={136} w={280} text="41 s" fill="muted" i={8} h={56} size={32} isOut />
+      </svg>
+      <h3>Each thing once.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="dark">
+  <h2>Edit, shorten or review a text</h2>
+  <ol class="rules" data-scene>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <path d="M20 22h340M20 48h250" fill="none" stroke="var(--muted)" stroke-width="10" />
+          <path d="M20 168h340M20 194h180" fill="none" stroke="var(--muted)" stroke-width="10" />
+        </g>
+        <Line d="M12 22H372M12 48H282M12 168H372M12 194H212" color="var(--red)" width={5} i={5} />
+        <g class="pop" style="--i: 0">
+          <path
+            d="M54 62h292a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-256l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+            fill="var(--lime)"
+          />
+          <text x="200.0" y="108" style="font-size: 34px" fill="var(--graphite)">
+            Well, it works!
+          </text>
+        </g>
+      </svg>
+      <h3>Your voice stays.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="4" y="40" width="166" height="110" rx="12" fill="var(--chalk)" />
+          <text x="87" y="106" style="font-size: 30px" fill="var(--graphite)">
+            Back at 3
+          </text>
+        </g>
+        <g class="pop" style="--i: 6">
+          <rect x="230" y="40" width="166" height="110" rx="12" fill="var(--chalk)" />
+          <text x="313" y="106" style="font-size: 30px" fill="var(--graphite)">
+            Back at 3
+          </text>
+        </g>
+        <Line d="M184 82H216M184 108H216" color="var(--lime)" width={10} i={9} />
+        <Mark x={380} y={48} kind="pass" r={24} i={13} />
+      </svg>
+      <h3>Clear already? No change.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <Tag
+          x={10}
+          y={14}
+          w={380}
+          text="A thrilling journey!"
+          fill="muted"
+          h={72}
+          size={30}
+          isOut
+        />
+        <Tag x={10} y={112} w={380} text="It is faster." fill="lime" i={10} h={76} size={40} />
+      </svg>
+      <h3>No machine talk.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="4" y="8" width="200" height="184" rx="12" fill="var(--chalk)" />
+          <text x="104" y="54" style="font-size: 26px" fill="var(--graphite)">
+            Ship or wait?
+          </text>
+          <path
+            d="M28 88h152M28 114h120M28 140h152M28 166h90"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="10"
+          />
+        </g>
+        <Line d="M204 48H236" color="var(--lime)" i={7} />
+        <Tag x={236} y={14} w={160} text="I’d ship" fill="lime" i={9} h={68} size={32} />
+      </svg>
+      <h3>Its opinion goes next to it.</h3>
+    </li>
+  </ol>
+</section>
+
+<section class="group">
+  <h2>Read it once more</h2>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 266"
+    role="img"
+    aria-label="The letter says 14 seconds. The log says 41 seconds, so the letter now says 41."
+  >
+    <g class="pop" style="--i: 0">
+      <rect x="4" y="4" width="270" height="258" rx="18" fill="var(--graphite)" />
+      <text x="139" y="56" style="font-size: 28px" fill="var(--chalk)">
+        The import takes
+      </text>
+    </g>
+    <text x="139" y="128" style="font-size: 50px" fill="var(--muted)">
+      14 s
+    </text>
+    <Line d="M78 112H200" color="var(--red)" width={9} i={12} />
+    <g class="stamp" style="--i: 16">
+      <rect x="40" y="160" width="198" height="80" rx="12" fill="var(--lime)" />
+      <text x="139" y="219" style="font-size: 56px" fill="var(--graphite)">
+        41 s
+      </text>
+    </g>
+    <Line d="M276 200H344" color="var(--graphite)" width={9} i={13} />
+    <g class="pop" style="--i: 4">
+      <path
+        d="M344 34H596V246L571 232L546 246L521 232L496 246L470 232L445 246L420 232L395 246L370 232L344 246Z"
+        fill="var(--chalk)"
+      />
+      <text class="code" x="470" y="80" style="font-size: 28px" fill="var(--graphite)">
+        timings.log
+      </text>
+      <path d="M366 100H574" fill="none" stroke="var(--muted)" stroke-width="4" />
+    </g>
+    <text class="from-left" x="368" y="150" style="font-size: 28px" fill="var(--graphite)">
+      before
+    </text>
+    <text class="from-right" x="572" y="150" style="font-size: 28px" fill="var(--graphite)">
+      95 s
+    </text>
+    <g class="pop" style="--i: 8">
+      <rect x="358" y="166" width="224" height="48" rx="8" fill="var(--lime)" />
+      <text class="from-left" x="368" y="200" style="font-size: 28px" fill="var(--graphite)">
+        after
+      </text>
+      <text class="from-right" x="572" y="200" style="font-size: 28px" fill="var(--graphite)">
+        41 s
+      </text>
+    </g>
+  </svg>
+  <h3 class="say">Each number has a source.</h3>
+</section>
+
+<section class="light">
+  <h2>Other rules</h2>
+  <ol class="rules" data-scene>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="pop" style="--i: 0">
+          <rect x="4" y="20" width="392" height="66" rx="10" fill="var(--graphite)" />
+          <path
+            d="M24 20v26M42.5 20v14M61 20v14M79.5 20v14M98 20v14M116.5 20v26M135 20v14M153.5 20v14M172 20v14M190.5 20v14M209 20v26M227.5 20v14M246 20v14M264.5 20v14M283 20v14M301.5 20v26M320 20v14M338.5 20v14M357 20v14M375.5 20v14"
+            fill="none"
+            stroke="var(--chalk)"
+            stroke-width="4"
+          />
+          <text x="200" y="76" style="font-size: 24px" fill="var(--chalk)">
+            20 words
+          </text>
+        </g>
+        <g class="slide" style="--i: 6; --dy: 40px">
+          <rect x="4" y="112" width="300" height="64" rx="10" fill="var(--lime)" />
+          <text x="154" y="154" style="font-size: 30px" fill="var(--graphite)">
+            One idea. Short.
+          </text>
+        </g>
+        <Mark x={354} y={144} kind="pass" r={26} i={13} />
+      </svg>
+      <h3>Strict English, when you ask.</h3>
+    </li>
+    <li class="wide">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <Tag
+          x={4}
+          y={16}
+          w={392}
+          text="// wait 2 days"
+          fill="muted"
+          h={70}
+          size={28}
+          isCode
+          isOut
+        />
+        <Tag
+          x={4}
+          y={110}
+          w={392}
+          text="// the bank is closed"
+          fill="lime"
+          i={10}
+          h={74}
+          size={28}
+          isCode
+        />
+      </svg>
+      <h3>A comment says why.</h3>
+    </li>
+  </ol>
+</section>
+
+<script>
+  import '../../scripts/scenes';
+</script>
+
+<style>
+  .code {
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .rules {
+    margin-top: clamp(36px, 5vw, 96px);
+  }
+
+  .dark .rules,
+  section:last-of-type .rules {
+    margin-top: 0;
+  }
+</style>

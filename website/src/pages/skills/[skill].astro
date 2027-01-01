@@ -12,9 +12,13 @@ import DesignUi from '../../components/pictures/DesignUi.astro';
 import FixRisks from '../../components/pictures/FixRisks.astro';
 import OptimizePerformance from '../../components/pictures/OptimizePerformance.astro';
 import PlanSlices from '../../components/pictures/PlanSlices.astro';
+import ReviewChange from '../../components/pictures/ReviewChange.astro';
 import ReviewUi from '../../components/pictures/ReviewUi.astro';
 import SetUpChecks from '../../components/pictures/SetUpChecks.astro';
 import SimplifyCode from '../../components/pictures/SimplifyCode.astro';
+import UpdateDocs from '../../components/pictures/UpdateDocs.astro';
+import WriteClearly from '../../components/pictures/WriteClearly.astro';
+import WritePr from '../../components/pictures/WritePr.astro';
 import WriteSpec from '../../components/pictures/WriteSpec.astro';
 import Base from '../../layouts/Base.astro';
 import { base, installCommand, repository } from '../../site';
@@ -33,7 +37,7 @@ export async function getStaticPaths() {
 }
 
 /** The groups whose skills have pictures in place of the text. */
-const PICTURED = ['Decide', 'Build and fix', 'Design'];
+const PICTURED = ['Decide', 'Build and fix', 'Design', 'Check and explain'];
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
@@ -100,6 +104,10 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
         {skill.name === 'set-up-checks' && <SetUpChecks />}
         {skill.name === 'design-ui' && <DesignUi />}
         {skill.name === 'review-ui' && <ReviewUi />}
+        {skill.name === 'review-change' && <ReviewChange />}
+        {skill.name === 'update-docs' && <UpdateDocs />}
+        {skill.name === 'write-clearly' && <WriteClearly />}
+        {skill.name === 'write-pr' && <WritePr />}
         <p class="skill-source">
           <a href={`${folder}/SKILL.md`}>Read SKILL.md</a>
         </p>

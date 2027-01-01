@@ -431,6 +431,10 @@ const PICTURED = [
   'set-up-checks',
   'design-ui',
   'review-ui',
+  'review-change',
+  'update-docs',
+  'write-clearly',
+  'write-pr',
 ];
 
 /** The parts of the pictures that do not show, and the text that is wider than its box. */
