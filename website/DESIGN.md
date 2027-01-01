@@ -17,7 +17,7 @@ The Cube is the mascot and the logo: one green block with a face on its left sid
 
 - Each picture is a scene of blocks in one isometric view, and flat things can stand with them. There is no perspective and no second style.
 - The key block is green. It is the part that the picture is about, so a picture has one idea and little green.
-- An orange block is broken: a bug, a failed test or the worst risk. Nothing else is orange.
+- An orange block is broken: a bug, a failed test, two things that conflict or the worst risk. Nothing else is orange.
 - A dashed block is a part that is not there: not clear yet, not tested, ruled out or missing.
 - A dark block is a ground, a tool or another agent. The green block with two eyes is the Cube.
 - A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face. Or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
@@ -57,9 +57,9 @@ The Cube is the mascot and the logo: one green block with a face on its left sid
 ## Links and icons
 
 - The header has the same links on all pages. "GitHub" always goes to the repository, and "Read SKILL.md" goes to the file.
-- A link in a page is bold, with a green line. Use the classes `link` and `links`, and no other style.
+- A link in a page is bold, with a green line. Use the classes `link` and `links`. The large link to `SKILL.md` at the end of a skill page and the links of the header and the footer have their own styles.
 - `src/components/Icon.astro` has all icons. An icon stands beside a word and has the line of the drawings.
-- An arrow to the right goes to another page. An arrow down stays on the page. A link to another site has the icon of its target.
+- An arrow to the right goes to another page. An arrow down stays on the page. A link to GitHub, a pull request or a file has the icon of its target. The footer has an icon only for the repository.
 - Only the `Copy` button is a filled button, because the install command is the first thing to do.
 
 ## One scale

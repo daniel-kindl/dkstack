@@ -155,6 +155,23 @@ void suite('the pages in a browser', { concurrency: 6 }, () => {
     assert.deepEqual(problems, {});
   });
 
+  void test('the logo and the links of the header do not touch', async () => {
+    const page = await open(320, 800);
+    for (const path of ['', 'skills/review-change/']) {
+      await page.goto(`${url}${path}`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 360, 390, 560, 900]) {
+        await page.setViewportSize({ width, height: 800 });
+        const logo = await page.locator('.top .logo').boundingBox();
+        const link = await page.locator('.top nav a:visible').first().boundingBox();
+        assert.ok(logo !== null && link !== null);
+        const space = link.x - logo.x - logo.width;
+        assert.ok(space >= 12, `${String(space)} px at ${String(width)} px on /${path}`);
+      }
+    }
+    await page.close();
+  });
+
   void test('Copy puts the install command on the clipboard', async () => {
     const page = await open(1280, 800, { permissions: ['clipboard-read', 'clipboard-write'] });
     for (const button of await page.getByRole('button', { name: 'Copy' }).all()) {
