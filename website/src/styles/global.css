@@ -260,6 +260,7 @@ h1 {
 
 .run li .blocks {
   max-width: 250px;
+  margin-bottom: 8px;
   margin-inline: auto;
 }
 
@@ -405,8 +406,8 @@ h1 {
 }
 
 .skill-name h1 {
-  /* The name stays on one line: a letter is about 0.54 em wide. */
-  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.54)), 84px);
+  /* The name stays on one line: a letter is at most 0.58 em wide. */
+  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.58)), 84px);
   white-space: nowrap;
 }
 
@@ -555,6 +556,12 @@ h1 {
   max-width: 400px;
 }
 
+/* The ground goes past its picture, so these pictures keep a distance. */
+.cards.wide .blocks:has(.floor) {
+  max-width: 290px;
+  margin-bottom: 14px;
+}
+
 .cards .you {
   justify-self: center;
   margin-bottom: 8px;
@@ -678,6 +685,19 @@ h1 {
   .cards,
   .cards.wide {
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+
+  /* Three cards, and two in the middle under them. */
+  .cards.five {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .five li {
+    grid-column: span 2;
+  }
+
+  .five li:nth-child(4) {
+    grid-column: 2 / span 2;
   }
 
   .skill-text section {

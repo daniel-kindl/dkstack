@@ -14,7 +14,7 @@ export const cube: Scene = {
       ? { look: 'key', from: [0, 0, 2.4], step: 42 }
       : { from: [0, 0, 1.6], step: z * 9 + x + y },
   ),
-  floors: [[-0.9, -0.9, 6.2, 6.2]],
+  floors: [[-0.55, -0.55, 5.1, 5.1]],
 };
 
 /** The mark of dkstack: one cube, and the key block drawn over its front corner. */
@@ -55,7 +55,7 @@ export const run = {
       { at: [0.2, 3.6, 0], from: [0.8, -1.6, 2], step: 10 },
       { at: [3.3, 3.3, 0], from: [-1.3, -1.3, 2], step: 2 },
     ],
-    floors: [[-0.5, -0.5, 5.6, 5.6]],
+    floors: [[-0.3, -0.3, 4.9, 4.9]],
   },
   red: tests(false),
   green: tests(true),
@@ -133,8 +133,7 @@ export const plates: Readonly<Record<string, Scene>> = {
   // What is unclear is open. The answer fills it.
   'clarify-idea': plate(
     group([2, 2, 2], (x, y, z) => {
-      if (x === 1 && y === 1 && z === 1) return { look: 'open' };
-      if (x === 1 && y === 1) return key([x, y, z], [0.9, 0.9, 0]);
+      if (x === 1 && y === 1) return z === 1 ? undefined : key([x, y, z], [0.9, 0.9, 0]);
       return z === 1 && x + y === 1 ? { look: 'open' } : {};
     }),
   ),
@@ -189,7 +188,7 @@ export const plates: Readonly<Record<string, Scene>> = {
   'simplify-code': plate(
     [
       ...group([2, 2, 4], (x, y, z) => ({
-        at: [x / 2 - 1.7, y / 2 + 1, z / 2],
+        at: [x / 2 - 1.3, y / 2 + 0.8, z / 2],
         size: [0.5, 0.5, 0.5],
       })),
       key([1, -0.4, 0], [-1, 0.6, 0], [1, 1, 2]),
@@ -211,12 +210,12 @@ export const plates: Readonly<Record<string, Scene>> = {
     group([4, 1, 3], (x, y, z) => (x === 2 && z === 1 ? key([x, y, z], [0, 1.6, 0]) : {})),
     { unit: 29 },
   ),
-  // A place to test the block.
+  // A level on the blocks shows that they have the same height.
   'set-up-checks': plate(
     [
-      { at: [0, 0, 0], size: [2.6, 2.6, 0.3] },
-      key([0.8, 0.8, 0.3], [0, 0, 1.2]),
-      { at: [0.3, 0.3, 1.3], size: [2, 2, 0.9], look: 'open', step: 9 },
+      { at: [0, 0, 0], size: [4, 1.8, 0.35], look: 'dark' },
+      ...[0, 1, 2].map((x): Block => ({ at: [0.3 + x * 1.2, 0.4, 0.35] })),
+      key([0.1, 0.65, 1.35], [0, 0, 1], [3.8, 0.5, 0.35]),
     ],
     { unit: 30 },
   ),
@@ -244,21 +243,21 @@ export const plates: Readonly<Record<string, Scene>> = {
   ),
   // A stack of pages, and the one that is out of date.
   'update-docs': plate(
-    [0, 1, 2, 3, 4].map((page) =>
-      page === 3
-        ? key([0.45, 0.2, page * 0.42], [1.3, 0, 0], [2.2, 2.8, 0.3])
-        : { at: [0, 0, page * 0.42], size: [2.2, 2.8, 0.3] },
+    [0, 1, 2, 3].map((page) =>
+      page === 2
+        ? key([0.6, 0, page * 0.68], [1.3, 0, 0], [2.2, 2.6, 0.32])
+        : { at: [0, 0, page * 0.68], size: [2.2, 2.6, 0.32] },
     ),
     { unit: 29 },
   ),
   // A long line gets short.
   'write-clearly': plate(
     [
-      ...[0, 1, 2, 3, 4].map((x): Block => ({ at: [x * 1.12, 0, 0], size: [1, 0.8, 0.5] })),
-      key([0, 2, 0], [0, -0.8, 0], [1, 0.8, 0.5]),
-      key([1.12, 2, 0], [0, -0.8, 0], [1, 0.8, 0.5]),
+      ...[0, 1, 2, 3].map((x): Block => ({ at: [x * 1.1, 0, 0], size: [1, 0.9, 0.8] })),
+      key([0, 1.7, 0], [0, -0.8, 0], [1, 0.9, 0.8]),
+      key([1.1, 1.7, 0], [0, -0.8, 0], [1, 0.9, 0.8]),
     ],
-    { unit: 31 },
+    { unit: 33 },
   ),
   // A parcel with a band.
   'write-pr': plate(

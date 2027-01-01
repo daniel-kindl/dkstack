@@ -47,17 +47,17 @@ const clarifyIdea: readonly Part[] = [
             z === 0 ? { from: [0, 0, 1.2], step: 2 + (x + y) * 3 } : { look: 'open' },
           ),
         ),
-        title: 'It finds the facts.',
+        title: 'It looks up the facts itself.',
       },
       {
         scene: plate(eight((x, y, z) => (isLast(x, y, z) ? key([x, y, z]) : {}))),
-        title: 'You make the decisions.',
+        title: 'You only get asked what’s yours to decide.',
       },
     ],
   },
   {
     title: 'Rounds',
-    says: 'Again, until nothing is open.',
+    says: 'It keeps asking until there’s nothing left to settle.',
     cards: [
       {
         scene: plate([
@@ -66,13 +66,13 @@ const clarifyIdea: readonly Part[] = [
           { at: [0, 0, 1], look: 'open' },
           { at: [1, 0, 1], look: 'open' },
         ]),
-        title: 'Ask only what is ready.',
+        title: 'It only asks what you can answer now.',
       },
       {
         scene: plate(eight((x, y, z) => (z === 0 ? {} : x + y === 0 ? key([x, y, z]) : undefined))),
-        title: 'Start with what is settled.',
+        title: 'It starts with what you’ve already settled.',
       },
-      { scene: falling(false), title: 'Four at most, largest first.' },
+      { scene: falling(false), title: 'Four questions at most, biggest first.' },
       {
         scene: plate(
           [
@@ -82,8 +82,8 @@ const clarifyIdea: readonly Part[] = [
           ],
           { unit: 34 },
         ),
-        title: 'Yes takes the advice.',
-        text: 'The other choice has a name.',
+        title: 'Say yes and you get what it suggests.',
+        text: 'It tells you the alternative too.',
       },
       {
         scene: plate(
@@ -96,35 +96,35 @@ const clarifyIdea: readonly Part[] = [
           ],
           { unit: 34 },
         ),
-        title: 'Catch each conflict.',
+        title: 'It speaks up when two answers clash.',
       },
     ],
   },
   {
     title: 'Done',
-    says: 'Each question ends in one of four ways. Then you confirm.',
+    says: 'Every question ends up as one of these. Then you check the summary.',
     cards: [
       {
         scene: plate([{ at: [0, 0, 0], from: [0, 0, 1], step: 2 }], { unit: 44 }),
-        title: 'A fact',
+        title: 'A fact it found',
       },
-      { scene: plate([key([0, 0, 0])], { unit: 44 }), title: 'Your decision' },
+      { scene: plate([key([0, 0, 0])], { unit: 44 }), title: 'A decision you made' },
       {
         scene: plate([{ at: [0, 0, 0], look: 'dark', from: [0, 0, 1], step: 8 }], { unit: 44 }),
         title: 'An assumption',
-        text: 'Easy to reverse.',
+        text: 'Easy to change later.',
       },
       { scene: plate([{ at: [0, 0, 0], look: 'open' }], { unit: 44 }), title: 'Out of scope' },
     ],
   },
   {
     title: 'Output',
-    says: 'Ready for the spec, the plan or the architecture.',
+    says: 'Take it into the spec, the plan or the architecture.',
     scene: stack([
-      { name: 'Decisions', note: 'Notes stay on the phone.', look: 'key' },
-      { name: 'Terms', note: 'A note is text with a date.' },
-      { name: 'Assumptions', note: 'One user for each phone.', look: 'dark' },
-      { name: 'Out of scope', note: 'Sharing a note.', look: 'open' },
+      { name: 'Decisions', note: 'Notes stay on the phone', look: 'key' },
+      { name: 'Terms', note: 'A note is text with a date' },
+      { name: 'Assumptions', note: 'One person per phone', look: 'dark' },
+      { name: 'Out of scope', note: 'Sharing notes', look: 'open' },
     ]),
     label: 'A stack with four layers: decisions, terms, assumptions, and what is out of scope.',
   },
@@ -141,7 +141,7 @@ const building = (x: number, y: number, step: number): Block[] =>
 const writeSpec: readonly Part[] = [
   {
     title: 'Write a specification',
-    says: 'Two agents build the same thing.',
+    says: 'Two agents could build from it and end up with the same thing.',
     scene: {
       unit: 40,
       blocks: [
@@ -162,11 +162,11 @@ const writeSpec: readonly Part[] = [
     cards: [
       {
         scene: plate(eight((_x, _y, z) => (z === 0 ? {} : { look: 'open' }))),
-        title: 'It finds the facts.',
+        title: 'It looks up what it can.',
       },
       {
         scene: plate(eight((x, y, z) => (z === 0 ? {} : key([x, y, z])))),
-        title: 'You make the decisions.',
+        title: 'It asks you about the rest.',
       },
       {
         scene: plate(
@@ -178,7 +178,7 @@ const writeSpec: readonly Part[] = [
           ],
           { unit: 34 },
         ),
-        title: 'No answer? It stops and asks.',
+        title: 'If only you know, it waits for you.',
       },
     ],
   },
@@ -199,7 +199,7 @@ const writeSpec: readonly Part[] = [
           ]),
           { unit: 33 },
         ),
-        title: 'Each rule gets a proof.',
+        title: 'Every requirement says how to check it.',
       },
       {
         scene: plate(
@@ -211,15 +211,15 @@ const writeSpec: readonly Part[] = [
           })),
           { unit: 29 },
         ),
-        title: 'Name the critical path.',
-        text: 'The thinnest way from end to end.',
+        title: 'It marks the one path that has to work.',
+        text: 'Say, from signing up to the first order.',
       },
       {
         scene: plate(
           [{ at: [0, 0, 0], size: [2, 2, 2] }, key([2.9, 0.6, 0.6], [1.2, 0, 0], [1.2, 0.5, 0.5])],
           { unit: 32 },
         ),
-        title: 'Check it from outside.',
+        title: 'You can check it without reading the code.',
       },
     ],
   },
@@ -248,37 +248,37 @@ const writeSpec: readonly Part[] = [
           })),
           { unit: 33 },
         ),
-        title: 'Three rounds, or five for high risk.',
+        title: 'Three rounds at most, or five if it’s risky.',
       },
       {
         scene: plate(eight((x, y, z) => (isLast(x, y, z) ? key([x, y, z], [0, 0, 1.4]) : {}))),
-        title: 'Only you approve.',
+        title: 'Nobody but you can approve it.',
       },
     ],
   },
   {
     title: 'Output',
-    says: 'It always has one status.',
+    says: 'The spec always says where it stands.',
     cards: [
       {
         scene: plate(eight((_x, _y, z) => (z === 0 ? {} : { look: 'open' }))),
         title: 'Draft',
-        text: 'Not reviewed.',
+        text: 'Nobody has reviewed it yet.',
       },
       {
         scene: plate(eight((x, y, z) => (isLast(x, y, z) ? { look: 'dark' } : {}))),
         title: 'Blocked',
-        text: 'Waits for your answer.',
+        text: 'It needs an answer from you.',
       },
       {
         scene: plate(eight((x, y, z) => (isLast(x, y, z) ? { look: 'open' } : {}))),
         title: 'Reviewed',
-        text: 'Waits for your OK.',
+        text: 'It needs your OK.',
       },
       {
         scene: plate(eight((x, y, z) => key([x, y, z], [0, 0, 0.6]))),
         title: 'Approved',
-        text: 'This exact version.',
+        text: 'You said yes to this version.',
       },
     ],
   },
@@ -291,7 +291,7 @@ const SLICES = ['Add a note', 'Edit a note', 'Find a note', 'Share a note'];
 const planSlices: readonly Part[] = [
   {
     title: 'Plan slices',
-    says: 'Each slice works alone, from end to end.',
+    says: 'Each slice goes through every layer, so you can run it on its own.',
     scene: {
       unit: 44,
       blocks: SLICES.flatMap((_slice, slice) =>
@@ -316,18 +316,22 @@ const planSlices: readonly Part[] = [
     cards: [
       {
         scene: plate(eight((_x, _y, z) => (z === 0 ? {} : { look: 'open' }))),
-        title: 'It reads what is there.',
+        title: 'It reads your project first.',
       },
       {
         scene: plate(eight((x, y, z) => (z === 0 ? {} : key([x, y, z])))),
-        title: 'You decide what changes the plan.',
+        title: 'It asks you what would change the plan.',
       },
       {
         scene: plate(
-          [key([0, 1, 0]), { at: [2, 0, 0], look: 'open' }, { at: [2, 2, 0], look: 'open' }],
-          { unit: 36 },
+          [
+            key([0, 1.2, 0]),
+            { at: [1.2, 0, 0], look: 'open' },
+            { at: [2.4, -1.2, 0], look: 'open' },
+          ],
+          { unit: 32 },
         ),
-        title: 'Only a test can tell? Test it first.',
+        title: 'If nobody knows yet, the first slice finds out.',
       },
     ],
   },
@@ -342,9 +346,9 @@ const planSlices: readonly Part[] = [
           ]),
           { unit: 34 },
         ),
-        title: 'One thin path comes first.',
+        title: 'Start with one thin path that works.',
       },
-      { scene: falling(true), title: 'The largest risk comes early.' },
+      { scene: falling(true), title: 'Try the riskiest guess early.' },
       {
         scene: plate(
           [0, 1, 2].flatMap((slice): Block[] => [
@@ -359,7 +363,7 @@ const planSlices: readonly Part[] = [
           ]),
           { unit: 32 },
         ),
-        title: 'Each criterion has a slice.',
+        title: 'Everything you asked for has a slice.',
       },
       {
         scene: plate(
@@ -374,32 +378,32 @@ const planSlices: readonly Part[] = [
           ],
           { unit: 31 },
         ),
-        title: 'Only the next one has detail.',
+        title: 'Only the next slice gets a detailed plan.',
       },
     ],
   },
   {
     title: 'Output',
-    says: 'Another agent can take it from there.',
+    says: 'Another agent can pick it up without asking you.',
     cards: [
       {
         scene: stack([
-          { name: 'Goal', note: 'All notes in one place.' },
-          { name: 'Criteria', note: 'A note survives a restart.' },
-          { name: 'Decisions', note: 'One user. No account.' },
-          { name: 'Risks', note: 'A full disk loses a note.' },
+          { name: 'Goal', note: 'All notes in one place' },
+          { name: 'Criteria', note: 'Notes survive a restart' },
+          { name: 'Decisions', note: 'One user, no account' },
+          { name: 'Risks', note: 'A full disk loses a note' },
         ]),
-        title: 'The frame',
+        title: 'What you’re building',
       },
       {
         scene: stack(
           SLICES.map((name, index) =>
             index === 0
-              ? { name, note: 'Next. Add, restart, read.', look: 'key' }
-              : { name, note: 'Later.' },
+              ? { name, note: 'Next: add, restart, read', look: 'key' }
+              : { name, note: 'Later' },
           ),
         ),
-        title: 'The slices',
+        title: 'The order you build it in',
       },
     ],
   },
@@ -408,7 +412,7 @@ const planSlices: readonly Part[] = [
 const chooseArchitecture: readonly Part[] = [
   {
     title: 'Choose the architecture',
-    says: 'It recommends. You decide.',
+    says: 'It tells you which one it would pick and why. The call is yours.',
     scene: {
       unit: 42,
       blocks: [
@@ -440,15 +444,10 @@ const chooseArchitecture: readonly Part[] = [
     title: 'Options',
     cards: [
       {
-        scene: plate(
-          [
-            { at: [0, 0, 0], size: [3.4, 1, 0.5], look: 'open' },
-            { at: [0, 0, 0.5] },
-            { at: [2.4, 0, 0.5] },
-          ],
-          { unit: 36 },
-        ),
-        title: 'Ask what can change the answer.',
+        scene: plate([{ at: [0, 0, 0] }, { at: [2, 0, 0] }, key([1, 0, 1.25], [0, 0, 0.8])], {
+          unit: 36,
+        }),
+        title: 'It asks what only you know.',
       },
       {
         scene: plate(
@@ -460,7 +459,7 @@ const chooseArchitecture: readonly Part[] = [
           ],
           { unit: 36 },
         ),
-        title: 'Test what decides.',
+        title: 'It tests the guess that would decide it.',
       },
       {
         scene: plate(
@@ -472,7 +471,7 @@ const chooseArchitecture: readonly Part[] = [
           ],
           { unit: 35 },
         ),
-        title: 'The best fit, not the habit.',
+        title: '“We always use this” isn’t a reason.',
       },
     ],
   },
@@ -481,7 +480,7 @@ const chooseArchitecture: readonly Part[] = [
     cards: [
       {
         scene: plate([key([0, 0, 0], [0, 0, 1], [1.6, 1.6, 1.6])], { unit: 36 }),
-        title: 'One unit.',
+        title: 'Start with one thing to deploy.',
       },
       {
         scene: plate(
@@ -492,19 +491,19 @@ const chooseArchitecture: readonly Part[] = [
           ],
           { unit: 36 },
         ),
-        title: 'More only for a named need.',
+        title: 'Split it once you can say why.',
       },
     ],
   },
   {
     title: 'Output',
-    says: 'One yes takes the advice.',
+    says: 'If you agree, just say yes.',
     scene: stack([
-      { name: 'Recommendation', note: 'One app with clear parts.', look: 'key' },
-      { name: 'Options', note: 'What each one costs.' },
-      { name: 'Facts', note: '200 users a day.' },
-      { name: 'Assumptions', note: 'No second team this year.', look: 'dark' },
-      { name: 'Risks', note: 'A slow report blocks the app.', look: 'open' },
+      { name: 'Recommendation', note: 'One app, split into modules', look: 'key' },
+      { name: 'Options', note: 'What each one costs you' },
+      { name: 'Facts', note: '200 users a day' },
+      { name: 'Assumptions', note: 'No second team this year', look: 'dark' },
+      { name: 'Risks', note: 'A slow report blocks the app', look: 'open' },
     ]),
     label:
       'A stack with five layers: the recommendation, the options, the facts, the assumptions and the risks.',
@@ -514,7 +513,7 @@ const chooseArchitecture: readonly Part[] = [
 const auditCodebase: readonly Part[] = [
   {
     title: 'Audit a codebase',
-    says: 'It looks. It changes nothing.',
+    says: 'It only reads. Your code stays exactly as it is.',
     scene: {
       unit: 40,
       blocks: group([4, 4, 3], (x, y, z) =>
@@ -538,9 +537,9 @@ const auditCodebase: readonly Part[] = [
           })),
           { unit: 29 },
         ),
-        title: 'Set the scope.',
+        title: 'It writes down what it will look at.',
       },
-      { scene: falling(true), title: 'The worst risk first.' },
+      { scene: falling(true), title: 'It starts with the biggest risk.' },
       {
         scene: plate(
           [
@@ -552,27 +551,27 @@ const auditCodebase: readonly Part[] = [
           ],
           { unit: 31 },
         ),
-        title: 'Check it at the source.',
+        title: 'It goes back to the code to check.',
       },
     ],
   },
   {
     title: 'Findings',
-    says: 'A suspicion is not a finding.',
+    says: 'If it can’t confirm something, it doesn’t call it a finding.',
     cards: [
-      { scene: finding(2, true), title: 'P0', text: 'A security hole or lost data.' },
-      { scene: finding(1.5, false), title: 'P1', text: 'Wrong behavior.' },
-      { scene: finding(1.05, false), title: 'P2', text: 'A weak test.' },
-      { scene: finding(0.6, false), title: 'P3', text: 'A small clarity point.' },
+      { scene: finding(2, true), title: 'P0', text: 'Security holes and lost data' },
+      { scene: finding(1.5, false), title: 'P1', text: 'Things that don’t work' },
+      { scene: finding(1.05, false), title: 'P2', text: 'Weak tests' },
+      { scene: finding(0.6, false), title: 'P3', text: 'Small stuff' },
     ],
   },
   {
     title: 'Report',
-    says: 'Each gap has the check that closes it.',
+    says: 'It also tells you what it couldn’t check, and how you can.',
     scene: stack([
-      { name: 'Fix this first', note: 'Anyone can open any invoice.', look: 'key' },
-      { name: 'Findings', note: 'One P0, two P1, three P2.' },
-      { name: 'Gaps', note: 'No load test ran.', look: 'open' },
+      { name: 'Fix this first', note: 'Anyone can open any invoice', look: 'key' },
+      { name: 'Findings', note: 'One P0, two P1, three P2' },
+      { name: 'Gaps', note: 'No load test ran', look: 'open' },
     ]),
     label: 'A stack with three layers: what to fix first, the findings and the gaps.',
   },

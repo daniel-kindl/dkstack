@@ -19,27 +19,27 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'clarify-idea',
-        title: 'It asks only what you must decide.',
+        title: 'Works out what you actually want before anyone codes.',
         ask: 'grill me about this idea',
       },
       {
         name: 'write-spec',
-        title: 'It writes down what done means.',
+        title: 'Gets it in writing before the code starts.',
         ask: 'write a spec for the CSV export',
       },
       {
         name: 'plan-slices',
-        title: 'It cuts big work into steps that work.',
+        title: 'Breaks a big feature into pieces that each work.',
         ask: 'break this feature down',
       },
       {
         name: 'choose-architecture',
-        title: 'It compares the options and picks one.',
+        title: 'Compares the options and tells you which one to pick.',
         ask: 'which approach should we use for sync?',
       },
       {
         name: 'audit-codebase',
-        title: 'It shows you where the project is weak.',
+        title: 'Tells you what’s wrong with your codebase, worst first.',
         ask: 'audit this codebase',
       },
     ],
@@ -49,32 +49,32 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'build-change',
-        title: 'It proves that the change works.',
+        title: 'Builds it, then shows you that it works.',
         ask: 'implement the CSV export, do not commit',
       },
       {
         name: 'debug-failure',
-        title: 'It finds out why it broke.',
+        title: 'Finds out why it broke.',
         ask: 'why does the March report show the wrong total?',
       },
       {
         name: 'simplify-code',
-        title: 'Simpler code that does the same.',
+        title: 'Cleans up code without changing what it does.',
         ask: 'clean up this code',
       },
       {
         name: 'optimize-performance',
-        title: 'It keeps only what makes it faster.',
+        title: 'Makes it faster, with numbers to show it.',
         ask: 'make this page load faster',
       },
       {
         name: 'fix-risks',
-        title: 'It closes the holes that matter.',
+        title: 'Fixes the security and reliability problems that matter most.',
         ask: 'make the login robust',
       },
       {
         name: 'set-up-checks',
-        title: 'It lets your agent test its own work.',
+        title: 'Gives your agent a way to test its own work.',
         ask: 'make the tests faster for agents',
       },
     ],
@@ -84,12 +84,12 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'design-ui',
-        title: 'It designs with you, not for you.',
+        title: 'Draws a few versions and lets you choose.',
         ask: 'make the settings page look better',
       },
       {
         name: 'review-ui',
-        title: 'It finds what gets in your users’ way.',
+        title: 'Uses your app and shows you where people get stuck.',
         ask: 'does this page look right?',
       },
     ],
@@ -99,18 +99,22 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'review-change',
-        title: 'One clear answer: approve or change it.',
+        title: 'Reviews the diff and gives you a straight answer.',
         ask: 'review this branch',
       },
-      { name: 'update-docs', title: 'Docs that match the code.', ask: 'update the README' },
+      {
+        name: 'update-docs',
+        title: 'Finds the docs your change made wrong and fixes them.',
+        ask: 'update the README',
+      },
       {
         name: 'write-clearly',
-        title: 'Text that gets to the point.',
+        title: 'Makes what you wrote shorter and easier to read.',
         ask: 'shorten this status update',
       },
       {
         name: 'write-pr',
-        title: 'A pull request that tells the truth.',
+        title: 'Writes the pull request from the actual diff.',
         ask: 'write the PR',
       },
     ],
@@ -120,22 +124,22 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'pick-skill',
-        title: 'It picks the right skill for you.',
+        title: 'Say what you want and it picks the skill.',
         ask: 'dk make this faster',
       },
       {
         name: 'deliver-change',
-        title: 'It takes a change all the way to ready.',
+        title: 'Takes a change from your request to ready to merge.',
         ask: 'dk fix the negative price bug',
       },
       {
         name: 'delegate-work',
-        title: 'It checks the work of its helpers.',
+        title: 'Hands work to other agents and checks what comes back.',
         ask: 'get a second opinion on this',
       },
       {
         name: 'set-up-dkstack',
-        title: 'It sets up dkstack in your project.',
+        title: 'Gets every agent in your project on the same rules.',
         ask: 'set up dkstack',
       },
     ],
@@ -145,7 +149,7 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       {
         name: 'teach-me',
-        title: 'It makes you think first.',
+        title: 'Asks you to work it out before it helps.',
         ask: '/teach-me make me defend this PR',
       },
     ],

@@ -9,7 +9,7 @@ import { skillGroups } from '../skills';
 
 const title = 'dkstack, skills for AI coding agents';
 const description =
-  'Installable skills that make a coding agent find the cause, prove the fix, get an independent review and say what it did not test.';
+  'Skills for coding agents. They get your agent to find the cause, prove the fix, have another agent review it and tell you what it didn’t test.';
 
 const skillCount = skillGroups.reduce((sum, group) => sum + group.skills.length, 0);
 
@@ -23,7 +23,7 @@ const moments = [
   {
     scene: run.cause,
     label: 'A cube that is open at the front. The block that matters is deep inside.',
-    title: 'It finds the cause before it touches the code.',
+    title: 'First it works out what went wrong.',
     time: '16:28',
     skill: 'debug-failure',
     text: 'In your 16:21 attempt, Android logged “Continuing with installation”, then “Session was abandoned” 1 ms later.',
@@ -31,7 +31,7 @@ const moments = [
   {
     scene: run.red,
     label: '24 blocks. 22 stand up, and two are down.',
-    title: 'It makes the test fail first.',
+    title: 'Then it writes tests that fail.',
     time: '16:30',
     skill: 'deliver-change',
     text: 'Both fail for the right reason. Next: commit the tests, then make the fix.',
@@ -39,7 +39,7 @@ const moments = [
   {
     scene: run.green,
     label: '24 blocks, and all of them stand up.',
-    title: 'Then it writes the fix.',
+    title: 'Now it fixes the bug.',
     time: '16:31',
     skill: 'deliver-change',
     text: 'Green, 24 of 24.',
@@ -47,7 +47,7 @@ const moments = [
   {
     scene: run.review,
     label: 'A thin plate goes through a cube and shows the layer inside.',
-    title: 'Another agent looks for mistakes.',
+    title: 'A second agent reviews the fix.',
     time: '16:41',
     skill: 'review-change',
     text: 'No P0–P3 findings. The implementation meets all four acceptance criteria.',
@@ -63,7 +63,7 @@ const moments = [
   {
     scene: run.merge,
     label: 'A cube without its last block. The block waits above the gap.',
-    title: 'The last step is always yours.',
+    title: 'And you decide when it’s merged.',
     time: '17:02',
     text: 'test it on the A14 then merge it',
   },
@@ -75,7 +75,7 @@ const moments = [
     <header class="hero">
       <Top github={repository} isHome />
       <div class="hero-text">
-        <h1>Your coding agent, but it finishes the job.</h1>
+        <h1>For when your agent says it’s done and it isn’t.</h1>
         <Command text={installCommand} />
       </div>
       <div class="hero-cube">
@@ -85,7 +85,7 @@ const moments = [
 
     <section class="run">
       <div class="run-start">
-        <h2>One real run.</h2>
+        <h2>One real bug, start to finish</h2>
         <p class="you">everytime I try to install update for folium it fails</p>
         <a href={pullRequest}>folium #84</a>
       </div>
@@ -106,7 +106,7 @@ const moments = [
     </section>
 
     <section class="skills" id="skills">
-      <h2>{skillCount} skills. Use one or all.</h2>
+      <h2>{skillCount} skills, and you won’t need them all</h2>
       <div class="skill-groups">
         {skillGroups.map((group) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
@@ -130,13 +130,13 @@ const moments = [
 
     <section class="install">
       <div>
-        <h2>Get dkstack.</h2>
+        <h2>Install it</h2>
         <Command text={installCommand} />
       </div>
       <ol>
-        <li>Run the command in your project.</li>
-        <li>Pick your skills and your agents.</li>
-        <li>Tell your agent what is broken.</li>
+        <li>Run this in your project.</li>
+        <li>Choose the skills you want and the agents you use.</li>
+        <li>Ask like you normally would. Your agent finds the skill.</li>
       </ol>
     </section>
   </main>

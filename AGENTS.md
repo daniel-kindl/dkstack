@@ -20,7 +20,7 @@ The hard limits in [sample-AGENTS.md](sample-AGENTS.md#hard-limits) apply to thi
 - A file in a root `references/` folder, when one exists, is the source of each skill copy with the same name. Change the root file first, then each copy.
 - Keep each skill short. Write only rules that change what an agent does. Do not teach what a capable model already knows. See "Write a skill" in [CONTRIBUTING.md](CONTRIBUTING.md#write-a-skill).
 - `skills/set-up-dkstack/references/sample-AGENTS.md` is a copy of `sample-AGENTS.md`. Change both in the same commit.
-- Write all text in ASD-STE100. Use the `write-clearly` skill with its strict profile.
+- Write all text in ASD-STE100. Use the `write-clearly` skill with its strict profile. The pages of the website are the exception: they follow [the voice of the website](website/DESIGN.md#voice).
 - Write each commit title as a conventional commit of 80 characters or fewer. This replaces the usual limit of 50, because the titles of Dependabot are longer.
 - Write a failing test before you change a script in `scripts/`.
 

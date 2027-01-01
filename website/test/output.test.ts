@@ -487,3 +487,15 @@ void test('the mark, the favicon and the icons are the drawings of the website',
     SKILLS.map((skill) => `${skill}.svg`),
   );
 });
+
+void test('each custom property that a style uses has a value', () => {
+  const source = join(import.meta.dirname, '..', 'src');
+  const text = readdirSync(source, { recursive: true, encoding: 'utf8' })
+    .filter((path) => /\.(astro|css|ts)$/.test(path))
+    .map((path) => readFileSync(join(source, path), 'utf8'))
+    .join('\n');
+  // A use with a fallback, such as var(--from, 0), needs no value.
+  const used = new Set([...text.matchAll(/var\((--[\w-]+)\)/g)].map(([, name = '']) => name));
+  const missing = [...used].filter((name) => !new RegExp(`${name}['"]?:`).test(text));
+  assert.deepEqual(missing, []);
+});

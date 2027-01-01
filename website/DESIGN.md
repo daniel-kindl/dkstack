@@ -53,7 +53,24 @@ Text is ink on each color, and paper on ink. Never put paper on orange, because 
 
 - Bricolage Grotesque at weight 800 is for headlines. Atkinson Hyperlegible Next is for text.
 - A headline stands alone, with no supporting sentence. It says what the reader gets.
+- A sentence ends with a period. A heading, a label or a short example does not.
 - Commit Mono is only for commands.
+
+## Voice
+
+The pages sound like one developer who tells another what a skill does. They do not use ASD-STE100, which is for the skills and the docs.
+
+- Say what happens, in a full sentence, with "you", "it" and contractions: "If a test breaks, it goes back a step."
+- Do not write slogans or clipped pairs, such as "The point, not the page." or "It looks. It changes nothing."
+- Do not start each line of a group the same way, and do not give each line the same length.
+- Prefer the detail to the claim: "March should say 1,024. It says 812." and not "It finds the cause."
+- Promise only what `SKILL.md` says. The headings of the parts are the headings of `SKILL.md`.
+- Read the page aloud before you commit it. Rewrite each line that you would not say to a colleague.
+
+## Look at each picture
+
+- Check that it shows what its words say, that nothing touches, hides or gets cut off, and that it has the weight of its neighbors.
+- When the words change, look at the picture again.
 
 ## Motion
 
@@ -86,6 +103,8 @@ Text is ink on each color, and paper on ink. Never put paper on orange, because 
 - 2027-01-01, approved: the home page, the page of `debug-failure` and the brand files in blocks.
 - 2027-01-01, approved: a smaller layout, so that one part does not fill the window.
 - 2027-01-01, proposed: the five skills of the Decide group in blocks.
+- 2027-01-01, proposed: new words on all pages in the voice above, with a new first headline.
+- 2027-01-01, rejected: the earlier words. They were clipped slogans and sounded like a machine.
 - 2027-01-01, rejected: a beaver, logs and a heron as characters. The owner asked for more abstract pictures.
 - 2027-01-01, rejected: flat circles, lines and squares in place of blocks.
 - 2027-01-01, superseded: one color for each panel and for each group, the K, Manrope, and a run that is pinned to the scroll position.

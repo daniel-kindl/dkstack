@@ -39,7 +39,7 @@ const CAUSES = ['Rounding', 'Time zone', 'Lost orders', 'Refunds'];
 const debugFailure: readonly Part[] = [
   {
     title: 'Debug a failure',
-    says: 'Where are the missing 212?',
+    says: 'March should say 1,024. It says 812.',
     scene: sales('open'),
     label: 'The sales of four months as towers. The tower of March misses its top block.',
   },
@@ -56,30 +56,33 @@ const debugFailure: readonly Part[] = [
           ],
           { unit: 33 },
         ),
-        title: 'One command.',
+        title: 'One command shows the bug.',
       },
       {
         scene: plate(
           [0, 1, 2].flatMap((time) => tower(time * 1.6, 3 + time * 4)),
           { unit: 29 },
         ),
-        title: 'The same failure each time.',
+        title: 'It fails the same way every time.',
       },
       {
         scene: plate(
           [
-            ...group([3, 3, 1], (x, y) => ({ at: [x * 1.25, y * 1.25, 0], look: 'open' })),
-            key([4.6, 1.25, 0], [-3.35, 0, 0]),
+            ...[0, 1, 3].map((month): Block => ({
+              at: [month * 1.15, -month * 1.15, 0],
+              look: 'open',
+            })),
+            key([2.3, -2.3, 0]),
           ],
-          { unit: 27 },
+          { unit: 25 },
         ),
-        title: 'Shrink it to one month.',
+        title: 'It cuts the data down to one month.',
       },
     ],
   },
   {
     title: 'Find the cause',
-    says: 'It rules causes out, one by one.',
+    says: 'It tests each suspect until one is left.',
     cards: CAUSES.map((title, index) => ({
       scene: plate(
         [index === CAUSES.length - 1 ? key([0, 0, 0], [0, 0, 1]) : { at: [0, 0, 0], look: 'open' }],
@@ -90,7 +93,7 @@ const debugFailure: readonly Part[] = [
   },
   {
     title: 'Prove it',
-    says: 'The failure comes and goes with its cause.',
+    says: 'Take the bug out and March is right. Put it back and it’s wrong again.',
     cards: [
       { scene: bugIn, title: 'Bug in' },
       {
@@ -114,18 +117,18 @@ const debugFailure: readonly Part[] = [
       {
         ask: 'why is the total wrong?',
         scene: sales('open'),
-        title: 'You get the cause.',
+        title: 'It tells you why and leaves the code alone.',
       },
-      { ask: 'fix it', scene: sales('key'), title: 'You get the cause and the fix.' },
+      { ask: 'fix it', scene: sales('key'), title: 'It tells you why and fixes it.' },
     ],
   },
   {
     title: 'Report',
     scene: stack([
-      { name: 'Cause', note: 'Each refund counts twice.' },
+      { name: 'Cause', note: 'Every refund counts twice' },
       { name: 'Evidence', note: 'report.ts, line 42' },
-      { name: 'Missed because', note: 'No test had a refund.' },
-      { name: 'Fix', note: 'Count each refund once.', look: 'key' },
+      { name: 'Missed because', note: 'No test had a refund' },
+      { name: 'Fix', note: 'Count each refund once', look: 'key' },
     ]),
     label: 'A stack with four layers: the cause, the evidence, why it was missed, and the fix.',
   },

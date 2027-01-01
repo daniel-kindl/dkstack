@@ -61,7 +61,7 @@ import Tag from './Tag.astro';
       Check
     </text>
   </svg>
-  <h3 class="say">A check is cheaper than a guess.</h3>
+  <h3 class="say">Checking takes eight seconds. Guessing took two hours.</h3>
 </section>
 
 <section class="dark">
@@ -147,7 +147,7 @@ import Tag from './Tag.astro';
     </g>
     <Mark x={72} y={180} kind="pass" r={34} i={22} />
   </svg>
-  <h3 class="say">The smallest fix that works.</h3>
+  <h3 class="say">It adds the smallest thing that fills the gap.</h3>
 </section>
 
 <section class="light">
@@ -175,7 +175,7 @@ import Tag from './Tag.astro';
         <Line d="M240 100H282M266 84L282 100L266 116" i={8} />
         <Mark x={348} y={100} kind="fail" r={48} i={11} />
       </svg>
-      <h3>Break it. The check fails.</h3>
+      <h3>Break the code and the check fails.</h3>
     </li>
     <li class="wide">
       <svg viewBox="0 0 400 200" aria-hidden="true">
@@ -189,7 +189,7 @@ import Tag from './Tag.astro';
         <Line d="M240 100H282M266 84L282 100L266 116" i={8} />
         <Mark x={348} y={100} kind="pass" r={48} i={11} />
       </svg>
-      <h3>Mend it. The check passes.</h3>
+      <h3>Fix it and the check passes.</h3>
     </li>
   </ol>
 </section>
@@ -274,16 +274,21 @@ import Tag from './Tag.astro';
       h={44}
     />
   </svg>
-  <h3 class="say">It is in AGENTS.md, for the next agent.</h3>
+  <h3 class="say">It’s all in AGENTS.md for the next agent.</h3>
 </section>
 
 <section class="light">
   <h2>Report</h2>
   <States
     states={[
-      { name: 'Sufficient', text: 'Nothing to change', look: 'lime', icon: 'check' },
-      { name: 'Improved', text: 'Each new command ran', look: 'plain', icon: 'next' },
-      { name: 'Gaps', text: 'What is missing, with its next step', look: 'open', icon: 'gap' },
+      { name: 'Sufficient', text: 'There was nothing to change.', look: 'lime', icon: 'check' },
+      { name: 'Improved', text: 'Every new command was run once.', look: 'plain', icon: 'next' },
+      {
+        name: 'Gaps',
+        text: 'What’s still missing, and what to do about it.',
+        look: 'open',
+        icon: 'gap',
+      },
     ]}
   />
 </section>

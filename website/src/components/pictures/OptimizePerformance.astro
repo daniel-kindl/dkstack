@@ -211,7 +211,7 @@ import Meter from './Meter.astro';
       After
     </text>
   </svg>
-  <h3 class="say">Measured, not guessed.</h3>
+  <h3 class="say">It times it before and after.</h3>
 </section>
 
 <section class="dark">
@@ -223,7 +223,7 @@ import Meter from './Meter.astro';
       { name: 'Draw the page', value: '0.1 s', size: 2.5 },
     ]}
   />
-  <h3 class="say">There it is.</h3>
+  <h3 class="say">That’s the slow part.</h3>
 </section>
 
 <section class="group">
@@ -350,7 +350,7 @@ import Meter from './Meter.astro';
         </text>
         <Mark x={354} y={148} kind="pass" r={38} i={12} />
       </svg>
-      <h3>A real gain stays.</h3>
+      <h3>A lot faster, so it stays.</h3>
     </li>
     <li class="wide">
       <svg viewBox="0 0 400 200" aria-hidden="true">
@@ -382,7 +382,7 @@ import Meter from './Meter.astro';
         </text>
         <Icon name="undo" x={330} y={100} scale={2} color="var(--chalk)" i={12} />
       </svg>
-      <h3>No real gain goes back.</h3>
+      <h3>No real difference, so it’s undone.</h3>
     </li>
   </ol>
 </section>
@@ -392,7 +392,7 @@ import Meter from './Meter.astro';
   <Facts
     facts={[
       { name: 'Measured with', text: '20,000 entries, 10 runs', icon: 'eye' },
-      { name: 'Trade-off', text: 'None', icon: 'gap' },
+      { name: 'Trade-off', text: 'None this time.', icon: 'gap' },
       { name: 'Guard', text: 'A test fails above 0.5 s.', icon: 'lock' },
       { name: 'Result', text: '4.2 s before, 0.3 s now', icon: 'check', isLime: true },
     ]}

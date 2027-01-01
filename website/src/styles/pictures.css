@@ -122,6 +122,10 @@
     gap: 0.4em;
   }
 
+  .light .rules h3::before {
+    color: inherit;
+  }
+
   .rules h3::before {
     color: var(--ground);
     content: counter(rule);
@@ -416,13 +420,6 @@
   }
 }
 
-@keyframes sort {
-  0%,
-  45% {
-    transform: translateY(var(--from));
-  }
-}
-
 @keyframes press {
   0%,
   45% {
@@ -436,13 +433,6 @@
 
   76% {
     transform: scale(1.04);
-  }
-}
-
-@keyframes meet {
-  from {
-    opacity: 0;
-    transform: translateX(var(--from));
   }
 }
 
@@ -482,6 +472,7 @@
   --chalk: #fff;
   --lime: var(--key);
   --red: #e8604c;
+  --sky: var(--grey-3);
   --raised: #2b3744;
   --bubble: #2b3744;
   --session: var(--ink);

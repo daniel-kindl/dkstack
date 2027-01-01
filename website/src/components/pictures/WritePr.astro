@@ -64,7 +64,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">The label says what is in the box.</h3>
+  <h3 class="say">The label matches what’s in the box.</h3>
 </section>
 
 <section class="dark">
@@ -133,7 +133,7 @@ import Tag from './Tag.astro';
       Not here
     </text>
   </svg>
-  <h3 class="say">Nothing rides along.</h3>
+  <h3 class="say">Changes that don’t belong stay out.</h3>
 </section>
 
 <section class="group">
@@ -227,7 +227,7 @@ import Tag from './Tag.astro';
       stroke-width="3"
     />
   </svg>
-  <h3 class="say">Short parts, and no empty ones.</h3>
+  <h3 class="say">Short sections, and only the ones it needs.</h3>
 </section>
 
 <section class="light">
@@ -296,7 +296,7 @@ import Tag from './Tag.astro';
     />
     <Icon name="gap" x={556} y={267} scale={0.85} color="var(--graphite)" i={21} />
   </svg>
-  <h3 class="say">Passed means that it saw the result.</h3>
+  <h3 class="say">It only says “passed” if it saw it pass.</h3>
 </section>
 
 <section class="dark">
@@ -328,7 +328,7 @@ import Tag from './Tag.astro';
           fill="var(--graphite)"
         />
       </svg>
-      <h3>Nothing private.</h3>
+      <h3>Nothing private gets out.</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -355,7 +355,7 @@ import Tag from './Tag.astro';
         />
         <Tag x={20} y={138} w={260} text="Part of #12" fill="lime" i={11} h={58} size={30} />
       </svg>
-      <h3>Closes only what is done.</h3>
+      <h3>It only closes issues that are done.</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -382,7 +382,7 @@ import Tag from './Tag.astro';
           </g>
         </g>
       </svg>
-      <h3>Not ready? A draft.</h3>
+      <h3>Unfinished work opens as a draft.</h3>
     </li>
   </ol>
 </section>
@@ -392,9 +392,9 @@ import Tag from './Tag.astro';
   <Facts
     facts={[
       { name: 'Title', text: 'fix: limit retries to three', icon: 'file' },
-      { name: 'State', text: 'Only local. Nothing is pushed.', icon: 'lock' },
-      { name: 'Not run', text: 'A real upload. Try one.', icon: 'gap' },
-      { name: 'Next', text: 'Say yes to fix lint, then push.', icon: 'next', isLime: true },
+      { name: 'State', text: 'It’s only on your machine for now.', icon: 'lock' },
+      { name: 'Not run', text: 'A real upload. Try one before you merge.', icon: 'gap' },
+      { name: 'Next', text: 'Say yes and it fixes lint, then pushes.', icon: 'next', isLime: true },
     ]}
   />
 </section>

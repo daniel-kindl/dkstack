@@ -69,7 +69,7 @@ import Tag from './Tag.astro';
     </g>
     <Bug x={452} y={198} scale={0.66} i={24} color="var(--red)" />
   </svg>
-  <h3 class="say">It looks for what breaks.</h3>
+  <h3 class="say">It looks for what this change would break.</h3>
 </section>
 
 <section class="dark">
@@ -121,7 +121,7 @@ import Tag from './Tag.astro';
     </g>
     <Tag x={70} y={234} w={460} text="Asked: 10% off until June" i={17} h={74} size={30} dy={40} />
   </svg>
-  <h3 class="say">One exact commit, and what was asked for.</h3>
+  <h3 class="say">It checks one commit against what you asked for.</h3>
 </section>
 
 <section class="group">
@@ -133,7 +133,7 @@ import Tag from './Tag.astro';
         <Tag x={20} y={114} w={260} text="never" fill="red" i={6} h={70} size={32} isCode />
         <Mark x={150} y={96} kind="fail" r={24} i={11} />
       </svg>
-      <h3>Is it what was asked?</h3>
+      <h3>Is it what you asked for?</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -153,7 +153,7 @@ import Tag from './Tag.astro';
         <Mark x={222} y={99} kind="pass" r={20} i={5} />
         <Mark x={222} y={157} kind="fail" r={20} i={9} />
       </svg>
-      <h3>Is each rule kept?</h3>
+      <h3>Does it follow your rules?</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -165,7 +165,7 @@ import Tag from './Tag.astro';
         <Tag x={176} y={72} w={124} text="Mail" i={8} h={54} />
         <Tag x={176} y={138} w={124} text="Gift" fill="red" i={11} h={54} />
       </svg>
-      <h3>Who else uses it?</h3>
+      <h3>What else uses this?</h3>
     </li>
     <li class="wide">
       <svg viewBox="0 0 400 200" aria-hidden="true">
@@ -201,7 +201,7 @@ import Tag from './Tag.astro';
           </text>
         </g>
       </svg>
-      <h3>Did the bar move?</h3>
+      <h3>Did someone loosen a test?</h3>
     </li>
     <li class="wide">
       <svg viewBox="0 0 400 200" aria-hidden="true">
@@ -213,7 +213,7 @@ import Tag from './Tag.astro';
         <rect x="286" y="36" width="100" height="128" rx="16" fill="var(--chalk)" />
         <path d="M312 80H336M312 120H336" fill="none" stroke="var(--graphite)" stroke-width="14" />
       </svg>
-      <h3>Is it plugged in?</h3>
+      <h3>Is it actually hooked up?</h3>
     </li>
     <li class="wide">
       <svg viewBox="0 0 400 200" aria-hidden="true">
@@ -243,7 +243,7 @@ import Tag from './Tag.astro';
         </text>
         <Icon name="hand" x={268} y={168} color="var(--graphite)" i={14} />
       </svg>
-      <h3>Can a person use it?</h3>
+      <h3>Can people use it?</h3>
     </li>
   </ol>
 </section>
@@ -292,7 +292,7 @@ import Tag from './Tag.astro';
     <Line d="M20 194V212H428V194M224 212V230" color="var(--red)" width={7} i={19} />
     <Tag x={84} y={230} w={280} text="P1, in 3 places" fill="red" i={23} h={66} size={30} />
   </svg>
-  <h3 class="say">One finding names every place.</h3>
+  <h3 class="say">It lists every place with the same bug.</h3>
 </section>
 
 <section class="light">
@@ -332,7 +332,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">It reads the exit code, not the last line.</h3>
+  <h3 class="say">The log says “done”. The exit code says it failed.</h3>
 </section>
 
 <section class="group">
@@ -405,7 +405,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">Three block. Taste does not.</h3>
+  <h3 class="say">P0 to P2 block the merge. A better name doesn’t.</h3>
 </section>
 
 <section class="light">
@@ -414,19 +414,19 @@ import Tag from './Tag.astro';
     states={[
       {
         name: 'Approve',
-        text: 'Nothing blocks. Each check is green.',
+        text: 'Nothing’s in the way and every check is green.',
         look: 'lime',
         icon: 'check',
       },
       {
         name: 'Request changes',
-        text: 'Something blocks. Each has a fix.',
+        text: 'Something has to change, and it says how.',
         look: 'plain',
         icon: 'again',
       },
       {
         name: 'Incomplete',
-        text: 'Proof is missing. It says how to get it.',
+        text: 'It couldn’t check enough. It says what’s missing.',
         look: 'open',
         icon: 'gap',
       },
@@ -486,7 +486,7 @@ import Tag from './Tag.astro';
     <Icon name="check" x={560} y={129} scale={0.8} color="var(--graphite)" i={18} />
     <Icon name="again" x={560} y={217} scale={0.8} color="var(--graphite)" i={22} />
   </svg>
-  <h3 class="say">Round two checks the fix, not all of it again.</h3>
+  <h3 class="say">The second round only checks the fixes.</h3>
 </section>
 
 <section class="group">
@@ -546,7 +546,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">Nobody approves their own work.</h3>
+  <h3 class="say">Whoever wrote it can’t approve it.</h3>
 </section>
 
 <script>

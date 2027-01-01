@@ -73,7 +73,7 @@ import Tag from './Tag.astro';
       Ready
     </text>
   </svg>
-  <h3 class="say">It carries the change to the line.</h3>
+  <h3 class="say">It gets the change ready to merge.</h3>
 </section>
 
 <section class="dark">
@@ -179,7 +179,7 @@ import Tag from './Tag.astro';
     </g>
     <Icon name="lock" x={564} y={214} scale={0.8} color="var(--muted)" i={21} />
   </svg>
-  <h3 class="say">It stops at the line. Only you cross it.</h3>
+  <h3 class="say">Then it stops. Merging is up to you.</h3>
 </section>
 
 <section class="group">
@@ -191,7 +191,7 @@ import Tag from './Tag.astro';
         <Line d="M150 84V108" color="var(--chalk)" i={5} />
         <Tag x={10} y={112} w={280} text="Pay 0.00" fill="lime" i={8} h={74} size={36} />
       </svg>
-      <h3>What must be true.</h3>
+      <h3>What has to work?</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -235,7 +235,7 @@ import Tag from './Tag.astro';
           High
         </text>
       </svg>
-      <h3>How big the risk is.</h3>
+      <h3>How risky is it?</h3>
     </li>
     <li>
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -250,7 +250,7 @@ import Tag from './Tag.astro';
         </g>
         <Tag x={150} y={118} w={146} text="No" fill="lime" i={9} h={68} size={34} />
       </svg>
-      <h3>Questions now, not later.</h3>
+      <h3>What does it need to ask you?</h3>
     </li>
   </ol>
 </section>
@@ -291,7 +291,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">The check fails first, and never changes.</h3>
+  <h3 class="say">The test fails first, and it can’t be edited to pass.</h3>
 </section>
 
 <section class="dark">
@@ -365,7 +365,7 @@ import Tag from './Tag.astro';
     </g>
     <Line d="M280 104H320M280 130H320" color="var(--lime)" width={11} i={24} />
   </svg>
-  <h3 class="say">The same list as CI, and each exit code.</h3>
+  <h3 class="say">It runs everything CI runs before you wait for CI.</h3>
 </section>
 
 <section class="group">
@@ -431,7 +431,7 @@ import Tag from './Tag.astro';
     </g>
     <Mark x={528} y={234} kind="pass" r={18} i={20} />
   </svg>
-  <h3 class="say">One finding, fixed in every place.</h3>
+  <h3 class="say">When a review finds a bug, it’s fixed everywhere.</h3>
 </section>
 
 <section class="light">
@@ -470,7 +470,7 @@ import Tag from './Tag.astro';
       Local commits
     </text>
   </svg>
-  <h3 class="say">On GitHub, or on your computer.</h3>
+  <h3 class="say">You get a pull request, or commits on your machine.</h3>
 </section>
 
 <section class="dark">
@@ -533,17 +533,17 @@ import Tag from './Tag.astro';
     </text>
     <text x="525" y="238" style="font-size: 26px" fill="var(--chalk)"></text>
   </svg>
-  <h3 class="say">It ends in one of four states.</h3>
+  <h3 class="say">It always ends by telling you which of these it is.</h3>
 </section>
 
 <section class="group">
   <h2>Report</h2>
   <Facts
     facts={[
-      { name: 'State', text: 'Ready to merge at 8a3c0e0', icon: 'check' },
-      { name: 'Proof', text: 'Failed before. Passes now.', icon: 'lens' },
-      { name: 'Risk', text: 'Returns on an old invoice', icon: 'gap' },
-      { name: 'Next', text: 'Merge it. That is your step.', icon: 'next', isLime: true },
+      { name: 'State', text: 'Ready to merge at 8a3c0e0.', icon: 'check' },
+      { name: 'Proof', text: 'The test failed before and passes now.', icon: 'lens' },
+      { name: 'Risk', text: 'Returns on an old invoice might still be off.', icon: 'gap' },
+      { name: 'Next', text: 'Merge it when you’re happy with it.', icon: 'next', isLime: true },
     ]}
   />
 </section>

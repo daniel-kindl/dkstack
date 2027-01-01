@@ -93,7 +93,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">One new piece. It fits, and the rest still works.</h3>
+  <h3 class="say">The new piece goes in and nothing else breaks.</h3>
 </section>
 
 <section class="dark">
@@ -145,7 +145,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">Each result is one that you can see.</h3>
+  <h3 class="say">It writes down what you’ll see when it’s done.</h3>
 </section>
 
 <section class="group">
@@ -213,7 +213,7 @@ import Tag from './Tag.astro';
     <circle class="pop" style="--i: 13" cx="455" cy="250" r="60" fill="var(--chalk)" />
     <Mark x={455} y={250} kind="fail" r={48} i={14} />
   </svg>
-  <h3 class="say">A check that never failed proves nothing.</h3>
+  <h3 class="say">It makes sure the test fails first.</h3>
 </section>
 
 <section class="light">
@@ -312,7 +312,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">One turn for each result.</h3>
+  <h3 class="say">Then it gets them working, one at a time.</h3>
 </section>
 
 <section class="dark">
@@ -366,7 +366,7 @@ import Tag from './Tag.astro';
     <Tag x={440} y={240} w={160} text="No signal" fill="red" i={20} h={66} dy={-40} />
     <Mark x={520} y={336} kind="pass" r={20} i={28} />
   </svg>
-  <h3 class="say">It tries to break its own work.</h3>
+  <h3 class="say">It uses the real thing and tries to break it.</h3>
 </section>
 
 <section class="group">
@@ -441,7 +441,7 @@ import Tag from './Tag.astro';
       Deploy
     </text>
   </svg>
-  <h3 class="say">Your OK is the key.</h3>
+  <h3 class="say">It won’t commit, push or deploy until you say so.</h3>
 </section>
 
 <section class="light">
@@ -449,9 +449,14 @@ import Tag from './Tag.astro';
   <Facts
     facts={[
       { name: 'Changed', text: 'SAVE10 takes 10% off.', icon: 'file' },
-      { name: 'Proof', text: 'Failed before. Passes now.', icon: 'check' },
-      { name: 'Not run', text: 'On an iPhone. None here.', icon: 'gap' },
-      { name: 'Next', text: 'Say yes for a code with a date.', icon: 'next', isLime: true },
+      { name: 'Proof', text: 'The test failed before and passes now.', icon: 'check' },
+      { name: 'Not run', text: 'An iPhone, because there isn’t one here.', icon: 'gap' },
+      {
+        name: 'Next',
+        text: 'Codes that expire. Say yes and it’s on it.',
+        icon: 'next',
+        isLime: true,
+      },
     ]}
   />
 </section>

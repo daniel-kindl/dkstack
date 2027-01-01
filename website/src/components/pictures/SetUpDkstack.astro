@@ -36,7 +36,7 @@ import Tag from './Tag.astro';
     <Line d="M160 168C250 168 250 258 330 258H414" color="var(--muted)" width={7} i={12} />
     <Line d="M160 248C250 248 250 258 330 258H414" color="var(--muted)" width={7} i={16} />
   </svg>
-  <h3 class="say">Every agent reads the same rules.</h3>
+  <h3 class="say">All your agents read the same rules.</h3>
 </section>
 
 <section class="dark">
@@ -100,7 +100,7 @@ import Tag from './Tag.astro';
     </g>
     <Icon name="lens" x={540} y={230} scale={1.5} color="var(--lime)" i={20} />
   </svg>
-  <h3 class="say">It reads every room before it asks.</h3>
+  <h3 class="say">It has a look around before it asks you anything.</h3>
 </section>
 
 <section class="group">
@@ -151,7 +151,7 @@ import Tag from './Tag.astro';
       </text>
     </g>
   </svg>
-  <h3 class="say">One list, one OK.</h3>
+  <h3 class="say">You see every change in one list and say yes once.</h3>
 </section>
 
 <section class="light">
@@ -199,7 +199,7 @@ import Tag from './Tag.astro';
       isDashed
     />
   </svg>
-  <h3 class="say">The names change. Your text stays.</h3>
+  <h3 class="say">Skill names change. Anything you wrote stays.</h3>
 </section>
 
 <section class="dark">
@@ -237,17 +237,17 @@ import Tag from './Tag.astro';
     </g>
     <Mark x={562} y={214} kind="pass" r={24} i={20} />
   </svg>
-  <h3 class="say">It asks a new agent, and runs again.</h3>
+  <h3 class="say">It asks a fresh agent, then runs again to be sure.</h3>
 </section>
 
 <section class="group">
   <h2>Report</h2>
   <Facts
     facts={[
-      { name: 'Found', text: 'Claude and Codex, old names', icon: 'lens' },
-      { name: 'Changed', text: '4 files, no text lost', icon: 'file' },
-      { name: 'Not run', text: 'A new Codex session. Open one.', icon: 'gap' },
-      { name: 'Next', text: 'Say yes to commit it.', icon: 'next', isLime: true },
+      { name: 'Found', text: 'Claude, Codex and some old skill names.', icon: 'lens' },
+      { name: 'Changed', text: 'Four files, and none of your text.', icon: 'file' },
+      { name: 'Not run', text: 'Codex. Open a new session to check it.', icon: 'gap' },
+      { name: 'Next', text: 'Say yes and it commits this.', icon: 'next', isLime: true },
     ]}
   />
 </section>

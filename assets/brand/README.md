@@ -71,7 +71,7 @@ The source font is [Bricolage Grotesque in Google Fonts](https://github.com/goog
 
 The headers fit the README. The larger banner fits a social preview or announcement.
 
-![dkstack banner: your coding agent, but it finishes the job.](banner.svg)
+![dkstack banner: for when your agent says it’s done and it isn’t.](banner.svg)
 
 The README selects its header with a picture element and a dark-theme media query.
 Its fallback is the light header. Text above the header states the purpose of the project.
