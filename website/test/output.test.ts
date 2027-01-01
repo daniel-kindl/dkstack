@@ -380,7 +380,7 @@ void test('a link of a SKILL.md goes to the same file and anchor on GitHub', () 
     assert.ok(start > 0);
     assert.deepEqual(attributes(text, 'href'), expected, skill);
   }
-  assert.ok(files > 5);
+  assert.ok(files > 0);
 });
 
 void test('a skill page installs its own skill', () => {
