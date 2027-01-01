@@ -24,6 +24,8 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
 - The colors keep their jobs: lime is settled and red is a conflict. The color of the group is a question or a decision for the person.
 - Nothing needs a click. Each picture plays once when it comes into view, and is still after five seconds at the most.
+- A picture shows a thing, such as a door, a receipt or a scale, and not a box with a word in it. Its motion tells what happens to the thing.
+- A page has one example or one figure that comes back in its parts, such as the coupon or the bug.
 - The styles are the finished picture. The motion only leads to it, so the page is complete without scripts and with less motion.
 
 ## Color
@@ -67,6 +69,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - 2027-01-01, approved: the same kind of pictures on `write-spec` and `audit-codebase`.
 - 2027-01-01, proposed: the same kind of pictures on the six skills of the Build and fix group.
 - 2027-01-01, approved: the first pictures of `plan-slices` and `choose-architecture`, with a real example plan in the output of `plan-slices`.
+- 2027-01-01, rejected: the first pictures of `build-change`, about an empty cart. The owner also asked for more polish on the other five.
 - 2027-01-01, rejected by the agent: tables of text in place of drawings on the Build and fix pages.
 - 2027-01-01, rejected: a layer cake on `plan-slices` and bridges on `choose-architecture`.
 - 2027-01-01, rejected: one scene for the skill, such as a session, a map, a grill, cards or a 3D model.

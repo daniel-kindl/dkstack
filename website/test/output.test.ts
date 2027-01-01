@@ -70,7 +70,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
   'build-change': [
     'an empty cart shows 0.00, not an error',
     'Include what happens on bad input, and when something that the change depends on fails',
-    'a command that takes a number needs a place that shows the number. Build it',
     'Put it where a user or a caller observes the behavior',
     'Run it and see it fail for the expected reason.',
     'Then refactor while the checks stay green. Finish one behavior through the real path before you start the next.',
@@ -81,7 +80,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'one recommendation that "yes" accepts',
   ],
   'debug-failure': [
-    'A guess that sounds right is not an answer.',
     'Make one command that shows the failure',
     'It gives the same result each time.',
     'Shrink the input and the setup',
@@ -102,7 +100,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
   ],
   'optimize-performance': [
     'A change that you did not measure is a guess.',
-    'the real data, the same screen size, device and load',
     'Profile to find where the time or the memory goes.',
     '## Change one thing',
     'Keep the change only when the gain is larger than the noise. Otherwise revert it.',
@@ -112,7 +109,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
   'fix-risks': [
     'You own the reduction of real risk.',
     'Rank by impact, likelihood and exposure.',
-    'A suspicion is not a risk. Test it until you confirm it or drop it.',
     'Write a safe test that shows the weakness',
     'Make the smallest change that removes the cause.',
     'Keep the behavior for valid input.',

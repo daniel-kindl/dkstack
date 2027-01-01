@@ -1,8 +1,9 @@
 ---
 /**
- * The pictures of the set-up-checks page. They show the rules of `skills/set-up-checks/SKILL.md`, one part for
- * each heading. A test names the rules, and fails when the skill changes.
+ * The pictures of the set-up-checks page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
  */
+import Icon from './Icon.astro';
 import Line from './Line.astro';
 import Mark from './Mark.astro';
 import States from './States.astro';
@@ -14,16 +15,51 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 330"
+    viewBox="0 0 600 350"
     role="img"
-    aria-label="On a scale, a guess costs two hours and a check costs eight seconds."
+    aria-label="On a scale, a guess of two hours is heavier than a check of eight seconds."
   >
-    <Line d="M300 60V300M220 304H380" width={12} />
-    <Line d="M110 110L490 40" width={12} i={4} />
-    <circle cx="300" cy="74" r="18" fill="var(--graphite)" />
-    <Line d="M110 110V160M490 40V70" width={6} i={8} />
-    <Tag x={10} y={160} w={200} text="Guess: 2 h" fill="red" i={10} h={110} size={32} />
-    <Tag x={390} y={70} w={200} text="Check: 8 s" fill="lime" i={13} h={66} size={30} />
+    <path d="M300 50V326M214 332H386" fill="none" stroke="var(--graphite)" stroke-width="14" />
+    <g class="swing" style="--i: 3; --turn: 10.3deg; --at: 300px 70px">
+      <path d="M112 104L488 36" fill="none" stroke="var(--graphite)" stroke-width="13" />
+    </g>
+    <circle cx="300" cy="70" r="20" fill="var(--graphite)" />
+    <g class="slide" style="--i: 3; --dy: -34px">
+      <path
+        d="M112 104L28 224M112 104L196 224"
+        fill="none"
+        stroke="var(--graphite)"
+        stroke-width="5"
+      />
+      <path d="M16 222H208Q190 256 112 256T16 222Z" fill="var(--graphite)" />
+    </g>
+    <g class="slide" style="--i: 3; --dy: 34px">
+      <path
+        d="M488 36L404 156M488 36L572 156"
+        fill="none"
+        stroke="var(--graphite)"
+        stroke-width="5"
+      />
+      <path d="M392 154H584Q566 188 488 188T392 154Z" fill="var(--graphite)" />
+    </g>
+    <g class="slide" style="--i: 8; --dy: -90px">
+      <rect x="62" y="154" width="100" height="66" rx="12" fill="var(--red)" />
+      <text x="112" y="200" style="font-size: 40px" fill="var(--graphite)">
+        2 h
+      </text>
+    </g>
+    <g class="slide" style="--i: 12; --dy: -60px">
+      <rect x="456" y="106" width="64" height="48" rx="10" fill="var(--lime)" />
+      <text x="488" y="139" style="font-size: 28px" fill="var(--graphite)">
+        8 s
+      </text>
+    </g>
+    <text x="112" y="296" style="font-size: 32px" fill="currentcolor">
+      Guess
+    </text>
+    <text x="488" y="228" style="font-size: 32px" fill="currentcolor">
+      Check
+    </text>
   </svg>
   <h3 class="say">A check is cheaper than a guess.</h3>
 </section>
@@ -33,66 +69,84 @@ import Tag from './Tag.astro';
   <ul class="lamps" data-scene>
     <li class="pop" style="--i: 0">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="pass" />
+        <Icon name="play" x={30} y={30} i={2} />
       </svg>
       <h3>Run</h3>
       <p>npm start</p>
     </li>
-    <li class="pop gap" style="--i: 4">
+    <li class="pop gap" style="--i: 3">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="fail" />
+        <Icon name="hand" x={30} y={30} i={5} />
       </svg>
       <h3>Use</h3>
-      <p>Nothing yet</p>
+      <p>Gap</p>
     </li>
-    <li class="pop" style="--i: 8">
+    <li class="pop" style="--i: 6">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="pass" />
+        <Icon name="check" x={30} y={30} i={8} />
       </svg>
       <h3>Check</h3>
       <p>npm test</p>
     </li>
-    <li class="pop gap" style="--i: 12">
+    <li class="pop gap" style="--i: 9">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="fail" />
+        <Icon name="again" x={30} y={30} i={11} />
       </svg>
       <h3>Reproduce</h3>
-      <p>Nothing yet</p>
+      <p>Gap</p>
     </li>
-    <li class="pop" style="--i: 16">
+    <li class="pop" style="--i: 12">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="pass" />
+        <Icon name="lens" x={30} y={30} i={14} />
       </svg>
       <h3>Diagnose</h3>
       <p>logs/app.log</p>
     </li>
-    <li class="pop" style="--i: 20">
+    <li class="pop" style="--i: 15">
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <Mark x={30} y={30} kind="pass" />
+        <Icon name="lock" x={30} y={30} i={17} />
       </svg>
       <h3>Oracle</h3>
       <p>tests/accept</p>
     </li>
   </ul>
-  <h3 class="say">No command that works? That is a gap.</h3>
 </section>
 
 <section class="group">
   <h2>Close the largest</h2>
-  <ol class="sizes" data-scene>
-    <li class="grow" style="--i: 0; --size: 55%">
-      <h3>Write it down</h3>
-    </li>
-    <li class="grow" style="--i: 5; --size: 70%">
-      <h3>Add a flag</h3>
-    </li>
-    <li class="grow" style="--i: 10; --size: 85%">
-      <h3>Short script</h3>
-    </li>
-    <li class="grow" style="--i: 15; --size: 100%">
-      <h3>New test</h3>
-    </li>
-  </ol>
+  <svg
+    class="scene"
+    data-scene
+    viewBox="0 0 600 300"
+    role="img"
+    aria-label="Four blocks grow from a line in the map to a flag, a script and a test. The smallest one that works is enough."
+  >
+    <g class="slide" style="--i: 0; --dy: 60px">
+      <rect x="0" y="224" width="144" height="76" rx="14" fill="var(--lime)" />
+      <text x="72" y="274" style="font-size: 28px" fill="var(--graphite)">
+        Note
+      </text>
+    </g>
+    <g class="slide" style="--i: 5; --dy: 60px">
+      <rect x="152" y="160" width="144" height="140" rx="14" fill="var(--graphite)" />
+      <text x="224" y="210" style="font-size: 28px" fill="var(--chalk)">
+        Flag
+      </text>
+    </g>
+    <g class="slide" style="--i: 10; --dy: 60px">
+      <rect x="304" y="86" width="144" height="214" rx="14" fill="var(--graphite)" />
+      <text x="376" y="136" style="font-size: 28px" fill="var(--chalk)">
+        Script
+      </text>
+    </g>
+    <g class="slide" style="--i: 15; --dy: 60px">
+      <rect x="456" y="4" width="144" height="296" rx="14" fill="var(--graphite)" />
+      <text x="528" y="54" style="font-size: 28px" fill="var(--chalk)">
+        Test
+      </text>
+    </g>
+    <Mark x={72} y={180} kind="pass" r={34} i={22} />
+  </svg>
   <h3 class="say">The smallest fix that works.</h3>
 </section>
 
@@ -100,38 +154,40 @@ import Tag from './Tag.astro';
   <h2>Prove each command</h2>
   <ol class="rules" data-scene>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <g class="pop" style="--i: 0">
-          <rect x="10" y="20" width="210" height="180" rx="18" fill="var(--graphite)" />
-          <circle cx="34" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="54" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="74" cy="44" r="6" fill="var(--chalk)" />
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="slide" style="--i: 0; --dx: 14px">
+          <path
+            d="M16 10H116L92 74L128 104L96 190H16A16 16 0 0 1 0 174V26A16 16 0 0 1 16 10Z"
+            fill="var(--graphite)"
+          />
+          <circle cx="22" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="40" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="58" cy="32" r="5" fill="var(--chalk)" />
+          <path d="M16 80H90L108 96L96 134H16Z" fill="var(--red)" />
         </g>
-        <Tag x={40} y={90} w={150} text="Cart" fill="red" i={2} h={70} />
-        <path
-          class="pop"
-          style="--i: 5"
-          d="M124 16L96 78L132 108L92 204"
-          fill="none"
-          stroke="var(--chalk)"
-          stroke-width="9"
-        />
-        <Line d="M238 110H284M268 94L284 110L268 126" i={8} />
-        <Mark x={344} y={110} kind="fail" r={46} i={11} />
+        <g class="slide" style="--i: 0; --dx: -14px">
+          <path
+            d="M132 14H204A16 16 0 0 1 220 30V178A16 16 0 0 1 204 194H112L144 106L108 76Z"
+            fill="var(--graphite)"
+          />
+          <path d="M124 84L146 104L132 138H204V84Z" fill="var(--red)" />
+        </g>
+        <Line d="M240 100H282M266 84L282 100L266 116" i={8} />
+        <Mark x={348} y={100} kind="fail" r={48} i={11} />
       </svg>
       <h3>Break it. The check fails.</h3>
     </li>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
         <g class="pop" style="--i: 0">
-          <rect x="10" y="20" width="210" height="180" rx="18" fill="var(--graphite)" />
-          <circle cx="34" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="54" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="74" cy="44" r="6" fill="var(--chalk)" />
+          <rect x="0" y="10" width="220" height="180" rx="18" fill="var(--graphite)" />
+          <circle cx="22" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="40" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="58" cy="32" r="5" fill="var(--chalk)" />
         </g>
-        <Tag x={40} y={90} w={150} text="Cart" fill="lime" i={2} h={70} />
-        <Line d="M238 110H284M268 94L284 110L268 126" i={8} />
-        <Mark x={344} y={110} kind="pass" r={46} i={11} />
+        <Tag x={16} y={80} w={188} text="Shop" fill="lime" i={2} h={72} size={32} />
+        <Line d="M240 100H282M266 84L282 100L266 116" i={8} />
+        <Mark x={348} y={100} kind="pass" r={48} i={11} />
       </svg>
       <h3>Mend it. The check passes.</h3>
     </li>
@@ -143,34 +199,91 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 370"
+    viewBox="0 0 600 360"
     role="img"
-    aria-label="The way through the project: npm start, npm test, npm run check and logs/app.log."
+    aria-label="A folded map with four stops: npm start, npm test, npm run check and logs/app.log."
   >
+    <g class="pop" style="--i: 0">
+      <path d="M0 0L150 14V360L0 346Z" fill="var(--chalk)" />
+    </g>
+    <g class="pop" style="--i: 2">
+      <path d="M150 14L300 0V346L150 360Z" fill="#dcd8c9" />
+    </g>
+    <g class="pop" style="--i: 4">
+      <path d="M300 0L450 14V360L300 346Z" fill="var(--chalk)" />
+    </g>
+    <g class="pop" style="--i: 6">
+      <path d="M450 14L600 0V346L450 360Z" fill="#dcd8c9" />
+    </g>
     <Line
-      d="M60 60H460Q540 60 540 130T460 200H130Q60 200 60 260T130 320H540"
-      color="var(--muted)"
-      width={10}
+      d="M80 110C170 70 190 170 270 130S420 70 500 130C600 130 600 230 480 236S120 190 100 298"
+      color="var(--graphite)"
+      width={9}
+      i={8}
     />
-    <circle class="pop" style="--i: 2" cx="60" cy="60" r="24" fill="var(--lime)" />
-    <Tag x={110} y={32} w={200} text="npm start" i={3} isCode size={26} />
-    <circle class="pop" style="--i: 7" cx="540" cy="110" r="24" fill="var(--lime)" />
-    <Tag x={330} y={82} w={180} text="npm test" i={8} isCode size={26} />
-    <circle class="pop" style="--i: 13" cx="60" cy="240" r="24" fill="var(--lime)" />
-    <Tag x={110} y={212} w={260} text="npm run check" i={14} isCode size={26} />
-    <circle class="pop" style="--i: 19" cx="540" cy="320" r="24" fill="var(--lime)" />
-    <Tag x={270} y={292} w={240} text="logs/app.log" i={20} isCode size={26} />
+    <g class="slide" style="--i: 4; --dy: -50px">
+      <path
+        d="M80 110C68 90 52 78 52 58A28 28 0 0 1 108 58C108 78 92 90 80 110Z"
+        fill="var(--red)"
+      />
+      <circle cx="80" cy="58" r="10" fill="var(--chalk)" />
+    </g>
+    <Tag x={22} y={126} w={150} text="npm start" fill="graphite" i={6} isCode size={22} h={44} />
+    <g class="slide" style="--i: 10; --dy: -50px">
+      <path
+        d="M270 130C258 110 242 98 242 78A28 28 0 0 1 298 78C298 98 282 110 270 130Z"
+        fill="var(--red)"
+      />
+      <circle cx="270" cy="78" r="10" fill="var(--chalk)" />
+    </g>
+    <Tag x={198} y={146} w={144} text="npm test" fill="graphite" i={12} isCode size={22} h={44} />
+    <g class="slide" style="--i: 16; --dy: -50px">
+      <path
+        d="M500 130C488 110 472 98 472 78A28 28 0 0 1 528 78C528 98 512 110 500 130Z"
+        fill="var(--red)"
+      />
+      <circle cx="500" cy="78" r="10" fill="var(--chalk)" />
+    </g>
+    <Tag
+      x={366}
+      y={146}
+      w={190}
+      text="npm run check"
+      fill="graphite"
+      i={18}
+      isCode
+      size={22}
+      h={44}
+    />
+    <g class="slide" style="--i: 24; --dy: -50px">
+      <path
+        d="M100 300C88 280 72 268 72 248A28 28 0 0 1 128 248C128 268 112 280 100 300Z"
+        fill="var(--red)"
+      />
+      <circle cx="100" cy="248" r="10" fill="var(--chalk)" />
+    </g>
+    <Tag
+      x={136}
+      y={272}
+      w={180}
+      text="logs/app.log"
+      fill="graphite"
+      i={26}
+      isCode
+      size={22}
+      h={44}
+    />
   </svg>
-  <h3 class="say">AGENTS.md has it, for the next agent.</h3>
+  <h3 class="say">It is in AGENTS.md, for the next agent.</h3>
 </section>
 
 <section class="light">
   <h2>Report</h2>
   <States
     states={[
-      { name: 'Sufficient', text: 'Nothing to change', look: 'lime' },
-      { name: 'Improved', text: 'Each new command ran', look: 'plain' },
-      { name: 'Gaps', text: 'What is missing, and the next step', look: 'open' },
+      { name: 'Sufficient', text: 'Nothing to change', look: 'lime', icon: 'check' },
+      { name: 'Improved', text: 'Each new command ran', look: 'plain', icon: 'next' },
+      { name: 'Gaps', text: 'What is missing, with its next step', look: 'open', icon: 'gap' },
     ]}
   />
 </section>
@@ -187,48 +300,28 @@ import Tag from './Tag.astro';
   }
 
   .lamps li {
-    display: grid;
-    gap: clamp(8px, 1vw, 20px);
     padding: clamp(14px, 2.2vw, 44px);
-    border: var(--line) solid var(--raised);
+    border: var(--line) solid var(--lime);
     border-radius: clamp(16px, 2vw, 32px);
-    background: var(--raised);
+    background: var(--lime);
+    color: var(--graphite);
   }
 
   .lamps .gap {
     border: var(--line) dashed var(--red);
     background: none;
+    color: var(--red);
   }
 
   .lamps svg {
-    width: clamp(36px, 5vw, 92px);
+    width: clamp(44px, 6vw, 112px);
+    margin-bottom: clamp(20px, 3.4vw, 64px);
   }
 
   .lamps p {
+    margin-top: clamp(4px, 0.6vw, 12px);
     font-family: var(--mono);
     font-size: clamp(13px, 1.7vw, 30px);
-  }
-
-  .lamps .gap p {
-    font-family: inherit;
-  }
-
-  .sizes {
-    display: grid;
-    gap: var(--gap);
-  }
-
-  .sizes li {
-    width: var(--size);
-    padding: clamp(14px, 2vw, 40px) clamp(16px, 2.4vw, 48px);
-    border-radius: clamp(12px, 1.6vw, 28px);
-    background: var(--graphite);
-    color: var(--chalk);
-  }
-
-  .sizes li:first-child {
-    background: var(--lime);
-    color: var(--graphite);
   }
 
   @media (width >= 700px) {

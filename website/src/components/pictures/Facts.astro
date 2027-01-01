@@ -1,8 +1,14 @@
 ---
+import type { SignName } from '../../pictures';
+import Icon from './Icon.astro';
+
 /** The parts of a report, each with an example. */
 interface Fact {
   name: string;
   text: string;
+  icon: SignName;
+  /** What the person gets or does next. */
+  isLime?: boolean;
 }
 
 interface Props {
@@ -13,9 +19,12 @@ const { facts } = Astro.props;
 ---
 
 <dl class="sheet" data-scene>
-  {facts.map(({ name, text }, index) => (
+  {facts.map(({ name, text, icon, isLime = false }, index) => (
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-    <div>
+    <div class:list={[{ lime: isLime }]}>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <Icon name={icon} i={index * 4} />
+      </svg>
       <dt>{name}</dt>
       <dd class="pop" style={`--i: ${String(2 + index * 4)}`}>
         {text}
@@ -25,6 +34,20 @@ const { facts } = Astro.props;
 </dl>
 
 <style>
+  .sheet > div {
+    gap: clamp(6px, 0.7vw, 14px);
+  }
+
+  .sheet > .lime {
+    background: var(--lime);
+  }
+
+  .sheet svg {
+    width: clamp(30px, 4vw, 76px);
+    margin-bottom: clamp(8px, 1.4vw, 28px);
+    fill: none;
+  }
+
   dt {
     font-size: clamp(17px, 2.6vw, 48px);
     font-weight: 800;

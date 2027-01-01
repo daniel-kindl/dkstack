@@ -79,6 +79,10 @@
     text-anchor: start;
   }
 
+  .from-right {
+    text-anchor: end;
+  }
+
   /* The rules, one on each card. */
 
   .rules {
@@ -215,6 +219,18 @@
         animation: pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 70ms) both;
       }
 
+      & .slide {
+        animation: slide 0.7s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .crawl {
+        animation: crawl 0.9s ease-out calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .swing {
+        animation: swing 1.6s cubic-bezier(0.4, 1.9, 0.4, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
       & .draw {
         stroke-dasharray: 1;
         animation: draw 0.45s ease-out calc(var(--i, 0) * 70ms) both;
@@ -222,6 +238,10 @@
 
       & .grow {
         animation: grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+      }
+
+      & .grow-up {
+        animation: grow-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms) both;
       }
 
       & .wipe {
@@ -274,7 +294,7 @@
     }
   }
 
-  :is(.pop, .grow, .sort, .press, .meet, .strike, .turn, .rise, .stamp) {
+  :is(.pop, .crawl, .grow, .sort, .press, .meet, .strike, .turn, .rise, .stamp) {
     transform-box: fill-box;
     transform-origin: center;
   }
@@ -282,12 +302,49 @@
   .grow {
     transform-origin: left;
   }
+
+  .swing {
+    transform-box: view-box;
+    transform-origin: var(--at);
+  }
 }
 
 @keyframes pop {
   from {
     opacity: 0;
     transform: scale(0.4);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+
+@keyframes crawl {
+  from {
+    opacity: 0;
+    transform: translate(-50px, 30px) rotate(-30deg);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(-20px, 4px) rotate(18deg);
+  }
+
+  75% {
+    transform: translate(-6px, 6px) rotate(-10deg);
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(var(--turn));
   }
 }
 
@@ -304,6 +361,12 @@
 @keyframes grow {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
   }
 }
 

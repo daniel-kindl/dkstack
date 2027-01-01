@@ -1,8 +1,9 @@
 ---
 /**
- * The pictures of the debug-failure page. They show the rules of `skills/debug-failure/SKILL.md`, one part for
- * each heading. A test names the rules, and fails when the skill changes.
+ * The pictures of the debug-failure page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
  */
+import Bug from './Bug.astro';
 import Facts from './Facts.astro';
 import Line from './Line.astro';
 import Mark from './Mark.astro';
@@ -14,98 +15,282 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 250"
+    viewBox="0 0 600 330"
     role="img"
-    aria-label="The total should be 1,024 and is 812. Why?"
+    aria-label="A chart of the sales. March should be 1,024 and shows 812. A bug sits in the gap."
   >
-    <text x="0" y="30" style="font-size: 28px" fill="currentcolor" class="from-left">
-      Should be
+    <rect
+      class="grow-up"
+      style="--i: 0"
+      x="4"
+      y="78"
+      width="130"
+      height="212"
+      rx="12"
+      fill="var(--graphite)"
+    />
+    <text x="69" y="324" style="font-size: 26px" fill="currentcolor">
+      Jan
     </text>
-    <rect x="0" y="44" width="600" height="72" rx="14" fill="var(--graphite)" class="grow" />
-    <text x="24" y="92" style="font-size: 36px" fill="currentcolor" class="from-left on-dark">
-      1,024
-    </text>
-    <text x="0" y="160" style="font-size: 28px" fill="currentcolor" class="from-left">
-      Is
+    <text class="pop" style="--i: 5" x="69" y="120" style="font-size: 28px" fill="var(--chalk)">
+      940
     </text>
     <rect
-      x="0"
-      y="174"
-      width="430"
-      height="72"
-      rx="14"
-      fill="var(--red)"
-      class="grow"
-      style="--i: 6"
+      class="grow-up"
+      style="--i: 3"
+      x="158"
+      y="64"
+      width="130"
+      height="226"
+      rx="12"
+      fill="var(--graphite)"
     />
-    <text x="24" y="222" style="font-size: 36px" fill="currentcolor" class="from-left">
+    <text x="223" y="324" style="font-size: 26px" fill="currentcolor">
+      Feb
+    </text>
+    <text class="pop" style="--i: 8" x="223" y="106" style="font-size: 28px" fill="var(--chalk)">
+      986
+    </text>
+    <rect
+      class="grow-up"
+      style="--i: 6"
+      x="312"
+      y="118"
+      width="130"
+      height="172"
+      rx="12"
+      fill="var(--red)"
+    />
+    <text x="377" y="324" style="font-size: 26px" fill="currentcolor">
+      March
+    </text>
+    <text
+      class="pop"
+      style="--i: 11"
+      x="377"
+      y="160"
+      style="font-size: 28px"
+      fill="var(--graphite)"
+    >
       812
     </text>
-    <Tag
-      x={442}
-      y={176}
-      w={156}
-      text="Why?"
-      fill="none"
-      i={14}
-      h={68}
-      size={34}
-      edge="currentcolor"
-      isDashed
+    <rect
+      class="grow-up"
+      style="--i: 9"
+      x="466"
+      y="28"
+      width="130"
+      height="262"
+      rx="12"
+      fill="var(--graphite)"
     />
+    <text x="531" y="324" style="font-size: 26px" fill="currentcolor">
+      Apr
+    </text>
+    <text class="pop" style="--i: 14" x="531" y="70" style="font-size: 28px" fill="var(--chalk)">
+      1,102
+    </text>
+    <rect
+      class="pop"
+      style="--i: 14"
+      x="315"
+      y="40"
+      width="124"
+      height="70"
+      rx="12"
+      fill="none"
+      stroke="var(--graphite)"
+      stroke-width="6"
+      stroke-dasharray="12 9"
+    />
+    <text class="pop" style="--i: 14" x="377" y="26" style="font-size: 28px" fill="currentcolor">
+      1,024
+    </text>
+    <Bug x={377} y={80} scale={0.72} i={18} />
   </svg>
-  <h3 class="say">A good guess is not an answer.</h3>
+  <h3 class="say">Where are the missing 212?</h3>
 </section>
 
 <section class="dark">
   <h2>Reproduce it</h2>
   <ol class="rules" data-scene>
     <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 300 200" aria-hidden="true">
         <g class="pop" style="--i: 0">
-          <rect x="10" y="20" width="380" height="180" rx="18" fill="var(--graphite)" />
-          <circle cx="34" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="54" cy="44" r="6" fill="var(--chalk)" />
-          <circle cx="74" cy="44" r="6" fill="var(--chalk)" />
+          <rect x="0" y="10" width="300" height="180" rx="18" fill="var(--graphite)" />
+          <circle cx="22" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="40" cy="32" r="5" fill="var(--chalk)" />
+          <circle cx="58" cy="32" r="5" fill="var(--chalk)" />
         </g>
-        <Tag x={40} y={80} w={290} text="$ report march" fill="graphite" i={3} isCode />
-        <Tag x={40} y={134} w={110} text="812" fill="red" i={7} isCode />
+        <text class="from-left code" x="24" y="88" style="font-size: 26px" fill="var(--chalk)">
+          $ report march
+        </text>
+        <g class="pop" style="--i: 6">
+          <rect x="24" y="116" width="120" height="52" rx="10" fill="var(--red)" />
+          <text x="84" y="151" style="font-size: 28px" fill="var(--graphite)">
+            812
+          </text>
+        </g>
       </svg>
       <h3>One command.</h3>
     </li>
     <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <Tag x={50} y={6} w={160} text="812" h={60} />
-        <Mark x={300} y={36} kind="fail" r={28} i={2} />
-        <Tag x={50} y={80} w={160} text="812" i={5} h={60} />
-        <Mark x={300} y={110} kind="fail" r={28} i={7} />
-        <Tag x={50} y={154} w={160} text="812" i={10} h={60} />
-        <Mark x={300} y={184} kind="fail" r={28} i={12} />
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g class="slide" style="--i: 0; --dy: -50px">
+          <rect x="14" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
+          <text x="56" y="78" style="font-size: 30px" fill="var(--graphite)">
+            812
+          </text>
+        </g>
+        <g class="slide" style="--i: 6; --dy: -50px">
+          <rect x="108" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
+          <text x="150" y="78" style="font-size: 30px" fill="var(--graphite)">
+            812
+          </text>
+        </g>
+        <g class="slide" style="--i: 12; --dy: -50px">
+          <rect x="202" y="30" width="84" height="140" rx="12" fill="var(--chalk)" />
+          <text x="244" y="78" style="font-size: 30px" fill="var(--graphite)">
+            812
+          </text>
+        </g>
+        <Mark x={56} y={126} kind="fail" r={26} i={5} />
+        <Mark x={150} y={126} kind="fail" r={26} i={11} />
+        <Mark x={244} y={126} kind="fail" r={26} i={17} />
       </svg>
       <h3>The same failure each time.</h3>
     </li>
     <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 300 200" aria-hidden="true">
         <rect
           class="pop"
           style="--i: 0"
-          x="4"
-          y="10"
-          width="210"
-          height="200"
-          rx="18"
-          fill="none"
-          stroke="var(--muted)"
-          stroke-width="6"
-          stroke-dasharray="14 10"
+          x="6"
+          y="20"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
         />
-        <text x="109" y="122" style="font-size: 32px" fill="currentcolor">
-          All year
-        </text>
-        <Line d="M228 110H274M258 94L274 110L258 126" i={5} />
-        <Tag x={286} y={74} w={110} text="March" fill="red" i={8} h={72} />
+        <rect
+          class="pop"
+          style="--i: 1"
+          x="50"
+          y="20"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 2"
+          x="94"
+          y="20"
+          width="36"
+          height="48"
+          rx="8"
+          fill="var(--red)"
+        />
+        <rect
+          class="pop"
+          style="--i: 3"
+          x="138"
+          y="20"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 4"
+          x="6"
+          y="76"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 5"
+          x="50"
+          y="76"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 6"
+          x="94"
+          y="76"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 7"
+          x="138"
+          y="76"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 8"
+          x="6"
+          y="132"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 9"
+          x="50"
+          y="132"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 10"
+          x="94"
+          y="132"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <rect
+          class="pop"
+          style="--i: 11"
+          x="138"
+          y="132"
+          width="36"
+          height="48"
+          rx="8"
+          fill="#3a443e"
+        />
+        <Line d="M190 100H224M208 84L224 100L208 116" i={13} />
+        <g class="pop" style="--i: 16">
+          <rect x="234" y="62" width="66" height="80" rx="12" fill="var(--red)" />
+          <text x="267" y="112" style="font-size: 26px" fill="var(--graphite)">
+            Mar
+          </text>
+        </g>
       </svg>
-      <h3>Shrink it.</h3>
+      <h3>Shrink it to one month.</h3>
     </li>
   </ol>
 </section>
@@ -115,19 +300,28 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 390"
+    viewBox="0 0 600 380"
     role="img"
-    aria-label="Three causes are ruled out. Refunds stay."
+    aria-label="Three causes are ruled out. The bug is in the refunds."
   >
-    <Line d="M170 195C230 195 220 45 280 45" color="var(--graphite)" />
-    <Line d="M170 195C230 195 220 145 280 145" color="var(--graphite)" i={2} />
-    <Line d="M170 195C230 195 220 245 280 245" color="var(--graphite)" i={4} />
-    <Line d="M170 195C230 195 220 345 280 345" color="var(--graphite)" i={6} />
-    <Tag x={0} y={145} w={170} text="812" h={100} size={46} />
-    <Tag x={280} y={10} w={300} text="Rounding" fill="graphite" i={5} h={70} isOut />
-    <Tag x={280} y={110} w={300} text="Time zone" fill="graphite" i={9} h={70} isOut />
-    <Tag x={280} y={210} w={300} text="Lost orders" fill="graphite" i={13} h={70} isOut />
-    <Tag x={280} y={310} w={300} text="Refunds twice" fill="lime" i={19} h={70} />
+    <Line d="M150 190C220 190 200 40 270 40" color="var(--graphite)" />
+    <Line d="M150 190C220 190 200 140 270 140" color="var(--graphite)" i={2} />
+    <Line d="M150 190C220 190 200 240 270 240" color="var(--graphite)" i={4} />
+    <Line d="M150 190C220 190 200 340 270 340" color="var(--graphite)" i={6} />
+    <g class="pop" style="--i: 0">
+      <circle cx="90" cy="190" r="86" fill="var(--chalk)" />
+      <text x="90" y="182" style="font-size: 44px" fill="var(--graphite)">
+        812
+      </text>
+      <text x="90" y="216" style="font-size: 26px" fill="var(--graphite)">
+        Why?
+      </text>
+    </g>
+    <Tag x={270} y={6} w={330} text="Rounding" fill="graphite" i={6} h={68} isOut size={30} />
+    <Tag x={270} y={106} w={330} text="Time zone" fill="graphite" i={12} h={68} isOut size={30} />
+    <Tag x={270} y={206} w={330} text="Lost orders" fill="graphite" i={18} h={68} isOut size={30} />
+    <Tag x={270} y={306} w={330} text="Refunds" fill="lime" i={24} h={68} size={30} />
+    <Bug x={556} y={338} scale={0.62} i={28} />
   </svg>
   <h3 class="say">It rules causes out, one by one.</h3>
 </section>
@@ -135,95 +329,90 @@ import Tag from './Tag.astro';
 <section class="light">
   <h2>Prove it</h2>
   <ol class="proof" data-scene>
-    <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <rect
-          class="pop"
-          style="--i: 0"
-          x="110"
-          y="10"
-          width="180"
-          height="84"
-          rx="42"
-          fill="var(--red)"
-        />
-        <circle class="pop" style="--i: 2" cx="248" cy="52" r="32" fill="var(--graphite)" />
-        <Tag x={90} y={130} w={220} text="812" fill="graphite" i={4} h={76} size={42} />
+    <li class="pop" style="--i: 0; background: var(--red)">
+      <svg viewBox="0 0 300 170" aria-hidden="true">
+        <Bug x={150} y={84} scale={1.7} i={3} back="var(--red)" />
       </svg>
-      <h3>Cause in</h3>
+      <p>812</p>
+      <h3>Bug in</h3>
     </li>
-    <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <rect
-          class="pop"
-          style="--i: 8"
-          x="110"
-          y="10"
-          width="180"
-          height="84"
-          rx="42"
-          fill="var(--lime)"
+    <li class="pop" style="--i: 9; background: var(--lime)">
+      <svg viewBox="0 0 300 170" aria-hidden="true">
+        <path
+          d="M150 40A44 44 0 1 1 149.9 40Z"
+          fill="none"
+          stroke="var(--graphite)"
+          stroke-width="6"
+          stroke-dasharray="12 10"
         />
-        <circle class="pop" style="--i: 10" cx="152" cy="52" r="32" fill="var(--graphite)" />
-        <Tag x={90} y={130} w={220} text="1,024" fill="graphite" i={12} h={76} size={42} />
       </svg>
-      <h3>Cause out</h3>
+      <p>1,024</p>
+      <h3>Bug out</h3>
     </li>
-    <li>
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <rect
-          class="pop"
-          style="--i: 16"
-          x="110"
-          y="10"
-          width="180"
-          height="84"
-          rx="42"
-          fill="var(--red)"
-        />
-        <circle class="pop" style="--i: 18" cx="248" cy="52" r="32" fill="var(--graphite)" />
-        <Tag x={90} y={130} w={220} text="812" fill="graphite" i={20} h={76} size={42} />
+    <li class="pop" style="--i: 18; background: var(--red)">
+      <svg viewBox="0 0 300 170" aria-hidden="true">
+        <Bug x={150} y={84} scale={1.7} i={21} back="var(--red)" />
       </svg>
-      <h3>Cause back in</h3>
+      <p>812</p>
+      <h3>Bug back in</h3>
     </li>
   </ol>
+  <h3 class="say">The failure comes and goes with its cause.</h3>
 </section>
 
 <section class="dark">
   <h2>Fix, only when asked</h2>
   <ol class="rules" data-scene>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
         <g class="pop" style="--i: 0">
           <path
-            d="M24 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+            d="M14 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
             fill="var(--chalk)"
           />
-          <text x="85.0" y="66" style="font-size: 28px" fill="var(--graphite)">
+          <text x="75.0" y="66" style="font-size: 28px" fill="var(--graphite)">
             Why?
           </text>
         </g>
-        <Line d="M180 58H230M214 42L230 58L214 74" i={4} />
-        <Tag x={246} y={20} w={150} text="Cause" fill="lime" i={7} h={76} />
+        <Line d="M170 56H220M204 40L220 56L204 72" i={4} />
+        <circle
+          class="pop"
+          style="--i: 7"
+          cx="310"
+          cy="92"
+          r="74"
+          fill="none"
+          stroke="var(--chalk)"
+          stroke-width="12"
+        />
+        <path
+          class="pop"
+          style="--i: 7"
+          d="M362 146L396 184"
+          fill="none"
+          stroke="var(--chalk)"
+          stroke-width="18"
+        />
+        <Bug x={310} y={92} scale={1.05} i={9} color="var(--red)" back="var(--graphite)" />
       </svg>
       <h3>You get the cause.</h3>
     </li>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
         <g class="pop" style="--i: 0">
           <path
-            d="M24 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
+            d="M14 20h122a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-86l-22 22v-22h-14a14 14 0 0 1-14-14v-44a14 14 0 0 1 14-14z"
             fill="var(--chalk)"
           />
-          <text x="85.0" y="66" style="font-size: 28px" fill="var(--graphite)">
+          <text x="75.0" y="66" style="font-size: 28px" fill="var(--graphite)">
             Fix this
           </text>
         </g>
-        <Line d="M180 58H230M214 42L230 58L214 74" i={4} />
-        <Tag x={246} y={20} w={150} text="Cause" fill="lime" i={7} h={76} />
-        <Tag x={246} y={124} w={150} text="Fix" fill="lime" i={11} h={76} />
+        <Line d="M170 56H220M204 40L220 56L204 72" i={4} />
+        <Bug x={310} y={92} scale={1.05} i={7} color="var(--muted)" back="var(--graphite)" />
+        <Mark x={352} y={140} kind="pass" r={38} i={14} />
       </svg>
-      <h3>You get the fix, too.</h3>
+      <h3>You get the cause and the fix.</h3>
     </li>
   </ol>
 </section>
@@ -232,10 +421,10 @@ import Tag from './Tag.astro';
   <h2>Report</h2>
   <Facts
     facts={[
-      { name: 'Cause', text: 'Each refund counts twice.' },
-      { name: 'Evidence', text: 'report.ts, line 42' },
-      { name: 'Missed because', text: 'No test had a refund.' },
-      { name: 'Fix', text: 'Count each refund once.' },
+      { name: 'Cause', text: 'Each refund counts twice.', icon: 'lens' },
+      { name: 'Evidence', text: 'report.ts, line 42', icon: 'file' },
+      { name: 'Missed because', text: 'No test had a refund.', icon: 'gap' },
+      { name: 'Fix', text: 'Count each refund once.', icon: 'check', isLime: true },
     ]}
   />
 </section>
@@ -245,29 +434,40 @@ import Tag from './Tag.astro';
 </script>
 
 <style>
+  .code {
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .grow-up {
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+
   .proof {
     display: grid;
-    gap: clamp(28px, 3vw, 48px);
-    text-align: center;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
   }
 
   .proof li {
-    display: grid;
-    gap: clamp(12px, 2vw, 40px);
+    padding: clamp(12px, 2.4vw, 48px);
+    border-radius: clamp(16px, 2vw, 32px);
   }
 
   .proof svg {
     width: 100%;
-    max-height: 340px;
+  }
+
+  .proof p {
+    margin-top: clamp(16px, 2.4vw, 48px);
+    font-size: clamp(24px, 5.6vw, 104px);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
   }
 
   .proof h3 {
-    font-size: clamp(16px, 2.6vw, 48px);
-  }
-
-  @media (width >= 600px) {
-    .proof {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    font-size: clamp(14px, 2.2vw, 40px);
   }
 </style>

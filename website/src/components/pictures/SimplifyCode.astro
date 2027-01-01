@@ -1,7 +1,7 @@
 ---
 /**
- * The pictures of the simplify-code page. They show the rules of `skills/simplify-code/SKILL.md`, one part for
- * each heading. A test names the rules, and fails when the skill changes.
+ * The pictures of the simplify-code page. They show the rules of its `SKILL.md`, one part for each heading.
+ * A test names the rules, and fails when the skill changes.
  */
 import Facts from './Facts.astro';
 import Line from './Line.astro';
@@ -14,20 +14,20 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 330"
+    viewBox="0 0 600 310"
     role="img"
-    aria-label="A tangled way from the price to the total becomes one straight line."
+    aria-label="A knot between the price and the total becomes one straight line."
   >
     <Line
-      d="M150 75C260-40 330 230 230 130S300-20 380 90S270 190 330 60S420 20 450 75"
+      d="M140 76C190 76 200 20 250 30S330 130 280 140S190 90 230 50S380 0 400 60S330 150 300 100S330 10 370 20S430 120 380 130S300 70 340 50S410 76 460 76"
       color="var(--red)"
-      width={12}
+      width={11}
     />
-    <Tag x={0} y={40} w={150} text="Price" fill="graphite" h={70} />
-    <Tag x={450} y={40} w={150} text="Total" fill="graphite" h={70} />
-    <Line d="M150 275H436M420 259L436 275L420 291" width={12} i={14} />
-    <Tag x={0} y={240} w={150} text="Price" fill="graphite" i={12} h={70} />
-    <Tag x={450} y={240} w={150} text="Total" fill="lime" i={18} h={70} />
+    <Tag x={0} y={40} w={140} text="Price" fill="graphite" h={72} size={30} />
+    <Tag x={460} y={40} w={140} text="Total" fill="graphite" h={72} size={30} />
+    <Line d="M140 256H446M430 240L446 256L430 272" width={11} i={24} />
+    <Tag x={0} y={220} w={140} text="Price" fill="graphite" i={20} h={72} size={30} />
+    <Tag x={460} y={220} w={140} text="Total" fill="lime" i={28} h={72} size={30} />
   </svg>
   <h3 class="say">The same result. Less to understand.</h3>
 </section>
@@ -36,102 +36,114 @@ import Tag from './Tag.astro';
   <h2>Find the cost</h2>
   <ol class="rules" data-scene>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <rect
-          class="pop"
-          style="--i: 0"
-          x="6"
-          y="10"
-          width="122"
-          height="200"
-          rx="12"
-          fill="var(--chalk)"
-        />
-        <path d="M26 46h80M26 74h56M26 180h70" stroke="var(--muted)" stroke-width="8" />
-        <Tag x={14} y={104} w={106} text="Tax" fill="red" i={2} h={52} />
-        <rect
-          class="pop"
-          style="--i: 3"
-          x="138"
-          y="10"
-          width="122"
-          height="200"
-          rx="12"
-          fill="var(--chalk)"
-        />
-        <path d="M158 46h80M158 74h56M158 180h70" stroke="var(--muted)" stroke-width="8" />
-        <Tag x={146} y={104} w={106} text="Tax" fill="red" i={5} h={52} />
-        <rect
-          class="pop"
-          style="--i: 6"
-          x="270"
-          y="10"
-          width="122"
-          height="200"
-          rx="12"
-          fill="var(--chalk)"
-        />
-        <path d="M290 46h80M290 74h56M290 180h70" stroke="var(--muted)" stroke-width="8" />
-        <Tag x={278} y={104} w={106} text="Tax" fill="red" i={8} h={52} />
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="slide" style="--i: 0; --dx: 0px">
+          <rect x="4" y="4" width="124" height="192" rx="12" fill="var(--chalk)" />
+          <path
+            d="M24 36h84M24 62h56M24 168h70"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="9"
+          />
+          <rect x="4" y="88" width="124" height="54" rx="0" fill="var(--red)" />
+          <text x="66" y="125" style="font-size: 28px" fill="var(--graphite)">
+            Tax
+          </text>
+        </g>
+        <g class="slide" style="--i: 4; --dx: -134px">
+          <rect x="138" y="4" width="124" height="192" rx="12" fill="var(--chalk)" />
+          <path
+            d="M158 36h84M158 62h56M158 168h70"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="9"
+          />
+          <rect x="138" y="88" width="124" height="54" rx="0" fill="var(--red)" />
+          <text x="200" y="125" style="font-size: 28px" fill="var(--graphite)">
+            Tax
+          </text>
+        </g>
+        <g class="slide" style="--i: 8; --dx: -268px">
+          <rect x="272" y="4" width="124" height="192" rx="12" fill="var(--chalk)" />
+          <path
+            d="M292 36h84M292 62h56M292 168h70"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="9"
+          />
+          <rect x="272" y="88" width="124" height="54" rx="0" fill="var(--red)" />
+          <text x="334" y="125" style="font-size: 28px" fill="var(--graphite)">
+            Tax
+          </text>
+        </g>
       </svg>
       <h3>One rule, three copies.</h3>
     </li>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <Line d="M110 50H160M110 50V120" i={2} />
-        <Tag x={10} y={20} w={100} text="App" h={60} />
-        <Tag x={160} y={20} w={120} text="Total" i={3} h={60} />
-        <Tag x={10} y={120} w={120} text="Print" i={3} h={60} />
-        <Tag
-          x={210}
-          y={140}
-          w={180}
-          text="Old total"
-          fill="none"
-          i={8}
-          h={60}
-          edge="var(--red)"
-          isDashed
-        />
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <Line d="M110 48H170M60 78V116" i={3} />
+        <Tag x={0} y={18} w={120} text="App" h={60} />
+        <Tag x={170} y={18} w={110} text="Total" i={5} h={60} />
+        <Tag x={0} y={116} w={120} text="Print" i={5} h={60} />
+        <g class="slide" style="--i: 8; --dy: 40px">
+          <path
+            d="M282 176V110A56 56 0 0 1 394 110V176l-18.6-16l-18.6 16l-18.8-16l-18.8 16l-18.6-16Z"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="6"
+          />
+          <circle cx="320" cy="104" r="7" fill="var(--muted)" />
+          <circle cx="356" cy="104" r="7" fill="var(--muted)" />
+        </g>
       </svg>
       <h3>Nobody calls it.</h3>
     </li>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
+      <svg viewBox="0 0 400 200" aria-hidden="true">
         <rect
           class="pop"
           style="--i: 0"
-          x="10"
-          y="6"
-          width="380"
-          height="208"
+          x="4"
+          y="4"
+          width="392"
+          height="192"
           rx="18"
-          fill="none"
-          stroke="var(--red)"
-          stroke-width="7"
+          fill="#8f3b31"
         />
         <rect
           class="pop"
-          style="--i: 4"
-          x="50"
-          y="34"
-          width="300"
-          height="152"
-          rx="18"
-          fill="none"
-          stroke="var(--red)"
-          stroke-width="7"
+          style="--i: 5"
+          x="48"
+          y="28"
+          width="304"
+          height="144"
+          rx="16"
+          fill="var(--red)"
         />
-        <Tag x={100} y={66} w={200} text="Add" fill="lime" i={8} h={88} size={36} />
+        <Tag x={104} y={54} w={192} text="Add" i={10} h={92} size={36} />
       </svg>
       <h3>A box in a box in a box.</h3>
     </li>
     <li class="wide">
-      <svg viewBox="0 0 400 220" aria-hidden="true">
-        <Tag x={20} y={20} w={170} text="Tax 20%" h={84} />
-        <Tag x={210} y={20} w={170} text="Tip 20%" i={3} h={84} />
-        <Mark x={105} y={160} kind="pass" i={8} />
-        <Mark x={295} y={160} kind="pass" i={10} />
+      <svg viewBox="0 0 400 200" aria-hidden="true">
+        <g class="slide" style="--i: 0; --dx: 90px">
+          <rect x="10" y="20" width="170" height="160" rx="16" fill="var(--chalk)" />
+          <text x="95" y="84" style="font-size: 46px" fill="var(--graphite)">
+            20%
+          </text>
+          <text x="95" y="138" style="font-size: 28px" fill="var(--graphite)">
+            Tax
+          </text>
+        </g>
+        <g class="slide" style="--i: 0; --dx: -90px">
+          <rect x="220" y="20" width="170" height="160" rx="16" fill="var(--chalk)" />
+          <text x="305" y="84" style="font-size: 46px" fill="var(--graphite)">
+            20%
+          </text>
+          <text x="305" y="138" style="font-size: 28px" fill="var(--graphite)">
+            Tip
+          </text>
+        </g>
       </svg>
       <h3>Looks the same? Keep both.</h3>
     </li>
@@ -143,25 +155,136 @@ import Tag from './Tag.astro';
   <svg
     class="scene"
     data-scene
-    viewBox="0 0 600 260"
+    viewBox="0 0 600 250"
     role="img"
-    aria-label="Three times 4.00 goes in and 12.00 comes out. The result is pinned."
+    aria-label="Two books go in and 30.00 comes out. A pin holds the result."
   >
-    <Line d="M150 150H196M180 134L196 150L180 166" color="var(--graphite)" i={3} />
-    <Line d="M386 150H432M416 134L432 150L416 166" color="var(--graphite)" i={9} />
-    <Tag x={0} y={110} w={150} text="3 × 4.00" h={80} />
-    <Tag x={206} y={80} w={180} text="Your code" fill="graphite" i={5} h={140} size={30} />
-    <Tag x={442} y={100} w={158} text="12.00" fill="lime" i={12} h={100} size={36} />
-    <g class="pop" style="--i: 17">
-      <path d="M521 64V112" stroke="var(--graphite)" stroke-width="8" />
-      <circle
-        cx="521"
-        cy="44"
-        r="26"
-        fill="var(--graphite)"
-        stroke="var(--graphite)"
-        stroke-width="7"
-      />
+    <Line d="M140 160H192M176 144L192 160L176 176" color="var(--graphite)" i={3} />
+    <Line d="M386 160H438M422 144L438 160L422 176" color="var(--graphite)" i={9} />
+    <Tag x={0} y={118} w={140} text="2 books" h={84} size={28} />
+    <g class="pop" style="--i: 5">
+      <rect x="206" y="64" width="180" height="186" rx="20" fill="var(--graphite)" />
+      <text x="296" y="222" style="font-size: 26px" fill="var(--chalk)">
+        Your code
+      </text>
+      <g transform="translate(266 126)">
+        <g class="swing" style="--i: 6; --turn: -360deg; --at: 0 0">
+          <circle cx="0" cy="0" r="24" fill="none" stroke="var(--chalk)" stroke-width="13.2" />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(0)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(45)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(90)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(135)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(180)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(225)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(270)"
+          />
+          <path
+            d="M0 -28.8V-41.28"
+            stroke="var(--chalk)"
+            stroke-width="10.08"
+            transform="rotate(315)"
+          />
+        </g>
+      </g>
+      <g transform="translate(330 148)">
+        <g class="swing" style="--i: 6; --turn: 360deg; --at: 0 0">
+          <circle cx="0" cy="0" r="17" fill="none" stroke="var(--muted)" stroke-width="9.35" />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(0)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(45)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(90)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(135)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(180)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(225)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(270)"
+          />
+          <path
+            d="M0 -20.4V-29.24"
+            stroke="var(--muted)"
+            stroke-width="7.14"
+            transform="rotate(315)"
+          />
+        </g>
+      </g>
+    </g>
+    <Tag x={452} y={110} w={148} text="30.00" fill="lime" i={12} h={100} size={38} />
+    <g transform="translate(526 122) rotate(18)">
+      <g class="slide" style="--i: 18; --dy: -60px">
+        <path d="M0 0V-44" fill="none" stroke="var(--graphite)" stroke-width="8" />
+        <path
+          d="M-26-44H26L16-62V-86H24V-102H-24V-86H-16V-62Z"
+          fill="var(--chalk)"
+          stroke="var(--graphite)"
+          stroke-width="6"
+        />
+      </g>
     </g>
   </svg>
   <h3 class="say">The code can change. The result cannot.</h3>
@@ -174,56 +297,71 @@ import Tag from './Tag.astro';
     data-scene
     viewBox="0 0 600 330"
     role="img"
-    aria-label="Three steps pass. The fourth one fails, so it goes back."
+    aria-label="Join, rename and delete pass. Split breaks a test, so it goes back one step."
   >
     <rect
       class="pop"
       style="--i: 0"
       x="0"
-      y="240"
-      width="138"
-      height="90"
+      y="202"
+      width="140"
+      height="128"
       rx="12"
       fill="var(--raised)"
     />
-    <Mark x={69} y={290} kind="pass" i={2} />
+    <text x="70" y="308" style="font-size: 24px" fill="currentcolor">
+      Join
+    </text>
+    <Mark x={70} y={250} kind="pass" i={3} />
     <rect
       class="pop"
       style="--i: 5"
-      x="150"
-      y="180"
-      width="138"
-      height="150"
+      x="152"
+      y="152"
+      width="140"
+      height="178"
       rx="12"
       fill="var(--raised)"
     />
-    <Mark x={219} y={230} kind="pass" i={7} />
+    <text x="222" y="308" style="font-size: 24px" fill="currentcolor">
+      Rename
+    </text>
+    <Mark x={222} y={200} kind="pass" i={8} />
     <rect
       class="pop"
       style="--i: 10"
-      x="300"
-      y="120"
-      width="138"
-      height="210"
+      x="304"
+      y="102"
+      width="140"
+      height="228"
       rx="12"
       fill="var(--raised)"
     />
-    <Mark x={369} y={170} kind="pass" i={12} />
+    <text x="374" y="308" style="font-size: 24px" fill="currentcolor">
+      Delete
+    </text>
+    <Mark x={374} y={150} kind="pass" i={13} />
     <rect
       class="pop"
       style="--i: 16"
-      x="450"
-      y="60"
-      width="146"
-      height="270"
+      x="459"
+      y="54"
+      width="138"
+      height="273"
       rx="12"
       fill="none"
       stroke="var(--red)"
       stroke-width="6"
       stroke-dasharray="14 10"
     />
-    <Mark x={523} y={110} kind="fail" i={18} />
-    <Line d="M523 50C510 0 390 0 372 96M352 76L372 96L388 72" color="var(--red)" i={22} />
+    <text x="528" y="308" style="font-size: 24px" fill="currentcolor">
+      Split
+    </text>
+    <Mark x={528} y={106} kind="fail" i={19} />
+    <Line d="M528 44C515-6 390-6 374 82M354 62L374 84L392 58" color="var(--red)" i={23} />
+    <text x="300" y="48" style="font-size: 28px" fill="var(--red)">
+      Undo
+    </text>
   </svg>
   <h3 class="say">A test breaks? One step back.</h3>
 </section>
@@ -232,10 +370,10 @@ import Tag from './Tag.astro';
   <h2>Report</h2>
   <Facts
     facts={[
-      { name: 'Simpler', text: 'Three copies are now one rule.' },
-      { name: 'Same behavior', text: 'All 3 checks pass.' },
-      { name: 'Bug found', text: 'Rent loses a cent. Not changed.' },
-      { name: 'Next', text: 'Say yes to fix the cent.' },
+      { name: 'Simpler', text: 'Three copies are now one rule.', icon: 'file' },
+      { name: 'Same behavior', text: 'All 3 checks pass.', icon: 'check' },
+      { name: 'Bug found', text: 'The tip loses a cent. Not changed.', icon: 'lens' },
+      { name: 'Next', text: 'Say yes to fix the cent.', icon: 'next', isLime: true },
     ]}
   />
 </section>

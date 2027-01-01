@@ -1,9 +1,13 @@
 ---
+import type { SignName } from '../../pictures';
+import Icon from './Icon.astro';
+
 /** The states that a result can have. */
 interface State {
   name: string;
   text: string;
-  look: 'lime' | 'red' | 'plain' | 'open';
+  look: 'lime' | 'plain' | 'open';
+  icon: SignName;
 }
 
 interface Props {
@@ -14,11 +18,16 @@ const { states } = Astro.props;
 ---
 
 <ul class="states" data-scene>
-  {states.map(({ name, text, look }, index) => (
+  {states.map(({ name, text, look, icon }, index) => (
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
     <li class={`pop ${look}`} style={`--i: ${String(index * 7)}`}>
-      <p>{text}</p>
-      <h3>{name}</h3>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <Icon name={icon} i={index * 7 + 3} />
+      </svg>
+      <div>
+        <h3>{name}</h3>
+        <p>{text}</p>
+      </div>
     </li>
   ))}
 </ul>
@@ -31,7 +40,7 @@ const { states } = Astro.props;
 
   li {
     display: grid;
-    gap: clamp(20px, 5vw, 110px);
+    gap: clamp(16px, 4vw, 80px);
     align-content: space-between;
     padding: clamp(18px, 2.2vw, 44px);
     border: var(--line) solid var(--graphite);
@@ -42,15 +51,16 @@ const { states } = Astro.props;
     background: var(--lime);
   }
 
-  .red {
-    background: var(--red);
-  }
-
   .open {
     border-style: dashed;
   }
 
+  svg {
+    width: clamp(40px, 6vw, 112px);
+  }
+
   p {
+    margin-top: clamp(4px, 0.6vw, 12px);
     font-size: clamp(16px, 1.9vw, 36px);
     font-weight: 600;
     letter-spacing: -0.02em;

@@ -1,63 +1,16 @@
 ---
 /** A box with a name or a value in it, for use in an SVG. */
-interface Props {
-  x: number;
-  y: number;
-  w: number;
-  h?: number;
-  text: string;
-  fill?: 'chalk' | 'graphite' | 'raised' | 'lime' | 'red' | 'muted' | 'none';
-  /** The color of the edge. */
-  edge?: string;
-  isDashed?: boolean;
-  isOut?: boolean;
-  isCode?: boolean;
-  size?: number;
-  /** The step at which it comes in. */
-  i?: number;
-}
+import { tagLook, type TagProps } from '../../pictures';
 
-const {
-  x,
-  y,
-  w,
-  h = 56,
-  text,
-  fill = 'chalk',
-  edge = 'none',
-  isDashed = false,
-  isOut = false,
-  isCode = false,
-  size = 28,
-  i = 0,
-} = Astro.props;
-const back = fill === 'none' ? 'none' : `var(--${String(fill)})`;
-const isDark = fill === 'graphite' || fill === 'raised';
-const light = fill === 'none' ? 'currentcolor' : 'var(--graphite)';
-const ink = isDark ? 'var(--chalk)' : light;
-const font = isCode ? '; font-family: var(--mono); font-weight: 400' : '';
-const line = `M${String(x + 14)} ${String(y + h / 2 + 2)}H${String(x + w - 14)}`;
+type Props = TagProps;
+
+const look = tagLook(Astro.props);
 ---
 
-<g class="pop" style={`--i: ${String(i)}`}>
-  <rect
-    x={x}
-    y={y}
-    width={w}
-    height={h}
-    rx="12"
-    fill={back}
-    stroke={edge}
-    stroke-width="5"
-    stroke-dasharray={isDashed ? '12 9' : undefined}
-  ></rect>
-  <text
-    x={x + w / 2}
-    y={y + h / 2 + size * 0.35}
-    style={`font-size: ${String(size)}px${font}`}
-    fill={ink}
-  >
-    {text}
-  </text>
-  {isOut && <path d={line} stroke="var(--red)" stroke-width="7" />}
+<g class={look.motion} style={look.start}>
+  <rect rx="12" stroke-width="5" {...look.rect}></rect>
+  <text {...look.text}>{Astro.props.text}</text>
+  {look.strike && (
+    <path class="draw" pathLength="1" stroke="var(--red)" stroke-width="7" {...look.strike} />
+  )}
 </g>
