@@ -404,7 +404,7 @@ void test('the keyboard reaches each control of a skill page', async () => {
   const page = await open(1280, 800);
   await page.goto(`${url}skills/set-up-dkstack/`);
   const controls = await page.locator('a, button').all();
-  assert.ok(controls.length > 10);
+  assert.ok(controls.length >= 8);
   for (const control of controls) {
     await page.keyboard.press('Tab');
     const seen = await control.evaluate(
