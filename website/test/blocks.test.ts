@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { drawScene, group, inOrder, type Block, type Scene } from '../src/blocks.ts';
-import { cube, debug, plates, run } from '../src/scenes.ts';
+import { parts } from '../src/parts/index.ts';
+import { cube, plates, run } from '../src/scenes.ts';
 
 void test('a block is drawn after each block that it covers', () => {
   const back: Block = { at: [0, 0, 0] };
@@ -43,8 +44,14 @@ void test('the two pictures of the tests show the numbers of the run', () => {
 });
 
 void test('each scene can be drawn, and no two of its blocks are in one place', () => {
-  const scenes: Readonly<Record<string, Scene>> = { cube, ...run, ...debug, ...plates };
-  for (const [name, scene] of Object.entries(scenes)) {
+  const scenes: [string, Scene][] = Object.entries({ cube, ...run, ...plates });
+  for (const [skill, its] of Object.entries(parts)) {
+    for (const { title, scene, cards = [] } of its) {
+      if (scene !== undefined) scenes.push([`${skill}, ${title}`, scene]);
+      scenes.push(...cards.map((card): [string, Scene] => [`${skill}, ${card.title}`, card.scene]));
+    }
+  }
+  for (const [name, scene] of scenes) {
     assert.ok(drawScene(scene).blocks.length > 0, name);
     for (const [index, one] of scene.blocks.entries()) {
       for (const other of scene.blocks.slice(index + 1)) {

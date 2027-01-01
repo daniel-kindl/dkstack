@@ -21,7 +21,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     'Stop when each decision that changes the requirements, the design or the feasibility is settled.',
     'Then show the summary and wait for the person to confirm it.',
     'No question stays open.',
-    'Do not start to code while a question is open',
     'The confirmed decisions, the terms with their meaning, the assumptions and what is out of scope.',
     'ready for the `write-spec`, `plan-slices` or `choose-architecture` skill',
   ],
@@ -38,7 +37,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '- BLOCKED:',
     '- REVIEWED - AWAITING OWNER APPROVAL:',
     '- APPROVED:',
-    'List the choices that you made for the owner',
   ],
   'plan-slices': [
     'A slice is one capability that works from end to end and that you can verify alone.',

@@ -31,7 +31,8 @@
   --key-pale: #ffe3b3;
   --key-dark: #d98208;
   --rule: 3px solid var(--ink);
-  --edge: clamp(20px, 5vw, 96px);
+  /* The content is a column of 1120 px at most, in the middle. */
+  --edge: max(20px, (100vw - 1120px) / 2);
   --display: 'Bricolage Grotesque', sans-serif;
   --text: 'Atkinson Hyperlegible Next', sans-serif;
   --mono: 'Commit Mono', ui-monospace, monospace;
@@ -46,7 +47,7 @@
 body {
   background: var(--paper);
   color: var(--ink);
-  font: 500 18px/1.5 var(--text);
+  font: 500 17px/1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -61,7 +62,7 @@ h3 {
 }
 
 h2 {
-  font-size: clamp(42px, 6.4vw, 120px);
+  font-size: clamp(30px, 3.2vw, 44px);
 }
 
 a {
@@ -89,7 +90,7 @@ button {
 
 .logo {
   display: block;
-  height: clamp(40px, 3.4vw, 56px);
+  height: 40px;
 }
 
 .logo-mark path {
@@ -104,13 +105,13 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px var(--edge);
+  padding: 14px var(--edge);
   font-weight: 700;
 }
 
 .top nav {
   display: flex;
-  gap: clamp(16px, 2vw, 32px);
+  gap: 24px;
 }
 
 .top nav a {
@@ -142,7 +143,7 @@ button {
 }
 
 .command code {
-  font: 400 clamp(14px, 1.2vw, 17px) / 1.4 var(--mono);
+  font: 400 15px / 1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -209,31 +210,31 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(28px, 3vw, 56px);
-  padding: clamp(20px, 4vw, 72px) var(--edge) 0;
+  gap: 28px;
+  padding: 24px var(--edge) 0;
 }
 
 h1 {
-  font-size: clamp(50px, 7.8vw, 168px);
+  font-size: clamp(42px, 5.4vw, 72px);
   letter-spacing: -0.045em;
   line-height: 0.98;
 }
 
 .hero-cube {
-  width: min(78%, 420px);
-  margin: 40px auto 48px;
+  width: min(64%, 280px);
+  margin: 28px auto 36px;
 }
 
 /* The run. */
 
 .run-start {
   display: grid;
-  gap: 24px;
-  padding: clamp(56px, 7vw, 128px) var(--edge) clamp(40px, 5vw, 80px);
+  gap: 16px;
+  padding: clamp(40px, 4.4vw, 64px) var(--edge) 28px;
 }
 
 .run-start .you {
-  font-size: clamp(18px, 1.9vw, 32px);
+  font-size: 19px;
 }
 
 .run-start a {
@@ -246,25 +247,24 @@ h1 {
 
 .run ol {
   display: grid;
+  gap: clamp(28px, 3vw, 44px) 32px;
+  padding: 0 var(--edge) clamp(40px, 4.4vw, 64px);
   border-bottom: var(--rule);
 }
 
 .run li {
   display: grid;
   grid-template-rows: auto auto 1fr auto;
-  gap: 18px;
-  overflow: clip;
-  padding: 28px var(--edge) 32px;
-  border-top: var(--rule);
+  gap: 12px;
 }
 
 .run li .blocks {
-  max-width: 560px;
+  max-width: 250px;
   margin-inline: auto;
 }
 
 .run h3 {
-  font-size: clamp(28px, 2.7vw, 54px);
+  font-size: 23px;
 }
 
 .run li .you,
@@ -287,43 +287,43 @@ h1 {
 /* The skills, each on its plate. */
 
 .skills {
-  padding: clamp(64px, 8vw, 152px) var(--edge);
+  padding: clamp(40px, 4.4vw, 64px) var(--edge);
 }
 
 .skill-groups {
   display: grid;
-  gap: clamp(36px, 4vw, 72px) var(--gap);
-  margin-top: clamp(36px, 4.4vw, 80px);
+  gap: 32px var(--gap);
+  margin-top: 28px;
 
-  --gap: clamp(12px, 1.2vw, 24px);
+  --gap: 14px;
 }
 
 .skill-group {
   display: grid;
-  gap: 20px;
+  gap: 12px;
   align-content: start;
 }
 
 .skill-group h3 {
-  font-size: clamp(26px, 2.4vw, 46px);
+  font-size: 22px;
 }
 
 .plates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(140px, 15vw)), 1fr));
-  gap: clamp(12px, 1.2vw, 24px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 14px;
 }
 
 .plates a {
   display: grid;
   gap: 8px;
   height: 100%;
-  padding: 16px 8px 14px;
+  padding: 10px 6px 12px;
   border: var(--rule);
   border-radius: 14px;
   background: var(--paper);
   box-shadow: 0 0 0 var(--ink);
-  font-size: clamp(15px, 1.1vw, 20px);
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -334,13 +334,13 @@ h1 {
 }
 
 .plates .blocks {
-  max-width: 260px;
+  max-width: 150px;
   margin-inline: auto;
 }
 
 .plates a:hover {
-  box-shadow: 0 8px 0 var(--ink);
-  transform: translateY(-8px);
+  box-shadow: 0 6px 0 var(--ink);
+  transform: translateY(-6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -353,16 +353,16 @@ h1 {
 
 .install {
   display: grid;
-  gap: clamp(40px, 5vw, 80px);
+  gap: 36px;
   align-items: end;
-  padding: clamp(64px, 7vw, 128px) var(--edge);
+  padding: clamp(40px, 4.4vw, 64px) var(--edge);
   border-top: var(--rule);
   background: var(--key);
 }
 
 .install > div {
   display: grid;
-  gap: clamp(28px, 3vw, 48px);
+  gap: 24px;
 }
 
 .install ol {
@@ -373,10 +373,10 @@ h1 {
 .install li {
   display: flex;
   gap: 20px;
-  padding: 14px 0;
+  padding: 9px 0;
   border-top: var(--rule);
   counter-increment: step;
-  font-size: clamp(19px, 1.7vw, 30px);
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -401,17 +401,17 @@ h1 {
 }
 
 .skill-name {
-  padding-top: clamp(8px, 2.4vw, 48px);
+  padding-top: 12px;
 }
 
 .skill-name h1 {
-  /* The name fills its column: a letter is about 0.54 em wide. */
-  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.54)), 11.5vw);
+  /* The name stays on one line: a letter is about 0.54 em wide. */
+  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.54)), 84px);
   white-space: nowrap;
 }
 
 .skill-title {
-  font: 800 clamp(28px, 3.4vw, 68px) / 1.05 var(--display);
+  font: 800 clamp(24px, 2.4vw, 32px) / 1.1 var(--display);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -423,22 +423,22 @@ h1 {
 }
 
 .skill-ask .you {
-  font-size: clamp(18px, 1.6vw, 27px);
+  font-size: 18px;
 }
 
 .skill-plate {
-  width: min(80%, 420px);
-  margin: 0 auto 32px;
+  width: min(64%, 260px);
+  margin: 0 auto 24px;
 }
 
 .skill-text {
-  padding: clamp(24px, 4vw, 64px) var(--edge) clamp(64px, 9vw, 160px);
+  padding: 20px var(--edge) 48px;
 }
 
 .skill-text section {
   display: grid;
-  gap: 16px clamp(24px, 4vw, 80px);
-  padding: clamp(28px, 3vw, 56px) 0;
+  gap: 16px 48px;
+  padding: 32px 0;
 }
 
 .skill-text section + section {
@@ -446,14 +446,14 @@ h1 {
 }
 
 .skill-text h2 {
-  font-size: clamp(28px, 3vw, 56px);
+  font-size: 28px;
 }
 
 .prose {
   display: grid;
   gap: 16px;
   max-width: 72ch;
-  font-size: clamp(17px, 1.3vw, 22px);
+  font-size: 17px;
   overflow-wrap: anywhere;
 }
 
@@ -490,65 +490,91 @@ h1 {
   overflow-wrap: break-word;
 }
 
-/* The parts of a skill in blocks. */
+/* The parts of a skill in blocks: the heading at the side, and the pictures beside it. */
 
-.in-blocks section {
+.part {
+  display: grid;
+  gap: 24px 48px;
   overflow: clip;
-  padding: clamp(56px, 7vw, 136px) var(--edge);
+  padding: clamp(32px, 3.6vw, 52px) var(--edge);
   border-bottom: var(--rule);
 }
 
-.in-blocks .deep {
+.part:nth-child(even) {
   background: var(--floor);
 
   --floor: #dfe5e6;
 }
 
-.in-blocks h2 {
-  margin-bottom: clamp(32px, 4vw, 72px);
+.part-text {
+  display: grid;
+  gap: 10px;
+  align-content: center;
 }
 
-.in-blocks .says {
-  margin-top: clamp(32px, 3.6vw, 64px);
-  font: 800 clamp(26px, 3vw, 56px) / 1.05 var(--display);
-  letter-spacing: -0.03em;
+.part h2 {
+  font-size: clamp(28px, 3vw, 34px);
+}
+
+.part-text p {
+  font-size: 19px;
+  line-height: 1.35;
   text-wrap: balance;
 }
 
-.steps {
-  display: grid;
-  gap: clamp(16px, 1.6vw, 28px);
-}
-
-.steps li {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 20px;
-  padding: clamp(20px, 2vw, 36px);
-  border: var(--rule);
-  border-radius: 18px;
-  background: var(--paper);
-}
-
-.steps.two li {
-  grid-template-rows: auto 1fr auto;
-}
-
-.steps .blocks {
-  align-self: center;
-  max-width: 420px;
+.part-scene .blocks {
+  max-width: 500px;
+  max-height: 340px;
   margin-inline: auto;
 }
 
-.steps h3 {
-  font-size: clamp(24px, 2.2vw, 42px);
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.cards.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cards li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+}
+
+.cards .blocks {
+  max-width: 210px;
+}
+
+/* Cards whose pictures have words on them. */
+.cards.wide .blocks {
+  max-width: 400px;
+}
+
+.cards .you {
+  justify-self: center;
+  margin-bottom: 8px;
+}
+
+.cards p {
+  text-wrap: balance;
+}
+
+.cards h3 {
+  font-size: clamp(17px, 1.6vw, 19px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .skill-source {
-  padding: clamp(36px, 4vw, 72px) var(--edge);
+  padding: 24px var(--edge);
   border-bottom: var(--rule);
   background: var(--key);
-  font: 800 clamp(28px, 4vw, 76px) / 1.1 var(--display);
+  font: 800 24px / 1.2 var(--display);
   letter-spacing: -0.035em;
 }
 
@@ -559,40 +585,29 @@ h1 {
 
 .skill-more {
   display: grid;
-  gap: 28px;
-  padding: clamp(48px, 6vw, 112px) var(--edge);
+  gap: 20px;
+  padding: clamp(32px, 3.6vw, 52px) var(--edge);
 }
 
 .skill-more h2 {
-  font-size: clamp(30px, 3.6vw, 64px);
+  font-size: 28px;
 }
 
-@media (width >= 760px) {
-  .run ol {
+@media (width >= 560px) {
+  .run ol,
+  .cards.wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .run li {
-    padding-inline: clamp(24px, 2.6vw, 48px);
-  }
-
-  .run li:nth-child(even) {
-    border-left: var(--rule);
-  }
-
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .steps.two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .plates {
+    grid-template-columns: repeat(auto-fill, 170px);
   }
 }
 
 @media (width >= 900px) {
   .hero {
     display: grid;
-    grid-template: auto 1fr / minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template: auto 1fr / minmax(0, 1.3fr) minmax(0, 1fr);
   }
 
   .hero .top {
@@ -601,14 +616,14 @@ h1 {
 
   .hero-text {
     align-content: center;
-    padding: 24px 0 clamp(56px, 6vw, 112px) var(--edge);
+    padding: 16px 0 56px var(--edge);
   }
 
   .hero-cube {
     align-self: center;
-    width: 82%;
-    max-width: 860px;
-    margin: 0 auto clamp(48px, 5vw, 96px);
+    justify-self: center;
+    width: 330px;
+    margin: 0 var(--edge) 64px 0;
   }
 
   .run-start {
@@ -631,25 +646,38 @@ h1 {
   }
 
   .skill-hero {
-    grid-template-columns: 1.3fr 1fr;
-    gap: 12px 0;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 0;
   }
 
-  .skill-hero .top,
+  .skill-hero .top {
+    grid-column: 1 / -1;
+  }
+
   .skill-name {
     grid-column: 1 / -1;
   }
 
   .skill-ask {
-    align-content: center;
-    padding: 24px 0 72px var(--edge);
+    align-content: start;
+    gap: 20px;
+    padding: 24px 0 44px var(--edge);
   }
 
   .skill-plate {
     align-self: center;
-    width: 86%;
-    max-width: 720px;
-    margin: 0 auto 48px;
+    justify-self: center;
+    width: 270px;
+    margin: 0 var(--edge) 28px 0;
+  }
+
+  .part {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+
+  .cards,
+  .cards.wide {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   }
 
   .skill-text section {
@@ -681,28 +709,18 @@ h1 {
   .run ol {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .run li:nth-child(even) {
-    border-left: 0;
-  }
-
-  .run li:not(:nth-child(3n + 1)) {
-    border-left: var(--rule);
-  }
 }
 
 /* The end. */
 
 footer {
-  padding: clamp(48px, 6vw, 112px) var(--edge) 32px;
+  padding: 40px var(--edge) 24px;
   background: var(--ink);
   color: var(--paper);
 }
 
 footer .logo {
-  width: 100%;
-  height: auto;
-  max-width: 1100px;
+  height: 56px;
 }
 
 footer nav {
@@ -710,6 +728,6 @@ footer nav {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 28px;
-  margin-top: clamp(40px, 5vw, 88px);
+  margin-top: 28px;
   font-weight: 600;
 }

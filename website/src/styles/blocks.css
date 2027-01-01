@@ -26,8 +26,17 @@
 
 .blocks .label {
   fill: currentcolor;
-  font: 700 17px var(--text);
+  font: 700 20px var(--text);
   text-anchor: middle;
+}
+
+.blocks .beside {
+  text-anchor: start;
+}
+
+.blocks .note {
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .plain {

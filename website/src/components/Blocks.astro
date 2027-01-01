@@ -37,10 +37,15 @@ const drawing = drawScene(scene);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
     <path class="guide" d={d} />
   ))}
-  {drawing.labels.map(({ x, y, text, style }) => (
+  {drawing.labels.map(({ x, y, text, note, isBeside, style }) => (
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-    <text class="label" {x} {y} {style}>
+    <text class:list={['label', { beside: isBeside }]} {x} {y} {style}>
       {text}
+      {note !== undefined && (
+        <tspan class="note" {x} dy="24">
+          {note}
+        </tspan>
+      )}
     </text>
   ))}
 </svg>

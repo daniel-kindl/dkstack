@@ -3,7 +3,7 @@
  * change each of them.
  */
 
-:where(.skill-pictures) {
+:where(.in-old) {
   section {
     --muted: #7d8982;
     --gap: clamp(12px, 1.6vw, 24px);
@@ -486,4 +486,13 @@
   --bubble: #2b3744;
   --session: var(--ink);
   --ground: var(--grey-2);
+}
+
+/* These pictures are made for the full width. They get smaller to fit the column of the site. */
+@media (width >= 1180px) {
+  .in-old > section {
+    zoom: 0.66;
+
+    --edge: calc((100vw - 1120px) / 2 / 0.66);
+  }
 }

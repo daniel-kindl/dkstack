@@ -103,13 +103,19 @@ export const run = {
   },
 } satisfies Record<string, Scene>;
 
-const plate = (blocks: readonly Block[], more: Partial<Scene> = {}): Scene => ({
+/** A scene in the frame of a small picture. */
+export const plate = (blocks: readonly Block[], more: Partial<Scene> = {}): Scene => ({
   frame: PLATE,
   unit: SMALL,
   blocks,
   ...more,
 });
-const key = (at: Block['at'], from: Block['at'] = [0, 0, 1.2], size?: Block['at']): Block => ({
+/** The key block, which comes in from above. */
+export const key = (
+  at: Block['at'],
+  from: Block['at'] = [0, 0, 1.2],
+  size?: Block['at'],
+): Block => ({
   at,
   look: 'key',
   from,
@@ -319,111 +325,3 @@ export const plates: Readonly<Record<string, Scene>> = {
     { unit: 32 },
   ),
 };
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr'];
-const SALES = [2, 3, 4, 5];
-
-/** The sales of each month as a tower. March misses a block. */
-const sales = (top: Look): Scene => ({
-  unit: 44,
-  blocks: SALES.flatMap((height, month) =>
-    group([1, 1, height], (_x, _y, z) => ({
-      at: [month * 1.7, 0, z],
-      from: [0, 0, 0.7],
-      step: month * 4 + z * 2,
-      ...(month === 2 && z === height - 1 ? { look: top, step: 24 } : {}),
-    })),
-  ),
-  floors: [[-0.6, -0.6, 7.3, 2.9]],
-  labels: MONTHS.map((text, month) => ({ at: [month * 1.7 + 0.5, 1.75, 0], text })),
-});
-
-const CARD = [280, 220] as const;
-const tower = (x: number, look: Look, step: number): Block[] => [
-  { at: [x, 0, 0] },
-  { at: [x, 0, 1] },
-  { at: [x, 0, 2], look, step },
-];
-
-/** The pictures of `debug-failure`. They go on with one bug: March shows 812 and not 1,024. */
-export const debug = {
-  report: sales('open'),
-  command: {
-    frame: CARD,
-    unit: 40,
-    blocks: [
-      { at: [0, 0, 0], size: [3.4, 2, 0.35], look: 'dark' },
-      { at: [0.5, 0.5, 0.35] },
-      { at: [0.5, 0.5, 1.35] },
-      { at: [1.9, 0.5, 0.35], look: 'key', from: [0, 0, 1], step: 4 },
-    ],
-  },
-  same: {
-    frame: CARD,
-    unit: 36,
-    blocks: [0, 1, 2].flatMap((time) => tower(time * 1.6, 'open', 3 + time * 4)),
-  },
-  small: {
-    frame: CARD,
-    unit: 30,
-    blocks: [
-      ...group([3, 3, 1], (x, y) => ({ at: [x * 1.25, y * 1.25, 0], look: 'open' })),
-      { at: [4.6, 1.25, 0], look: 'key', from: [-3.35, 0, 0], step: 6 },
-    ],
-  },
-  suspects: {
-    unit: 50,
-    blocks: [0, 1, 2, 3].flatMap((suspect): Block[] =>
-      suspect < 3
-        ? [{ at: [suspect * 2, 0, 0], size: [1.2, 1.2, 1.6], look: 'open' }]
-        : [
-            {
-              at: [suspect * 2, 0, 0],
-              size: [1.2, 1.2, 1.6],
-              look: 'key',
-              from: [0, 0, 1.2],
-              step: 8,
-            },
-          ],
-    ),
-    floors: [[-0.3, -0.3, 7.8, 1.8]],
-  },
-  bugIn: {
-    frame: CARD,
-    unit: 42,
-    blocks: [
-      { at: [0, 0, 0] },
-      { at: [0, 0, 1], look: 'key', from: [1.4, 0, 0], step: 4 },
-      { at: [0, 0, 2], look: 'open' },
-    ],
-  },
-  bugOut: {
-    frame: CARD,
-    unit: 42,
-    blocks: [
-      { at: [0, 0, 0] },
-      { at: [0, 0, 1] },
-      { at: [0, 0, 2], from: [0, 0, 0.9], step: 12 },
-      { at: [1.7, 0, 0], look: 'key', from: [-1.7, 0, 1], step: 8 },
-    ],
-  },
-  bugBack: {
-    frame: CARD,
-    unit: 42,
-    blocks: [
-      { at: [0, 0, 0] },
-      { at: [0, 0, 1], look: 'key', from: [1.4, 0, 0], step: 18 },
-      { at: [0, 0, 2], look: 'open' },
-    ],
-  },
-  found: {
-    frame: CARD,
-    unit: 44,
-    blocks: [
-      { at: [0, 0, 0] },
-      { at: [0, 0, 1], look: 'key', from: [0, 0.8, 0], step: 4 },
-      { at: [0, 0, 2], look: 'open' },
-    ],
-  },
-  fixed: sales('key'),
-} satisfies Record<string, Scene>;

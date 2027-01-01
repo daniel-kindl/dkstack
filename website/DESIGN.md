@@ -26,6 +26,13 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 - The page then shows the parts of `SKILL.md` as pictures, in the same order and with the same headings.
 - The end has the other skills of the group.
 
+## Size
+
+- The content is a column of 1120 px at most. A window shows more than one part of a page at a time.
+- On a wide screen, a part of a skill has its heading at the side and its pictures beside it. On a phone, small pictures are in two columns.
+- `src/parts/` has the parts of each skill as data: the heading, one short line, and the pictures with a few words. A new page needs no new component.
+- The output of a skill is a stack of plates. Each plate has a name and a real example.
+
 ## Color
 
 | Token     | Hex       | Use                                        |
@@ -76,7 +83,9 @@ Text is ink on each color, and paper on ink. Never put paper on orange, because 
 ## Decision log
 
 - 2027-01-01, approved: a new design of the whole website and the brand. It has blocks in place of pictures of things, and a cube in place of the K.
-- 2027-01-01, proposed: the home page, the page of `debug-failure` and the brand files in blocks.
+- 2027-01-01, approved: the home page, the page of `debug-failure` and the brand files in blocks.
+- 2027-01-01, approved: a smaller layout, so that one part does not fill the window.
+- 2027-01-01, proposed: the five skills of the Decide group in blocks.
 - 2027-01-01, rejected: a beaver, logs and a heron as characters. The owner asked for more abstract pictures.
 - 2027-01-01, rejected: flat circles, lines and squares in place of blocks.
 - 2027-01-01, superseded: one color for each panel and for each group, the K, Manrope, and a run that is pinned to the scroll position.

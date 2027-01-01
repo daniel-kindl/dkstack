@@ -20,14 +20,23 @@ export interface Block {
   step?: number;
 }
 
+/** Words on a picture, with a second line when there is a note. */
+interface Label {
+  at: Point;
+  text: string;
+  note?: string;
+  step?: number;
+  /** The text starts at its place. Without it, the place is the middle of the text. */
+  isBeside?: boolean;
+}
+
 export interface Scene {
   blocks: readonly Block[];
   /** The ground under the blocks: a corner at the back, and the size along x and y. */
   floors?: readonly (readonly [x: number, y: number, width: number, depth: number])[];
   /** Dashed lines that show where a block goes. */
   guides?: readonly (readonly [from: Point, to: Point])[];
-  /** Words on the picture. The place is the middle of the text. */
-  labels?: readonly { at: Point; text: string; step?: number }[];
+  labels?: readonly Label[];
   /** The size of the frame. The drawing is in its middle. Without it, the frame fits the drawing. */
   frame?: readonly [width: number, height: number];
   /** The length of one edge. */
@@ -51,7 +60,7 @@ interface Drawing {
   blocks: readonly DrawnBlock[];
   floors: readonly string[];
   guides: readonly string[];
-  labels: readonly { x: number; y: number; text: string; style: string }[];
+  labels: readonly (Omit<Label, 'at' | 'step'> & { x: number; y: number; style: string })[];
 }
 
 const UNIT = 50;
@@ -138,10 +147,12 @@ export function drawScene(scene: Scene): Drawing {
       ),
     );
   });
-  // A letter of a label is about 11 wide, and its line is 17 high.
-  for (const { at, text: words } of scene.labels ?? []) {
+  // A letter of a label is at most 11 wide. Its line is 20 high, and its note goes 24 under it.
+  for (const { at, text: words, note = '', isBeside = false } of scene.labels ?? []) {
     const [x, y] = project(at, unit);
-    points.push([x - words.length * 5.5, y - 17], [x + words.length * 5.5, y + 5]);
+    const half = Math.max(words.length * 11, note.length * 8.6) / 2;
+    const middle = isBeside ? x + half : x;
+    points.push([middle - half, y - 18], [middle + half, y + (note === '' ? 6 : 30)]);
   }
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
@@ -170,9 +181,9 @@ export function drawScene(scene: Scene): Drawing {
     guides: (scene.guides ?? []).map(
       (ends) => `M${ends.map((end) => project(end, unit).map(text).join(' ')).join('L')}`,
     ),
-    labels: (scene.labels ?? []).map(({ at, text: words, step = 0 }) => {
+    labels: (scene.labels ?? []).map(({ at, step = 0, ...label }) => {
       const [x, y] = project(at, unit);
-      return { x, y, text: words, style: `--i: ${String(step)}` };
+      return { ...label, x, y, style: `--i: ${String(step)}` };
     }),
   };
 }

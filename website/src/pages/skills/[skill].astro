@@ -3,18 +3,13 @@ import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
-import AuditCodebase from '../../components/pictures/AuditCodebase.astro';
 import BuildChange from '../../components/pictures/BuildChange.astro';
-import ChooseArchitecture from '../../components/pictures/ChooseArchitecture.astro';
-import ClarifyIdea from '../../components/pictures/ClarifyIdea.astro';
-import DebugFailure from '../../components/pictures/DebugFailure.astro';
 import DelegateWork from '../../components/pictures/DelegateWork.astro';
 import DeliverChange from '../../components/pictures/DeliverChange.astro';
 import DesignUi from '../../components/pictures/DesignUi.astro';
 import FixRisks from '../../components/pictures/FixRisks.astro';
 import OptimizePerformance from '../../components/pictures/OptimizePerformance.astro';
 import PickSkill from '../../components/pictures/PickSkill.astro';
-import PlanSlices from '../../components/pictures/PlanSlices.astro';
 import ReviewChange from '../../components/pictures/ReviewChange.astro';
 import ReviewUi from '../../components/pictures/ReviewUi.astro';
 import SetUpChecks from '../../components/pictures/SetUpChecks.astro';
@@ -23,9 +18,10 @@ import SimplifyCode from '../../components/pictures/SimplifyCode.astro';
 import UpdateDocs from '../../components/pictures/UpdateDocs.astro';
 import WriteClearly from '../../components/pictures/WriteClearly.astro';
 import WritePr from '../../components/pictures/WritePr.astro';
-import WriteSpec from '../../components/pictures/WriteSpec.astro';
+import Parts from '../../components/Parts.astro';
 import Top from '../../components/Top.astro';
 import Base from '../../layouts/Base.astro';
+import { parts } from '../../parts/index.ts';
 import { cube, plates } from '../../scenes.ts';
 import { base, installCommand, repository } from '../../site';
 import { skillGroups } from '../../skills';
@@ -51,18 +47,16 @@ const PICTURED = [
   'Hand over the whole job',
 ];
 
-/** The skills whose pictures are in blocks. The pictures of the others are older. */
-const BLOCKS = new Set(['debug-failure']);
-
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { group, skill, html } = Astro.props;
+const inBlocks = parts[skill.name];
 const folder = `${repository}/blob/main/skills/${skill.name}`;
 
 // A link in SKILL.md is relative to the folder of the skill, which is on GitHub.
 const text = html.replace(/ href="(?!https?:|#)([^"]+)"/g, ` href="${folder}/$1"`);
 // Each heading of the first or the second level starts a part of the page.
-const parts = text.split(/(?=<h[12][ >])/).map((part) => {
+const texts = text.split(/(?=<h[12][ >])/).map((part) => {
   const end = part.search(/<\/h[12]>/) + '</h2>'.length;
   return { heading: part.slice(0, end).replace(/(<\/?)h1/g, '$1h2'), body: part.slice(end) };
 });
@@ -90,7 +84,7 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
 
     {!PICTURED.includes(group.name) ? (
       <div class="skill-text">
-        {parts.map((part) => (
+        {texts.map((part) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
           <section>
             <Fragment set:html={part.heading} />
@@ -99,14 +93,9 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
         ))}
       </div>
     ) : (
-      <div class:list={['skill-pictures', BLOCKS.has(skill.name) ? 'in-blocks' : 'in-old']}>
-        {skill.name === 'clarify-idea' && <ClarifyIdea />}
-        {skill.name === 'write-spec' && <WriteSpec />}
-        {skill.name === 'plan-slices' && <PlanSlices />}
-        {skill.name === 'choose-architecture' && <ChooseArchitecture />}
-        {skill.name === 'audit-codebase' && <AuditCodebase />}
+      <div class:list={['skill-pictures', inBlocks === undefined ? 'in-old' : 'in-blocks']}>
+        {inBlocks !== undefined && <Parts parts={inBlocks} />}
         {skill.name === 'build-change' && <BuildChange />}
-        {skill.name === 'debug-failure' && <DebugFailure />}
         {skill.name === 'simplify-code' && <SimplifyCode />}
         {skill.name === 'optimize-performance' && <OptimizePerformance />}
         {skill.name === 'fix-risks' && <FixRisks />}
@@ -146,4 +135,8 @@ const parts = text.split(/(?=<h[12][ >])/).map((part) => {
       </nav>
     )}
   </main>
+
+  <script>
+    import '../../scripts/scenes';
+  </script>
 </Base>
