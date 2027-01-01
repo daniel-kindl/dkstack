@@ -79,7 +79,7 @@ That was the whole request. From the first finding to [the merge](https://github
 
 - **You decide when to merge.** No skill merges, pushes or releases without your OK. When you ask for `deliver-change`, it can push its task branch, but it never merges.
 - **A question gets an answer, not a change.** The skills that can change code only analyze until you ask for the change.
-- **A test fails first.** For new behavior and for a bug fix, the agent shows you the failure before the change and the pass after it. It does not change an acceptance test to make it pass.
+- **A test fails first.** For new behavior or a bug fix, you see the failure before the change and the pass after it. It does not change an acceptance test to make it pass.
 - **The author does not do the review.** With `deliver-change`, an agent that did not write the change reviews the exact commit that you get.
 - **The end has a name.** `deliver-change` always ends in one of four states: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`.
 - **A check that did not run has the label `NOT RUN`**, with the reason.
