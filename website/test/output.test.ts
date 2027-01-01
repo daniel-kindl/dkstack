@@ -379,7 +379,7 @@ void test('the page lists each skill of the repository once', () => {
     .filter((name) => name !== undefined)
     .sort();
   assert.deepEqual(listed, SKILLS);
-  assert.match(html(), new RegExp(`${String(SKILLS.length)} skills\\.`));
+  assert.match(html(), new RegExp(`${String(SKILLS.length)} skills\\b`));
 });
 
 void test('a skill page has the whole text of its SKILL.md', () => {

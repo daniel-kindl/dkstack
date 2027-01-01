@@ -264,16 +264,8 @@
         animation: found 0.9s ease-out calc(var(--i, 0) * 70ms) both;
       }
 
-      & .sort {
-        animation: sort 1.9s cubic-bezier(0.5, 0, 0.1, 1) 0.1s both;
-      }
-
       & .press {
         animation: press 1.5s ease-out 0.2s both;
-      }
-
-      & .meet {
-        animation: meet 0.6s cubic-bezier(0.5, 0, 0.8, 0.5) 0.2s both;
       }
 
       & .strike {
