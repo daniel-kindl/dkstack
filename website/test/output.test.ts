@@ -144,7 +144,7 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
   ],
   'review-ui': [
     'You find what gets in the way of the people who use it. Your taste is not a finding.',
-    'Then do that task in the real UI, from the start to the end.',
+    'Then do that task in the real UI, from the start to the end',
     'the most important thing stands out',
     'labels, errors and empty states say what happens and what to do next',
     'loading, empty, error, disabled, focus',
@@ -175,7 +175,7 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '- INCOMPLETE: a status, not a verdict.',
     'Mark each earlier finding **fixed** or **open**.',
     'Do not start from zero.',
-    'The author never approves their own change, and the reviewer never fixes the findings.',
+    'The author never approves or merges their own change, and the reviewer never fixes the findings.',
   ],
   'update-docs': [
     'Search the whole project for each old name, command, path, value and picture.',
@@ -414,9 +414,8 @@ void test('the pictures of a skill show each part and the current rules of its S
   assert.deepEqual(Object.keys(PICTURES).sort(), SKILLS);
   for (const [skill, rules] of Object.entries(PICTURES)) {
     const source = readFileSync(join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
-    for (const rule of rules) {
-      assert.ok(source.includes(rule), `${skill} changed. Change its pictures too: ${rule}`);
-    }
+    const changed = rules.filter((rule) => !source.includes(rule));
+    assert.deepEqual(changed, [], `${skill} changed. Change its pictures too.`);
     const text = source.replace(/^```[\s\S]*?^```$/gm, '');
     const page = html(`skills/${skill}/`);
     const start = page.indexOf('class="skill-pictures');
