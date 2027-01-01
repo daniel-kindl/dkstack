@@ -8,7 +8,7 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 - The key block is orange. It is the part that the picture is about, so a picture has one idea and little orange.
 - A dashed block is a part that is not there: not clear yet, not tested, ruled out or missing.
 - A dark block is a ground, a tool or an agent. An agent has two eyes.
-- A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face, or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
+- A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face. Or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
 - `src/signs.ts` has the signs and the things. `src/parts/kit.ts` has the pictures that come back: a file, a terminal, a question, an agent and a test.
 - A badge with a check mark passed. A badge with a cross failed or is ruled out. A white message is from the agent, and a pale orange one is from the person.
 - An icon has no words, because it has no font.
@@ -82,7 +82,7 @@ Text is ink on each color, and paper on ink. Never put paper on orange, because 
 - A headline stands alone, with no supporting sentence. It says what the reader gets.
 - A sentence ends with a period. A heading, a label or a short example does not.
 - Commit Mono is only for commands, code and the names of files.
-- There are five sizes: `--size-1` for the name of a page, `--size-2` for the heading of a part, 20 px for the heading of a picture or a group, 17 px for text and 15 px for small text.
+- There are five sizes. `--size-1` is for the name of a page, and `--size-2` is for the heading of a part. The heading of a picture or a group has 20 px, text has 17 px and small text has 15 px.
 
 ## Voice
 
@@ -118,8 +118,8 @@ The pages sound like one developer who tells another what a skill does. They do 
 - 2027-01-01, approved: a smaller layout, so that one part does not fill the window.
 - 2027-01-01, approved: the five skills of the Decide group in blocks.
 - 2027-01-01, approved: new words on all pages in the voice above, with a new first headline.
-- 2027-01-01, proposed: signs, words and things with the blocks, on the home page, in the icons and on the pages of Decide and of Build and fix.
-- 2027-01-01, proposed: one scale for all pages, and the last 11 skill pages in blocks. The owner asked for one style, size, type, icon and color on the whole site.
+- 2027-01-01, proposed: signs, words and things with the blocks. They are on the home page, in the icons and on the pages of Decide and of Build and fix.
+- 2027-01-01, proposed: one scale for all pages, and the last 11 skill pages in blocks. The owner asked for the same style on the whole site.
 - 2027-01-01, superseded: the flat pictures of each skill, such as the kitchen, the relay race and the signpost. Blocks replace them.
 - 2027-01-01, rejected: plain blocks over a caption. They did not tell the story of their line.
 - 2027-01-01, rejected: the earlier words. They were clipped slogans and sounded like a machine.
