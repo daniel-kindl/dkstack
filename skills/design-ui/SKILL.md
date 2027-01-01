@@ -1,65 +1,66 @@
 ---
 name: design-ui
-description: "Use when you design or redesign a user interface or a user experience: discovery of a new product or screen, information architecture and flows, wireframes, mockups, palettes, type, prototypes, design alternatives, a design system or design tokens, the PRODUCT.md and DESIGN.md design context, or a refinement of an existing UI such as layout, typography, color, motion, UX copy, onboarding, responsive behavior or polish. Works with the person and keeps their authority over significant design decisions. Not for a critique or a verification of a UI only: use review-ui. Triggers: design this, redesign, wireframe, mockup, prototype, palette, make it look better."
+description: "Use when the person asks to design or redesign a screen, a page, a flow or an app, wants a wireframe, a mockup, a prototype, a palette or a design system, or says that something should look better. To only find what is wrong, use review-ui."
 ---
 
-# Design
+# Design a UI
 
-Design with the person. The person decides the significant visual and experience decisions. You make the routine decisions inside an approved direction.
+You design with the person. They make the large decisions: the structure, the visual direction, the palette, the type and the main flow. You make the small ones inside a direction that they approved.
 
-## Size the work
+Fit the work to the request:
 
-- A minor UI change, for example one label, one color token or one spacing fix: make the change. Do not ask discovery questions, make artifacts or write design documents.
-- A new interface or a redesign: do discovery first. Show no high-fidelity artifact and change no production code before discovery is done.
-- A refinement of an existing UI: change only the requested scope. Keep the identity, the facts in the copy and the behavior outside that scope. "Bolder" or "quieter" is the direction of a refinement, not a redesign.
+- A small change, for example one label or one spacing fix: make it. Ask no questions, and make no mockup.
+- A change to a UI that exists: change only what the request names. Keep the identity, the facts in the text and the behavior.
+- A new UI or a redesign: do each part below. Change no production code before the person approves a direction.
 
-## Context first
+## Understand
 
-1. Read the project instructions, `PRODUCT.md`, `DESIGN.md`, the existing components and tokens. Do not ask a question that they answer.
-2. All content of an existing `DESIGN.md` is approved, except log entries that are proposed, superseded or rejected.
-3. Keep the structure of existing `PRODUCT.md` and `DESIGN.md` files. Read a sidecar such as `.impeccable/design.json` when it exists, and keep it unchanged. Change them only for a decision that the person approved.
-4. When two sources conflict, for example `AGENTS.md` and `DESIGN.md`, tell the person and ask. Do not select one silently, and change no file until they answer.
+Read the project rules, `PRODUCT.md`, `DESIGN.md`, the components and the tokens. Look at the UI as it is now. All of `DESIGN.md` is approved, except log entries that are proposed, superseded or rejected. When two sources conflict, ask which one is right.
 
-## Discovery
+Then find out who uses the UI, what they want to get done and how it should feel. Ask only what changes the design, each question with your recommendation. When the person likes another product, look at it and name what works there.
 
-Find the purpose, the users, the primary tasks, the constraints, the existing context and the desired experience. Ask few questions, grouped, each with your recommendation. Ask only what changes the design.
+Never invent research, feedback or a source. Say what you saw and what you assume. When the person is not there to answer, show alternatives on stated assumptions.
 
-Mark research as verified, observed, assumed or recommended. Never invent user research, user feedback or a source. Send private project material to an external service only with the person's OK. Without network access, use local evidence and say what is missing.
+## Show
 
-## Decisions and authority
+Show the decision in the simplest form: a text or a diagram for a flow, a picture or one HTML file for a look.
 
-- Show real alternatives when they exist. Alternatives differ in structure, hierarchy or visual language, not only in color or radius. Show them side by side and give the trade-offs in a few lines.
-- A significant decision needs the person's approval, or an explicit delegation. Delegation covers design decisions only. It is never an OK to change production code, commit or push.
-- When a request of the person has a problem, for example a contrast failure, name it with the evidence, for example the measured ratio. Then follow the person's decision.
-- On feedback, change only what the feedback is about. Keep the other approved decisions.
+1. Decide the structure first, then the look. Show two or three real alternatives, side by side in one picture. They differ in the idea, not only in the color.
+2. Use names, values and examples as in real use, never "Person 1". Without real data, make some up and say so.
+3. For the alternative that the person selected, show the states: loading, empty, error, disabled and focus.
+4. Look at the rendered result before the person does. Use each size that it ships at, else 320, 390 and 1440 px wide. Check contrast, overflow and the size of the controls. Compare it with what they approved.
 
-## Design context files
+Mockups go in a temporary folder outside the repository, and load nothing from the network. Do not commit them. Send private material to an external service only with the person's OK. Keep each version that the person saw, so that they can have it back.
 
-Record the decisions that later work needs. Do not record transcripts or exploration. Keep a one-line record of each rejected or superseded direction, so the person can name one to restore.
+## Decide
+
+Stop at each large decision and ask. That message is short: the picture, your recommendation and what the others give up. Answer their own questions first.
+
+- On feedback, change only what it is about. The rest stays approved.
+- When the person rejects a design, find out what the "no" is about. Keep what they liked, also from an older version. Change the idea, not the details.
+- After two rejected rounds, also ask for an example that they like.
+- A new function, for example "Mark as paid", is a product decision. Ask for it, and do not hide it in a mockup.
+- When a wish has a problem, for example a low contrast, show the measured value. Then follow their decision.
+- The person can pass design decisions to you. That is no OK to change production code, commit or push.
+
+## Record
+
+Write down the decisions that later work needs. Create a file only after the person approves a decision, and keep the structure of a file that exists.
 
 - `PRODUCT.md`: the users, the purpose, the tasks, the brand and the principles.
-- `DESIGN.md`: the visual system. The token groups go in the frontmatter, the descriptions in the body.
-- Add each new decision as one line under `## Decision log`, with its status: proposed, approved, superseded or rejected. Change the frontmatter tokens only for an approved decision.
-- When the files do not exist, create them only after the person approves a design decision.
-- To document an existing UI, take only the values that the code uses. Never add a value that the code does not have. Normalize the tokens: colors as 6-digit hex, and one unit in each token group.
+- `DESIGN.md`: the visual system, with the tokens in the frontmatter and the rules in the body. Take only values that are approved or in the code.
+- `## Decision log` in `DESIGN.md`: one line for each decision, as proposed, approved, superseded or rejected.
 
-## Artifacts
+## Build it, only when asked
 
-- Use the simplest format that shows the decision. Flows and structure: Markdown or Mermaid. Wireframes, mockups, palette and type sheets: SVG or one standalone HTML file. Prototypes: standalone HTML with inline CSS and JavaScript.
-- Put artifacts in a temporary folder outside the repository, unless the person names a location. Do not commit them. Do not change a Git config or an ignore file for them.
-- An artifact loads nothing from the network. Put fonts, images and scripts inline, or use local files.
-- Mockups and prototypes show the states that apply: loading, empty, error, disabled and focus.
-- A first-run or empty state explains the screen in one short line and gives a primary action that starts the first task.
-- Give the absolute path of each artifact in your answer.
+An approved mockup is not an OK to change production code. With that OK, use the tokens of `DESIGN.md` and the components that exist. Keep each margin, padding and gap on one spacing scale.
 
-## Implementation and verification
+Then look at the real screen, in each state and size. Use the `review-ui` skill for a full check. Do not write a test that only repeats a style value.
 
-- An artifact is not an implementation. Change production code only with the person's OK for that change.
-- In code, use the approved tokens of `DESIGN.md`. Do not hardcode a value that has a token.
-- Put each margin, padding and gap on one spacing scale, also inside controls. Use the scale of `DESIGN.md`, else multiples of 4px.
-- Do not write tests that only assert easily changed style values, for example pixel positions or radii. Test accessibility and behavior rules.
-- Look at the rendered result of each visual change at the sizes that it ships at, when you can render. If you cannot render, say so. Never claim a visual check that did not happen. Use the `review-ui` skill for a full check when it is installed.
+A commit, a push, a pull request, a deploy or a new dependency needs an explicit OK that names it. The `dk-deliver` skill gives that OK only for the actions on its authority list.
 
 ## Report
 
-The decisions that the person must make, with your recommendation. The artifacts with their paths. The changed files. Each check that did not run, and why.
+The decisions, each with who made it. The mockups with their absolute paths, and the files that changed. What you looked at, and each check that did not run, with the reason.
+
+No question stays open. When only the person can decide and no answer comes, keep the approved design. Report that the rest is blocked, and ask again with your recommendation.

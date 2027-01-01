@@ -1,42 +1,49 @@
 ---
 name: review-ui
-description: "Use when you critique, review or verify a user interface or a design: usability and visual hierarchy, consistency, UX copy, accessibility, contrast, focus and keyboard use, responsive layout and overflow, interaction states, motion, or a design artifact such as a wireframe, mockup or prototype. Also for a check that a UI follows the approved DESIGN.md. Works on web, desktop, iOS and Android. Read-only unless the person asks for fixes. Gives findings with evidence, and says which checks did not run. Triggers: critique this page, design review, UX review, check accessibility, does this UI look right."
+description: "Use when the person asks whether a screen, a page or a mockup looks right, or wants a critique, a UX review or an accessibility check. To change the look, use design-ui."
 ---
 
-# Design critique and verification
+# Review a UI
 
-Find the defects that affect users. Do not report a style preference as a defect. Do not invent findings: a clean result is a valid result.
+You find what gets in the way of the people who use it. Your taste is not a finding. A clean result is a valid result.
 
-The critique is read-only. Change files only when the person asks for fixes.
+Change files only when the person asks for the fixes.
 
-## Baseline
+## Use it
 
-Read the project instructions, `PRODUCT.md` and `DESIGN.md` when they exist. A deviation from an approved decision of `DESIGN.md` is a finding. A log entry that is proposed, superseded or rejected is not a requirement.
+Read the project rules, `PRODUCT.md` and `DESIGN.md` when they exist. Name the main task of the screen and the person who does it. Then do that task in the real UI, from the start to the end. Note each place where you stop, guess or go back, and what the task needs but the screen does not have. When the task cannot end, that is the first finding. Then check the rest.
 
-## Checks
+This is not a test with users. Say that you simulated it.
 
-1. Usability: hierarchy, composition, consistency, type, density, spacing, copy, flows and the states that apply (loading, empty, error, disabled, focus).
-2. Objective web checks, where tools allow: contrast, labels, structure, focus, keyboard use, overflow at narrow widths, target size, reduced motion.
-3. Native code: use the simulator, the emulator or the accessibility inspector when one is available. Without them, check the source: the contrast of declared colors, labels, target sizes and dynamic type. Do not run web-only checks on native code.
-4. Rendered check: when you can render and capture a screenshot, look at the result before you report. Web sizes: 375, 768 and 1280 CSS px wide, light and dark when the UI supports both. Look at each relevant state.
+When you cannot run the UI, work from a screenshot, the mockup or the code, and say so.
 
-A walkthrough that you simulate is not user testing. Label it as simulated.
+## Check it
 
-## Findings
+1. Look: the most important thing stands out. Related things stand together. Type, spacing and controls are consistent.
+2. Read: labels, errors and empty states say what happens and what to do next.
+3. States: loading, empty, error, disabled, focus and very long content.
+4. Sizes: 320, 390, 768 and 1440 CSS px wide, and dark mode when it exists. Nothing is cut off, covered or too wide.
+5. Access: WCAG 2.2 AA is the goal. Text has a contrast of 4.5:1, large text and controls 3:1. Each control has a name, works with the keyboard and is at least 24 by 24 px, or has that much space around it.
+6. Motion: look at the first, a middle and the last frame. The UI also works when the person asks for less motion.
+7. Decisions: a difference from `DESIGN.md` is a finding. Its log entries count only when they are approved.
 
-Each finding has:
+For a native app, use a device, the simulator or the accessibility inspector, and the rules of the platform. Skip the checks that are only for the web. For a mockup, skip what it cannot show.
 
-- The affected element or interaction.
-- The evidence, for example a measured contrast ratio or the line of code.
-- The impact on the user.
-- A severity: P0 blocks a task or excludes users, P1 is a serious problem, P2 is a real problem with a workaround, P3 is minor.
-- A fix.
-- How you found it: observed in a render, or inferred from the source.
+## Prove it
 
-## Honest limits
+Each finding names the element, what the user loses and the fix. It has evidence: a screenshot, a measured value or a line of code. Say whether you saw it on the screen or found it in the code. Keep the screenshots in a temporary folder, and never invent one.
 
-If no render tool is available, say so. Then make no claim that the visual check passed. List each check that did not run, and why. Never invent a screenshot or a measurement.
+- P0: the user cannot do the task.
+- P1: many users have a serious problem.
+- P2: a problem with a way around it.
+- P3: small.
+
+Drop what you cannot show. When a tool is missing, it is a gap and not a finding.
 
 ## Report
 
-The findings, most severe first. Then the checks that ran, and the checks that did not run with the reason. When the person asked for fixes: the changed files, and the checks that you ran again after the fixes.
+Say in one line whether the UI is ready. Then give the findings, the worst first, with the small ones together in a few lines. Then the checks that ran, and each gap with the step that closes it.
+
+When the person asked for the fixes, make them in that order and check the same screens again. A fix that changes the structure or the visual direction is a design decision. Ask first, or use the `design-ui` skill. A commit, a push or a pull request needs an explicit OK that names it.
+
+No question stays open. Give each choice of the person with your recommendation. Without an answer, leave that part as it is and say so.
