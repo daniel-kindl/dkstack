@@ -4,10 +4,14 @@ This file is only for the website. Its values come from `src/styles/global.css` 
 
 ## Blocks
 
-- Each picture is a scene of blocks in one isometric view. There are no characters, no perspective and no second style.
+- Each picture is a scene of blocks in one isometric view, and flat things can stand with them. There is no perspective and no second style.
 - The key block is orange. It is the part that the picture is about, so a picture has one idea and little orange.
 - A dashed block is a part that is not there: not clear yet, not tested, ruled out or missing.
-- A dark block is a ground or a tool, not a part of the work.
+- A dark block is a ground, a tool or an agent. An agent has two eyes.
+- A picture tells its line without the line. Plain blocks over a caption do not do that. Put a word, a number or a sign on a face, or add a thing: a lens, a clock, a pointer, a flag, a badge or a message.
+- `src/signs.ts` has the signs and the things. `src/parts/kit.ts` has the pictures that come back: a file, a terminal, a question, an agent and a test.
+- A badge with a check mark passed. A badge with a cross failed or is ruled out. A white message is from the agent, and a pale orange one is from the person.
+- An icon has no words, because it has no font.
 - The light comes from the left. The top is the lightest face, and the right face is the darkest.
 - Each face has the same dark line. Nothing has a gradient or a blur.
 - `src/scenes.ts` has the scenes as data, and `src/blocks.ts` draws them. Never draw a block by hand.
@@ -102,8 +106,10 @@ The pages sound like one developer who tells another what a skill does. They do 
 - 2027-01-01, approved: a new design of the whole website and the brand. It has blocks in place of pictures of things, and a cube in place of the K.
 - 2027-01-01, approved: the home page, the page of `debug-failure` and the brand files in blocks.
 - 2027-01-01, approved: a smaller layout, so that one part does not fill the window.
-- 2027-01-01, proposed: the five skills of the Decide group in blocks.
-- 2027-01-01, proposed: new words on all pages in the voice above, with a new first headline.
+- 2027-01-01, approved: the five skills of the Decide group in blocks.
+- 2027-01-01, approved: new words on all pages in the voice above, with a new first headline.
+- 2027-01-01, proposed: signs, words and things with the blocks, on the home page, in the icons and on the pages of Decide and of Build and fix.
+- 2027-01-01, rejected: plain blocks over a caption. They did not tell the story of their line.
 - 2027-01-01, rejected: the earlier words. They were clipped slogans and sounded like a machine.
 - 2027-01-01, rejected: a beaver, logs and a heron as characters. The owner asked for more abstract pictures.
 - 2027-01-01, rejected: flat circles, lines and squares in place of blocks.

@@ -82,9 +82,83 @@
 }
 
 .block.open path {
-  fill: none;
+  fill: var(--open, #fff);
   stroke-width: 2.5px;
   stroke-dasharray: 7 7;
+}
+
+/* What is on a face. */
+
+.blocks .block .sign {
+  fill: none;
+  stroke-width: 3.2px;
+  stroke-dasharray: none;
+}
+
+.blocks .words {
+  fill: var(--ink);
+  font-family: var(--text);
+  font-weight: 750;
+  text-anchor: middle;
+}
+
+.blocks .code {
+  font-family: var(--mono);
+  font-weight: 400;
+  text-anchor: start;
+}
+
+.blocks .dark .sign {
+  stroke: #fff;
+}
+
+.blocks .dark .words {
+  fill: #fff;
+}
+
+/* The flat things with the blocks. */
+
+.blocks .fill-paper {
+  fill: #fff;
+}
+
+.blocks .you .fill-paper {
+  fill: var(--key-pale);
+}
+
+.blocks .fill-glass {
+  fill: rgb(255 255 255 / 45%);
+  stroke-width: 5px;
+}
+
+.blocks .lens .fill-none {
+  stroke-width: 8px;
+}
+
+.blocks .fill-key {
+  fill: var(--key);
+}
+
+.blocks .fill-ink {
+  fill: var(--ink);
+}
+
+.blocks .fill-none {
+  fill: none;
+}
+
+.blocks .fill-light {
+  fill: none;
+  stroke: #fff;
+}
+
+.blocks .arrow .fill-none {
+  stroke-width: 4px;
+}
+
+.blocks .thing .label {
+  fill: var(--ink);
+  font-size: 18px;
 }
 
 /* A block lands: it comes in, goes a little too far and settles. */
@@ -95,8 +169,12 @@
       animation: land 0.6s cubic-bezier(0.3, 0.9, 0.3, 1.25) calc(var(--i, 0) * 70ms) both;
     }
 
+    & .thing {
+      animation: pop-in 0.4s cubic-bezier(0.3, 0.9, 0.3, 1.4) calc(var(--i, 0) * 70ms) both;
+    }
+
     & .guide,
-    & .label {
+    & > .label {
       animation: show 0.5s ease-out calc(var(--i, 0) * 70ms) both;
     }
   }
@@ -114,6 +192,13 @@
 
   30% {
     opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
   }
 }
 

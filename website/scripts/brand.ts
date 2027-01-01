@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drawScene, type Look, type Scene } from '../src/blocks.ts';
+import type { Fill } from '../src/signs.ts';
 import { mark, plates } from '../src/scenes.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -17,19 +18,44 @@ const FILLS: Readonly<Record<Look, readonly [string, string, string]>> = {
   open: ['none', 'none', 'none'],
 };
 
+/** The fills of the things, as in `src/styles/blocks.css`. */
+const THING_FILLS: Readonly<Record<Fill, string>> = {
+  paper: 'fill="#FFFFFF"',
+  glass: 'fill="#FFFFFF" fill-opacity="0.45" stroke-width="5"',
+  key: 'fill="#F6A623"',
+  ink: `fill="${INK}"`,
+  none: 'fill="none"',
+  light: 'fill="none" stroke="#FFFFFF"',
+};
+
 /** A scene as SVG elements with their own colors, and its viewBox. */
 export function elements(scene: Scene, line = 3): { viewBox: string; body: string } {
-  const { viewBox, blocks, floors } = drawScene(scene);
-  const body = blocks.map(({ look, faces }) => {
+  const { viewBox, blocks, floors, things } = drawScene(scene);
+  const body = blocks.map(({ look, faces, marks }) => {
     const [top, left, right] = FILLS[look];
     const fills = { top, left, right };
+    // An icon has signs only. Words need the font of the website.
+    const signs = marks.flatMap(({ d, matrix }) =>
+      d === undefined
+        ? []
+        : [
+            `<path d="${d}" transform="${matrix}" fill="none" stroke="${look === 'dark' ? '#FFFFFF' : INK}" stroke-width="3.2"/>`,
+          ],
+    );
     const dash = look === 'open' ? ' stroke-dasharray="7 7"' : '';
-    return `<g${dash}>${faces.map(({ d, side }) => `<path d="${d}" fill="${fills[side]}"/>`).join('')}</g>`;
+    return `<g${dash}>${faces.map(({ d, side }) => `<path d="${d}" fill="${fills[side]}"/>`).join('')}</g>${signs.join('')}`;
+  });
+  const standing = things.map(({ kind, x, y, shapes }) => {
+    const paths = shapes.map(({ d, fill }) => {
+      const handle = kind === 'lens' && fill === 'none' ? ' stroke-width="8"' : '';
+      return `<path d="${d}" ${THING_FILLS[fill]}${handle}/>`;
+    });
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${paths.join('')}</g>`;
   });
   const ground = floors.map((d) => `<path d="${d}" fill="#EDF1F1" stroke="none"/>`);
   return {
     viewBox,
-    body: `<g stroke="${INK}" stroke-width="${String(line)}" stroke-linejoin="round" stroke-linecap="round">${[...ground, ...body].join('')}</g>`,
+    body: `<g stroke="${INK}" stroke-width="${String(line)}" stroke-linejoin="round" stroke-linecap="round">${[...ground, ...body, ...standing].join('')}</g>`,
   };
 }
 

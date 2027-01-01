@@ -505,6 +505,7 @@ h1 {
   background: var(--floor);
 
   --floor: #dfe5e6;
+  --open: var(--floor);
 }
 
 .part-text {

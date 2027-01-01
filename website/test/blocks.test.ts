@@ -30,6 +30,43 @@ void test('a block moves from its start to its place on the screen', () => {
   assert.equal(blocks[0]?.motion, '--dx: 0px; --dy: -100px; --i: 3');
 });
 
+void test('words and a sign lie on a face of their block', () => {
+  const { blocks } = drawScene({
+    blocks: [
+      { at: [0, 0, 0], words: ['one', 'two'] },
+      { at: [1, 0, 0], sign: 'check' },
+    ],
+  });
+  assert.deepEqual(blocks[0]?.marks.map(({ text }) => text).sort(), ['one', 'two']);
+  assert.equal(blocks[1]?.marks.length, 1);
+  assert.ok(blocks[1].marks[0]?.d);
+});
+
+void test('blocks of one size have words of one size', () => {
+  const { blocks } = drawScene({
+    blocks: [
+      { at: [0, 0, 0], words: 'Pay' },
+      { at: [1, 0, 0], words: 'Checkout' },
+    ],
+  });
+  assert.equal(blocks[0]?.marks[0]?.size, blocks[1]?.marks[0]?.size);
+});
+
+void test('a message and a floor make the drawing larger', () => {
+  const widthOf = (more: Partial<Scene>): number =>
+    Number(drawScene({ blocks: [{ at: [0, 0, 0] }], ...more }).viewBox.split(' ')[2]);
+  const alone = widthOf({});
+  const message = { at: [0.5, 0.5, 1], kind: 'agent', words: 'a longer message' } as const;
+  assert.ok(widthOf({ things: [message] }) > alone);
+  assert.ok(widthOf({ floors: [[-1, -1, 3, 3]] }) > alone);
+});
+
+void test('a picture of a skill has no words, because an icon has no font', () => {
+  for (const [skill, { blocks, things = [] }] of Object.entries(plates)) {
+    assert.ok(![...blocks, ...things].some(({ words }) => words !== undefined), skill);
+  }
+});
+
 void test('a group leaves out the blocks that its function drops', () => {
   assert.equal(group([2, 2, 2], (x) => (x === 0 ? {} : undefined)).length, 4);
 });
