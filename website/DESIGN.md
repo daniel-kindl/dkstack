@@ -20,6 +20,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 - A skill can have pictures in place of the text. The Decide group has them. A link then goes to its `SKILL.md`.
 - The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
 - A picture shows only what `SKILL.md` says. Each rule has a few words at most.
+- A picture makes sense without an explanation. A box has a name or a real example in it, not only a number or a line.
 - `test/output.test.ts` names the rules that the pictures show. It fails when a rule changes in `SKILL.md`.
 - The colors keep their jobs: lime is settled and red is a conflict. The color of the group is a question or a decision for the person.
 - Nothing needs a click. Each picture plays once when it comes into view, and is still after five seconds at the most.
