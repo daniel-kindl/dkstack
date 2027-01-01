@@ -116,7 +116,7 @@ Each of these skills ends with no open question.
 
 ### Learn
 
-[dk-learn](skills/dk-learn/SKILL.md) makes you a more capable engineer, not a faster one. It asks you to predict, trace, design or defend before it explains. It checks your reasoning, teaches the gap, then gives you a new problem to solve alone. It works on your real code, pull requests and incidents, and reads the project only. An optional private file, `~/.dkstack/learning.md`, keeps short notes between sessions. Only you start it, for example `/dk-learn make me defend this PR`. No agent or workflow selects it.
+[teach-me](skills/teach-me/SKILL.md) makes you a more capable engineer, not a faster one. It asks you to predict, trace, design or defend before it explains. It checks your reasoning, teaches the gap, then gives you a new problem to solve alone. It works on your real code, pull requests and incidents, and reads the project only. An optional private file, `~/.dkstack/learning.md`, keeps short notes between sessions. Only you start it, for example `/teach-me make me defend this PR`. No agent or workflow selects it.
 
 The skills that can change code analyze only, until you ask for the change.
 

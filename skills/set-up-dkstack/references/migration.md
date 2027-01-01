@@ -29,6 +29,7 @@ The old names have no alias, so an agent that reads one finds no skill. Search `
 | `dk-deliver` | `deliver-change` |
 | `dk-delegate` | `delegate-work` |
 | `dk-init`, `dk-setup` | `set-up-dkstack` |
+| `dk-learn` | `teach-me` |
 
 - Replace only the name of the skill. A request such as "dk fix this" still works.
 - Keep the old name in a changelog, a decision record and other history.

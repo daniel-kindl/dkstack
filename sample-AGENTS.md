@@ -24,7 +24,7 @@ Design skills: `design-ui` designs or refines a UI with the owner, and `review-u
 
 Use `write-clearly` for text that people read. Use `delegate-work` when you start a subagent. Use `set-up-dkstack` to set up or check the project.
 
-`dk-learn` is a learning session for the owner. Only the owner starts it, as `/dk-learn`. No agent selects or starts it, or suggests it unasked.
+`teach-me` is a learning session for the owner. Only the owner starts it, as `/teach-me`. No agent selects or starts it, or suggests it unasked.
 
 ## Writing
 

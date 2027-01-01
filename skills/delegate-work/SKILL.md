@@ -28,7 +28,7 @@ Add one of these lines:
 - It reads: "Report to me only. Do not change files, commit, push, post, approve or merge."
 - It builds: "Change only <paths>, in your own copy at <path>. Do not push, post, approve or merge."
 
-A helper never gets more permission than you have. An OK that only the person can give never passes to it. Never ask a helper to use the `dk-learn` skill.
+A helper never gets more permission than you have. An OK that only the person can give never passes to it. Never ask a helper to use the `teach-me` skill.
 
 ## Run them side by side
 

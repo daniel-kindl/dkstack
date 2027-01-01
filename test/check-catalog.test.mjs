@@ -24,7 +24,7 @@ async function errorsFor(names) {
 test("the catalog has the 22 skill names", () => {
   assert.equal(CATALOG.length, 22);
   assert.equal(new Set(CATALOG).size, 22);
-  assert.ok(CATALOG.includes("dk-learn"));
+  assert.ok(CATALOG.includes("teach-me"));
   assert.ok(CATALOG.includes("set-up-checks"));
   assert.ok(CATALOG.includes("design-ui"));
   assert.ok(CATALOG.includes("review-ui"));
@@ -36,11 +36,11 @@ test("the catalog has the 22 skill names", () => {
   assert.ok(!CATALOG.includes("dk-grill"));
 });
 
-// Only a person starts dk-learn. An agent must not select it (ADR 0010).
-test("dk-learn is user-only in Claude Code and Codex", async () => {
-  const skill = await readFile(join(repoRoot, "skills", "dk-learn", "SKILL.md"), "utf8");
+// Only a person starts teach-me. An agent must not select it (ADR 0010).
+test("teach-me is user-only in Claude Code and Codex", async () => {
+  const skill = await readFile(join(repoRoot, "skills", "teach-me", "SKILL.md"), "utf8");
   assert.equal(parseFrontmatter(skill)["disable-model-invocation"], true);
-  const policy = await readFile(join(repoRoot, "skills", "dk-learn", "agents", "openai.yaml"), "utf8");
+  const policy = await readFile(join(repoRoot, "skills", "teach-me", "agents", "openai.yaml"), "utf8");
   assert.ok(codexPolicyOff(policy));
 });
 

@@ -151,9 +151,9 @@ export const skillGroups: readonly SkillGroup[] = [
     color: 'graphite',
     skills: [
       {
-        name: 'dk-learn',
+        name: 'teach-me',
         title: 'It makes you think first.',
-        ask: '/dk-learn make me defend this PR',
+        ask: '/teach-me make me defend this PR',
       },
     ],
   },

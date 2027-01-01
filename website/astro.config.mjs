@@ -27,6 +27,7 @@ export default defineConfig({
     '/skills/dk-deliver': '/dkstack/skills/deliver-change/',
     '/skills/dk-delegate': '/dkstack/skills/delegate-work/',
     '/skills/dk-init': '/dkstack/skills/set-up-dkstack/',
+    '/skills/dk-learn': '/dkstack/skills/teach-me/',
   },
   // Commands and output have one color.
   markdown: { syntaxHighlight: false },

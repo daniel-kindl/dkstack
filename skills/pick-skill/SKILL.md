@@ -15,7 +15,7 @@ Pick the one skill that owns the outcome, then get out of the way. You give no p
 
 Ask only when two readings give a different result and the context does not decide. Ask one question, with your recommendation.
 
-Never pick or suggest `dk-learn`. For "dk learn", answer only that `/dk-learn` starts it.
+Never pick or suggest `teach-me`. For "dk learn" or "dk teach me", answer only that `/teach-me` starts it.
 
 ## The close calls
 
