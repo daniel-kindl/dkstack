@@ -177,31 +177,111 @@ const slices = [1, 2, 3, 4];
     <div class="sheet">
       <div>
         <h3>Goal</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          <g class="pop" style="--i: 1" fill="none" stroke="var(--graphite)" stroke-width="7">
+            <circle cx="46" cy="46" r="42"></circle>
+            <circle cx="46" cy="46" r="23"></circle>
+          </g>
+          <circle class="stamp" style="--i: 5" cx="46" cy="46" r="11" fill="var(--violet)"></circle>
+          <rect class="grow" style="--i: 4" x="112" y="26" width="120" height="8" rx="4"></rect>
+          <rect class="grow" style="--i: 6" x="112" y="58" width="84" height="8" rx="4"></rect>
+        </svg>
       </div>
       <div>
         <h3>Criteria</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[180, 130, 160].map((width, row) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(row * 32)})`}>
+              <g class="pop" style={`--i: ${String(5 + row * 2)}`}>
+                <rect width="28" height="28" rx="8" fill="var(--lime)" />
+                <path d="M7 15l5 5 9-11" fill="none" stroke="var(--graphite)" stroke-width="4" />
+              </g>
+              <rect
+                class="grow"
+                style={`--i: ${String(6 + row * 2)}`}
+                x="42"
+                y="10"
+                width={width}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
       </div>
       <div>
         <h3>Decisions</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[150, 190, 120].map((width, row) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(row * 32)})`}>
+              <circle
+                class="pop"
+                style={`--i: ${String(9 + row * 2)}`}
+                cx="14"
+                cy="14"
+                r="14"
+                fill="var(--violet)"
+              />
+              <rect
+                class="grow"
+                style={`--i: ${String(10 + row * 2)}`}
+                x="42"
+                y="10"
+                width={width}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
       </div>
       <div>
         <h3>Risks</h3>
+        <svg viewBox="0 0 240 92" aria-hidden="true">
+          {[170, 120].map((width, row) => (
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+            <g transform={`translate(0 ${String(row * 50)})`}>
+              <path
+                class="pop"
+                style={`--i: ${String(13 + row * 2)}`}
+                d="M20 2L38 36H2z"
+                fill="var(--red)"
+                stroke="var(--red)"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <rect
+                class="grow"
+                style={`--i: ${String(14 + row * 2)}`}
+                x="56"
+                y="16"
+                width={width}
+                height="8"
+                rx="4"
+              />
+            </g>
+          ))}
+        </svg>
       </div>
     </div>
     <ol>
       {slices.map((slice, index) => (
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <li class:list={['rise', { first: index === 0 }]} style={`--i: ${String(4 + index * 4)}`}>
-          <span>{slice}</span>
-          {index === 0 ? (
-            <b>Proof, work, done</b>
-          ) : (
-            <i style={`--width: ${String(64 - index * 12)}%`} />
+        <li class:list={['rise', { first: index === 0 }]} style={`--i: ${String(20 + index * 4)}`}>
+          <b>{slice}</b>
+          {index === 0 && (
+            <ul>
+              {['Proof', 'Work', 'Done when'].map((part) => (
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+                <li>{part}</li>
+              ))}
+            </ul>
           )}
         </li>
       ))}
     </ol>
-    <p class="wait wipe-right">No code yet</p>
   </div>
 </section>
 
@@ -284,43 +364,52 @@ const slices = [1, 2, 3, 4];
     color: var(--chalk);
   }
 
-  .plan {
-    display: grid;
-    gap: var(--gap);
-  }
-
-  .plan .sheet > div {
-    padding-block: clamp(14px, 1.8vw, 36px);
-  }
-
   .plan ol {
     display: grid;
-    gap: clamp(8px, 0.8vw, 14px);
+    margin-top: clamp(8px, 1.4vw, 28px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 28px);
   }
 
-  .plan li {
-    display: flex;
-    gap: clamp(12px, 2vw, 40px);
-    align-items: center;
-    padding: clamp(8px, 0.9vw, 18px) clamp(16px, 2.6vw, 56px);
+  .plan ol > li {
+    display: grid;
+    gap: clamp(16px, 3vw, 64px);
+    place-items: center;
+    min-height: clamp(96px, 20vw, 380px);
+    padding: clamp(14px, 2.4vw, 48px);
+    border: var(--line) solid var(--graphite);
     border-radius: clamp(10px, 1.2vw, 22px);
     background: var(--violet);
-    font-size: clamp(20px, 2.6vw, 48px);
+  }
+
+  .plan ol > .first {
+    grid-column: 1 / 4;
+    grid-template-columns: auto 1fr;
+    background: var(--lime);
+  }
+
+  .plan b {
+    font-size: clamp(28px, 6vw, 110px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .plan ul {
+    display: grid;
+    gap: clamp(8px, 1vw, 20px);
+    width: 100%;
+  }
+
+  .plan ul li {
+    padding: clamp(6px, 0.8vw, 16px) clamp(12px, 1.4vw, 28px);
+    border-radius: clamp(8px, 0.9vw, 16px);
+    background: var(--graphite);
+    color: var(--chalk);
+    font-size: clamp(17px, 2.2vw, 42px);
     font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-
-  .plan i {
-    width: var(--width);
-    height: clamp(6px, 0.7vw, 12px);
-    border-radius: 6px;
-    background: var(--graphite);
-  }
-
-  .plan .first {
-    padding-block: clamp(28px, 4vw, 76px);
-    background: var(--lime);
+    line-height: 1.2;
   }
 
   @media (width >= 860px) {
@@ -328,8 +417,12 @@ const slices = [1, 2, 3, 4];
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .plan .sheet {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .plan ol {
+      grid-template-columns: 2.6fr repeat(3, minmax(0, 1fr));
+    }
+
+    .plan ol > .first {
+      grid-column: auto;
     }
   }
 </style>

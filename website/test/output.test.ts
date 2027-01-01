@@ -40,7 +40,6 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
   ],
   'plan-slices': [
     'A slice is one capability that works from end to end and that you can verify alone.',
-    'A plan does not authorize implementation.',
     'Each question ends as a fact that you found, a decision of the person, an assumption that is easy to reverse, or out of scope.',
     'When only an experiment can answer, make it the first slice. Give it one question, a time limit, and the next step for each possible result.',
     'with a walking skeleton. It does one real thing through each boundary of the critical path.',
