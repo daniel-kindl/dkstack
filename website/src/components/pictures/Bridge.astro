@@ -1,0 +1,20 @@
+---
+/** A bridge of one kind over a gap. It is 200 wide and 110 high. */
+interface Props {
+  kind: 'beam' | 'arch' | 'cable';
+  color: string;
+}
+
+const { kind, color } = Astro.props;
+const PARTS = {
+  beam: 'M100 62V108',
+  arch: 'M26 60Q100 -50 174 60M52 30V56M76 14V56M100 8V56M124 14V56M148 30V56',
+  cable: 'M62 4V108M138 4V108M4 56L62 8Q100 84 138 8L196 56M81 38V56M100 46V56M119 38V56',
+};
+---
+
+<g fill="none" stroke={color} stroke-width="7" stroke-linejoin="round">
+  <path d={PARTS[kind]}></path>
+  <path d="M0 60H200" stroke-width="11"></path>
+</g>
+<path d="M0 66H22L30 110H0zM200 66H178L170 110H200z" fill={color}></path>

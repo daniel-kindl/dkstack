@@ -3,33 +3,41 @@
  * The pictures of the plan-slices page. They show the rules of `skills/plan-slices/SKILL.md`, one part for
  * each heading. A test names the rules, and fails when the skill changes.
  */
+import CakePart from './CakePart.astro';
 import Endings from './Endings.astro';
 
 const layers = ['Screen', 'Logic', 'Data'];
-const slices = [1, 2, 3, 4];
+const later = [2, 3, 4];
+/** The slice that each criterion goes to. */
+const criteria = [1, 0, 2];
 ---
 
 <section class="light">
   <h2>Plan slices</h2>
   <div class="cake" data-scene>
-    <div class="layers" aria-hidden="true">
+    <svg viewBox="0 0 640 352" aria-hidden="true">
+      <g class="rise">
+        <ellipse cx="330" cy="262" rx="304" ry="88" fill="#d9d6c8"></ellipse>
+        <CakePart x={300} y={96} size={190} from={52} to={360} top="var(--violet)" />
+      </g>
       {layers.map((layer, index) => (
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <span class="grow" style={`--i: ${String(index * 3)}`}>
+        <text
+          class="pop"
+          style={`--i: ${String(8 + index * 3)}; font-size: 26px`}
+          x="238"
+          y={200 + index * 47}
+          fill={index === 2 ? 'var(--chalk)' : 'var(--graphite)'}
+        >
           {layer}
-        </span>
+        </text>
       ))}
-    </div>
-    <ol class="cuts" aria-hidden="true">
-      {slices.map((slice, index) => (
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <li class:list={['stamp', { first: index === 0 }]} style={`--i: ${String(14 + index * 5)}`}>
-          {slice}
-        </li>
-      ))}
-    </ol>
+      <g class="meet" style="--from: -96px">
+        <CakePart x={408} y={140} size={190} from={0} to={52} top="var(--lime)" />
+      </g>
+    </svg>
+    <h3>Each slice has every layer, and works alone.</h3>
   </div>
-  <h3 class="under">Each slice works alone, from end to end.</h3>
 </section>
 
 <section class="dark">
@@ -79,74 +87,99 @@ const slices = [1, 2, 3, 4];
   <ol class="rules on-group">
     <li class="wide" data-scene>
       <svg viewBox="0 0 320 150" aria-hidden="true">
-        <g fill="var(--bubble)">
-          <rect class="pop" width="92" height="150" rx="14"></rect>
-          <rect class="pop" style="--i: 2" x="114" width="92" height="150" rx="14"></rect>
-          <rect class="pop" style="--i: 4" x="228" width="92" height="150" rx="14"></rect>
-        </g>
         <path
           class="draw"
           style="--i: 8"
           pathLength="1"
-          d="M20 75H296"
+          d="M0 75H320"
           stroke="var(--lime)"
           stroke-width="12"
         ></path>
-        <g fill="var(--lime)">
-          <circle class="pop" style="--i: 8" cx="46" cy="75" r="20"></circle>
-          <circle class="pop" style="--i: 11" cx="160" cy="75" r="20"></circle>
-          <circle class="pop" style="--i: 14" cx="274" cy="75" r="20"></circle>
+        <g class="pop">
+          <rect x="18" y="34" width="84" height="82" rx="10" fill="var(--chalk)"></rect>
+          <path d="M18 56H102" stroke="var(--graphite)" stroke-width="5"></path>
+          <rect x="34" y="72" width="52" height="28" rx="6" fill="var(--violet)"></rect>
+        </g>
+        <g class="pop" style="--i: 3">
+          <circle
+            cx="160"
+            cy="75"
+            r="36"
+            fill="none"
+            stroke="var(--chalk)"
+            stroke-width="18"
+            stroke-dasharray="14.1 14.17"
+          ></circle>
+          <circle cx="160" cy="75" r="32" fill="var(--chalk)"></circle>
+          <circle cx="160" cy="75" r="12" fill="var(--graphite)"></circle>
+        </g>
+        <g class="pop" style="--i: 6" stroke="var(--graphite)" stroke-width="5">
+          <path d="M218 46v58a42 16 0 0 0 84 0V46" fill="var(--chalk)"></path>
+          <path d="M218 75a42 16 0 0 0 84 0" fill="none"></path>
+          <ellipse cx="260" cy="46" rx="42" ry="16" fill="var(--violet)"></ellipse>
         </g>
       </svg>
       <h3>One thin path comes first.</h3>
     </li>
     <li class="wide" data-scene>
       <svg viewBox="0 0 320 150" aria-hidden="true">
-        {[150, 104, 66, 34].map((height, index) => (
+        <path
+          class="draw"
+          pathLength="1"
+          d="M30 126H300"
+          stroke="var(--muted)"
+          stroke-width="6"
+        ></path>
+        {[136, 212, 288].map((x, index) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-          <g class="pop" style={`--i: ${String(index * 4)}`}>
-            <rect
-              x={index * 83}
-              y={150 - height}
-              width="71"
-              height={height}
-              rx="12"
-              fill={index === 0 ? 'var(--red)' : 'var(--muted)'}
-            />
+          <g class="pop" style={`--i: ${String(10 + index * 2)}`}>
+            <circle cx={x} cy="126" r="18" fill="var(--muted)" />
+            <text x={x} y="134" fill="var(--graphite)" style="font-size: 22px">
+              {index + 2}
+            </text>
           </g>
         ))}
+        <g class="strike">
+          <path
+            d="M48 10L92 88H4z"
+            fill="var(--red)"
+            stroke="var(--red)"
+            stroke-width="10"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M48 32V60M48 71V81" stroke="var(--graphite)" stroke-width="10"></path>
+        </g>
+        <g class="pop" style="--i: 5">
+          <circle cx="48" cy="126" r="22" fill="var(--lime)"></circle>
+          <text x="48" y="136" fill="var(--graphite)" style="font-size: 27px">
+            1
+          </text>
+        </g>
       </svg>
       <h3>The largest risk comes early.</h3>
     </li>
     <li class="wide" data-scene>
       <svg viewBox="0 0 320 150" aria-hidden="true">
-        {[22, 75, 128].map((y, index) => (
+        {criteria.map((slice, index) => (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
           <g>
             <path
               class="draw"
-              style={`--i: ${String(6 + index * 4)}`}
+              style={`--i: ${String(8 + index * 4)}`}
               pathLength="1"
-              d={`M44 ${String(y)}H240`}
-              stroke="var(--muted)"
+              d={`M112 ${String(22 + index * 53)}C170 ${String(22 + index * 53)} 168 ${String(22 + slice * 53)} 222 ${String(22 + slice * 53)}`}
+              fill="none"
+              stroke="var(--lime)"
               stroke-width="5"
             />
-            <circle
-              class="pop"
-              style={`--i: ${String(index * 2)}`}
-              cx="24"
-              cy={y}
-              r="20"
-              fill="var(--violet)"
-            />
-            <g class="pop" style={`--i: ${String(10 + index * 4)}`}>
-              <rect x="244" y={y - 22} width="76" height="44" rx="12" fill="var(--lime)" />
-              <path
-                d={`M268 ${String(y + 1)}l9 9 18-20`}
-                fill="none"
-                stroke="var(--graphite)"
-                stroke-width="6"
-              />
+            <g class="pop" style={`--i: ${String(index * 2)}`}>
+              <rect y={2 + index * 53} width="112" height="40" rx="9" fill="var(--chalk)" />
+              <text x="56" y={30 + index * 53} fill="var(--graphite)" style="font-size: 23px">
+                AC-00{index + 1}
+              </text>
+            </g>
+            <g class="pop" style={`--i: ${String(4 + index * 2)}`}>
+              <CakePart x={238} y={2 + index * 53} size={42} from={-4} to={52} top="var(--lime)" />
             </g>
           </g>
         ))}
@@ -155,18 +188,38 @@ const slices = [1, 2, 3, 4];
     </li>
     <li class="wide" data-scene>
       <svg viewBox="0 0 320 150" aria-hidden="true">
-        <rect class="pop" width="320" height="90" rx="14" fill="var(--lime)"></rect>
-        <g fill="var(--graphite)">
-          <rect class="grow" style="--i: 4" x="22" y="20" width="200" height="9" rx="4.5"></rect>
-          <rect class="grow" style="--i: 6" x="22" y="41" width="264" height="9" rx="4.5"></rect>
-          <rect class="grow" style="--i: 8" x="22" y="62" width="164" height="9" rx="4.5"></rect>
+        <g
+          fill="none"
+          stroke="var(--muted)"
+          stroke-width="5"
+          stroke-dasharray="9 8"
+          stroke-linejoin="round"
+        >
+          <path class="pop" style="--i: 12" d="M152 148V68H232V148"></path>
+          <path class="pop" style="--i: 15" d="M232 68V32H312V148"></path>
         </g>
-        <g fill="var(--muted)">
-          <rect class="grow" style="--i: 13" x="22" y="110" width="230" height="9" rx="4.5"></rect>
-          <rect class="grow" style="--i: 15" x="22" y="136" width="180" height="9" rx="4.5"></rect>
+        <g class="rise">
+          <rect y="100" width="146" height="50" rx="8" fill="var(--lime)"></rect>
+          <path
+            d="M16 118H122M16 134H92"
+            stroke="var(--graphite)"
+            stroke-width="7"
+            stroke-linecap="round"
+          ></path>
+        </g>
+        <g class="meet" style="--from: -60px" fill="var(--chalk)">
+          <circle cx="74" cy="28" r="14"></circle>
+          <path
+            d="M74 46V72M74 72L60 95M74 72L90 95M52 58L74 50L96 62"
+            fill="none"
+            stroke="var(--chalk)"
+            stroke-width="9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
         </g>
       </svg>
-      <h3>Only the next one has detail.</h3>
+      <h3>Only the next step has detail.</h3>
     </li>
   </ol>
 </section>
@@ -189,15 +242,29 @@ const slices = [1, 2, 3, 4];
       </div>
     </div>
     <ol>
-      {slices.map((slice, index) => (
+      <li class="first rise">
+        <svg viewBox="0 0 200 216" aria-hidden="true">
+          <CakePart x={14} y={28} size={176} from={4} to={44} top="var(--chalk)" />
+        </svg>
+        <ul>
+          <li class="found" style="--i: 6">
+            Proof
+          </li>
+          <li class="found" style="--i: 11">
+            Work
+          </li>
+          <li class="found" style="--i: 16">
+            Done when
+          </li>
+        </ul>
+      </li>
+      {later.map((slice, index) => (
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <li class:list={['rise', { first: index === 0 }]} style={`--i: ${String(4 + index * 4)}`}>
-          <span>{slice}</span>
-          {index === 0 ? (
-            <b>Proof, work, done</b>
-          ) : (
-            <i style={`--width: ${String(64 - index * 12)}%`} />
-          )}
+        <li class="later pop" style={`--i: ${String(18 + index * 4)}`}>
+          <svg viewBox="0 0 200 216" aria-hidden="true">
+            <CakePart x={14} y={28} size={176} from={4} to={44} top="var(--violet)" />
+          </svg>
+          <b>{slice}</b>
         </li>
       ))}
     </ol>
@@ -211,51 +278,15 @@ const slices = [1, 2, 3, 4];
 
 <style>
   .cake {
-    position: relative;
-  }
-
-  .layers {
     display: grid;
-    gap: clamp(6px, 0.8vw, 14px);
+    gap: clamp(24px, 3vw, 56px);
+    justify-items: center;
+    text-align: center;
   }
 
-  .layers span {
-    display: grid;
-    align-items: center;
-    height: clamp(72px, 10vw, 190px);
-    padding-left: clamp(12px, 2vw, 40px);
-    border-radius: clamp(10px, 1.2vw, 22px);
-    background: #d9d6c8;
-    font-size: clamp(18px, 2.6vw, 50px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-  }
-
-  .cuts {
-    position: absolute;
-    inset: -16px 0 -16px 26%;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(8px, 1.4vw, 28px);
-  }
-
-  .cuts li {
-    display: grid;
-    place-items: center;
-    border: var(--line) solid var(--graphite);
-    border-radius: clamp(10px, 1.2vw, 22px);
-    background: var(--violet);
-    font-size: clamp(28px, 6vw, 110px);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-  }
-
-  .cuts .first {
-    background: var(--lime);
-  }
-
-  .under {
-    margin-top: clamp(40px, 4.5vw, 80px);
+  .cake svg {
+    width: 100%;
+    max-width: 1200px;
   }
 
   .try {
@@ -295,32 +326,53 @@ const slices = [1, 2, 3, 4];
 
   .plan ol {
     display: grid;
-    gap: clamp(8px, 0.8vw, 14px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
   }
 
-  .plan li {
-    display: flex;
-    gap: clamp(12px, 2vw, 40px);
+  .plan ol > li {
+    display: grid;
+    gap: clamp(8px, 1.4vw, 28px);
+    align-content: end;
+    justify-items: center;
+    padding: clamp(12px, 1.8vw, 36px);
+    border: var(--line) dashed var(--graphite);
+    border-radius: clamp(12px, 1.6vw, 28px);
+  }
+
+  .plan ol > .first {
+    grid-column: 1 / 4;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    padding: clamp(8px, 0.9vw, 18px) clamp(16px, 2.6vw, 56px);
-    border-radius: clamp(10px, 1.2vw, 22px);
-    background: var(--violet);
-    font-size: clamp(20px, 2.6vw, 48px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-
-  .plan i {
-    width: var(--width);
-    height: clamp(6px, 0.7vw, 12px);
-    border-radius: 6px;
-    background: var(--graphite);
-  }
-
-  .plan .first {
-    padding-block: clamp(28px, 4vw, 76px);
+    border-style: solid;
     background: var(--lime);
+  }
+
+  .plan ol svg {
+    width: 100%;
+  }
+
+  .plan b {
+    font-size: clamp(22px, 3vw, 56px);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .plan ol ul {
+    display: grid;
+    gap: clamp(6px, 0.7vw, 14px);
+    width: 100%;
+  }
+
+  .plan ol ul li {
+    padding: clamp(6px, 0.8vw, 16px) clamp(10px, 1.2vw, 24px);
+    border-radius: clamp(8px, 0.8vw, 14px);
+    background: var(--graphite);
+    color: var(--chalk);
+    font-size: clamp(16px, 1.9vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
   }
 
   @media (width >= 860px) {
@@ -330,6 +382,14 @@ const slices = [1, 2, 3, 4];
 
     .plan .sheet {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .plan ol {
+      grid-template-columns: 2.4fr repeat(3, minmax(0, 1fr));
+    }
+
+    .plan ol > .first {
+      grid-column: auto;
     }
   }
 </style>

@@ -4,62 +4,37 @@
  * `skills/choose-architecture/SKILL.md`, one part for each heading. A test names the rules, and fails
  * when the skill changes.
  */
+import Bridge from './Bridge.astro';
+import Truck from './Truck.astro';
+
+const options = [
+  { name: 'A', kind: 'cable', cost: 3 },
+  { name: 'B', kind: 'beam', cost: 1 },
+  { name: 'C', kind: 'arch', cost: 2 },
+] as const;
 ---
 
 <section class="light">
   <h2>Choose the architecture</h2>
-  <div class="fork" data-scene>
-    <svg viewBox="0 0 600 300" aria-hidden="true">
-      <g fill="none" stroke="var(--graphite)" stroke-width="6">
-        <path
-          class="draw"
-          style="--i: 4"
-          pathLength="1"
-          d="M130 150C240 150 220 45 330 45H420"
-        ></path>
-        <path
-          class="draw"
-          style="--i: 4"
-          pathLength="1"
-          d="M130 150C240 150 220 255 330 255H420"
-        ></path>
-      </g>
-      <path
-        class="draw"
-        style="--i: 16"
-        pathLength="1"
-        d="M130 150H420"
-        fill="none"
-        stroke="var(--violet)"
-        stroke-width="22"
-      ></path>
-      <g class="pop">
-        <circle cx="75" cy="150" r="62" fill="var(--graphite)"></circle>
-        <text x="75" y="175" fill="var(--chalk)" style="font-size: 72px">
-          ?
-        </text>
-      </g>
-      {[0, 105, 210].map((y, index) => (
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <g class="pop" style={`--i: ${String(9 + index * 2)}`}>
-          <rect
-            x="420"
-            y={y}
-            width="180"
-            height="90"
-            rx="16"
-            fill={index === 1 ? 'var(--violet)' : 'none'}
-            stroke="var(--graphite)"
-            stroke-width="6"
-          />
-          <text x="510" y={y + 62} fill="var(--graphite)" style="font-size: 48px">
-            {['A', 'B', 'C'][index]}
-          </text>
-        </g>
-      ))}
-    </svg>
-    <h3>It recommends. You decide.</h3>
-  </div>
+  <ol class="options" data-scene>
+    {options.map(({ name, kind }, index) => (
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+      <li class:list={['pop', { best: kind === 'beam' }]} style={`--i: ${String(index * 4)}`}>
+        <svg viewBox="0 0 200 116" aria-hidden="true">
+          <Bridge kind={kind} color="var(--graphite)" />
+          {kind === 'beam' && (
+            <g class="meet" style="--from: -60px">
+              <g transform="translate(61 54)">
+                <Truck cargo="var(--violet)" color="var(--graphite)" />
+              </g>
+            </g>
+          )}
+        </svg>
+        <h3>{name}</h3>
+      </li>
+    ))}
+  </ol>
+  <h3 class="under">It recommends one. You decide.</h3>
 </section>
 
 <section class="dark">
@@ -67,76 +42,73 @@
   <ol class="rules">
     <li data-scene>
       <svg viewBox="0 0 220 150" aria-hidden="true">
-        <g class="pop">
-          <circle cx="44" cy="75" r="40" fill="var(--violet)"></circle>
-          <text x="44" y="91" fill="var(--graphite)" style="font-size: 46px">
+        <path d="M0 128H220" stroke="var(--muted)" stroke-width="8"></path>
+        <g class="meet" style="--from: -70px">
+          <g transform="translate(30 124) scale(2)">
+            <Truck cargo="var(--violet)" color="var(--chalk)" />
+          </g>
+          <text x="78" y="88" fill="var(--graphite)" style="font-size: 52px">
             ?
           </text>
         </g>
-        <path
-          class="draw"
-          style="--i: 6"
-          pathLength="1"
-          d="M94 75H136"
-          stroke="var(--chalk)"
-          stroke-width="6"
-        ></path>
-        <g class="pop" style="--i: 11">
-          <rect x="142" y="8" width="78" height="38" rx="10" fill="var(--muted)"></rect>
-          <rect x="142" y="56" width="78" height="38" rx="10" fill="var(--lime)"></rect>
-          <rect x="142" y="104" width="78" height="38" rx="10" fill="var(--muted)"></rect>
-        </g>
       </svg>
-      <h3>Ask what can change the answer.</h3>
+      <h3>Ask how heavy the load is.</h3>
     </li>
     <li data-scene>
       <svg viewBox="0 0 220 150" aria-hidden="true">
-        <g class="pop">
-          <rect y="4" width="130" height="62" rx="12" fill="var(--bubble)"></rect>
-          <rect y="84" width="130" height="62" rx="12" fill="var(--bubble)"></rect>
-        </g>
-        <g fill="var(--chalk)">
-          <rect class="grow" style="--i: 3" x="20" y="31" width="88" height="9" rx="4.5"></rect>
-          <rect class="grow" style="--i: 5" x="20" y="111" width="70" height="9" rx="4.5"></rect>
-        </g>
-        <g class="stamp" style="--i: 10">
-          <circle cx="178" cy="35" r="31" fill="var(--lime)"></circle>
+        <g stroke="var(--chalk)" stroke-width="9" fill="none" stroke-linejoin="round">
+          <path d="M0 56H150M20 56V72M130 56V72"></path>
           <path
-            d="M163 36l11 11 20-23"
+            class="pop"
+            style="--i: 12"
+            d="M0 124H58L72 146M150 124H92L80 142M20 124V146M130 124V146"
+          ></path>
+        </g>
+        <g class="strike">
+          <path d="M52 50L60 16H90L98 50z" fill="var(--violet)"></path>
+          <path
+            d="M66 16a9 9 0 0 1 18 0"
             fill="none"
-            stroke="var(--graphite)"
-            stroke-width="8"
+            stroke="var(--violet)"
+            stroke-width="6"
           ></path>
         </g>
         <g class="stamp" style="--i: 16">
-          <circle cx="178" cy="115" r="31" fill="var(--red)"></circle>
-          <path d="M167 104l22 22M189 104l-22 22" stroke="var(--graphite)" stroke-width="8"></path>
+          <circle cx="194" cy="46" r="25" fill="var(--lime)"></circle>
+          <path d="M182 47l9 9 16-19" fill="none" stroke="var(--graphite)" stroke-width="7"></path>
+        </g>
+        <g class="stamp" style="--i: 21">
+          <circle cx="194" cy="122" r="25" fill="var(--red)"></circle>
+          <path d="M185 113l18 18M203 113l-18 18" stroke="var(--graphite)" stroke-width="7"></path>
         </g>
       </svg>
       <h3>Test what decides.</h3>
     </li>
     <li data-scene>
       <svg viewBox="0 0 220 150" aria-hidden="true">
-        <path class="pop" d="M0 62h74v28a36 36 0 0 0 72 0V62h74v88H0z" fill="var(--bubble)"></path>
-        <circle
+        <path d="M0 92H52V150H0zM220 92H168V150H220z" fill="var(--muted)"></path>
+        <g class="pop" style="--i: 2">
+          <rect
+            x="74"
+            y="12"
+            width="72"
+            height="18"
+            rx="4"
+            fill="none"
+            stroke="var(--muted)"
+            stroke-width="5"
+            stroke-dasharray="9 7"
+          ></rect>
+        </g>
+        <rect
           class="sort"
           style="--from: -40px"
-          cx="110"
-          cy="86"
-          r="30"
+          x="30"
+          y="72"
+          width="160"
+          height="20"
+          rx="4"
           fill="var(--lime)"
-        ></circle>
-        <rect
-          class="pop"
-          style="--i: 2"
-          x="164"
-          width="48"
-          height="48"
-          rx="8"
-          fill="none"
-          stroke="var(--muted)"
-          stroke-width="5"
-          stroke-dasharray="8 8"
         ></rect>
       </svg>
       <h3>The best fit, not the habit.</h3>
@@ -147,92 +119,111 @@
 <section class="group">
   <h2>Simplest first</h2>
   <div class="simple" data-scene>
-    <div class="unit pop">
-      <h3>One unit</h3>
-    </div>
-    <ul>
-      {['Events', 'Services', 'Framework'].map((name, index) => (
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <li class="pop" style={`--i: ${String(10 + index * 4)}`}>
-          {name}
-        </li>
-      ))}
-    </ul>
+    <svg viewBox="0 0 600 250" aria-hidden="true">
+      <g
+        class="pop"
+        style="--i: 14"
+        fill="none"
+        stroke="var(--graphite)"
+        stroke-width="4"
+        stroke-dasharray="9 8"
+        stroke-linejoin="round"
+      >
+        <path d="M180 146V10H196V146M404 146V10H420V146"></path>
+        <path d="M30 146L188 14Q300 210 412 14L570 146M84 102V146M136 58V146M244 94V146M300 112V146M356 94V146M464 58V146M516 102V146"></path>
+      </g>
+      <path d="M0 158H96L120 250H0zM600 158H504L480 250H600z" fill="var(--graphite)"></path>
+      <g class="rise">
+        <path d="M0 152H600" stroke="var(--graphite)" stroke-width="18"></path>
+        <path d="M300 152V250" stroke="var(--graphite)" stroke-width="26"></path>
+      </g>
+      <path
+        class="draw"
+        style="--i: 5"
+        pathLength="1"
+        d="M132 226q18-16 36 0t36 0t36 0t36 0M324 226q18-16 36 0t36 0t36 0t36 0"
+        fill="none"
+        stroke="var(--chalk)"
+        stroke-width="7"
+      ></path>
+      <g class="meet" style="--from: -180px">
+        <g transform="translate(232 143) scale(1.7)">
+          <Truck cargo="var(--lime)" color="var(--graphite)" />
+        </g>
+      </g>
+    </svg>
+    <h3>Add more only for a named need.</h3>
   </div>
-  <h3 class="under">More only for a named need.</h3>
 </section>
 
 <section class="light">
   <h2>Output</h2>
   <div class="result" data-scene>
-    <div class="sheet">
-      <div>
-        <h3>Options</h3>
-        <svg viewBox="0 0 240 92" aria-hidden="true">
-          {[0, 1, 2].map((row) => (
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-            <g class="pop" style={`--i: ${String(1 + row * 2)}`}>
-              <rect
-                y={row * 33}
-                width="240"
-                height="26"
-                rx="8"
-                fill={row === 1 ? 'var(--violet)' : '#d9d6c8'}
+    <ol class="table">
+      {options.map(({ name, kind, cost }, index) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <li class:list={['pop', { best: kind === 'beam' }]} style={`--i: ${String(index * 3)}`}>
+          <b>{name}</b>
+          <svg viewBox="0 0 200 116" aria-hidden="true">
+            <Bridge kind={kind} color="var(--graphite)" />
+          </svg>
+          <span>Cost</span>
+          <svg viewBox="0 0 92 28" aria-hidden="true">
+            {[1, 2, 3].map((step) => (
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+              <circle
+                cx={step * 32 - 18}
+                cy="14"
+                r="11"
+                fill={step <= cost ? 'var(--graphite)' : 'none'}
+                stroke="var(--graphite)"
+                stroke-width="4"
               />
-            </g>
-          ))}
+            ))}
+          </svg>
+        </li>
+      ))}
+    </ol>
+    <ul class="notes">
+      <li class="pop" style="--i: 10">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="28" fill="var(--lime)"></circle>
+          <path d="M17 31l9 9 17-20" fill="none" stroke="var(--graphite)" stroke-width="7"></path>
         </svg>
-      </div>
-      <div>
         <h3>Facts</h3>
-        <svg viewBox="0 0 240 92" aria-hidden="true">
-          {[200, 150, 180].map((width, row) => (
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-            <rect
-              class="grow"
-              style={`--i: ${String(7 + row * 2)}`}
-              y={10 + row * 32}
-              width={width}
-              height="8"
-              rx="4"
-            />
-          ))}
+      </li>
+      <li class="pop" style="--i: 13">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <circle
+            cx="30"
+            cy="30"
+            r="26"
+            fill="none"
+            stroke="var(--graphite)"
+            stroke-width="5"
+            stroke-dasharray="7 6.6"
+          ></circle>
         </svg>
-      </div>
-      <div>
         <h3>Assumptions</h3>
-        <svg viewBox="0 0 240 92" aria-hidden="true">
-          {[200, 140, 170].map((width, row) => (
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-            <path
-              class="pop"
-              style={`--i: ${String(13 + row * 2)}`}
-              d={`M5 ${String(14 + row * 32)}h${String(width)}`}
-              stroke="var(--graphite)"
-              stroke-width="8"
-              stroke-linecap="round"
-              stroke-dasharray="0.1 15"
-            />
-          ))}
+      </li>
+      <li class="pop" style="--i: 16">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path
+            d="M30 8L54 50H6z"
+            fill="var(--red)"
+            stroke="var(--red)"
+            stroke-width="7"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M30 20V35M30 41V47" stroke="var(--graphite)" stroke-width="6"></path>
         </svg>
-      </div>
-      <div>
         <h3>Risks</h3>
-        <svg viewBox="0 0 240 92" aria-hidden="true">
-          {[0, 1].map((row) => (
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-            <g class="pop" style={`--i: ${String(19 + row * 2)}`}>
-              <path d={`M18 ${String(row * 50)}l18 36H0z`} fill="var(--red)" />
-              <rect x="52" y={14 + row * 50} width={170 - row * 50} height="8" rx="4" />
-            </g>
-          ))}
-        </svg>
-      </div>
+      </li>
+    </ul>
+    <div class="yes stamp" style="--i: 24">
+      <b>Yes</b>
+      <h3>takes the advice.</h3>
     </div>
-    <p class="yes stamp" style="--i: 28">
-      Yes
-    </p>
-    <h3>One yes takes the advice.</h3>
   </div>
 </section>
 
@@ -241,53 +232,47 @@
 </script>
 
 <style>
-  .fork {
+  .options {
     display: grid;
-    gap: clamp(28px, 3.4vw, 64px);
-  }
-
-  .fork svg {
-    width: 100%;
-    max-height: 640px;
-  }
-
-  .simple {
-    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
   }
 
-  .unit {
+  .options li {
     display: grid;
-    place-items: center;
-    min-height: clamp(150px, 26vw, 480px);
+    gap: clamp(12px, 1.6vw, 32px);
+    align-content: end;
+    padding: clamp(14px, 2vw, 40px);
+    border: var(--line) solid var(--graphite);
     border-radius: clamp(16px, 2vw, 32px);
-    background: var(--graphite);
-    color: var(--chalk);
   }
 
-  .unit h3 {
-    font-size: clamp(36px, 7vw, 130px);
-    letter-spacing: -0.055em;
+  .options .best {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    background: var(--lime);
   }
 
-  .simple ul {
-    display: grid;
-    gap: var(--gap);
+  .options svg {
+    width: 100%;
   }
 
-  .simple li {
-    display: grid;
-    place-items: center;
-    padding: clamp(14px, 1.6vw, 32px);
-    border: var(--line) dashed var(--graphite);
-    border-radius: clamp(12px, 1.4vw, 24px);
-    font-size: clamp(18px, 2.6vw, 48px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
+  .options h3 {
+    font-size: clamp(28px, 4vw, 76px);
+    line-height: 1;
   }
 
   .under {
     margin-top: clamp(28px, 3.4vw, 64px);
+  }
+
+  .simple {
+    display: grid;
+    gap: clamp(28px, 3.4vw, 64px);
+  }
+
+  .simple svg {
+    width: 100%;
   }
 
   .result {
@@ -295,24 +280,90 @@
     gap: var(--gap);
   }
 
-  .result > h3 {
-    text-align: center;
+  .table {
+    overflow: clip;
+    border: var(--line) solid var(--graphite);
+    border-radius: clamp(16px, 2vw, 32px);
+  }
+
+  .table li {
+    display: grid;
+    grid-template-columns: 1fr 3fr 2fr 3fr;
+    gap: clamp(10px, 3vw, 64px);
+    align-items: center;
+    padding: clamp(10px, 1.4vw, 28px) clamp(14px, 2.6vw, 56px);
+  }
+
+  .table li + li {
+    border-top: var(--line) solid var(--graphite);
+  }
+
+  .table .best {
+    background: var(--lime);
+  }
+
+  .table svg {
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .table b,
+  .table span {
+    font-size: clamp(16px, 2.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: 4fr 6fr 4fr;
+    gap: var(--gap);
+  }
+
+  .notes li {
+    display: grid;
+    gap: clamp(8px, 1vw, 20px);
+    justify-items: center;
+    padding: clamp(12px, 1.6vw, 32px) 4px;
+    border: var(--line) solid var(--graphite);
+    border-radius: clamp(12px, 1.6vw, 28px);
+  }
+
+  .notes svg {
+    width: clamp(32px, 5vw, 90px);
+  }
+
+  .notes h3 {
+    font-size: clamp(15px, 2.4vw, 44px);
   }
 
   .yes {
-    padding: clamp(16px, 2vw, 40px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(12px, 2vw, 40px);
+    align-items: baseline;
+    justify-content: center;
+    padding: clamp(14px, 1.8vw, 36px);
     border-radius: clamp(16px, 2vw, 32px);
-    background: var(--lime);
-    font-size: clamp(56px, 11vw, 200px);
+    background: var(--graphite);
+    color: var(--chalk);
+  }
+
+  .yes b {
+    color: var(--lime);
+    font-size: clamp(44px, 8vw, 150px);
     font-weight: 800;
     letter-spacing: -0.06em;
-    line-height: 1;
-    text-align: center;
+    line-height: 1.1;
   }
 
   @media (width >= 600px) {
-    .simple {
-      grid-template-columns: 2fr 1fr;
+    .options {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .options .best {
+      grid-column: 2;
     }
   }
 </style>
