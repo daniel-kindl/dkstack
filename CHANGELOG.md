@@ -38,6 +38,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 - `deliver-change` searches for the same mistake everywhere before the next review. It reads the exit code of each check, runs the same list as CI, and writes the review brief after the commit. It posts one line before a long wait.
 - `delegate-work` has one brief for a helper that reads and one for a helper that builds. It ends a helper that failed before it starts another, and limits the review rounds.
 - `set-up-dkstack` finds the old skill names and proposes the new ones. It shows all changes in one list for one OK. It no longer offers a `PRODUCT.md`, a test tool or a mode without questions.
+- **Breaking:** the `teach-me` skill replaces `dk-learn`, with no alias. Only a person starts it, as before. Your notes stay in `~/.dkstack/learning.md`. Consumer action: install `teach-me`, remove the `dk-learn` folder, and change the name in your `AGENTS.md`.
+- `teach-me` says the goal first and asks one short question in each message, never with ready answers. It adds a note only after your OK, and ends with no open point.
 - `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
 - The repository has a website in `website/`, with a page for each skill. The skills do not change.
 
