@@ -429,6 +429,8 @@ const PICTURED = [
   'optimize-performance',
   'fix-risks',
   'set-up-checks',
+  'design-ui',
+  'review-ui',
 ];
 
 /** The parts of the pictures that do not show, and the text that is wider than its box. */

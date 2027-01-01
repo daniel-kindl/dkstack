@@ -17,7 +17,7 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 
 ## Pictures of a skill
 
-- A skill can have pictures in place of the text. The Decide group and the Build and fix group have them. A link then goes to its `SKILL.md`.
+- A skill can have pictures in place of the text. The groups Decide, Build and fix, and Design have them. A link then goes to its `SKILL.md`.
 - The pictures keep the parts of `SKILL.md`, in the same order and with the same headings. Each part has one picture idea.
 - A picture shows only what `SKILL.md` says. Each rule has a few words at most.
 - A picture makes sense without an explanation. A box has a name or a real example in it, not only a number or a line.
@@ -67,7 +67,8 @@ This file is only for the website. Its values come from `src/styles/global.css`.
 
 - 2027-01-01, approved: on `clarify-idea`, which was `dk-grill`, pictures of each part replace the text of `SKILL.md`, with a link to the file.
 - 2027-01-01, approved: the same kind of pictures on `write-spec` and `audit-codebase`.
-- 2027-01-01, proposed: the same kind of pictures on the six skills of the Build and fix group.
+- 2027-01-01, proposed: the same kind of pictures on `design-ui` and `review-ui`. One is about an app for shared costs, the other about a page to book a table.
+- 2027-01-01, approved: the same kind of pictures on the six skills of the Build and fix group.
 - 2027-01-01, approved: the first pictures of `plan-slices` and `choose-architecture`, with a real example plan in the output of `plan-slices`.
 - 2027-01-01, rejected: the first pictures of `build-change`, about an empty cart. The owner also asked for more polish on the other five.
 - 2027-01-01, rejected by the agent: tables of text in place of drawings on the Build and fix pages.
