@@ -1,5 +1,5 @@
 ---
-name: dk-simplify
+name: simplify-code
 description: "Makes code simpler with the same behavior: removes duplicated rules, dead code, and abstractions or dependencies that add no value. Pins the behavior first, changes in small steps and proves that nothing changed. Analysis only, unless the person asks for the change. Not for a review verdict: use dk-review. Triggers: simplify, refactor, clean up this code, remove dead code, reduce complexity."
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: dk-build
-description: "Implements a change in behavior with proof: a feature, an enhancement or a bug fix whose cause is known. Writes failing evidence at the boundary where the behavior is observed, makes it pass, verifies the real software and reports what it proved. Needs an OK to change code. Not for an unknown cause: use dk-debug. Not for a full delivery with commits, review and a pull request: use dk-deliver. Triggers: implement, build this, add, fix this bug, TDD."
+name: build-change
+description: "Implements a change in behavior with proof: a feature, an enhancement or a bug fix whose cause is known. Writes failing evidence at the boundary where the behavior is observed, makes it pass, verifies the real software and reports what it proved. Needs an OK to change code. Not for an unknown cause: use debug-failure. Not for a full delivery with commits, review and a pull request: use dk-deliver. Triggers: implement, build this, add, fix this bug, TDD."
 ---
 
 # Implement a change

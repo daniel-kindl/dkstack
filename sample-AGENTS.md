@@ -13,12 +13,12 @@ The skills often run in this order:
 1. `clarify-idea`: settle the decisions and the terms.
 2. `write-spec`: write the specification.
 3. `plan-slices`: plan thin vertical slices.
-4. `dk-build`: build the change, normally with a failing test first.
+4. `build-change`: build the change, normally with a failing test first.
 5. `dk-review`: review one revision and give one outcome.
 6. `dk-docs`: update the docs for each affected audience.
 7. `dk-pr`: write the pull request body.
 
-Engineering skills: `audit-codebase`, `dk-debug`, `choose-architecture`, `dk-simplify`, `dk-harden`, `dk-optimize` and `dk-factory`. `dk-factory` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
+Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `simplify-code`, `fix-risks`, `optimize-performance` and `set-up-checks`. `set-up-checks` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
 Design skills: `dk-design` designs or refines a UI with the owner, and `dk-critique` critiques and verifies a UI.
 

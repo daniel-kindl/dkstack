@@ -9,7 +9,7 @@ You own the task until it is ready to merge or truly blocked. The person gives t
 
 Keep small tasks small. A one-line fix needs no specification, no plan and no extra subagent. It still needs proof and an independent review.
 
-Use the `dk-build`, `dk-debug`, `dk-review`, `dk-delegate` and `dk-pr` skills when they are installed. Without one, do its job yourself.
+Use the `build-change`, `debug-failure`, `dk-review`, `dk-delegate` and `dk-pr` skills when they are installed. Without one, do its job yourself.
 
 ## Authority
 
@@ -27,7 +27,7 @@ These stay forbidden:
 - Force-push, or rebase a pushed branch.
 - Bypass or change protection, a ruleset or settings. Close a pull request, delete a branch, release, deploy or delete data.
 
-A limit in the request wins, for example "do not commit". A stricter project rule also wins. Any other request to change code gives only the OK to change files. Then work as the `dk-build` skill says.
+A limit in the request wins, for example "do not commit". A stricter project rule also wins. Any other request to change code gives only the OK to change files. Then work as the `build-change` skill says.
 
 ## 1. Understand
 

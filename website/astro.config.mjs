@@ -11,6 +11,12 @@ export default defineConfig({
     '/skills/dk-plan': '/dkstack/skills/plan-slices/',
     '/skills/dk-architect': '/dkstack/skills/choose-architecture/',
     '/skills/dk-audit': '/dkstack/skills/audit-codebase/',
+    '/skills/dk-build': '/dkstack/skills/build-change/',
+    '/skills/dk-debug': '/dkstack/skills/debug-failure/',
+    '/skills/dk-simplify': '/dkstack/skills/simplify-code/',
+    '/skills/dk-optimize': '/dkstack/skills/optimize-performance/',
+    '/skills/dk-harden': '/dkstack/skills/fix-risks/',
+    '/skills/dk-factory': '/dkstack/skills/set-up-checks/',
   },
   // Commands and output have one color.
   markdown: { syntaxHighlight: false },

@@ -51,32 +51,32 @@ export const skillGroups: readonly SkillGroup[] = [
     color: 'red',
     skills: [
       {
-        name: 'dk-build',
+        name: 'build-change',
         title: 'It proves that the change works.',
         ask: 'implement the CSV export, do not commit',
       },
       {
-        name: 'dk-debug',
+        name: 'debug-failure',
         title: 'It finds out why it broke.',
         ask: 'why does the March report show the wrong total?',
       },
       {
-        name: 'dk-simplify',
+        name: 'simplify-code',
         title: 'Simpler code that does the same.',
         ask: 'clean up this code',
       },
       {
-        name: 'dk-optimize',
+        name: 'optimize-performance',
         title: 'It keeps only what makes it faster.',
         ask: 'make this page load faster',
       },
       {
-        name: 'dk-harden',
+        name: 'fix-risks',
         title: 'It closes the holes that matter.',
         ask: 'make the login robust',
       },
       {
-        name: 'dk-factory',
+        name: 'set-up-checks',
         title: 'It lets your agent test its own work.',
         ask: 'make the tests faster for agents',
       },

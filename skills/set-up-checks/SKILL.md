@@ -1,6 +1,6 @@
 ---
-name: dk-factory
-description: "Use when an agent cannot easily run, exercise, verify, reproduce or diagnose the software in a repository, or when asked to set up, check or improve how agents verify changes: run and stop commands, end-to-end or UI drivers, fixtures and seeds, fast feedback, slow or flaky checks, failure output, protected acceptance tests. Finds what exists first, adds only the smallest missing capability, proves each command by running it, and changes nothing when the setup is sufficient. Not for the performance of the product: use dk-optimize. Triggers: set up verification, make this repo agent ready, how do agents test this, faster feedback loop."
+name: set-up-checks
+description: "Use when an agent cannot easily run, exercise, verify, reproduce or diagnose the software in a repository, or when asked to set up, check or improve how agents verify changes: run and stop commands, end-to-end or UI drivers, fixtures and seeds, fast feedback, slow or flaky checks, failure output, protected acceptance tests. Finds what exists first, adds only the smallest missing capability, proves each command by running it, and changes nothing when the setup is sufficient. Not for the performance of the product: use optimize-performance. Triggers: set up verification, make this repo agent ready, how do agents test this, faster feedback loop."
 ---
 
 # Verification environment

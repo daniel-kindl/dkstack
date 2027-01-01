@@ -21,7 +21,7 @@ Each skill owns one responsibility, has a clear end, and works alone. A typo fix
 
 - **The agent proves before it claims.** It writes evidence that fails before the change and passes after it. The evidence sits where a user or a caller sees the behavior. A build or a green unit test is not proof that the feature works.
 - **It delivers working software in thin vertical slices.** The first slice does one real thing from end to end. Each next slice adds one capability and is proved through the real path before the next starts. The plan stays coarse past the next slice and changes with what each slice teaches.
-- **It finds the cause before the fix.** `dk-debug` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
+- **It finds the cause before the fix.** `debug-failure` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
 - **It cannot grade its own work.** An agent that did not write the change reviews the exact head. The implementer does not change the acceptance tests to make them pass. It challenges them with evidence.
 - **It owns the task to a real end state.** `dk-deliver` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
 
@@ -56,11 +56,11 @@ Describe the outcome. You do not need to name a skill. The agent reads the skill
 
 | You say | The agent uses | You get |
 | --- | --- | --- |
-| "Why does the March report show the wrong total?" | `dk-debug` | The root cause with a reproduction command. No files change. |
+| "Why does the March report show the wrong total?" | `debug-failure` | The root cause with a reproduction command. No files change. |
 | "dk fix the negative price bug" | `dk-deliver` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
-| "Implement the CSV export, do not commit" | `dk-build` | The change with red and green evidence and the checks that ran. |
+| "Implement the CSV export, do not commit" | `build-change` | The change with red and green evidence and the checks that ran. |
 | "Review this branch" | `dk-review` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
-| "Make the tests faster for agents" | `dk-factory` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
+| "Make the tests faster for agents" | `set-up-checks` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
 
 To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. A client that supports slash commands shows it as `/dk`. Name a skill to use it directly, for example `/dk-review`.
 
@@ -70,19 +70,19 @@ Each skill works alone. No skill is a required step before another skill, and no
 
 ### Deliver
 
-[dk-deliver](skills/dk-deliver/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `dk-build` or say "do not commit".
+[dk-deliver](skills/dk-deliver/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `build-change` or say "do not commit".
 
 ### Build and fix
 
 | Skill | What it owns |
 | --- | --- |
-| [dk-build](skills/dk-build/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
-| [dk-debug](skills/dk-debug/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
+| [build-change](skills/build-change/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
+| [debug-failure](skills/debug-failure/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
 | [dk-review](skills/dk-review/SKILL.md) | One verdict on one exact revision. It checks that the tests can fail and that the acceptance tests were not weakened. |
-| [dk-simplify](skills/dk-simplify/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
-| [dk-optimize](skills/dk-optimize/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
-| [dk-harden](skills/dk-harden/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
-| [dk-factory](skills/dk-factory/SKILL.md) | How agents run, exercise and verify the project. Changes nothing when the setup is sufficient. |
+| [simplify-code](skills/simplify-code/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
+| [optimize-performance](skills/optimize-performance/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
+| [fix-risks](skills/fix-risks/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
+| [set-up-checks](skills/set-up-checks/SKILL.md) | How agents run, exercise and verify the project. Changes nothing when the setup is sufficient. |
 
 ### Decide before you build
 

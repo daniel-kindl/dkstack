@@ -1,6 +1,6 @@
 ---
-name: dk-debug
-description: "Finds the root cause of a failure that nobody expected: a crash, an exception, a failing or flaky test, wrong output, a regression or a failure in one environment only. Builds a reproduction first, then disproves hypotheses until one cause explains every symptom. Diagnosis only, unless the person asks for the fix. Then fixes the cause with a regression test. Not for a change whose cause is already known: use dk-build. Triggers: debug, why does this fail, find the bug, root cause, flaky."
+name: debug-failure
+description: "Finds the root cause of a failure that nobody expected: a crash, an exception, a failing or flaky test, wrong output, a regression or a failure in one environment only. Builds a reproduction first, then disproves hypotheses until one cause explains every symptom. Diagnosis only, unless the person asks for the fix. Then fixes the cause with a regression test. Not for a change whose cause is already known: use build-change. Triggers: debug, why does this fail, find the bug, root cause, flaky."
 ---
 
 # Debug a failure

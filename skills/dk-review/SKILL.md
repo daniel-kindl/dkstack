@@ -1,6 +1,6 @@
 ---
 name: dk-review
-description: "Reviews one exact revision of a pull request, a branch or a diff for correctness against the request and the project rules, and gives one outcome: APPROVE or REQUEST CHANGES, or the status INCOMPLETE. Checks that the tests can fail and that the acceptance tests were not weakened. Read-only. Not for a health check of a whole system: use audit-codebase. Not for making code simpler: use dk-simplify. Triggers: review, review this PR, review this branch, check my diff."
+description: "Reviews one exact revision of a pull request, a branch or a diff for correctness against the request and the project rules, and gives one outcome: APPROVE or REQUEST CHANGES, or the status INCOMPLETE. Checks that the tests can fail and that the acceptance tests were not weakened. Read-only. Not for a health check of a whole system: use audit-codebase. Not for making code simpler: use simplify-code. Triggers: review, review this PR, review this branch, check my diff."
 ---
 
 # Review a change

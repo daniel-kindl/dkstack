@@ -74,6 +74,12 @@ const RENAMED: Readonly<Record<string, string>> = {
   'dk-plan': 'plan-slices',
   'dk-architect': 'choose-architecture',
   'dk-audit': 'audit-codebase',
+  'dk-build': 'build-change',
+  'dk-debug': 'debug-failure',
+  'dk-simplify': 'simplify-code',
+  'dk-optimize': 'optimize-performance',
+  'dk-harden': 'fix-risks',
+  'dk-factory': 'set-up-checks',
 };
 const PAGES = ['', ...SKILLS.map((skill) => `skills/${skill}/`)];
 

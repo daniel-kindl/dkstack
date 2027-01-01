@@ -1,6 +1,6 @@
 ---
-name: dk-optimize
-description: "Makes software faster or lighter: latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline, finds the real bottleneck with a profiler, changes one thing, measures again under the same conditions, and keeps only real gains. Analysis only, unless the person asks for the change. Not for slow tests or agent feedback loops: use dk-factory. Triggers: optimize, make this faster, performance, reduce memory, profile."
+name: optimize-performance
+description: "Makes software faster or lighter: latency, throughput, memory, CPU, disk or network I/O, startup or responsiveness. Measures a baseline, finds the real bottleneck with a profiler, changes one thing, measures again under the same conditions, and keeps only real gains. Analysis only, unless the person asks for the change. Not for slow tests or agent feedback loops: use set-up-checks. Triggers: optimize, make this faster, performance, reduce memory, profile."
 ---
 
 # Optimize performance

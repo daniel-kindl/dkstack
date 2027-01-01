@@ -25,7 +25,7 @@ test("the catalog has the 22 skill names", () => {
   assert.equal(CATALOG.length, 22);
   assert.equal(new Set(CATALOG).size, 22);
   assert.ok(CATALOG.includes("dk-learn"));
-  assert.ok(CATALOG.includes("dk-factory"));
+  assert.ok(CATALOG.includes("set-up-checks"));
   assert.ok(CATALOG.includes("dk-design"));
   assert.ok(CATALOG.includes("dk-critique"));
   assert.ok(CATALOG.includes("dk-deliver"));

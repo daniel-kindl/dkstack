@@ -18,15 +18,15 @@ Never select, add or suggest `dk-learn`. If the person says "dk learn", answer o
 
 | The person wants | Skill |
 | --- | --- |
-| A finished change: "fix this", "implement X", "refactor Y" | `dk-deliver`, else `dk-build` |
-| Only the code change, or "do not commit" | `dk-build` |
-| The cause of a failure, "why does this fail" | `dk-debug`. Add the fix only when asked. |
+| A finished change: "fix this", "implement X", "refactor Y" | `dk-deliver`, else `build-change` |
+| Only the code change, or "do not commit" | `build-change` |
+| The cause of a failure, "why does this fail" | `debug-failure`. Add the fix only when asked. |
 | A verdict on a diff, a branch or a pull request | `dk-review` |
-| An assessment of complexity, or a simplification with no delivery | `dk-simplify` |
+| An assessment of complexity, or a simplification with no delivery | `simplify-code` |
 | The health or the risks of a whole system | `audit-codebase` |
-| Fixes for security or reliability risks | `dk-harden` |
-| A faster or lighter product | `dk-optimize` |
-| Better ways for agents to run and verify the project, or slow or flaky checks | `dk-factory` |
+| Fixes for security or reliability risks | `fix-risks` |
+| A faster or lighter product | `optimize-performance` |
+| Better ways for agents to run and verify the project, or slow or flaky checks | `set-up-checks` |
 | A new screen, a redesign, a wireframe or a palette | `dk-design` |
 | A critique or a check of an existing UI | `dk-critique` |
 | A clear intent, a spec, a plan or an architecture decision | `clarify-idea`, `write-spec`, `plan-slices` or `choose-architecture` |

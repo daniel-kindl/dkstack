@@ -1,5 +1,5 @@
 ---
-name: dk-harden
+name: fix-risks
 description: "Makes software more secure, reliable or resilient: vulnerabilities, authorization, secrets, failure handling and recovery, timeouts, concurrency, data integrity, resource cleanup or dependency risk. Ranks realistic failure and attack scenarios first, then fixes the top risks with tests of the failure paths and reports the risk that stays. Analysis only, unless the person asks for the fix. Triggers: harden, security hardening, make this robust, failure handling, threat model."
 ---
 
