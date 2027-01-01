@@ -1,12 +1,13 @@
 /**
- * Writes the mark, the favicon and the icon of each skill from the drawings of the website.
+ * Writes the mark, the favicon, the icon of each skill and the pictures of the run in the README,
+ * from the drawings of the website.
  * Run it with `npm run brand` after a change in `src/scenes.ts`. A test fails when a file is old.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drawScene, type Look, type Scene } from '../src/blocks.ts';
 import type { Fill } from '../src/signs.ts';
-import { mark, plates } from '../src/scenes.ts';
+import { mark, plates, run } from '../src/scenes.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const INK = '#1E2833';
@@ -15,7 +16,7 @@ const FILLS: Readonly<Record<Look, readonly [string, string, string]>> = {
   plain: ['#FFFFFF', '#D3DADC', '#AEB9BD'],
   key: ['#FFC465', '#F6A623', '#D98208'],
   dark: ['#7F8D94', '#465462', '#323F4C'],
-  open: ['none', 'none', 'none'],
+  open: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
 };
 
 /** The fills of the things, as in `src/styles/blocks.css`. */
@@ -30,7 +31,7 @@ const THING_FILLS: Readonly<Record<Fill, string>> = {
 
 /** A scene as SVG elements with their own colors, and its viewBox. */
 function elements(scene: Scene, line = 3): { viewBox: string; body: string } {
-  const { viewBox, blocks, floors, things } = drawScene(scene);
+  const { viewBox, blocks, floors, guides, things } = drawScene(scene);
   const body = blocks.map(({ look, faces, marks }) => {
     const [top, left, right] = FILLS[look];
     const fills = { top, left, right };
@@ -53,15 +54,27 @@ function elements(scene: Scene, line = 3): { viewBox: string; body: string } {
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${paths.join('')}</g>`;
   });
   const ground = floors.map((d) => `<path d="${d}" fill="#EDF1F1" stroke="none"/>`);
+  const places = guides.map((d) => `<path d="${d}" fill="none" stroke-dasharray="1 8"/>`);
   return {
     viewBox,
-    body: `<g stroke="${INK}" stroke-width="${String(line)}" stroke-linejoin="round" stroke-linecap="round">${[...ground, ...body, ...standing].join('')}</g>`,
+    body: `<g stroke="${INK}" stroke-width="${String(line)}" stroke-linejoin="round" stroke-linecap="round">${[...ground, ...body, ...places, ...standing].join('')}</g>`,
   };
 }
 
 function file(title: string, scene: Scene, line?: number): string {
   const { viewBox, body } = elements(scene, line);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-labelledby="title">\n  <title id="title">${title}</title>\n  ${body}\n</svg>\n`;
+}
+
+/** A scene on a white tile, so that its dark and dashed lines also show on a dark page. */
+function tile(title: string, scene: Scene): string {
+  const { viewBox, body } = elements(scene, 2.5);
+  const [x = 0, y = 0, width = 0, height = 0] = viewBox.split(' ').map(Number);
+  // The space keeps a tall drawing away from the edge of its tile.
+  const space = 14;
+  const box = [x - space, y - space, width + 2 * space, height + 2 * space].map(String);
+  const edge = `x="${String(x - space + 1.5)}" y="${String(y - space + 1.5)}" width="${String(width + 2 * space - 3)}" height="${String(height + 2 * space - 3)}" rx="14"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" role="img" aria-labelledby="title">\n  <title id="title">${title}</title>\n  <rect ${edge} fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>\n  ${body}\n</svg>\n`;
 }
 
 /** The content of each file, by its path in the repository. */
@@ -76,10 +89,15 @@ export function brandFiles(): Map<string, string> {
   for (const [skill, scene] of Object.entries(plates)) {
     files.set(`assets/brand/icons/${skill}.svg`, file(skill, scene));
   }
+  for (const [moment, scene] of Object.entries(run)) {
+    files.set(`assets/brand/run/${moment}.svg`, tile(moment, scene));
+  }
   return files;
 }
 
 if (import.meta.main) {
-  mkdirSync(join(ROOT, 'assets/brand/icons'), { recursive: true });
+  for (const folder of ['icons', 'run']) {
+    mkdirSync(join(ROOT, 'assets/brand', folder), { recursive: true });
+  }
   for (const [path, content] of brandFiles()) writeFileSync(join(ROOT, path), content);
 }

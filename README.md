@@ -1,162 +1,199 @@
 # dkstack
 
-Skills for AI coding agents, from the question to the pull request.
+Skills for the day your agent says it is done, and it is not.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/header-dark.svg">
   <img src="assets/brand/header-light.svg" alt="dkstack: skills for AI coding agents." width="1280">
 </picture>
 
-[![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&logo=github&logoColor=f6a623&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/releases/latest)
+[![Release: read the latest version and notes](https://img.shields.io/github/v/release/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/releases/latest)
+[![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&label=checks&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
+[![Website: read the latest result of its deployment](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/deploy-website.yml?branch=main&label=website&style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/deploy-website.yml)
+[![Skills: 22](https://img.shields.io/badge/skills-22-f6a623?style=flat-square&labelColor=1e2833)](#skills)
+[![Format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-1e2833?style=flat-square&labelColor=1e2833)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/github/license/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833)](LICENSE)
-[![Checks: read the latest result for pushes to main](https://img.shields.io/github/actions/workflow/status/daniel-kindl/dkstack/validate.yml?branch=main&event=push&style=flat-square&label=checks&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/actions/workflows/validate.yml?query=branch%3Amain+event%3Apush)
+[![Last commit: read the history of main](https://img.shields.io/github/last-commit/daniel-kindl/dkstack/main?style=flat-square&labelColor=1e2833&color=1e2833)](https://github.com/daniel-kindl/dkstack/commits/main)
+[![Stars: see who starred dkstack](https://img.shields.io/github/stars/daniel-kindl/dkstack?style=flat-square&labelColor=1e2833&color=1e2833&logo=github&logoColor=f6a623)](https://github.com/daniel-kindl/dkstack/stargazers)
 
-dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) that give a coding agent the workflows of a careful engineering team. The agent already knows how to write code. dkstack tells it how to finish the job. Understand the problem first. Prove the result where the user sees it. Get an independent review. Stop only at a real end state.
-
-Each skill owns one responsibility, has a clear end, and works alone. A typo fix stays as fast as a typo fix. A hard bug or a risky change gets the investigation and the proof that it needs.
-
-[Website](https://daniel-kindl.github.io/dkstack/) · [Install](#install) · [Use](#use) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
-
-## What changes
-
-- **The agent proves before it claims.** It writes evidence that fails before the change and passes after it. The evidence sits where a user or a caller sees the behavior. A build or a green unit test is not proof that the feature works.
-- **It delivers working software in thin vertical slices.** The first slice does one real thing from end to end. Each next slice adds one capability and is proved through the real path before the next starts. The plan stays coarse past the next slice and changes with what each slice teaches.
-- **It finds the cause before the fix.** `debug-failure` builds a reproduction first, then disproves hypotheses until one cause explains every symptom.
-- **It cannot grade its own work.** An agent that did not write the change reviews the exact head. The implementer does not change the acceptance tests to make them pass. It challenges them with evidence.
-- **It owns the task to a real end state.** `deliver-change` ends in exactly one state: `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`. It never merges.
-
-## Install
-
-The [skills CLI](https://github.com/vercel-labs/skills) installs the skills. It needs Node.js.
-From your project directory, run:
+Your agent can write code. dkstack is a set of 22 [Agent Skills](https://agentskills.io/specification) for the rest of the job. With them, it finds the cause, proves the fix, gets a review from another agent and tells you what it did not test.
 
 ```bash
 npx skills add daniel-kindl/dkstack
 ```
 
-The CLI asks which skills and which agents to use. To install all skills without questions, run:
+[Website](https://daniel-kindl.github.io/dkstack/) · [One real bug](#one-real-bug-start-to-finish) · [Install](#install) · [Skills](#skills) · [Update](#update) · [Get help](#get-help)
 
-```bash
-npx skills add daniel-kindl/dkstack --skill '*' -y
-```
+## One real bug, start to finish
 
-To see the skills before you install them, run `npx skills add daniel-kindl/dkstack --list`. To pin a release, use its tag in a tree URL:
+> everytime I try to install update for folium it fails
 
-```bash
-npx skills add https://github.com/daniel-kindl/dkstack/tree/v3.0.0
-```
+That was the whole request. From the first finding to [the merge](https://github.com/daniel-kindl/folium/pull/84), it took 34 minutes. Some messages are shorter here.
 
-With no tag, the command installs from `main`, which can have changes that are not released yet.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/cause.svg" width="260" alt="A cube that is open at the front. A lens shows the block with the bug."><br>
+      <b>First it finds the cause.</b><br>
+      "Android logged 'Continuing with installation', then 'Session was abandoned' 1 ms later."<br>
+      <sub>16:28&nbsp;·&nbsp;<a href="skills/debug-failure/SKILL.md">debug&#8209;failure</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/red.svg" width="260" alt="24 blocks. Two of them are down, each with a cross."><br>
+      <b>Then it writes tests that fail.</b><br>
+      "Both fail for the right reason."<br>
+      <sub>16:30&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/green.svg" width="260" alt="24 blocks, and all of them stand up."><br>
+      <b>Now it fixes the bug.</b><br>
+      "Green, 24 of 24."<br>
+      <sub>16:31&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/review.svg" width="260" alt="An agent with a lens in front of a sheet with four check marks."><br>
+      <b>A second agent reviews the fix.</b><br>
+      "The implementation meets all four acceptance criteria."<br>
+      <sub>16:41&nbsp;·&nbsp;<a href="skills/review-change/SKILL.md">review&#8209;change</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/limits.svg" width="260" alt="A cube with one part that is only a dashed outline with a question mark."><br>
+      <b>It says what it did not test.</b><br>
+      "NOT RUN: a real Play Protect dialog on the fixed code."<br>
+      <sub>16:47&nbsp;·&nbsp;<a href="skills/deliver-change/SKILL.md">deliver&#8209;change</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="assets/brand/run/merge.svg" width="260" alt="A cube without its last block. The block waits above the gap, under a pointer."><br>
+      <b>You decide when to merge.</b><br>
+      "test it on the A14 then merge it"<br>
+      <sub>17:02&nbsp;·&nbsp;you&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+  </tr>
+</table>
 
-Then ask your agent to use the [set-up-dkstack](skills/set-up-dkstack/SKILL.md) skill once. It proposes an `AGENTS.md` from [sample-AGENTS.md](sample-AGENTS.md) with the hard limits and the facts of your project, and it makes each agent client read that file. It shows all changes in one list and applies them only after your OK. Only when you ask, it applies type and priority labels and GitHub settings.
+## What you can count on
 
-## Use
+- **You merge.** No skill merges a pull request, pushes to your default branch or makes a release.
+- **A question gets an answer, not a change.** The skills that can change code only analyze until you ask for the change.
+- **A test fails first.** The agent shows you the failure before the change and the pass after it. It does not change an acceptance test to make it pass.
+- **The author does not do the review.** With `deliver-change`, an agent that did not write the change reviews the exact commit that you get.
+- **"Done" is one of four states.** `deliver-change` ends with `READY_TO_MERGE`, `LOCAL_COMPLETE`, `AWAITING_REVIEW` or `BLOCKED`.
+- **A check that did not run has the label `NOT RUN`**, with the reason.
+- **Each skill works alone.** Install one or all of them. A small fix stays small.
 
-Describe the outcome. You do not need to name a skill. The agent reads the skill descriptions and loads the one that fits, for example:
+## Install
 
-| You say | The agent uses | You get |
-| --- | --- | --- |
-| "Why does the March report show the wrong total?" | `debug-failure` | The root cause with a reproduction command. No files change. |
-| "dk fix the negative price bug" | `deliver-change` | A failing test, the fix, an independent review, and a pull request that is ready to merge, or local commits. |
-| "Implement the CSV export, do not commit" | `build-change` | The change with red and green evidence and the checks that ran. |
-| "Review this branch" | `review-change` | `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE` for one exact head SHA. |
-| "Make the tests faster for agents" | `set-up-checks` | Proven run and check commands in a `## Verification` section of `AGENTS.md`. |
+The [skills CLI](https://github.com/vercel-labs/skills) needs Node.js. Run the command above in your project. It asks which skills you want and which agents you use.
 
-To let the agent select explicitly, start the request with `dk`, for example `dk make this faster`. Name a skill to use it directly. A client that supports slash commands shows it as a command, for example `/review-change`.
+Then say "set up dkstack" to your agent, one time. It shows you an `AGENTS.md` with the hard limits and the facts of your project, and writes it only after your OK. You can read [the template](sample-AGENTS.md) first.
+
+| To | Run |
+| --- | --- |
+| See the skills first | `npx skills add daniel-kindl/dkstack --list` |
+| Install one skill | `npx skills add daniel-kindl/dkstack --skill debug-failure` |
+| Install all, with no questions | `npx skills add daniel-kindl/dkstack --skill '*' -y` |
+| Install one release | `npx skills add https://github.com/daniel-kindl/dkstack/tree/<tag>` |
+
+Without a tag, you get `main`, which can have changes that are not in [a release](https://github.com/daniel-kindl/dkstack/releases) yet.
 
 ## Skills
 
-Each skill works alone. No skill is a required step before another skill, and no skill needs another skill to be installed.
+You do not need to know the names. Say what you want, and your agent finds the skill. Start with `dk` to make sure that it uses one, or name a skill, for example `/review-change`.
 
-### Deliver
+Select a picture to see how the skill works. Select a name to read its `SKILL.md`.
 
-[deliver-change](skills/deliver-change/SKILL.md) owns a change from the request to a verified, independently reviewed result. It builds, proves, gets a review, fixes the findings and proves again. On GitHub it ends with an open pull request that is ready to merge. Otherwise it ends with local commits. It never merges, force-pushes or pushes to the default branch. To get only the code change, use `build-change` or say "do not commit".
-
-### Build and fix
-
-| Skill | What it owns |
-| --- | --- |
-| [build-change](skills/build-change/SKILL.md) | One change in behavior, with failing evidence first and a check of the real software. |
-| [debug-failure](skills/debug-failure/SKILL.md) | The root cause of a failure: a reproduction, hypotheses disproved one by one, then a fix with a regression test if you ask. |
-| [review-change](skills/review-change/SKILL.md) | One verdict on one exact revision. It reports every place of a defect at once, and checks that the tests can fail and were not weakened. |
-| [simplify-code](skills/simplify-code/SKILL.md) | Simpler code with the same observable behavior, proved by tests that pass before and after. |
-| [optimize-performance](skills/optimize-performance/SKILL.md) | A measured gain: baseline, profile, one change, measure again, keep only real gains. |
-| [fix-risks](skills/fix-risks/SKILL.md) | Fixes for the security and reliability risks that matter most, each with a failure-path test. |
-| [set-up-checks](skills/set-up-checks/SKILL.md) | How agents run, exercise and verify the project. Changes nothing when the setup is sufficient. |
-
-### Decide before you build
+### Decide
 
 Each of these skills ends with no open question.
 
-| Skill | What it owns |
-| --- | --- |
-| [clarify-idea](skills/clarify-idea/SKILL.md) | A shared understanding. It finds the facts itself and asks you only the decisions, until no question is open. Say "grill me". |
-| [write-spec](skills/write-spec/SKILL.md) | A testable specification, from draft to independent review to your approval. |
-| [plan-slices](skills/plan-slices/SKILL.md) | Thin vertical slices that each add a working, verifiable capability, in the order of risk and dependencies. |
-| [choose-architecture](skills/choose-architecture/SKILL.md) | A recommendation between realistic options, or an ADR. |
-| [audit-codebase](skills/audit-codebase/SKILL.md) | An honest picture of the risks in an existing system. Read-only. |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/clarify-idea/"><img src="assets/brand/icons/clarify-idea.svg" width="96" alt="The page of clarify-idea"></a> | **[clarify-idea](skills/clarify-idea/SKILL.md)**<br>"grill me about this idea"<br>It reads the project to find the facts, then asks you only what you must decide. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/write-spec/"><img src="assets/brand/icons/write-spec.svg" width="96" alt="The page of write-spec"></a> | **[write-spec](skills/write-spec/SKILL.md)**<br>"write a spec for the CSV export"<br>Requirements that another agent can build and test, with an independent review before you approve them. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/plan-slices/"><img src="assets/brand/icons/plan-slices.svg" width="96" alt="The page of plan-slices"></a> | **[plan-slices](skills/plan-slices/SKILL.md)**<br>"break this feature down"<br>A large feature in small parts. Each part works by itself, and the part with the most risk comes early. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/choose-architecture/"><img src="assets/brand/icons/choose-architecture.svg" width="96" alt="The page of choose-architecture"></a> | **[choose-architecture](skills/choose-architecture/SKILL.md)**<br>"which approach should we use for sync?"<br>The realistic options with what each one costs, and one recommendation. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/audit-codebase/"><img src="assets/brand/icons/audit-codebase.svg" width="96" alt="The page of audit-codebase"></a> | **[audit-codebase](skills/audit-codebase/SKILL.md)**<br>"audit this codebase"<br>The risks in your codebase, with the worst one first. It changes nothing. |
+
+### Build and fix
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/build-change/"><img src="assets/brand/icons/build-change.svg" width="96" alt="The page of build-change"></a> | **[build-change](skills/build-change/SKILL.md)**<br>"implement the CSV export, do not commit"<br>The change, a test that failed before it, and a check in the real software. No commits. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/debug-failure/"><img src="assets/brand/icons/debug-failure.svg" width="96" alt="The page of debug-failure"></a> | **[debug-failure](skills/debug-failure/SKILL.md)**<br>"why does the March report show the wrong total?"<br>The cause of a failure, and a command that shows it. It fixes the bug if you ask. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/simplify-code/"><img src="assets/brand/icons/simplify-code.svg" width="96" alt="The page of simplify-code"></a> | **[simplify-code](skills/simplify-code/SKILL.md)**<br>"clean up this code"<br>Less code with the same behavior. The same tests pass before and after. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/optimize-performance/"><img src="assets/brand/icons/optimize-performance.svg" width="96" alt="The page of optimize-performance"></a> | **[optimize-performance](skills/optimize-performance/SKILL.md)**<br>"make this page load faster"<br>It measures, changes one thing and measures again. It keeps only real gains. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/fix-risks/"><img src="assets/brand/icons/fix-risks.svg" width="96" alt="The page of fix-risks"></a> | **[fix-risks](skills/fix-risks/SKILL.md)**<br>"make the login robust"<br>Fixes for the security and reliability problems that matter most, each with a test. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/set-up-checks/"><img src="assets/brand/icons/set-up-checks.svg" width="96" alt="The page of set-up-checks"></a> | **[set-up-checks](skills/set-up-checks/SKILL.md)**<br>"make the tests faster for agents"<br>Commands with which an agent can run and test your project. If they exist already, it changes nothing. |
 
 ### Design
 
-| Skill | What it owns |
-| --- | --- |
-| [design-ui](skills/design-ui/SKILL.md) | A UI design made with you: discovery, alternatives, prototypes and the `PRODUCT.md` and `DESIGN.md` context. You keep the significant decisions. |
-| [review-ui](skills/review-ui/SKILL.md) | Findings about a UI or a design artifact, with evidence from a render when one is possible. |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/design-ui/"><img src="assets/brand/icons/design-ui.svg" width="96" alt="The page of design-ui"></a> | **[design-ui](skills/design-ui/SKILL.md)**<br>"make the settings page look better"<br>Some versions of a screen. You choose, and it continues with the one that you like. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/review-ui/"><img src="assets/brand/icons/review-ui.svg" width="96" alt="The page of review-ui"></a> | **[review-ui](skills/review-ui/SKILL.md)**<br>"does this page look right?"<br>It uses your screen and shows you what is wrong, with a picture when it can make one. |
 
-### Support
+### Check and explain
 
-| Skill | What it owns |
-| --- | --- |
-| [pick-skill](skills/pick-skill/SKILL.md) | The one skill that fits a request, and what the request allows. |
-| [write-pr](skills/write-pr/SKILL.md) | A pull request that tells the reviewer the truth about the evidence and the risk, with nothing private in it. |
-| [update-docs](skills/update-docs/SKILL.md) | Docs that are true now and that a new reader can follow from start to end. |
-| [write-clearly](skills/write-clearly/SKILL.md) | Text that leads with the point and keeps each risk. A project can require the strict ASD-STE100 profile. |
-| [delegate-work](skills/delegate-work/SKILL.md) | When a helper pays, its brief, parallel work, a second opinion, and the check of what comes back. |
-| [set-up-dkstack](skills/set-up-dkstack/SKILL.md) | The dkstack setup of a project, and the move from an older version. See [Install](#install). |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/review-change/"><img src="assets/brand/icons/review-change.svg" width="96" alt="The page of review-change"></a> | **[review-change](skills/review-change/SKILL.md)**<br>"review this branch"<br>One clear answer for one exact commit: `APPROVE`, `REQUEST CHANGES` or `INCOMPLETE`. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/update-docs/"><img src="assets/brand/icons/update-docs.svg" width="96" alt="The page of update-docs"></a> | **[update-docs](skills/update-docs/SKILL.md)**<br>"update the README"<br>It finds the docs that your change made wrong, and corrects them. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/write-clearly/"><img src="assets/brand/icons/write-clearly.svg" width="96" alt="The page of write-clearly"></a> | **[write-clearly](skills/write-clearly/SKILL.md)**<br>"shorten this status update"<br>Your text with the point first, and with each risk still in it. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/write-pr/"><img src="assets/brand/icons/write-pr.svg" width="96" alt="The page of write-pr"></a> | **[write-pr](skills/write-pr/SKILL.md)**<br>"write the PR"<br>A pull request text from the real diff. It says which checks did not run. |
 
-### Learn
+### Hand over the whole job
 
-[teach-me](skills/teach-me/SKILL.md) makes you a more capable engineer, not a faster one. It asks you to predict, trace, design or defend before it explains. It checks your reasoning, teaches the gap, then gives you a new problem to solve alone. It works on your real code, pull requests and incidents, and reads the project only. An optional private file, `~/.dkstack/learning.md`, keeps short notes between sessions. Only you start it, for example `/teach-me make me defend this PR`. No agent or workflow selects it.
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/pick-skill/"><img src="assets/brand/icons/pick-skill.svg" width="96" alt="The page of pick-skill"></a> | **[pick-skill](skills/pick-skill/SKILL.md)**<br>"dk make this faster"<br>Say what you want. It selects the skill. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/deliver-change/"><img src="assets/brand/icons/deliver-change.svg" width="96" alt="The page of deliver-change"></a> | **[deliver-change](skills/deliver-change/SKILL.md)**<br>"dk fix the negative price bug"<br>The whole path from your request to a pull request that is ready to merge. It never merges. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/delegate-work/"><img src="assets/brand/icons/delegate-work.svg" width="96" alt="The page of delegate-work"></a> | **[delegate-work](skills/delegate-work/SKILL.md)**<br>"get a second opinion on this"<br>It gives work to other agents and checks what comes back. |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/set-up-dkstack/"><img src="assets/brand/icons/set-up-dkstack.svg" width="96" alt="The page of set-up-dkstack"></a> | **[set-up-dkstack](skills/set-up-dkstack/SKILL.md)**<br>"set up dkstack"<br>One set of rules for all agents in your project. |
 
-The skills that can change code analyze only, until you ask for the change.
+### Get better yourself
+
+No agent starts this skill. Only you can.
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | You say, and you get |
+| :---: | --- |
+| <a href="https://daniel-kindl.github.io/dkstack/skills/teach-me/"><img src="assets/brand/icons/teach-me.svg" width="96" alt="The page of teach-me"></a> | **[teach-me](skills/teach-me/SKILL.md)**<br>"/teach-me make me defend this PR"<br>It asks you to explain your code before it explains anything. Then you solve a new problem alone. |
 
 ## Update
-
-Installed skills do not update by themselves. To get the latest skills, run:
 
 ```bash
 npx skills update
 ```
 
-`npx skills update` updates only the skills that you have. To also install the new skills of a release, run `npx skills update --discover`. For a project installation, `--prune` also removes the skills that a release deleted. To remove a skill from a global installation, run `npx skills remove -g <skill>`.
+This updates only the skills that you have. Add `--discover` to also get new skills. In a project, add `--prune` to remove the skills that a release deleted. Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before a new major version.
 
-Read the [release notes](https://github.com/daniel-kindl/dkstack/releases) before you update to a new major version.
+<details>
+<summary><b>Your skills have names with <code>dk-</code></b></summary>
 
-### Version 3
+Each skill now has a plain name, and the old names have no alias. `dk-grill` is now `clarify-idea`, for example. The [migration table](skills/set-up-dkstack/references/migration.md) has all of them.
 
-In version 3, the skills had names with `dk-`, for example `dk-build`. Each skill now has a plain name, and the old names have no alias. To move a project, install the new skills, then ask your agent to set up dkstack. It finds the old names and proposes the new ones.
+1. Install the new skills.
+2. Say "set up dkstack" to your agent. It finds the old names and proposes the new ones.
 
-### Version 2
+To remove an old skill from a global installation, run `npx skills remove -g <skill>`.
 
-Version 3 replaced `dk-setup`. That skill is now `set-up-dkstack`. To move a project, follow the steps in [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration).
+</details>
 
-### Version 1
+<details>
+<summary><b>You use version 1 or 2</b></summary>
 
-Version 1 was a set of rules and skills that agents read online from the `v1` branch.
-The `v1` branch is frozen. Projects that point to it keep working, but `v1` gets no more changes.
-To move to the skills, follow the steps in [ADR 0002](docs/adr/0002-installable-skills.md#migration). In step 2, use the `set-up-dkstack` skill in place of `dk-setup`.
+- **Version 2:** follow [ADR 0003](docs/adr/0003-v3-skill-catalog.md#migration). `dk-setup` is now `set-up-dkstack`.
+- **Version 1:** agents read its rules online from the `v1` branch. That branch still works, but it gets no more changes. Follow [ADR 0002](docs/adr/0002-installable-skills.md#migration), and use `set-up-dkstack` in place of `dk-setup` in step 2.
+
+</details>
 
 ## Get help
 
-[Open an issue](https://github.com/daniel-kindl/dkstack/issues) for a question, a problem or a proposed change.
-Include your agent, the dkstack version and what you expected.
-Report security concerns through the [security policy](SECURITY.md).
+[Open an issue](https://github.com/daniel-kindl/dkstack/issues) for a question, a problem or an idea. Name your agent, the dkstack version and what you expected. For a security problem, use the [security policy](SECURITY.md).
 
-## Changes
-
-To contribute, start with an issue and the [contribution guide](CONTRIBUTING.md).
-Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)) owns dkstack and approves each change.
+To change something, start with an issue and the [contribution guide](CONTRIBUTING.md). [@daniel-kindl](https://github.com/daniel-kindl) owns dkstack and approves each change.
 
 ## License
 
-[MIT](LICENSE). The [asset guide](assets/brand/README.md#license-and-sources) records the font license and artwork sources.
+[MIT](LICENSE). The [asset guide](assets/brand/README.md#license-and-sources) has the sources of the font and the artwork.

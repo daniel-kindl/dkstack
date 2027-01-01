@@ -39,8 +39,15 @@ An icon is a scene of blocks. The orange block is the part that the skill is abo
 Show each icon at 64 px or more, with the name of the skill beside it.
 Use empty alt text for an icon beside that name.
 
-The website draws the same icons from `website/src/scenes.ts`.
-After a change there, run `npm run brand` in `website/`. It writes the mark, the favicon and the icons.
+## Pictures of the run
+
+The README tells one real run with the six pictures in `run/`. Each one has a white tile, because its dashed lines do not show on a dark page.
+Keep the words of the README equal to the run on the home page of the website.
+
+## Make the files again
+
+The website draws the same pictures from `website/src/scenes.ts`.
+After a change there, run `npm run brand` in `website/`. It writes the mark, the favicon, the icons and the pictures of the run.
 A test fails when a file is old. The logos, the headers, the banner and the icon sheet need a change by hand.
 
 ## Colors
@@ -55,7 +62,7 @@ A test fails when a file is old. The logos, the headers, the banner and the icon
 
 Use ink text on orange. Do not use white text on orange.
 Use white badge text on ink for readable contrast.
-The checks badge keeps the live result text supplied by Shields.io.
+The checks and website badges keep the live result text supplied by Shields.io.
 
 ## Type
 
@@ -79,17 +86,22 @@ Use relative asset paths inside this repository so a branch preview shows that b
 
 ## Badges
 
-The README uses three linked [Shields.io](https://shields.io/) badges.
+The README uses linked [Shields.io](https://shields.io/) badges, all with an ink label. Only the number of skills is orange.
 
 | Badge | Source | Destination |
 | --- | --- | --- |
 | Release | Latest published GitHub release, excluding prereleases. | Latest release. |
-| License | GitHub license metadata. | Repository license. |
 | Checks | The validate workflow, restricted to pushes on main. | Workflow runs for pushes on main. |
+| Website | The workflow that deploys the website, on main. | Runs of that workflow. |
+| Skills | The number is in the address. Change it with the number of skills. | The skills in the README. |
+| Format | Fixed text. | The Agent Skills specification. |
+| License | GitHub license metadata. | Repository license. |
+| Last commit | The last commit on main. | The history of main. |
+| Stars | GitHub stars. | The people who starred the repository. |
 
 The badges need a network connection.
 Shields.io and GitHub cache badge images, so a badge can show an older value.
-The checks badge reports the remote workflow result. It does not report a local check result.
+The checks and website badges report the remote workflow result. They do not report a local check result.
 
 ## License and sources
 
