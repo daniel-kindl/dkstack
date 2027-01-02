@@ -8,6 +8,8 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ## [Unreleased]
 
+## [4.0.0] - 2027-01-02
+
 ### Changed
 
 - **Breaking:** the `clarify-idea` skill replaces `dk-grill`, with no alias. "Grill me" still starts it. ADR 0012 records the decision. Consumer action: install `clarify-idea`, remove the `dk-grill` folder, and change the name in your `AGENTS.md`.
@@ -1107,7 +1109,8 @@ This minor release removes pages, skills and scripts by the owner's decision on 
 - The `validate` workflow. It checks the PR or commit title, the skills, the links, the dashes,
   the workflows, the CHANGELOG entry for the version and the unit tests.
 
-[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v3.5.1...HEAD
+[Unreleased]: https://github.com/daniel-kindl/dkstack/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/daniel-kindl/dkstack/compare/v3.5.1...v4.0.0
 [3.5.1]: https://github.com/daniel-kindl/dkstack/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/daniel-kindl/dkstack/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/daniel-kindl/dkstack/compare/v3.3.0...v3.4.0
