@@ -1,20 +1,30 @@
 ---
-// The paths come from assets/brand/logo-dark.svg. The mark and the word take their colors from the page.
+// The word comes from assets/brand/logo-dark.svg, as outlines. It takes its color from the page.
 import logo from '../../../assets/brand/logo-dark.svg?raw';
+import { drawScene } from '../blocks.ts';
+import { mark } from '../scenes.ts';
+import '../styles/blocks.css';
 
-const paths = [...logo.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((match) => match[1]);
-const word = paths.pop();
-if (word === undefined || paths.length !== 3) {
-  throw new Error('logo-dark.svg must have three paths for the mark and one for the word.');
-}
+const word = [...logo.matchAll(/<path fill="#FFFFFF" d="([^"]+)"/g)].at(-1)?.[1];
+if (word === undefined) throw new Error('logo-dark.svg must end with the path of the word.');
+const { viewBox, blocks } = drawScene(mark);
 ---
 
-<svg class="logo" viewBox="20 22 836 138" role="img" aria-label="dkstack">
-  <g class="logo-mark" transform="translate(22 24) scale(1.447)">
-    {paths.map((path) => (
+<svg class="logo" viewBox="6 0 600 160" role="img" aria-label="dkstack">
+  <svg class="blocks logo-mark" {viewBox} width="160" height="160">
+    {blocks.map(({ look, faces, marks }) => (
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-      <path d={path} />
+      <g class={look}>
+        {faces.map(({ d, side }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <path class={side} d={d} />
+        ))}
+        {marks.map(({ d, matrix }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <path class="logo-eyes" d={d} transform={matrix} />
+        ))}
+      </g>
     ))}
-  </g>
+  </svg>
   <path class="logo-word" d={word}></path>
 </svg>

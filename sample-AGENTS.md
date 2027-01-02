@@ -1,30 +1,30 @@
 # AGENTS.md
 
-This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `dk-init` skill once.
+This project uses the dkstack skills. Install them with `npx skills add daniel-kindl/dkstack`. Then use the `set-up-dkstack` skill once.
 
 ## Workflow
 
-Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `dk`.
+Each skill works alone. Use only the skills that the task needs, in any order or in a chain. No skill is a required step. Use a skill when the task matches its description, also when nobody names the skill. To let the agent select the skills for a request, use `pick-skill`, or start the request with "dk".
 
-To give the agent a task from the request to a verified result, use `dk-deliver`. It builds, proves, gets an independent review and fixes the findings. It ends with a pull request that is ready to merge on GitHub, or with local commits. It never merges.
+To give the agent a task from the request to a verified result, use `deliver-change`. It builds, proves, gets an independent review and fixes the findings. It ends with a pull request that is ready to merge on GitHub, or with local commits. It never merges.
 
 The skills often run in this order:
 
-1. `dk-grill`: clarify the intent and the terms.
-2. `dk-spec`: write the specification.
-3. `dk-plan`: plan thin vertical slices.
-4. `dk-build`: build the change, normally with a failing test first.
-5. `dk-review`: review one revision and give one outcome.
-6. `dk-docs`: update the docs for each affected audience.
-7. `dk-pr`: write the pull request body.
+1. `clarify-idea`: settle the decisions and the terms.
+2. `write-spec`: write the specification.
+3. `plan-slices`: plan thin vertical slices.
+4. `build-change`: build the change, normally with a failing test first.
+5. `review-change`: review one revision and give one outcome.
+6. `update-docs`: correct the docs that the change makes wrong.
+7. `write-pr`: write the pull request body.
 
-Engineering skills: `dk-audit`, `dk-debug`, `dk-architect`, `dk-simplify`, `dk-harden`, `dk-optimize` and `dk-factory`. `dk-factory` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
+Engineering skills: `audit-codebase`, `debug-failure`, `choose-architecture`, `simplify-code`, `fix-risks`, `optimize-performance` and `set-up-checks`. `set-up-checks` sets up how agents run, exercise and verify the project. The skills that can change code analyze only, until the owner asks for the change or gives an OK to change code.
 
-Design skills: `dk-design` designs or refines a UI with the owner, and `dk-critique` critiques and verifies a UI.
+Design skills: `design-ui` designs or refines a UI with the owner, and `review-ui` critiques and verifies a UI.
 
-Use `dk-write` for text that people read. Use `dk-delegate` when you start a subagent. Use `dk-init` to set up or check the project.
+Use `write-clearly` for text that people read. Use `delegate-work` when you start a subagent. Use `set-up-dkstack` to set up or check the project.
 
-`dk-learn` is a learning session for the owner. Only the owner starts it, as `/dk-learn`. No agent selects or starts it, or suggests it unasked.
+`teach-me` is a learning session for the owner. Only the owner starts it, as `/teach-me`. No agent selects or starts it, or suggests it unasked.
 
 ## Writing
 

@@ -1,0 +1,246 @@
+/* The blocks: one light from the left, one line around each face, and one color for the key part. */
+
+.blocks {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.blocks.on-phone {
+  display: none;
+}
+
+@media (width < 560px) {
+  .blocks.on-wide {
+    display: none;
+  }
+
+  .blocks.on-phone {
+    display: block;
+  }
+}
+
+.blocks path {
+  stroke: var(--ink);
+  stroke-width: var(--line);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.blocks .floor {
+  fill: var(--ground);
+  stroke: none;
+}
+
+.blocks .guide {
+  fill: none;
+  stroke: var(--grey-3);
+  stroke-dasharray: 1 8;
+}
+
+.blocks .label {
+  fill: currentcolor;
+  font: 700 17px var(--text);
+  text-anchor: middle;
+}
+
+.blocks .beside {
+  text-anchor: start;
+}
+
+.blocks .note {
+  font-weight: 500;
+}
+
+.plain {
+  & .top {
+    fill: var(--white);
+  }
+
+  & .left {
+    fill: var(--grey-2);
+  }
+
+  & .right {
+    fill: var(--grey-3);
+  }
+}
+
+.key {
+  & .top {
+    fill: var(--key-light);
+  }
+
+  & .left {
+    fill: var(--key);
+  }
+
+  & .right {
+    fill: var(--key-dark);
+  }
+}
+
+.wrong {
+  & .top {
+    fill: var(--wrong-light);
+  }
+
+  & .left {
+    fill: var(--wrong);
+  }
+
+  & .right {
+    fill: var(--wrong-dark);
+  }
+}
+
+.dark {
+  & .top {
+    fill: var(--grey-4);
+  }
+
+  & .left {
+    fill: #465462;
+  }
+
+  & .right {
+    fill: #323f4c;
+  }
+}
+
+.block.open path {
+  fill: var(--open, var(--page));
+  stroke: var(--grey-3);
+  stroke-dasharray: 6 6;
+}
+
+/* What is on a face. */
+
+.blocks .block .sign {
+  fill: none;
+  stroke-width: 2.6px;
+  stroke-dasharray: none;
+}
+
+.blocks .block .sign.eyes {
+  stroke-width: 4.2px;
+}
+
+.blocks .words {
+  fill: var(--ink);
+  font-family: var(--text);
+  font-weight: 750;
+  text-anchor: middle;
+}
+
+.blocks .code {
+  font-family: var(--mono);
+  font-weight: 400;
+  text-anchor: start;
+}
+
+.blocks :is(.dark, .open) .sign {
+  stroke: var(--white);
+}
+
+.blocks :is(.dark, .open) .words {
+  fill: var(--white);
+}
+
+/* The flat things with the blocks. */
+
+.blocks .fill-paper {
+  fill: var(--white);
+}
+
+.blocks .agent .fill-paper {
+  fill: var(--raised);
+  stroke: var(--grey-3);
+}
+
+.blocks .you .fill-paper {
+  fill: var(--key-pale);
+}
+
+.blocks .fill-glass {
+  fill: rgb(255 255 255 / 45%);
+  stroke-width: 5px;
+}
+
+.blocks .lens .fill-none {
+  stroke: var(--grey-4);
+  stroke-width: 8px;
+}
+
+.blocks .fill-key {
+  fill: var(--key);
+}
+
+.blocks .fill-wrong {
+  fill: var(--wrong);
+}
+
+.blocks .fill-none {
+  fill: none;
+}
+
+.blocks .thing .label {
+  fill: var(--ink);
+}
+
+.blocks .agent .label {
+  fill: var(--text-color);
+}
+
+/* The pole of a flag stands on the page, which is dark. */
+.blocks .flag .fill-none {
+  stroke: var(--grey-3);
+}
+
+/* A block lands: it comes in, goes a little too far and settles. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-scene='wait'], [data-scene='play']).blocks {
+    & .moves {
+      animation: land 0.6s cubic-bezier(0.3, 0.9, 0.3, 1.25) calc(var(--i, 0) * 70ms) both;
+    }
+
+    & .thing {
+      animation: pop-in 0.4s cubic-bezier(0.3, 0.9, 0.3, 1.4) calc(var(--i, 0) * 70ms) both;
+    }
+
+    & .guide,
+    & > .label {
+      animation: show 0.5s ease-out calc(var(--i, 0) * 70ms) both;
+    }
+  }
+
+  [data-scene='wait'].blocks * {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

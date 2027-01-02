@@ -10,7 +10,39 @@ An entry for a change that a consumer must act on has a "Consumer action:" line.
 
 ### Changed
 
-- The repository has a website in `website/`, with a page for each skill. The skills do not change.
+- **Breaking:** the `clarify-idea` skill replaces `dk-grill`, with no alias. "Grill me" still starts it. ADR 0012 records the decision. Consumer action: install `clarify-idea`, remove the `dk-grill` folder, and change the name in your `AGENTS.md`.
+- **Breaking:** four more skills have a new name, with no alias: `write-spec` replaces `dk-spec`, `plan-slices` replaces `dk-plan`, `choose-architecture` replaces `dk-architect` and `audit-codebase` replaces `dk-audit`. Their descriptions say only when to use them. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `clarify-idea`, `write-spec`, `plan-slices`, `choose-architecture` and `audit-codebase` end with no open question. Each question ends as a fact, a decision, an assumption that is easy to reverse, or out of scope. Without an answer that only a person can give, they report that the work is blocked. ADR 0013 records the decision.
+- **Breaking:** `check-spec.mjs` accepts an open question or a blocker only in a BLOCKED specification, and a BLOCKED specification needs one. It rejects "TBD", "to be decided" and "to be determined" in the other states. Consumer action: settle the open questions of each draft, or set its status to BLOCKED.
+- `write-spec` asks the decisions before the review, limits the review to 3 rounds, or 5 for high risk, and lists the choices that it made for you. After a small fix, a later round checks only the changes.
+- `plan-slices` finds the setup that must exist before the first slice, and each slice names the criteria that it proves. A plan needs a review only for high risk.
+- `choose-architecture` recommends what fits the need, not what you used before.
+- `audit-codebase` starts with what to fix first. It tests each suspicion or reports it as a gap, and passes the fixes on when you asked for them.
+- **Breaking:** six more skills have a new name, with no alias: `build-change` replaces `dk-build`, `debug-failure` replaces `dk-debug`, `simplify-code` replaces `dk-simplify`, `optimize-performance` replaces `dk-optimize`, `fix-risks` replaces `dk-harden` and `set-up-checks` replaces `dk-factory`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `build-change` covers bad input and failures from the start, and tries to break the change before the handover.
+- `debug-failure` also starts for a crash or a broken look. Without a proved cause, it reports what it ruled out and the next test.
+- `simplify-code` ranks the areas of a large request and finishes one before the next.
+- `optimize-performance` matches the conditions of the person before the first measurement. Without a fixed goal, it stops after two changes that bring no real gain.
+- `fix-risks` starts from the findings of an audit, an alert or an incident. It tests each suspicion or reports it as a gap.
+- `set-up-checks` is shorter and has the same rules.
+- `fix-risks` takes a request that names a vulnerable dependency as the OK to update it.
+- **Breaking:** the two design skills have a new name, with no alias: `design-ui` replaces `dk-design` and `review-ui` replaces `dk-critique`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `design-ui` names the decisions that are yours. It uses real examples, looks at each mockup before you do, and keeps each version that you saw. After two rejected rounds, it asks for an example that you like.
+- `review-ui` does the main task of the screen first. Its goal is WCAG 2.2 AA. It also checks 320 px and the frames of a motion.
+- **Breaking:** the skills that check and explain have a new name, with no alias: `review-change` replaces `dk-review`, `update-docs` replaces `dk-docs`, `write-clearly` replaces `dk-write` and `write-pr` replaces `dk-pr`. Their descriptions say only when to use them, and they end with no open question. Consumer action: install the new skills, remove the old folders, and change the names in your `AGENTS.md`.
+- `review-change` reports every place of a defect at once. A second review checks the fixes and not the whole change again. It uses the real product when the change is visible.
+- `update-docs` searches the whole project for what is wrong now, removes it, and follows the page as a new reader.
+- `write-clearly` checks each name, number and link at the end. It has a rule for "humanize", and asks one clear question when the reader must decide.
+- `write-pr` names the commit of the evidence and reads the exit code of each check. It looks for private data before the push, and closes an issue only on purpose.
+- **Breaking:** the skills that take over a whole job have a new name, with no alias: `pick-skill` replaces `dk`, `deliver-change` replaces `dk-deliver`, `delegate-work` replaces `dk-delegate` and `set-up-dkstack` replaces `dk-init`. Their descriptions say only when to use them, and they end with no open question. "dk fix this" still works, but `/dk` is now `/pick-skill`. Consumer action: install the new skills, remove the old folders, then ask your agent to set up dkstack.
+- `pick-skill` is shorter. It explains only the close calls between two skills.
+- `deliver-change` searches for the same mistake everywhere before the next review. It reads the exit code of each check, runs the same list as CI, and writes the review brief after the commit. It posts one line before a long wait.
+- `delegate-work` has one brief for a helper that reads and one for a helper that builds. It ends a helper that failed before it starts another, and limits the review rounds.
+- `set-up-dkstack` finds the old skill names and proposes the new ones. It shows all changes in one list for one OK. It no longer offers a `PRODUCT.md`, a test tool or a mode without questions.
+- **Breaking:** the `teach-me` skill replaces `dk-learn`, with no alias. Only a person starts it, as before. Your notes stay in `~/.dkstack/learning.md`. Consumer action: install `teach-me`, remove the `dk-learn` folder, and change the name in your `AGENTS.md`.
+- `teach-me` says the goal first and asks one short question in each message, never with ready answers. It adds a note only after your OK, and ends with no open point.
+- `clarify-idea` asks at most four questions in a round and uses the question tool of the client. It says what it took as accepted, recommends what fits the task, and offers to save the decisions. Without a person to answer, it never invents a decision.
+- The repository has a website in `website/`, with a page for each skill.
 
 ## [3.5.1] - 2026-12-18
 

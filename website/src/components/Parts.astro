@@ -1,0 +1,47 @@
+---
+/** The parts of a skill page: the heading at the side, and its pictures beside it. */
+import Picture from './Picture.astro';
+import type { Part } from '../parts/part.ts';
+
+interface Props {
+  parts: readonly Part[];
+}
+
+const { parts } = Astro.props;
+---
+
+{parts.map(({ title, says, scene, label, cards }) => (
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+  <section class="part">
+    <div class="part-text">
+      <h2>{title}</h2>
+      {says !== undefined && <p>{says}</p>}
+    </div>
+    {scene !== undefined && (
+      <div class="part-scene">
+        <Picture {scene} {label} />
+      </div>
+    )}
+    {cards !== undefined && (
+      <ul
+        class:list={[
+          'cards',
+          {
+            four: cards.length % 4 === 0 || cards.length === 7,
+            wide: cards.some((card) => card.scene.labels !== undefined),
+          },
+        ]}
+      >
+        {cards.map((card) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <li>
+            {card.ask !== undefined && <p class="you">{card.ask}</p>}
+            <Picture scene={card.scene} label={card.label} />
+            <h3>{card.title}</h3>
+            {card.text !== undefined && <p>{card.text}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+))}

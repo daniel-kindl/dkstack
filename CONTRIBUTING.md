@@ -5,7 +5,7 @@ This file tells you how a change gets into dkstack.
 ## Change flow
 
 1. Open an issue, or ask the owner. The owner is Daniel Kindl ([@daniel-kindl](https://github.com/daniel-kindl)).
-2. Make the change on a branch. Use the dkstack skills that the change needs, for example `dk-plan`, `dk-build`, `dk-review` and `dk-pr`.
+2. Make the change on a branch. Use the dkstack skills that the change needs, for example `plan-slices`, `build-change`, `review-change` and `write-pr`.
 3. Open a pull request to `main`. The title is a conventional commit of 80 characters or fewer.
 4. Get an independent review. The author does not review or merge their own pull request.
 5. Merge with squash merge only, when the review passes and every required check is green.
@@ -32,7 +32,7 @@ Test each sentence with one question: would a capable agent act differently beca
 - Link only to files in the same skill folder. Name another skill in text.
 - When two skills need the same reference, put the same file in each `references/` folder. Change every copy in the same pull request.
 - A file in a root `references/` folder, when one exists, is the source of each skill copy with the same name. Change the root file, then copy it to each skill that has a copy. `npm run check:skills` fails when a copy differs from the root file.
-- `dk-init` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/dk-init/references/`.
+- `set-up-dkstack` has a copy of `sample-AGENTS.md`. When you change `sample-AGENTS.md`, copy it to `skills/set-up-dkstack/references/`.
 - Test each script in a skill folder. The coverage gate includes `skills/*/scripts/`.
 - Add the skill to the catalog in [check-catalog.mjs](scripts/check-catalog.mjs), to the skill tables in [README.md](README.md) and to [sample-AGENTS.md](sample-AGENTS.md). Add it to the [website list](website/src/skills.ts) too, with a headline and an example request.
 - Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).

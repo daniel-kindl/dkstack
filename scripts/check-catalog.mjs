@@ -2,35 +2,36 @@
 // Check that skills/ has exactly the skills of the dkstack catalog.
 // A skill is a folder in skills/ with a SKILL.md file. The check fails for a
 // catalog skill that is missing and for a skill that is not in the catalog.
-// ADR 0003 records the catalog, and ADR 0005 adds dk-deliver, and ADR 0008 adds dk-factory, and ADR 0010 adds dk-learn.
+// ADR 0003 records the catalog, and ADR 0005 adds deliver-change as dk-deliver, and ADR 0008 adds set-up-checks as dk-factory, and ADR 0010 adds teach-me as dk-learn.
+// ADR 0012 drops the dk- prefix, one group of skills at a time.
 
 import { readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const CATALOG = [
-  "dk",
-  "dk-architect",
-  "dk-audit",
-  "dk-build",
-  "dk-critique",
-  "dk-debug",
-  "dk-delegate",
-  "dk-design",
-  "dk-deliver",
-  "dk-docs",
-  "dk-factory",
-  "dk-grill",
-  "dk-harden",
-  "dk-init",
-  "dk-learn",
-  "dk-optimize",
-  "dk-plan",
-  "dk-pr",
-  "dk-review",
-  "dk-simplify",
-  "dk-spec",
-  "dk-write",
+  "audit-codebase",
+  "build-change",
+  "choose-architecture",
+  "clarify-idea",
+  "debug-failure",
+  "delegate-work",
+  "deliver-change",
+  "design-ui",
+  "fix-risks",
+  "optimize-performance",
+  "pick-skill",
+  "plan-slices",
+  "review-change",
+  "review-ui",
+  "set-up-checks",
+  "set-up-dkstack",
+  "simplify-code",
+  "teach-me",
+  "update-docs",
+  "write-clearly",
+  "write-pr",
+  "write-spec",
 ];
 
 async function hasSkillFile(dir) {

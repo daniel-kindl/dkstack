@@ -1,0 +1,81 @@
+---
+/** A scene of blocks. Without a label it is decoration, and a screen reader skips it. */
+import { drawScene, type Scene } from '../blocks.ts';
+import '../styles/blocks.css';
+
+interface Props {
+  scene: Scene;
+  label?: string;
+  /** The windows that show it. Without it, all of them. */
+  on?: 'phone' | 'wide';
+}
+
+const { scene, label, on } = Astro.props;
+const drawing = drawScene(scene);
+---
+
+<svg
+  class:list={['blocks', on !== undefined && `on-${on}`]}
+  data-scene
+  width={drawing.width}
+  viewBox={drawing.viewBox}
+  role={label === undefined ? undefined : 'img'}
+  aria-label={label}
+  aria-hidden={label === undefined ? 'true' : undefined}
+>
+  {drawing.floors.map((d) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <path class="floor" d={d} />
+  ))}
+  {drawing.blocks.map(({ look, faces, marks, motion }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <g class:list={['block', look, { moves: motion !== undefined }]} style={motion}>
+      {faces.map(({ d, side }) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <path class={side} d={d} />
+      ))}
+      {marks.map(({ matrix, d, text, size, isCode, isEyes }) =>
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        d === undefined ? (
+          <text class:list={['words', { code: isCode }]} transform={matrix} font-size={size}>
+            {text}
+          </text>
+        ) : (
+          <path class:list={['sign', { eyes: isEyes }]} transform={matrix} d={d} />
+        ),
+      )}
+    </g>
+  ))}
+  {drawing.guides.map((d) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <path class="guide" d={d} />
+  ))}
+  {drawing.things.map(({ kind, x, y, style, shapes, words, middle }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+      <g class:list={['thing', kind]} {style}>
+        {shapes.map(({ d, fill }) => (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+          <path class={`fill-${fill}`} d={d} />
+        ))}
+        {words !== undefined && (
+          <text class="label" x={middle[0]} y={middle[1]}>
+            {words}
+          </text>
+        )}
+      </g>
+    </g>
+  ))}
+  {drawing.labels.map(({ x, y, text, notes, isBeside, style }) => (
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+    <text class:list={['label', { beside: isBeside }]} {x} {y} {style}>
+      {text}
+      {notes.map((note) => (
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
+        <tspan class="note" {x} dy="22">
+          {note}
+        </tspan>
+      ))}
+    </text>
+  ))}
+</svg>

@@ -24,21 +24,23 @@ async function errorsFor(names) {
 test("the catalog has the 22 skill names", () => {
   assert.equal(CATALOG.length, 22);
   assert.equal(new Set(CATALOG).size, 22);
-  assert.ok(CATALOG.includes("dk-learn"));
-  assert.ok(CATALOG.includes("dk-factory"));
-  assert.ok(CATALOG.includes("dk-design"));
-  assert.ok(CATALOG.includes("dk-critique"));
-  assert.ok(CATALOG.includes("dk-deliver"));
-  assert.ok(CATALOG.includes("dk"));
-  assert.ok(CATALOG.includes("dk-init"));
+  assert.ok(CATALOG.includes("teach-me"));
+  assert.ok(CATALOG.includes("set-up-checks"));
+  assert.ok(CATALOG.includes("design-ui"));
+  assert.ok(CATALOG.includes("review-ui"));
+  assert.ok(CATALOG.includes("deliver-change"));
+  assert.ok(CATALOG.includes("pick-skill"));
+  assert.ok(CATALOG.includes("set-up-dkstack"));
   assert.ok(!CATALOG.includes("dk-setup"));
+  assert.ok(CATALOG.includes("clarify-idea"));
+  assert.ok(!CATALOG.includes("dk-grill"));
 });
 
-// Only a person starts dk-learn. An agent must not select it (ADR 0010).
-test("dk-learn is user-only in Claude Code and Codex", async () => {
-  const skill = await readFile(join(repoRoot, "skills", "dk-learn", "SKILL.md"), "utf8");
+// Only a person starts teach-me. An agent must not select it (ADR 0010).
+test("teach-me is user-only in Claude Code and Codex", async () => {
+  const skill = await readFile(join(repoRoot, "skills", "teach-me", "SKILL.md"), "utf8");
   assert.equal(parseFrontmatter(skill)["disable-model-invocation"], true);
-  const policy = await readFile(join(repoRoot, "skills", "dk-learn", "agents", "openai.yaml"), "utf8");
+  const policy = await readFile(join(repoRoot, "skills", "teach-me", "agents", "openai.yaml"), "utf8");
   assert.ok(codexPolicyOff(policy));
 });
 
@@ -51,8 +53,8 @@ test("a tree with exactly the catalog passes", async () => {
 });
 
 test("a missing skill fails", async () => {
-  const errors = await errorsFor(CATALOG.filter((name) => name !== "dk-audit"));
-  assert.deepEqual(errors, ["skills/dk-audit: a catalog skill is missing"]);
+  const errors = await errorsFor(CATALOG.filter((name) => name !== "audit-codebase"));
+  assert.deepEqual(errors, ["skills/audit-codebase: a catalog skill is missing"]);
 });
 
 test("an extra skill fails", async () => {
@@ -77,11 +79,11 @@ test("the CLI exits 0 on the repository and 1 on a missing skill", async () => {
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /22 catalog skill\(s\) present/);
 
-  const root = await makeTree({ "skills/dk/SKILL.md": "x\n" });
+  const root = await makeTree({ "skills/pick-skill/SKILL.md": "x\n" });
   try {
     const bad = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     assert.equal(bad.status, 1);
-    assert.match(bad.stderr, /skills\/dk-audit: a catalog skill is missing/);
+    assert.match(bad.stderr, /skills\/audit-codebase: a catalog skill is missing/);
   } finally {
     await removeTree(root);
   }

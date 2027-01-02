@@ -1,0 +1,33 @@
+---
+/** The header of each page. Its links go to the same places on all pages. */
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { base, repository } from '../site';
+
+interface Props {
+  isHome?: boolean;
+}
+
+const { isHome = false } = Astro.props;
+---
+
+<div class="top">
+  {isHome ? (
+    <Logo />
+  ) : (
+    <a href={base}>
+      <Logo />
+    </a>
+  )}
+  <nav aria-label="Main">
+    <a class="wide-only" href={`${base}#run`}>
+      Example
+    </a>
+    <a href={`${base}#skills`}>Skills</a>
+    <a href={`${base}#install`}>Install</a>
+    <a href={repository} aria-label="GitHub">
+      <Icon name="github" />
+      <span class="wide-only">GitHub</span>
+    </a>
+  </nav>
+</div>

@@ -1,0 +1,22 @@
+---
+/** A picture of a part. A wide one can have another arrangement for a phone. */
+import type { Scene } from '../blocks.ts';
+import Blocks from './Blocks.astro';
+
+interface Props {
+  scene: Scene;
+  label?: string | undefined;
+}
+
+const { scene, label = scene.label } = Astro.props;
+const described = label === undefined ? {} : { label };
+---
+
+{scene.narrow === undefined ? (
+  <Blocks {scene} {...described} />
+) : (
+  <Fragment>
+    <Blocks {scene} {...described} on="wide" />
+    <Blocks scene={scene.narrow} {...described} on="phone" />
+  </Fragment>
+)}

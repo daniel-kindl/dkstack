@@ -1,87 +1,89 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
-import { getCollection } from 'astro:content';
+import Blocks from '../../components/Blocks.astro';
 import Command from '../../components/Command.astro';
-import Logo from '../../components/Logo.astro';
+import Cube from '../../components/Cube.astro';
+import Icon from '../../components/Icon.astro';
+import Parts from '../../components/Parts.astro';
+import Plates from '../../components/Plates.astro';
+import Top from '../../components/Top.astro';
 import Base from '../../layouts/Base.astro';
+import { parts } from '../../parts/index.ts';
+import { cube, plates } from '../../scenes.ts';
 import { base, installCommand, repository } from '../../site';
-import { skillGroups } from '../../skills';
+import { groupId, skillCount, skillGroups } from '../../skills';
 
-export async function getStaticPaths() {
-  const entries = await getCollection('skills');
+export function getStaticPaths() {
   return skillGroups.flatMap((group) =>
     group.skills.map((skill) => {
-      const html = entries.find(({ id }) => id === skill.name)?.rendered?.html;
-      if (html === undefined) throw new Error(`skills/${skill.name}/SKILL.md has no text.`);
-      return { params: { skill: skill.name }, props: { group, skill, html } };
+      const pictures = parts[skill.name];
+      if (pictures === undefined) throw new Error(`${skill.name} has no pictures.`);
+      return { params: { skill: skill.name }, props: { group, skill, pictures } };
     }),
   );
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { group, skill, html } = Astro.props;
-const folder = `${repository}/blob/main/skills/${skill.name}`;
-
-// A link in SKILL.md is relative to the folder of the skill, which is on GitHub.
-const text = html.replace(/ href="(?!https?:|#)([^"]+)"/g, ` href="${folder}/$1"`);
-// Each heading of the first or the second level starts a part of the page.
-const parts = text.split(/(?=<h[12][ >])/).map((part) => {
-  const end = part.search(/<\/h[12]>/) + '</h2>'.length;
-  return { heading: part.slice(0, end).replace(/(<\/?)h1/g, '$1h2'), body: part.slice(end) };
-});
+const { group, skill, pictures } = Astro.props;
+const others = group.skills.filter(({ name }) => name !== skill.name);
+const file = `${repository}/blob/main/skills/${skill.name}/SKILL.md`;
 ---
 
 <Base
   title={`${skill.name}, a dkstack skill`}
-  description={`${skill.title} ${skill.name} is a free skill for AI coding agents. Say “${skill.ask}”.`}
+  description={`${skill.title} ${skill.name} is a free skill for AI coding agents. Try “${skill.ask}”.`}
 >
   <main>
-    <header
-      class:list={['skill-hero', group.color]}
-      data-dark={group.color === 'graphite' ? '' : undefined}
-    >
-      <div class="top">
-        <a href={base}>
-          <Logo />
-        </a>
-        <nav aria-label="Main">
-          <a href={`${base}#skills`}>Skills</a>
-          <a href={`${folder}/SKILL.md`}>GitHub</a>
-        </nav>
+    <header class="skill-hero">
+      <Top />
+      <div class="skill-name">
+        <p class="links">
+          <a href={`${base}#${groupId(group.name)}`}>{group.name}</a>
+        </p>
+        <h1>{skill.name}</h1>
       </div>
-      <h1 style={`--letters: ${String(Math.max(skill.name.length, 8))}`}>{skill.name}</h1>
-      <p class="skill-title">{skill.title}</p>
       <div class="skill-ask">
+        <div class="skill-says">
+          <Cube mood={skill.mood} size={120} />
+          <p class="skill-title">{skill.title}</p>
+        </div>
         <p class="you">{skill.ask}</p>
         <Command text={`${installCommand} --skill ${skill.name}`} />
+        <p class="links">
+          <a href={file}>
+            <Icon name="file" />
+            Read SKILL.md
+          </a>
+        </p>
+      </div>
+      <div class="skill-plate">
+        <Blocks scene={plates[skill.name] ?? cube} />
       </div>
     </header>
 
-    <div class="skill-text">
-      {parts.map((part) => (
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-        <section>
-          <Fragment set:html={part.heading} />
-          <div class="prose" set:html={part.body} />
-        </section>
-      ))}
+    <div class="skill-pictures">
+      <Parts parts={pictures} />
+      <div class="skill-source">
+        <Cube mood="done" size={96} />
+        <a href={file}>
+          <Icon name="file" />
+          Read SKILL.md
+        </a>
+      </div>
     </div>
 
-    {group.skills.length > 1 && (
-      <nav class:list={['skill-more', group.color]} aria-labelledby="more">
-        <h2 id="more">{group.name}</h2>
-        <ul>
-          {group.skills
-            .filter(({ name }) => name !== skill.name)
-            .map(({ name }) => (
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Astro types each element as any.
-              <li>
-                <a href={`${base}skills/${name}/`}>{name}</a>
-              </li>
-            ))}
-        </ul>
-      </nav>
-    )}
+    <nav class="skill-more" aria-labelledby="more">
+      <h2 id="more">{others.length > 0 ? group.name : 'More skills'}</h2>
+      {others.length > 0 && <Plates skills={others} />}
+      <a class="link" href={`${base}#skills`}>
+        See all {skillCount} skills
+        <Icon name="next" />
+      </a>
+    </nav>
   </main>
+
+  <script>
+    import '../../scripts/scenes';
+  </script>
 </Base>
